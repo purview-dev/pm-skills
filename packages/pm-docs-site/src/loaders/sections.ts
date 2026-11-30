@@ -10,6 +10,9 @@ import type { LoaderContext } from 'astro/loaders';
 
 import { briefAnchor } from '../lib/planning';
 
+/** Whether a section has Markdown to render: present and not blank. */
+export const hasContent = (markdown: string | null): markdown is string => markdown !== null && markdown.trim() !== '';
+
 /** The PM root folders whose files a section may reference images beside. */
 export type RecordFolder = 'decisions' | 'briefs' | 'inbox';
 
@@ -46,7 +49,7 @@ export function recordEntries(records: { key: string; sections: { heading: strin
 		if (other !== undefined) throw new Error(`Duplicate section entry ${slug}: ${other} and ${key}`);
 		seen.set(slug, key);
 
-		return sections.flatMap(({ heading, markdown }, index) => (markdown.trim() === '' ? [] : [{ id: recordSectionId(slug, index), record: key, index, heading, markdown }]));
+		return sections.flatMap(({ heading, markdown }, index) => (!hasContent(markdown) ? [] : [{ id: recordSectionId(slug, index), record: key, index, heading, markdown }]));
 	});
 }
 

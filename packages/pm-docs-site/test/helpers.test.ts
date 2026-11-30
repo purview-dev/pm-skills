@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import { CHECK, childTimeout, FIXTURES, PACKAGE, runCli } from './helpers';
+import { CHECK, childTimeout, FIXTURES, PACKAGE, runCli, stripComments } from './helpers';
 
 const FIXTURE_SITE = join(FIXTURES, 'site');
 
@@ -43,4 +43,18 @@ describe('runCli', () => {
 		},
 		CHECK,
 	);
+});
+
+describe('stripComments', () => {
+	it('strips a line comment after an apostrophe in JSX text', () => {
+		expect(stripComments("<p>Don't</p>\n// gone\nconst a = 1;")).toBe("<p>Don't</p>\n\nconst a = 1;");
+	});
+
+	it('keeps // inside a string', () => {
+		expect(stripComments("const u = 'http://x'; // c")).toBe("const u = 'http://x'; \n");
+	});
+
+	it('keeps a template literal across lines', () => {
+		expect(stripComments('const t = `a\n// not a comment`;')).toBe('const t = `a\n// not a comment`;');
+	});
 });

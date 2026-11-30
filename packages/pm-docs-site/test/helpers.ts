@@ -83,8 +83,8 @@ export function siteConfig(options: string): string {
 	return `import pmDocsSite from '${index}';\nexport default { integrations: [pmDocsSite(${options})] };\n`;
 }
 
-/** `source` with its `//` and block comments blanked; quotes, template literals, and everything else are kept. */
-function stripComments(source: string): string {
+/** `source` with its `//` and block comments blanked; quotes, template literals, and everything else are kept. A ' or "" string ends at its line's end. */
+export function stripComments(source: string): string {
 	let out = '';
 	let quote: string | null = null;
 
@@ -94,7 +94,9 @@ function stripComments(source: string): string {
 		if (quote !== null) {
 			out += char;
 			if (char === '\\') out += source[++index] ?? '';
-			else if (char === quote) quote = null;
+			// A ' or " string cannot span lines, so an apostrophe in JSX text
+			// (`Don't`) swallows at most the rest of its own line.
+			else if (char === quote || (char === '\n' && quote !== '`')) quote = null;
 		} else if (char === '/' && source[index + 1] === '/') {
 			while (index < source.length && source[index] !== '\n') index++;
 			out += '\n';

@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 import { describe, expect, it, mock } from 'bun:test';
 
+import { hasContent } from '../src/loaders/adrs';
 import { briefSectionsLoader, inboxSectionsLoader } from '../src/loaders/records';
 import { recordEntries, recordFile, recordSectionId } from '../src/loaders/sections';
 import { FIXTURES } from './helpers';
@@ -33,6 +34,11 @@ describe('record sections', () => {
 		const entries = recordEntries([{ key: 'p/a.md', sections: [{ heading: 'A', markdown: ' ' }, { heading: 'B', markdown: 'b' }] }]);
 
 		expect(entries).toEqual([{ id: 'a/1', record: 'p/a.md', index: 1, heading: 'B', markdown: 'b' }]);
+	});
+
+	it('a whitespace-only section has no content, the one predicate the loaders and site-refs share', () => {
+		expect(hasContent('  \n')).toBe(false);
+		expect(recordEntries([{ key: 'p/a.md', sections: [{ heading: 'A', markdown: '  \n\t' }] }])).toEqual([]);
 	});
 
 	it('recordEntries throws on two records with one slug', () => {

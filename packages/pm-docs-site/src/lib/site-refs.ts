@@ -44,7 +44,7 @@ async function build(): Promise<SiteRefs> {
 		if (!on) return;
 		for (const record of records) recordKeys.set(record.key, new Set());
 		// An empty collection is never looked up: Astro warns that it does not exist.
-		if (!records.some((record) => record.sections.some((section) => section.markdown.trim() !== ''))) return;
+		if (!records.some((record) => record.sections.some((section) => hasContent(section.markdown)))) return;
 
 		for (const entry of await getCollection(name)) {
 			const html = entry.rendered?.html;
