@@ -30,10 +30,12 @@
 ### Task 1: Skill-count messages name their number
 
 **Files:**
+
 - Modify: `scripts/skill-counts.ts`
 - Test: `scripts/skill-counts.test.ts`
 
 **Interfaces:**
+
 - Produces: `skillCountDrift(file: string, text: string, expected: number): string[]` (unchanged signature). Message: `` `${file}:${line}: skill count ${n} (${role}), expected ${expected}` `` with `role` `"installed" | "total"`.
 
 - [ ] **Step 1: Update the tests.** Change every expected count message to the new form: line 18 `skill count 25 (installed), expected 26`; line 24 and line 53 `skill count 25 (total), expected 26`; the "reports each wrong number" case expects `["pm-setup/SKILL.md:2: skill count 27 (installed), expected 26", "pm-setup/SKILL.md:2: skill count 27 (total), expected 26"]` and is renamed `names the installed count and the total`.
@@ -45,6 +47,7 @@
 ### Task 2: pm-setup prints the outside ADR Note before any stop
 
 **Files:**
+
 - Modify: `skills/pm-setup/SKILL.md` (Step 2, Step 4 template and rules, Step 5 item 7, Output)
 - Modify: `scripts/validate.ts:94-98`
 
