@@ -14,16 +14,6 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 
 <!-- Ordered. Maximum is set in config.md. -->
 
-### R-059 pm-setup runs read-only checks on a current install
-
-- Serves: V1
-- Owner: agent
-- Done when: on an install whose `Rules version` equals the skills version, `pm-setup` prints the read-only Step 5 checks, including the Note about an ADR folder outside the PM root, before it stops; each skill-count message from `just validate` names the installed count or the total; `just validate` and `just test` pass.
-- Size: S
-- Depends on: none
-- Status: ready
-- Note: From the 2026-11-27 review (inbox 2026-11-26-1130, question, agent, from R-057 execute). pm-setup Step 4 stops after showing the plan when the install is already current, so Step 5 never runs; the read-only Step 5 checks (item 7, the outside ADR folder Note) then never surface on a current install. Decide whether read-only checks belong before the Step 4 stop. Files: `skills/pm-setup/SKILL.md`, `scripts/skill-counts.ts`. A `skills/` change, so `just bump prerelease`. Also from R-006 (inbox 2026-11-26-1541): when both numbers on the output line (`- Skills: <27 of 27 installed`) are wrong, validate prints two identical messages (`skill count 27, expected 26`), so the reader cannot tell the installed count from the total; name which number each message is about ("installed count" or "total").
-
 ### R-060 Docs-site package: review minors after R-042
 
 - Serves: V4

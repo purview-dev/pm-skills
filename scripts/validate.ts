@@ -91,10 +91,22 @@ if (!checkpoint.includes("**Record the Purview package**")) {
   fail("skills/pm-checkpoint/SKILL.md: done has no **Record the Purview package** sub-step");
 }
 
-// pm-setup checks for an outside ADR folder before pm-init too (R-057).
+// pm-setup checks for an outside ADR folder before pm-init too (R-057), and shows the result in the plan,
+// so an already current install that stops after the plan still prints it (R-059).
 const setupSkill = read("skills", "pm-setup", "SKILL.md");
 if (!setupSkill.includes("After pm-init, run pm-adr import <folder>") || !setupSkill.includes("**Outside ADR folder (read-only).**")) {
   fail("skills/pm-setup/SKILL.md: the outside ADR check does not run before pm-init");
+}
+const setupPlan = setupSkill.split("## pm-setup plan")[1]?.split("```")[0] ?? "";
+if (!setupPlan.includes("- Note: <Existing ADRs in <folder>")) {
+  fail("skills/pm-setup/SKILL.md: the plan has no outside ADR Note line");
+}
+// The output Note carries both the outside ADR result and Step 5, item 6's .gitattributes commit (R-059).
+const setupOutputNote = (setupSkill.split("## pm-setup done")[1]?.split("```")[0] ?? "")
+  .split("\n")
+  .find((line) => line.startsWith("- Note:")) ?? "";
+if (!setupOutputNote.includes("Existing ADRs in <folder>") || !setupOutputNote.includes("git add .gitattributes")) {
+  fail("skills/pm-setup/SKILL.md: the output Note lacks the outside ADR result or the .gitattributes commit");
 }
 
 for (const name of repo) {

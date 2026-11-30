@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T13:42:59+00:00",
+  "generatedAt": "2026-11-30T14:46:37+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-061-pm-engineering-import-from-another-pm-skills-repo",
-    "head": "2f6af8c1aa67757b238788e206df9c3e164514e2"
+    "branch": "feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install",
+    "head": "788c68267c215f661084a4ac1ed90cc8078fadf2"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -452,34 +452,10 @@
   "roadmap": {
     "next": [
       {
-        "id": "R-059",
-        "title": "pm-setup runs read-only checks on a current install",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V1"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "on an install whose `Rules version` equals the skills version, `pm-setup` prints the read-only Step 5 checks, including the Note about an ADR folder outside the PM root, before it stops; each skill-count message from `just validate` names the installed count or the total; `just validate` and `just test` pass.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-27 review (inbox 2026-11-26-1130, question, agent, from R-057 execute). pm-setup Step 4 stops after showing the plan when the install is already current, so Step 5 never runs; the read-only Step 5 checks (item 7, the outside ADR folder Note) then never surface on a current install. Decide whether read-only checks belong before the Step 4 stop. Files: `skills/pm-setup/SKILL.md`, `scripts/skill-counts.ts`. A `skills/` change, so `just bump prerelease`. Also from R-006 (inbox 2026-11-26-1541): when both numbers on the output line (`- Skills: <27 of 27 installed`) are wrong, validate prints two identical messages (`skill count 27, expected 26`), so the reader cannot tell the installed count from the total; name which number each message is about (\"installed count\" or \"total\").",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-060",
         "title": "Docs-site package: review minors after R-042",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V4"
@@ -503,7 +479,7 @@
         "id": "R-054",
         "title": "Git subprocess tests stable under load",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "next",
         "serves": [
           "V4"
@@ -527,7 +503,7 @@
         "id": "R-051",
         "title": "PM sync review minors",
         "section": "next",
-        "position": 4,
+        "position": 3,
         "label": "next",
         "serves": [
           "V2"
@@ -756,13 +732,6 @@
       "now": [],
       "next": [
         {
-          "id": "R-059",
-          "title": "pm-setup runs read-only checks on a current install",
-          "owner": "agent",
-          "size": "S",
-          "detail": "ready"
-        },
-        {
           "id": "R-060",
           "title": "Docs-site package: review minors after R-042",
           "owner": "agent",
@@ -787,6 +756,15 @@
       "foryou": [],
       "waiting": [],
       "done": [
+        {
+          "date": "2026-11-30",
+          "id": "R-059",
+          "title": "pm-setup runs read-only checks on a current install",
+          "milestone": null,
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-11-30-r-059-pm-setup-read-only-checks.md",
+          "result": "branch feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install"
+        },
         {
           "date": "2026-11-30",
           "id": "R-061",
@@ -1168,6 +1146,15 @@
       ]
     },
     "activity": [
+      {
+        "date": "2026-11-30",
+        "kind": "done",
+        "id": "R-059",
+        "title": "pm-setup runs read-only checks on a current install",
+        "milestone": null,
+        "owner": "agent",
+        "result": "branch feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install"
+      },
       {
         "date": "2026-11-30",
         "kind": "done",
@@ -1721,6 +1708,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-11-30",
+        "id": "R-059",
+        "title": "pm-setup runs read-only checks on a current install",
+        "milestone": null,
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-11-30-r-059-pm-setup-read-only-checks.md",
+        "result": "branch feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install"
+      },
       {
         "date": "2026-11-30",
         "id": "R-061",
@@ -2370,6 +2366,52 @@
         {
           "heading": "Idea",
           "markdown": "Deferred minors from the R-061 final review of `skills/pm-engineering/SKILL.md` step 7 (import): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`)."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-11-30-1427-current-install-never-registers-merge-driver.md",
+      "title": "Current install never registers merge driver",
+      "captured": "2026-11-30 14:27",
+      "source": "agent (R-059 design)",
+      "kind": "bug",
+      "severity": "minor",
+      "affects": "skills/pm-setup/SKILL.md",
+      "context": "R-059 design",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "pm-setup Step 4 stops on an `already current` install, so Step 5, item 6 (register the planning.json merge driver and `branch.<PM branch>.mergeOptions`) never runs. An install that reached rules 21 before the driver was added within the 21 prerelease line never gets it. It writes, so R-059 (read-only checks) does not cover it.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "pm-setup Step 4 stops on an `already current` install, so Step 5, item 6 (register the planning.json merge driver and `branch.<PM branch>.mergeOptions`) never runs. An install that reached rules 21 before the driver was added within the 21 prerelease line never gets it. It writes, so R-059 (read-only checks) does not cover it."
+        },
+        {
+          "heading": "Reproduction",
+          "markdown": "On an install whose Rules version equals the skills version and whose `.gitattributes` lacks `planning.json merge=pm-export`, run pm-setup: it stops after the plan and the driver stays unregistered."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-11-30-1446-r-059-review-minors.md",
+      "title": "R-059 review minors",
+      "captured": "2026-11-30 14:46",
+      "source": "agent (R-059 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "R-059",
+      "context": "R-059 done",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "Deferred minors from the R-059 final review. (1) `scripts/validate.ts`: the pm-setup plan Note pin checks only the first of its three forms (`- Note: <Existing ADRs in <folder>`), so losing the `After pm-init` form or `| none` passes. (2) `scripts/skill-counts.ts`: nothing ties `roles` to the capture groups; a pattern with a new group prints `(undefined)`; use `as const` tuples or a test that `roles.length` equals the group count. (3) `scripts/validate.ts:94-95` comment wording differs from the plan's `(R-057, R-059)`.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "Deferred minors from the R-059 final review. (1) `scripts/validate.ts`: the pm-setup plan Note pin checks only the first of its three forms (`- Note: <Existing ADRs in <folder>`), so losing the `After pm-init` form or `| none` passes. (2) `scripts/skill-counts.ts`: nothing ties `roles` to the capture groups; a pattern with a new group prints `(undefined)`; use `as const` tuples or a test that `roles.length` equals the group count. (3) `scripts/validate.ts:94-95` comment wording differs from the plan's `(R-057, R-059)`."
         }
       ]
     }
@@ -3172,13 +3214,13 @@
     }
   ],
   "counts": {
-    "next": 4,
+    "next": 3,
     "later": 8,
     "nextMax": 5,
-    "openInbox": 7,
+    "openInbox": 9,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 42,
+    "done": 43,
     "dropped": 12,
     "blockers": 0,
     "openRisks": 0,
@@ -3190,7 +3232,6 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-059",
       "R-060",
       "R-054",
       "R-051"
