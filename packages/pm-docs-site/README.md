@@ -297,6 +297,10 @@ The CLI runs under Node 24 or later.
   always wins over the environment. `build` and `check` never read them. A
   `dev` environment `PORT` that is not a port number is ignored with a
   warning on stderr, instead of failing the command.
+- Each option takes `--name value` or `--name=value`. An unknown option
+  (such as `--help`) and an option with an empty or missing value
+  (`--title ''`, `--title=`) are usage errors: the CLI names the argument,
+  prints the usage, and exits 2.
 - `pm-docs-site peers architecture` prints the `architecture` option's
   install command (see [Architecture](#architecture)), so a consumer, the
   skill, and this README never have to state astroc4's exact version.

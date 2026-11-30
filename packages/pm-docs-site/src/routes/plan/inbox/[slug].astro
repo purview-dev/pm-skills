@@ -22,6 +22,9 @@ export function getStaticPaths() {
 
 const { entry } = Astro.props as { entry: InboxEntry };
 const slug = briefAnchor(entry.file);
+// The page description starts with the kind, capitalised: `Bug in the inbox`.
+const kind = entry.kind ?? 'idea';
+const kindLabel = kind.charAt(0).toUpperCase() + kind.slice(1);
 const sections = await Promise.all(
 	entry.sections.map(async ({ heading, markdown }, index) => {
 		const stored = markdown.trim() === '' ? undefined : await getEntry('inbox-sections', `${slug}/${index}`);
@@ -41,7 +44,7 @@ const facts = [
 ].filter((fact) => fact.text && fact.text !== 'none');
 ---
 
-<StarlightPage frontmatter={{ title: entry.title, description: `${entry.kind ?? 'Idea'} in the inbox, captured ${entry.captured ?? 'on an unknown date'}.`, tableOfContents: false }}>
+<StarlightPage frontmatter={{ title: entry.title, description: `${kindLabel} in the inbox, captured ${entry.captured ?? 'on an unknown date'}.`, tableOfContents: false }}>
 	<ExportStamp kind="Inbox" />
 
 	<p><a href="/plan/inbox/">Inbox</a></p>

@@ -193,6 +193,15 @@ describe('brief and inbox pages', () => {
 		expect(page).toContain('<ol>');
 	});
 
+	it('an inbox page description starts with a capital letter', () => {
+		for (const entry of planning.inbox) {
+			const page = html(`plan/inbox/${entry.file.split('/').at(-1)!.replace(/\.md$/, '').toLowerCase()}/index.html`);
+			const description = page.match(/<meta name="description" content="([^"]*)"/)?.[1];
+
+			expect({ file: entry.file, description }).toEqual({ file: entry.file, description: expect.stringMatching(/^[A-Z][a-z-]* in the inbox, captured /) });
+		}
+	});
+
 	it('the list pages link each brief and inbox file to its page', () => {
 		expect(html('plan/briefs/index.html')).toContain('href="/plan/briefs/2026-11-09-invoice-export/"');
 		expect(html('plan/inbox/index.html')).toContain('href="/plan/inbox/2026-11-08-1010-csv-encoding/"');

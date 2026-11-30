@@ -27,8 +27,9 @@ export const collections = {
 		loader: () => [{ id: 'en' }],
 		schema: i18nSchema(),
 	}),
-	// planning.json's ADRs with their sections rendered (src/loaders/adrs.ts). Read
-	// only when the export has ADRs, so an empty collection is never looked up.
+	// planning.json's ADRs as exported (src/loaders/adrs.ts); their sections are
+	// rendered once, by `adr-sections` below (ADR-015). Read only when the export
+	// has ADRs, so an empty collection is never looked up.
 	adrs: defineCollection({ loader: adrsLoader() }),
 	// The same sections as rendered entries, so Astro resolves their relative images (ADR-012).
 	'adr-sections': defineCollection({ loader: adrSectionsLoader() }),

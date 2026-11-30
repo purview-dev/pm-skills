@@ -200,7 +200,7 @@ Remaining objects:
   `log.dropped[]` is `{date, id, title, reason}`; `log.reviews[]` is `{date,
   summary}`.
 - `inbox[]` is `{file, title, captured, source, kind, severity, affects,
-  context, discuss, related[], brief, reviewed, idea}`. Missing fields are
+  context, discuss, related[], brief, reviewed, idea, sections[]}`. Missing fields are
   `null`, `related` is `[]` for `none`, and `idea` is the verbatim text
   under `## Idea`. `sections[]` is `{heading, markdown}` for every `##`
   section after the header, in file order, the Markdown verbatim with

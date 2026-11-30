@@ -11,6 +11,11 @@
 // peers architecture prints the astroc4 install command, so the skill never
 // has to state its exact version.
 //
+// Each option is `--name value` or `--name=value`. An unknown option (such as
+// --help) and an option with an empty or missing value (`--title ''`,
+// `--title=`) are usage errors: the CLI names the argument, prints the usage,
+// and exits 2.
+//
 // Argument parsing (`parse`) lives in cli-args.ts, a side-effect-free module,
 // so a test can import it without running main() below, which this file calls
 // unconditionally as the process entry point.
