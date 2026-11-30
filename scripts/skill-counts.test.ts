@@ -15,20 +15,20 @@ describe("pm-setup skill counts", () => {
 
   it("names the line and the wrong number", () => {
     expect(skillCountDrift(file, lines(plan("26"), output("25", "26")), 26)).toEqual([
-      "pm-setup/SKILL.md:2: skill count 25, expected 26",
+      "pm-setup/SKILL.md:2: skill count 25 (installed), expected 26",
     ]);
   });
 
   it("checks the total after a placeholder", () => {
     expect(skillCountDrift(file, lines(plan("25"), output("26", "26")), 26)).toEqual([
-      "pm-setup/SKILL.md:1: skill count 25, expected 26",
+      "pm-setup/SKILL.md:1: skill count 25 (total), expected 26",
     ]);
   });
 
-  it("reports each wrong number", () => {
+  it("names the installed count and the total", () => {
     expect(skillCountDrift(file, lines(plan("26"), output("27", "27")), 26)).toEqual([
-      "pm-setup/SKILL.md:2: skill count 27, expected 26",
-      "pm-setup/SKILL.md:2: skill count 27, expected 26",
+      "pm-setup/SKILL.md:2: skill count 27 (installed), expected 26",
+      "pm-setup/SKILL.md:2: skill count 27 (total), expected 26",
     ]);
   });
 
@@ -50,7 +50,7 @@ describe("pm-setup skill counts", () => {
 
   it("counts lines in CRLF text", () => {
     expect(skillCountDrift(file, ["a", plan("25"), output("26", "26")].join("\r\n"), 26)).toEqual([
-      "pm-setup/SKILL.md:2: skill count 25, expected 26",
+      "pm-setup/SKILL.md:2: skill count 25 (total), expected 26",
     ]);
   });
 });
