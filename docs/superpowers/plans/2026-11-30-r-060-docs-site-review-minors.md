@@ -47,15 +47,15 @@
 
 **Interfaces:** none.
 
-- [ ] **Step 1:** (1) Rewrite the `adrs:` comment: the collection stores planning.json's ADRs as exported; their sections are rendered once by `adr-sections` (ADR-015). Keep the "read only when the export has ADRs" sentence.
-- [ ] **Step 2:** (5) In the README CLI section and the `lib/cli.ts` header, state: options take `--flag value` or `--flag=value`; an unknown option is an error with exit 2; an empty value (`--title ''`) is an error. Check wording against `lib/cli-args.ts` behaviour.
-- [ ] **Step 3:** (10) Add `sections[]` to the `inbox[]` key list in `skills/pm-export/SKILL.md` (after `idea`), keeping the existing prose that describes it.
-- [ ] **Step 4: Write the failing test (14):** assert a built inbox page's meta description starts with an upper-case letter, e.g. `expect(description).toMatch(/^(Bug|Idea|Feature|Improvement|Question|Inspiration|Tech-debt) in the inbox, captured /)`.
-- [ ] **Step 5:** Run it; expect FAIL (`bug in the inbox`).
-- [ ] **Step 6:** Capitalise the first letter of `entry.kind ?? 'Idea'` in the description.
-- [ ] **Step 7:** Run the test; expect PASS.
-- [ ] **Step 8:** Run `just bump prerelease`; expect root `package.json` at `21.0.0-pre.19`. Run `just validate` and `bunx markdownlint-cli2 skills/pm-export/SKILL.md packages/pm-docs-site/README.md`; expect no errors.
-- [ ] **Step 9: Commit**
+- [x] **Step 1:** (1) Rewrite the `adrs:` comment: the collection stores planning.json's ADRs as exported; their sections are rendered once by `adr-sections` (ADR-015). Keep the "read only when the export has ADRs" sentence.
+- [x] **Step 2:** (5) In the README CLI section and the `lib/cli.ts` header, state: options take `--flag value` or `--flag=value`; an unknown option is an error with exit 2; an empty value (`--title ''`) is an error. Check wording against `lib/cli-args.ts` behaviour.
+- [x] **Step 3:** (10) Add `sections[]` to the `inbox[]` key list in `skills/pm-export/SKILL.md` (after `idea`), keeping the existing prose that describes it.
+- [x] **Step 4: Write the failing test (14):** assert a built inbox page's meta description starts with an upper-case letter, e.g. `expect(description).toMatch(/^(Bug|Idea|Feature|Improvement|Question|Inspiration|Tech-debt) in the inbox, captured /)`.
+- [x] **Step 5:** Run it; expect FAIL (`bug in the inbox`).
+- [x] **Step 6:** Capitalise the first letter of `entry.kind ?? 'Idea'` in the description.
+- [x] **Step 7:** Run the test; expect PASS.
+- [x] **Step 8:** Run `just bump prerelease`; expect root `package.json` at `21.0.0-pre.19`. Run `just validate` and `bunx markdownlint-cli2 skills/pm-export/SKILL.md packages/pm-docs-site/README.md`; expect no errors.
+- [x] **Step 9: Commit**
 
 ```bash
 git add packages/pm-docs-site skills/pm-export/SKILL.md package.json
@@ -76,7 +76,7 @@ git commit -m "docs(pm-docs-site): correct stale comments, CLI options, and inbo
 - Produces: `export function stripComments(source: string): string` in `test/helpers.ts` (used by Task 5).
 - Produces: `hasContent(markdown: string | null): markdown is string` from `src/loaders/adrs.ts` is the one non-empty-section predicate; `recordEntries` and `site-refs.ts` use it (Task 4 relies on this).
 
-- [ ] **Step 1: Write the failing tests** in `test/helpers.test.ts`:
+- [x] **Step 1: Write the failing tests** in `test/helpers.test.ts`:
 
 ```ts
 it('stripComments keeps a comment after an apostrophe in JSX text out', () => {
@@ -87,11 +87,11 @@ it('stripComments keeps // inside a string', () => {
 });
 ```
 
-- [ ] **Step 2:** Run `bun test test/helpers.test.ts`; expect FAIL (`stripComments` not exported, then the apostrophe case fails).
-- [ ] **Step 3:** Export `stripComments`; a `'` or `"` string ends at an unescaped newline (JS single- and double-quoted strings cannot span lines), so an apostrophe in JSX text can swallow at most the rest of its line. Template literals still span lines.
-- [ ] **Step 4:** Replace the local `stripComments` in `test/island-imports.test.ts` with the import; run `bun test test/island-imports.test.ts test/helpers.test.ts`; expect PASS.
-- [ ] **Step 5:** (4) Add to `test/records-loader.test.ts` (or `adrs-loader.test.ts` if `recordEntries` is tested there): `expect(hasContent('  \n')).toBe(false)` and a `recordEntries` case where a whitespace-only section is treated as blank. Make `recordEntries` call `hasContent` instead of `markdown.trim() === ''`. Run; expect PASS. (This also covers finding 2's predicate half; Task 5 adds the loader-level test.)
-- [ ] **Step 6: Commit**
+- [x] **Step 2:** Run `bun test test/helpers.test.ts`; expect FAIL (`stripComments` not exported, then the apostrophe case fails).
+- [x] **Step 3:** Export `stripComments`; a `'` or `"` string ends at an unescaped newline (JS single- and double-quoted strings cannot span lines), so an apostrophe in JSX text can swallow at most the rest of its line. Template literals still span lines.
+- [x] **Step 4:** Replace the local `stripComments` in `test/island-imports.test.ts` with the import; run `bun test test/island-imports.test.ts test/helpers.test.ts`; expect PASS.
+- [x] **Step 5:** (4) Add to `test/records-loader.test.ts` (or `adrs-loader.test.ts` if `recordEntries` is tested there): `expect(hasContent('  \n')).toBe(false)` and a `recordEntries` case where a whitespace-only section is treated as blank. Make `recordEntries` call `hasContent` instead of `markdown.trim() === ''`. Run; expect PASS. (This also covers finding 2's predicate half; Task 5 adds the loader-level test.)
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/pm-docs-site/src/loaders packages/pm-docs-site/test
@@ -112,7 +112,7 @@ git commit -m "refactor(pm-docs-site): one stripComments and one non-empty-secti
 - Consumes: `BOARD_KEYS: readonly string[]` (`board.ts:145`), `boardQuery(state)`.
 - Produces: `boardUrl(state, location)` signature unchanged.
 
-- [ ] **Step 1: Write the failing tests** in `test/board.test.ts`:
+- [x] **Step 1: Write the failing tests** in `test/board.test.ts`:
 
 ```ts
 it('boardUrl keeps the query it does not own byte for byte and in order', () => {
@@ -127,12 +127,12 @@ it('BOARD_KEYS equals the key list in PlanInteractions.astro', () => {
 });
 ```
 
-- [ ] **Step 2:** Run `bun test test/board.test.ts`; expect the `boardUrl` test to FAIL (`flag=`, `a+b`) and the key-list test to PASS (it pins equality going forward).
-- [ ] **Step 3:** (6) Rewrite `boardUrl`: split `location.search` (without `?`) on `&`, drop empty segments and segments whose key (text before the first `=`, percent-decoded) is in `BOARD_KEYS`, keep the rest verbatim and in order, then append `boardQuery(state).slice(1)`.
-- [ ] **Step 4:** Run; expect PASS.
-- [ ] **Step 5:** (11) Test in `test/references.test.ts`: a brief with `id: 'R-012'`, `title: 'Invoice export'` has target label `'R-012 Invoice export'`; a brief with no ID keeps its title. Set `label: brief.id ? \`${brief.id} ${brief.title}\` : brief.title`. Run; expect PASS.
-- [ ] **Step 6:** (12) Add `aria-label={\`Open ${entry.title}\`}` to the inbox card link; in the built-inbox test assert each `Open` link has `aria-label="Open {title}"` for the fixture's entries. Run; expect PASS.
-- [ ] **Step 7: Commit**
+- [x] **Step 2:** Run `bun test test/board.test.ts`; expect the `boardUrl` test to FAIL (`flag=`, `a+b`) and the key-list test to PASS (it pins equality going forward).
+- [x] **Step 3:** (6) Rewrite `boardUrl`: split `location.search` (without `?`) on `&`, drop empty segments and segments whose key (text before the first `=`, percent-decoded) is in `BOARD_KEYS`, keep the rest verbatim and in order, then append `boardQuery(state).slice(1)`.
+- [x] **Step 4:** Run; expect PASS.
+- [x] **Step 5:** (11) Test in `test/references.test.ts`: a brief with `id: 'R-012'`, `title: 'Invoice export'` has target label `'R-012 Invoice export'`; a brief with no ID keeps its title. Set `label: brief.id ? \`${brief.id} ${brief.title}\` : brief.title`. Run; expect PASS.
+- [x] **Step 6:** (12) Add `aria-label={\`Open ${entry.title}\`}` to the inbox card link; in the built-inbox test assert each `Open` link has `aria-label="Open {title}"` for the fixture's entries. Run; expect PASS.
+- [x] **Step 7: Commit**
 
 ```bash
 git add packages/pm-docs-site/src packages/pm-docs-site/test
@@ -161,18 +161,18 @@ git commit -m "fix(pm-docs-site): keep foreign query text, name brief refs and i
 
 ADR-016 and ADR-017 constrain this task: sections stay in file order, rendered once by the site's processor, and Linked from keys come from that rendered HTML (as ADR-015 for ADRs).
 
-- [ ] **Step 1: Write the failing tests** in `test/records-loader.test.ts`:
+- [x] **Step 1: Write the failing tests** in `test/records-loader.test.ts`:
   - `recordEntries` on sections `[{heading: 'Idea', markdown: 'x'}, {heading: 'Notes', markdown: '  \n'}]` returns two entries, the second `blank: true`.
   - The loader stores `headingHtml` for ``Links for `R-012` and *R-013*`` as inline HTML (no `<p>`) containing `<code>R-012</code>` and `<em>R-013</em>`, and a blank section's entry has no rendered body.
-- [ ] **Step 2:** Run `bun test test/records-loader.test.ts`; expect FAIL.
-- [ ] **Step 3:** Implement: `recordEntries` emits every section with `blank: !hasContent(markdown)`; the loader renders the heading with `context.renderMarkdown(heading)` and strips one wrapping `<p>…</p>` into `headingHtml`; it renders the body with `renderSection` only when not blank.
-- [ ] **Step 4:** Run; expect PASS.
-- [ ] **Step 5:** `site-refs.ts`: look up `brief-sections`/`inbox-sections` when any record has any section (the collection is then non-empty); collect keys from `linkHtml(entry.data.headingHtml, known)` and from `entry.rendered?.html`. Test: a brief whose only ID mention is in a heading appears in that ID's Linked from.
-- [ ] **Step 6:** Pages map each section to `{ headingHtml: entry.data.headingHtml, Content: entry.data.blank ? null : (await render(entry)).Content }`; `RecordSections` renders `<h2><LinkedHtml><Fragment set:html={headingHtml} /></LinkedHtml></h2>`.
-- [ ] **Step 7:** In the built-site test: a fixture brief or inbox heading with an ID renders an `<h2>` containing a link to that ID's page; an all-blank fixture record shows its headings and `None recorded.`. Add such sections to the fixture `packages/pm-docs-site/test/fixtures/planning.json` if none exist; run `just validate` (the fixture must validate against the schema).
-- [ ] **Step 8:** Update the brief/inbox sections comment in `src/content.config.ts`; set `packages/pm-docs-site/package.json` `version` to `0.1.0-pre.9`.
-- [ ] **Step 9:** Run `bun test` in `packages/pm-docs-site`; expect PASS.
-- [ ] **Step 10: Commit**
+- [x] **Step 2:** Run `bun test test/records-loader.test.ts`; expect FAIL.
+- [x] **Step 3:** Implement: `recordEntries` emits every section with `blank: !hasContent(markdown)`; the loader renders the heading with `context.renderMarkdown(heading)` and strips one wrapping `<p>…</p>` into `headingHtml`; it renders the body with `renderSection` only when not blank.
+- [x] **Step 4:** Run; expect PASS.
+- [x] **Step 5:** `site-refs.ts`: look up `brief-sections`/`inbox-sections` when any record has any section (the collection is then non-empty); collect keys from `linkHtml(entry.data.headingHtml, known)` and from `entry.rendered?.html`. Test: a brief whose only ID mention is in a heading appears in that ID's Linked from.
+- [x] **Step 6:** Pages map each section to `{ headingHtml: entry.data.headingHtml, Content: entry.data.blank ? null : (await render(entry)).Content }`; `RecordSections` renders `<h2><LinkedHtml><Fragment set:html={headingHtml} /></LinkedHtml></h2>`.
+- [x] **Step 7:** In the built-site test: a fixture brief or inbox heading with an ID renders an `<h2>` containing a link to that ID's page; an all-blank fixture record shows its headings and `None recorded.`. Add such sections to the fixture `packages/pm-docs-site/test/fixtures/planning.json` if none exist; run `just validate` (the fixture must validate against the schema).
+- [x] **Step 8:** Update the brief/inbox sections comment in `src/content.config.ts`; set `packages/pm-docs-site/package.json` `version` to `0.1.0-pre.9`.
+- [x] **Step 9:** Run `bun test` in `packages/pm-docs-site`; expect PASS.
+- [x] **Step 10: Commit**
 
 ```bash
 git add packages/pm-docs-site
@@ -189,13 +189,13 @@ git commit -m "feat(pm-docs-site): render brief and inbox section headings as li
 
 - Consumes: `stripComments` (Task 2), `scratchFixture(prefix)`, `CHECK`, `BUILD`, `runCli`.
 
-- [ ] **Step 1:** (2) In `test/adrs-loader.test.ts`, an ADR whose section is `'  \n'` produces no `adr-sections` entry for it. Run; expect PASS (pins behaviour).
-- [ ] **Step 2:** (3) In the `leaves out the pages of views that are off` test (`cli.test.ts:35`), widen the warning assertion to `/collection "(docs|i18n|adr-sections|brief-sections|inbox-sections)" does not exist or is empty/`. Run; expect PASS.
-- [ ] **Step 3:** (15) Give `peers architecture prints…` the `CHECK` timeout, and split `any other peers argument…` into two tests (`bare peers` and `unknown peers`), each one `runCli` under `CHECK`.
-- [ ] **Step 4:** (16) In `helpers.test.ts`, the timeout test builds a `scratchFixture('kill-')` site instead of the shared `test/fixtures/site`. Add a test that spawns the build with `Bun.spawn`, waits until the scratch site's `.astro` folder exists (poll, deadline under `BUILD`), kills the process, awaits exit, then `rmSync(dir, { recursive: true, force: true })` does not throw and the folder is gone.
-- [ ] **Step 5:** (17) In `hydration.test.ts`, match both `async function hydrated(` and `const hydrated = async (...) =>` bodies, and check `{ timeout: HYDRATED }` against `stripComments(body)`. Add unit cases: an arrow helper with the timeout passes; a helper whose only `HYDRATED` is in a comment fails the check function (extract the check into a small function in the test file so both cases run without browser specs).
-- [ ] **Step 6:** Run `bun test` in `packages/pm-docs-site`; expect PASS.
-- [ ] **Step 7: Commit**
+- [x] **Step 1:** (2) In `test/adrs-loader.test.ts`, an ADR whose section is `'  \n'` produces no `adr-sections` entry for it. Run; expect PASS (pins behaviour).
+- [x] **Step 2:** (3) In the `leaves out the pages of views that are off` test (`cli.test.ts:35`), widen the warning assertion to `/collection "(docs|i18n|adr-sections|brief-sections|inbox-sections)" does not exist or is empty/`. Run; expect PASS.
+- [x] **Step 3:** (15) Give `peers architecture prints…` the `CHECK` timeout, and split `any other peers argument…` into two tests (`bare peers` and `unknown peers`), each one `runCli` under `CHECK`.
+- [x] **Step 4:** (16) In `helpers.test.ts`, the timeout test builds a `scratchFixture('kill-')` site instead of the shared `test/fixtures/site`. Add a test that spawns the build with `Bun.spawn`, waits until the scratch site's `.astro` folder exists (poll, deadline under `BUILD`), kills the process, awaits exit, then `rmSync(dir, { recursive: true, force: true })` does not throw and the folder is gone.
+- [x] **Step 5:** (17) In `hydration.test.ts`, match both `async function hydrated(` and `const hydrated = async (...) =>` bodies, and check `{ timeout: HYDRATED }` against `stripComments(body)`. Add unit cases: an arrow helper with the timeout passes; a helper whose only `HYDRATED` is in a comment fails the check function (extract the check into a small function in the test file so both cases run without browser specs).
+- [x] **Step 6:** Run `bun test` in `packages/pm-docs-site`; expect PASS.
+- [x] **Step 7: Commit**
 
 ```bash
 git add packages/pm-docs-site/test
@@ -204,8 +204,8 @@ git commit -m "test(pm-docs-site): pin blank sections, empty collections, and ch
 
 ### Task 6: Verification
 
-- [ ] **Step 1:** `just package-test` — expect all tests, browser tests, and `demo-check` to pass.
-- [ ] **Step 2:** `just test` — expect pass.
-- [ ] **Step 3:** `just validate` — expect pass (versions, fixture against schema).
-- [ ] **Step 4:** `just lint-check` — expect pass.
-- [ ] **Step 5:** `just docs-check` — expect pass (the site builds on the changed package).
+- [x] **Step 1:** `just package-test` — expect all tests, browser tests, and `demo-check` to pass.
+- [x] **Step 2:** `just test` — expect pass.
+- [x] **Step 3:** `just validate` — expect pass (versions, fixture against schema).
+- [x] **Step 4:** `just lint-check` — expect pass.
+- [x] **Step 5:** `just docs-check` — expect pass (the site builds on the changed package).
