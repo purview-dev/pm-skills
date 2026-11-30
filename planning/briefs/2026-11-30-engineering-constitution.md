@@ -1,6 +1,6 @@
 # Engineering constitution for new or existing repos
 
-- Status: on roadmap (R-061)
+- Status: on roadmap (R-061), active
 - Origin: planning/inbox/2026-11-30-1216-engineering-constitution.md
 - Updated: 2026-11-30
 

@@ -11,22 +11,29 @@ Brief: optional; the item's brief, if it has one
 Milestone: optional; the item's milestone while it is active
 -->
 
-- Status: idle
-- Item:
-- Session:
-- Stage:
-- Brief:
+- Status: active
+- Item: R-061 pm-engineering import from another pm-skills repo
+- Session: feat/r-061-pm-engineering-import-from-another-pm-skills-repo
+- Stage: design
+- Brief: planning/briefs/2026-11-30-engineering-constitution.md
 - Milestone:
-- Serves:
-- Owner:
-- Size:
-- Depends on:
+- Serves: V5
+- Owner: agent
+- Size: M
+- Depends on: none
 - Revisits:
+- Note: The "engineering constitution" (user, 2026-11-30). `ENGINEERING.md` is the broad strokes of how to deliver; ADRs hold the detailed rules, and the two stay in sync. Extend `pm-adr import` to take a file list and call it for each chosen entry's `Decision` and its supersedes chain. Files: `skills/pm-engineering/SKILL.md`, `skills/pm-adr/SKILL.md`, `skills/pm-help/SKILL.md`. A `skills/` change, so a rules bump. Not in scope: current-repo inference and new-repo interview (Not doing, R-035).
 - Spec:
 - Plan:
-- Started:
+- Started: 2026-11-30
 
 ## Done when
+
+- `pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry.
+- The two ADRs arrive with new IDs, `Source` naming their original paths, the supersedes pair agreeing, and the entry's `Decision` naming the new current ID.
+- An entry already present here is listed as skipped, and an existing `ENGINEERING.md` keeps its content and passes `pm-lint check`.
+- A source with no `ENGINEERING.md` is refused with one line.
+- `just validate` and `just test` pass, and `pm-help`'s skill guide row for `pm-engineering` names `import`.
 
 ## Checkpoint
 

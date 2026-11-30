@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T12:33:48+00:00",
+  "generatedAt": "2026-11-30T12:37:26+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "main",
-    "head": "927960aaf1d2ae9eb3f28e87152c677815e7aef5"
+    "branch": "feat/r-061-pm-engineering-import-from-another-pm-skills-repo",
+    "head": "23c305d34d9f845ea0b37031b830fc82ae8f6c2d"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -436,50 +436,42 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
-    "brief": null,
+    "status": "active",
+    "item": {
+      "id": "R-061",
+      "title": "pm-engineering import from another pm-skills repo",
+      "serves": [
+        "V5"
+      ],
+      "owner": "agent",
+      "size": "M",
+      "dependsOn": [],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-061-pm-engineering-import-from-another-pm-skills-repo",
+    "brief": "planning/briefs/2026-11-30-engineering-constitution.md",
     "milestone": null,
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-11-30",
+    "doneWhen": [
+      "`pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry.",
+      "The two ADRs arrive with new IDs, `Source` naming their original paths, the supersedes pair agreeing, and the entry's `Decision` naming the new current ID.",
+      "An entry already present here is listed as skipped, and an existing `ENGINEERING.md` keeps its content and passes `pm-lint check`.",
+      "A source with no `ENGINEERING.md` is refused with one line.",
+      "`just validate` and `just test` pass, and `pm-help`'s skill guide row for `pm-engineering` names `import`."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
     "next": [
       {
-        "id": "R-061",
-        "title": "pm-engineering import from another pm-skills repo",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V5"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "`pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry; the two ADRs arrive with new IDs, `Source` naming their original paths, the supersedes pair agreeing, and the entry's `Decision` naming the new current ID; an entry already present here is listed as skipped and an existing `ENGINEERING.md` keeps its content and passes `pm-lint check`; a source with no `ENGINEERING.md` is refused with one line; `just validate` and `just test` pass, and `pm-help`'s skill guide row for `pm-engineering` names `import`.",
-        "size": "M",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-30-engineering-constitution.md",
-        "note": "The \"engineering constitution\" (user, 2026-11-30). `ENGINEERING.md` is the broad strokes of how to deliver; ADRs hold the detailed rules, and the two stay in sync. Extend `pm-adr import` to take a file list and call it for each chosen entry's `Decision` and its supersedes chain. Files: `skills/pm-engineering/SKILL.md`, `skills/pm-adr/SKILL.md`, `skills/pm-help/SKILL.md`. A `skills/` change, so a rules bump. Not in scope: current-repo inference and new-repo interview (Not doing, R-035).",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-059",
         "title": "pm-setup runs read-only checks on a current install",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V1"
@@ -503,7 +495,7 @@
         "id": "R-060",
         "title": "Docs-site package: review minors after R-042",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "next",
         "serves": [
           "V4"
@@ -527,7 +519,7 @@
         "id": "R-054",
         "title": "Git subprocess tests stable under load",
         "section": "next",
-        "position": 4,
+        "position": 3,
         "label": "next",
         "serves": [
           "V4"
@@ -551,7 +543,7 @@
         "id": "R-051",
         "title": "PM sync review minors",
         "section": "next",
-        "position": 5,
+        "position": 4,
         "label": "next",
         "serves": [
           "V2"
@@ -777,15 +769,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-061",
           "title": "pm-engineering import from another pm-skills repo",
           "owner": "agent",
           "size": "M",
-          "detail": "ready"
-        },
+          "detail": "design"
+        }
+      ],
+      "next": [
         {
           "id": "R-059",
           "title": "pm-setup runs read-only checks on a current install",
@@ -2737,7 +2730,7 @@
       "path": "planning/briefs/2026-11-30-engineering-constitution.md",
       "id": "R-061",
       "title": "Engineering constitution for new or existing repos",
-      "status": "on roadmap (R-061)",
+      "status": "on roadmap (R-061), active",
       "origin": "planning/inbox/2026-11-30-1216-engineering-constitution.md",
       "updated": "2026-11-30",
       "decision": "2026-11-30 Build it now: added as R-061 pm-engineering import from another pm-skills repo at the top of Next; R-030 Pre-push runs fast checks only moved to Later (Unassigned top) to keep Next at 5. Reason: a consumer repository that uses pm-skills needs it now, which meets the Not doing revisit condition for inference; this item is import, and inference stays in Not doing.",
@@ -3139,7 +3132,7 @@
     }
   ],
   "counts": {
-    "next": 5,
+    "next": 4,
     "later": 8,
     "nextMax": 5,
     "openInbox": 6,
@@ -3157,7 +3150,6 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-061",
       "R-059",
       "R-060",
       "R-054",
