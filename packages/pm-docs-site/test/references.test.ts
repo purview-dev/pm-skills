@@ -14,6 +14,9 @@ const known = targets(planning, all);
 describe('targets', () => {
 	it('has one target per item, milestone, risk and brief', () => {
 		expect(known.get('R-012')).toEqual({ kind: 'item', key: 'R-012', href: '/plan/features/r-012/', label: 'R-012 Invoice export' });
+		// A brief is named as its page title is: `<ID> <title>` when it has an ID, else its title.
+		expect(known.get('planning/briefs/2026-11-09-invoice-export.md')?.label).toBe('R-012 Invoice export');
+		expect(known.get('planning/briefs/2026-11-07-referrals.md')?.label).toBe('Referral credit');
 		expect(known.get('M1')?.href).toBe('/plan/milestones/m1/');
 		expect(known.get('none')?.href).toBe('/plan/milestones/none/');
 		expect(known.get('RK-002')?.href).toBe('/plan/risks/rk-002/');
@@ -40,7 +43,7 @@ describe('targets', () => {
 		// The fixture entry has `Affects: R-012` and `Related: R-012`.
 		expect(back.get('R-012')).toContainEqual({ ...inbox, relation: 'affects' });
 		expect(back.get('R-012')).toContainEqual({ ...inbox, relation: 'related' });
-		expect(back.get('R-012')).toContainEqual({ href: '/plan/briefs/2026-11-09-invoice-export/', label: 'Invoice export', relation: 'listed' });
+		expect(back.get('R-012')).toContainEqual({ href: '/plan/briefs/2026-11-09-invoice-export/', label: 'R-012 Invoice export', relation: 'listed' });
 		// Each list page lists its entries.
 		expect(back.get('planning/inbox/2026-11-08-1010-csv-encoding.md')).toContainEqual({ href: '/plan/inbox/', label: 'Inbox', relation: 'listed' });
 		expect(back.get('planning/briefs/2026-11-09-invoice-export.md')).toContainEqual({ href: '/plan/briefs/', label: 'Briefs', relation: 'listed' });
@@ -50,12 +53,12 @@ describe('targets', () => {
 		// The invoice-export brief's Proposal names R-012 in a table.
 		const back = references(planning, all);
 
-		expect(back.get('R-012')).toContainEqual({ href: '/plan/briefs/2026-11-09-invoice-export/', label: 'Invoice export', relation: 'mentions' });
+		expect(back.get('R-012')).toContainEqual({ href: '/plan/briefs/2026-11-09-invoice-export/', label: 'R-012 Invoice export', relation: 'mentions' });
 	});
 
 	it('takes rendered section keys over the raw Markdown when given', () => {
 		// RK-002 is in no brief's Markdown, so only the rendered keys can link it.
-		const page: Backlink = { href: '/plan/briefs/2026-11-09-invoice-export/', label: 'Invoice export', relation: 'mentions' };
+		const page: Backlink = { href: '/plan/briefs/2026-11-09-invoice-export/', label: 'R-012 Invoice export', relation: 'mentions' };
 		const rendered = references(planning, all, undefined, new Map([['planning/briefs/2026-11-09-invoice-export.md', new Set(['RK-002'])]]));
 
 		expect(rendered.get('RK-002')).toContainEqual(page);

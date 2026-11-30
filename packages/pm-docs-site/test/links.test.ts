@@ -202,6 +202,16 @@ describe('brief and inbox pages', () => {
 		}
 	});
 
+	it("each inbox card's Open link is named for its entry", () => {
+		const page = html('plan/inbox/index.html');
+
+		for (const entry of planning.inbox) {
+			const title = entry.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+			expect(page).toContain(`aria-label="Open ${title}"`);
+		}
+	});
+
 	it('the list pages link each brief and inbox file to its page', () => {
 		expect(html('plan/briefs/index.html')).toContain('href="/plan/briefs/2026-11-09-invoice-export/"');
 		expect(html('plan/inbox/index.html')).toContain('href="/plan/inbox/2026-11-08-1010-csv-encoding/"');

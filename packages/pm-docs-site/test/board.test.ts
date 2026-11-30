@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { boardQuery, boardUrl, cardRag, COLUMNS, DEFAULT_STATE, isFiltered, lanes, matches, parseBoardQuery } from '../src/lib/board';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { BOARD_KEYS, boardQuery, boardUrl, cardRag, COLUMNS, DEFAULT_STATE, isFiltered, lanes, matches, parseBoardQuery } from '../src/lib/board';
 import type { BoardCard, BoardState } from '../src/lib/board';
+import { PACKAGE } from './helpers';
 
 // A minimal card, overridden per test. Fields not exercised by a test keep a
 // plain default so each test states only what it cares about.
@@ -206,6 +210,23 @@ describe('boardUrl', () => {
 	it('keeps other keys for the default state and drops only the board keys', () => {
 		expect(boardUrl(DEFAULT_STATE, { pathname: '/plan/board/', search: '?utm=x', hash: '' })).toBe('/plan/board/?utm=x');
 		expect(boardUrl(DEFAULT_STATE, { pathname: '/plan/board/', search: '?owner=agent', hash: '' })).toBe('/plan/board/');
+	});
+
+	it('keeps the query text it does not own byte for byte and in order', () => {
+		expect(boardUrl(agent, { pathname: '/plan/board/', search: '?flag&q=a%20b&owner=user&tag=a&tag=b&Owner=x', hash: '#c' })).toBe('/plan/board/?flag&q=a%20b&tag=a&tag=b&Owner=x&owner=agent#c');
+	});
+
+	it('drops a board key written percent-encoded', () => {
+		expect(boardUrl(agent, { pathname: '/plan/board/', search: '?%6Fwner=user', hash: '' })).toBe('/plan/board/?owner=agent');
+	});
+});
+
+describe('BOARD_KEYS', () => {
+	it('equals the key list the pre-hydration script in PlanInteractions.astro checks', () => {
+		const source = readFileSync(join(PACKAGE, 'src', 'components', 'PlanInteractions.astro'), 'utf8');
+		const list = source.match(/\[((?:'[a-z]+',?\s*)+)\]\.some\(\(key\) => params\.has\(key\)\)/)?.[1];
+
+		expect(list?.split(',').map((key) => key.trim().replace(/'/g, ''))).toEqual([...BOARD_KEYS]);
 	});
 });
 

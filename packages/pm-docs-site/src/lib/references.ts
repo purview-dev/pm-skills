@@ -11,6 +11,9 @@ import { refPattern } from './ref-boundary';
 
 export type Views = Record<ViewName, boolean>;
 
+/** A brief named as its page title names it: `<ID> <title>` when it has an ID, else its title. */
+const briefLabel = (brief: { id: string | null; title: string }) => (brief.id ? `${brief.id} ${brief.title}` : brief.title);
+
 export type TargetKind = 'item' | 'milestone' | 'risk' | 'brief' | 'inbox' | 'adr';
 
 export interface Target {
@@ -59,7 +62,7 @@ export function targets(planning: Planning, views: Views): Map<string, Target> {
 	}
 
 	for (const brief of planning.briefs) {
-		add({ kind: 'brief', key: brief.path, href: views.briefs ? briefHref(brief.path) : null, label: brief.title });
+		add({ kind: 'brief', key: brief.path, href: views.briefs ? briefHref(brief.path) : null, label: briefLabel(brief) });
 	}
 
 	for (const entry of planning.inbox) {
@@ -400,7 +403,7 @@ export function references(planning: Planning, views: Views, adrKeys?: Map<strin
 
 		// Each brief page: its ID, its facts, then its sections, as rendered when given (ADR-017).
 		for (const brief of planning.briefs) {
-			const own = source(briefHref(brief.path), brief.title);
+			const own = source(briefHref(brief.path), briefLabel(brief));
 
 			own.link(brief.id, 'listed');
 			for (const text of [brief.status, brief.origin, brief.updated]) own.prose(text);
