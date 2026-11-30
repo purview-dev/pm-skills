@@ -36,7 +36,7 @@ A developer setting up pm-skills in a repository already has their engineering "
 
 ### pm-engineering `import <path>`
 
-Mode table row: `import <path>` | "import the engineering from ../api", "copy our principles from <repo>" | Copy chosen technology, principles, and their ADRs from another pm-skills repository.
+Mode table row: `import <path>` | "import the engineering from ../api", "copy our principles from ../web" | Copy chosen technology, principles, and their ADRs from another pm-skills repository.
 
 Guard additions:
 
