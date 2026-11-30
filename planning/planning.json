@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T15:26:42+00:00",
+  "generatedAt": "2026-11-30T16:36:18+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-060-docs-site-package-review-minors-after-r-042",
-    "head": "ad92b36acb4ee277967086644bedc6e22476c31d"
+    "head": "6ec4a34f5ca227dd019849a5bd02bc961fc1a221"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -436,261 +436,19 @@
     ]
   },
   "now": {
-    "status": "active",
-    "item": {
-      "id": "R-060",
-      "title": "Docs-site package: review minors after R-042",
-      "serves": [
-        "V4"
-      ],
-      "owner": "agent",
-      "size": "M",
-      "dependsOn": [],
-      "revisits": null
-    },
-    "stage": "execute",
-    "session": "feat/r-060-docs-site-package-review-minors-after-r-042",
+    "status": "idle",
+    "item": null,
+    "stage": null,
+    "session": null,
     "brief": null,
-    "milestone": "M5",
-    "spec": "docs/superpowers/specs/2026-11-30-r-060-docs-site-review-minors-design.md",
-    "plan": "docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md",
-    "started": "2026-11-30",
-    "doneWhen": [
-      "each finding listed in this Note is fixed or has a one-line won't-fix reason in the item's plan, and `just package-test` passes."
-    ],
+    "milestone": null,
+    "spec": null,
+    "plan": null,
+    "started": null,
+    "doneWhen": [],
     "checkpoint": null
   },
-  "plan": {
-    "path": "docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md",
-    "checked": 0,
-    "total": 44,
-    "tasks": [
-      {
-        "number": 1,
-        "title": "Docs and comments (findings 1, 5, 10, 14)",
-        "checked": 0,
-        "total": 9,
-        "steps": [
-          {
-            "text": "**Step 1:** (1) Rewrite the `adrs:` comment: the collection stores planning.json's ADRs as exported; their sections are rendered once by `adr-sections` (ADR-015). Keep the \"read only when the export has ADRs\" sentence.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2:** (5) In the README CLI section and the `lib/cli.ts` header, state: options take `--flag value` or `--flag=value`; an unknown option is an error with exit 2; an empty value (`--title ''`) is an error. Check wording against `lib/cli-args.ts` behaviour.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3:** (10) Add `sections[]` to the `inbox[]` key list in `skills/pm-export/SKILL.md` (after `idea`), keeping the existing prose that describes it.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Write the failing test (14):** assert a built inbox page's meta description starts with an upper-case letter, e.g. `expect(description).toMatch(/^(Bug|Idea|Feature|Improvement|Question|Inspiration|Tech-debt) in the inbox, captured /)`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5:** Run it; expect FAIL (`bug in the inbox`).",
-            "checked": false
-          },
-          {
-            "text": "**Step 6:** Capitalise the first letter of `entry.kind ?? 'Idea'` in the description.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7:** Run the test; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 8:** Run `just bump prerelease`; expect root `package.json` at `21.0.0-pre.19`. Run `just validate` and `bunx markdownlint-cli2 skills/pm-export/SKILL.md packages/pm-docs-site/README.md`; expect no errors.",
-            "checked": false
-          },
-          {
-            "text": "**Step 9: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 2,
-        "title": "Shared helpers (findings 4, 8, 9)",
-        "checked": 0,
-        "total": 6,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** in `test/helpers.test.ts`:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2:** Run `bun test test/helpers.test.ts`; expect FAIL (`stripComments` not exported, then the apostrophe case fails).",
-            "checked": false
-          },
-          {
-            "text": "**Step 3:** Export `stripComments`; a `'` or `\"` string ends at an unescaped newline (JS single- and double-quoted strings cannot span lines), so an apostrophe in JSX text can swallow at most the rest of its line. Template literals still span lines.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4:** Replace the local `stripComments` in `test/island-imports.test.ts` with the import; run `bun test test/island-imports.test.ts test/helpers.test.ts`; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5:** (4) Add to `test/records-loader.test.ts` (or `adrs-loader.test.ts` if `recordEntries` is tested there): `expect(hasContent('  \\n')).toBe(false)` and a `recordEntries` case where a whitespace-only section is treated as blank. Make `recordEntries` call `hasContent` instead of `markdown.trim() === ''`. Run; expect PASS. (This also covers finding 2's predicate half; Task 5 adds the loader-level test.)",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 3,
-        "title": "Board and accessibility (findings 6, 7, 11, 12)",
-        "checked": 0,
-        "total": 7,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** in `test/board.test.ts`:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2:** Run `bun test test/board.test.ts`; expect the `boardUrl` test to FAIL (`flag=`, `a+b`) and the key-list test to PASS (it pins equality going forward).",
-            "checked": false
-          },
-          {
-            "text": "**Step 3:** (6) Rewrite `boardUrl`: split `location.search` (without `?`) on `&`, drop empty segments and segments whose key (text before the first `=`, percent-decoded) is in `BOARD_KEYS`, keep the rest verbatim and in order, then append `boardQuery(state).slice(1)`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4:** Run; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5:** (11) Test in `test/references.test.ts`: a brief with `id: 'R-012'`, `title: 'Invoice export'` has target label `'R-012 Invoice export'`; a brief with no ID keeps its title. Set `label: brief.id ? \\`${brief.id} ${brief.title}\\` : brief.title`. Run; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6:** (12) Add `aria-label={\\`Open ${entry.title}\\`}` to the inbox card link; in the built-inbox test assert each `Open` link has `aria-label=\"Open {title}\"` for the fixture's entries. Run; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 4,
-        "title": "Formatted, linked section headings (finding 13)",
-        "checked": 0,
-        "total": 10,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** in `test/records-loader.test.ts`:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2:** Run `bun test test/records-loader.test.ts`; expect FAIL.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3:** Implement: `recordEntries` emits every section with `blank: !hasContent(markdown)`; the loader renders the heading with `context.renderMarkdown(heading)` and strips one wrapping `<p>…</p>` into `headingHtml`; it renders the body with `renderSection` only when not blank.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4:** Run; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5:** `site-refs.ts`: look up `brief-sections`/`inbox-sections` when any record has any section (the collection is then non-empty); collect keys from `linkHtml(entry.data.headingHtml, known)` and from `entry.rendered?.html`. Test: a brief whose only ID mention is in a heading appears in that ID's Linked from.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6:** Pages map each section to `{ headingHtml: entry.data.headingHtml, Content: entry.data.blank ? null : (await render(entry)).Content }`; `RecordSections` renders `<h2><LinkedHtml><Fragment set:html={headingHtml} /></LinkedHtml></h2>`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7:** In the built-site test: a fixture brief or inbox heading with an ID renders an `<h2>` containing a link to that ID's page; an all-blank fixture record shows its headings and `None recorded.`. Add such sections to the fixture `packages/pm-docs-site/test/fixtures/planning.json` if none exist; run `just validate` (the fixture must validate against the schema).",
-            "checked": false
-          },
-          {
-            "text": "**Step 8:** Update the brief/inbox sections comment in `src/content.config.ts`; set `packages/pm-docs-site/package.json` `version` to `0.1.0-pre.9`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 9:** Run `bun test` in `packages/pm-docs-site`; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 10: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 5,
-        "title": "Tests and timing (findings 2, 3, 15, 16, 17)",
-        "checked": 0,
-        "total": 7,
-        "steps": [
-          {
-            "text": "**Step 1:** (2) In `test/adrs-loader.test.ts`, an ADR whose section is `'  \\n'` produces no `adr-sections` entry for it. Run; expect PASS (pins behaviour).",
-            "checked": false
-          },
-          {
-            "text": "**Step 2:** (3) In the `leaves out the pages of views that are off` test (`cli.test.ts:35`), widen the warning assertion to `/collection \"(docs|i18n|adr-sections|brief-sections|inbox-sections)\" does not exist or is empty/`. Run; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3:** (15) Give `peers architecture prints…` the `CHECK` timeout, and split `any other peers argument…` into two tests (`bare peers` and `unknown peers`), each one `runCli` under `CHECK`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4:** (16) In `helpers.test.ts`, the timeout test builds a `scratchFixture('kill-')` site instead of the shared `test/fixtures/site`. Add a test that spawns the build with `Bun.spawn`, waits until the scratch site's `.astro` folder exists (poll, deadline under `BUILD`), kills the process, awaits exit, then `rmSync(dir, { recursive: true, force: true })` does not throw and the folder is gone.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5:** (17) In `hydration.test.ts`, match both `async function hydrated(` and `const hydrated = async (...) =>` bodies, and check `{ timeout: HYDRATED }` against `stripComments(body)`. Add unit cases: an arrow helper with the timeout passes; a helper whose only `HYDRATED` is in a comment fails the check function (extract the check into a small function in the test file so both cases run without browser specs).",
-            "checked": false
-          },
-          {
-            "text": "**Step 6:** Run `bun test` in `packages/pm-docs-site`; expect PASS.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 6,
-        "title": "Verification",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1:** `just package-test` — expect all tests, browser tests, and `demo-check` to pass.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2:** `just test` — expect pass.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3:** `just validate` — expect pass (versions, fixture against schema).",
-            "checked": false
-          },
-          {
-            "text": "**Step 4:** `just lint-check` — expect pass.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5:** `just docs-check` — expect pass (the site builds on the changed package).",
-            "checked": false
-          }
-        ]
-      }
-    ]
-  },
+  "plan": null,
   "roadmap": {
     "next": [
       {
@@ -947,15 +705,7 @@
   },
   "board": {
     "columns": {
-      "now": [
-        {
-          "id": "R-060",
-          "title": "Docs-site package: review minors after R-042",
-          "owner": "agent",
-          "size": "M",
-          "detail": "execute, 0/44 plan steps"
-        }
-      ],
+      "now": [],
       "next": [
         {
           "id": "R-054",
@@ -975,6 +725,15 @@
       "foryou": [],
       "waiting": [],
       "done": [
+        {
+          "date": "2026-11-30",
+          "id": "R-060",
+          "title": "Docs-site package: review minors after R-042",
+          "milestone": "M5",
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md",
+          "result": "branch feat/r-060-docs-site-package-review-minors-after-r-042"
+        },
         {
           "date": "2026-11-30",
           "id": "R-059",
@@ -1365,6 +1124,15 @@
       ]
     },
     "activity": [
+      {
+        "date": "2026-11-30",
+        "kind": "done",
+        "id": "R-060",
+        "title": "Docs-site package: review minors after R-042",
+        "milestone": "M5",
+        "owner": "agent",
+        "result": "branch feat/r-060-docs-site-package-review-minors-after-r-042"
+      },
       {
         "date": "2026-11-30",
         "kind": "done",
@@ -1927,6 +1695,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-11-30",
+        "id": "R-060",
+        "title": "Docs-site package: review minors after R-042",
+        "milestone": "M5",
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md",
+        "result": "branch feat/r-060-docs-site-package-review-minors-after-r-042"
+      },
       {
         "date": "2026-11-30",
         "id": "R-059",
@@ -2656,6 +2433,48 @@
         {
           "heading": "Reproduction",
           "markdown": "Write `[spec](../../docs/x.md)` in a brief section, build the docs site, and open the brief page: the link points under `/plan/briefs/<slug>/` and returns 404."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-11-30-1630-always-push-and-create-pr.md",
+      "title": "Config to always push and create PR",
+      "captured": "2026-11-30 16:30",
+      "source": "user",
+      "kind": "feature",
+      "severity": null,
+      "affects": null,
+      "context": "R-060 execute",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time"
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-11-30-1645-r-060-deferred-review-minors.md",
+      "title": "R-060 deferred review minors",
+      "captured": "2026-11-30 16:45",
+      "source": "agent (R-060 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "R-060",
+      "context": "R-060 done",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "The R-060 final review left five minors in `packages/pm-docs-site`: (1) `boardUrl`'s JSDoc sits orphaned above `queryKey` (`src/lib/board.ts:147-151`). (2) The `stripComments` docstring in `test/helpers.ts` reads `A ' or \"\" string`. (3) A double blank line at `src/loaders/adrs.ts:35-36`, and `test/helpers.test.ts`, `test/integration.test.ts`, `test/records-loader.test.ts` lack a final newline. (4) `hydratedBody` in `test/hydration.test.ts` matches only a column-0 `const hydrated = async (...) =>` arrow. (5) The kill-after-start test in `test/helpers.test.ts` calls `rmSync` without `maxRetries`, so a Windows EBUSY after the kill can flake it.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "The R-060 final review left five minors in `packages/pm-docs-site`: (1) `boardUrl`'s JSDoc sits orphaned above `queryKey` (`src/lib/board.ts:147-151`). (2) The `stripComments` docstring in `test/helpers.ts` reads `A ' or \"\" string`. (3) A double blank line at `src/loaders/adrs.ts:35-36`, and `test/helpers.test.ts`, `test/integration.test.ts`, `test/records-loader.test.ts` lack a final newline. (4) `hydratedBody` in `test/hydration.test.ts` matches only a column-0 `const hydrated = async (...) =>` arrow. (5) The kill-after-start test in `test/helpers.test.ts` calls `rmSync` without `maxRetries`, so a Windows EBUSY after the kill can flake it."
         }
       ]
     }
@@ -3461,10 +3280,10 @@
     "next": 2,
     "later": 8,
     "nextMax": 5,
-    "openInbox": 10,
+    "openInbox": 12,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 43,
+    "done": 44,
     "dropped": 12,
     "blockers": 0,
     "openRisks": 0,
@@ -3479,6 +3298,6 @@
       "R-054",
       "R-051"
     ],
-    "drift": false
+    "drift": true
   }
 }
