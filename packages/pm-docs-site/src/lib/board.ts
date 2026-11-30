@@ -148,12 +148,25 @@ export const BOARD_KEYS: readonly string[] = ['owner', 'milestone', 'size', 'rag
  * The URL for this state: the pathname, the query keys the board does not own
  * in their original order, then boardQuery's keys, then the hash.
  */
+/** A query segment's key, percent-decoded as URLSearchParams decodes it (`+` is a space). */
+function queryKey(segment: string): string {
+	const name = segment.split('=', 1)[0]!.replace(/\+/g, ' ');
+
+	try {
+		return decodeURIComponent(name);
+	} catch {
+		return name;
+	}
+}
+
 export function boardUrl(state: BoardState, location: { pathname: string; search: string; hash: string }): string {
-	const others = new URLSearchParams(location.search);
-
-	for (const key of BOARD_KEYS) others.delete(key);
-
-	const kept = others.toString();
+	// The query text the board does not own is kept byte for byte and in order
+	// (`?flag` stays `?flag`, `%20` stays `%20`); only the board's own keys go.
+	const kept = location.search
+		.replace(/^\?/, '')
+		.split('&')
+		.filter((segment) => segment !== '' && !BOARD_KEYS.includes(queryKey(segment)))
+		.join('&');
 	const board = boardQuery(state).slice(1);
 	const query = [kept, board].filter((part) => part !== '').join('&');
 

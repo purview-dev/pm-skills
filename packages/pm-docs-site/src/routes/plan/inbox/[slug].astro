@@ -11,6 +11,7 @@ import ExportStamp from '../../../components/ExportStamp.astro';
 import LinkedFrom from '../../../components/LinkedFrom.astro';
 import LinkedText from '../../../components/LinkedText.astro';
 import RecordSections from '../../../components/RecordSections.astro';
+import { sectionParts, type RecordSectionData } from '../../../loaders/records';
 import RefLink from '../../../components/RefLink.astro';
 import { briefAnchor, loadPlanning } from '../../../lib/planning';
 import type { InboxEntry } from '../../../lib/planning-types';
@@ -22,11 +23,16 @@ export function getStaticPaths() {
 
 const { entry } = Astro.props as { entry: InboxEntry };
 const slug = briefAnchor(entry.file);
+// The page description starts with the kind, capitalised: `Bug in the inbox`.
+const kind = entry.kind ?? 'idea';
+const kindLabel = kind.charAt(0).toUpperCase() + kind.slice(1);
 const sections = await Promise.all(
-	entry.sections.map(async ({ heading, markdown }, index) => {
-		const stored = markdown.trim() === '' ? undefined : await getEntry('inbox-sections', `${slug}/${index}`);
+	entry.sections.map(async ({ heading }, index) => {
+		// Every section is an entry: its heading as inline HTML, and a body unless blank.
+		const stored = await getEntry('inbox-sections', `${slug}/${index}`);
+		const { headingHtml, blank } = sectionParts(stored?.data as RecordSectionData | undefined, heading);
 
-		return { heading, Content: stored ? (await render(stored)).Content : null };
+		return { headingHtml, Content: blank || !stored ? null : (await render(stored)).Content };
 	}),
 );
 const facts = [
@@ -41,7 +47,7 @@ const facts = [
 ].filter((fact) => fact.text && fact.text !== 'none');
 ---
 
-<StarlightPage frontmatter={{ title: entry.title, description: `${entry.kind ?? 'Idea'} in the inbox, captured ${entry.captured ?? 'on an unknown date'}.`, tableOfContents: false }}>
+<StarlightPage frontmatter={{ title: entry.title, description: `${kindLabel} in the inbox, captured ${entry.captured ?? 'on an unknown date'}.`, tableOfContents: false }}>
 	<ExportStamp kind="Inbox" />
 
 	<p><a href="/plan/inbox/">Inbox</a></p>

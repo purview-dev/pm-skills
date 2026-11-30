@@ -520,3 +520,59 @@ describe('brief images, built through the fixture site (ADR-017)', () => {
 		BUILD,
 	);
 });
+
+/** Rewrite every brief and inbox section of a scratch site's planning.json. */
+function mapRecordSections(dir: string, map: (section: { heading: string; markdown: string }, key: string) => { heading: string; markdown: string }): void {
+	const planningPath = join(dir, 'planning.json');
+	const planning = JSON.parse(readFileSync(planningPath, 'utf8')) as Record<'briefs' | 'inbox', ({ path?: string; file?: string; sections: { heading: string; markdown: string }[] })[]>;
+
+	for (const record of [...planning.briefs, ...planning.inbox]) record.sections = record.sections.map((section) => map(section, record.path ?? record.file ?? ''));
+	writeFileSync(planningPath, JSON.stringify(planning));
+}
+
+describe('brief and inbox section headings, built through the fixture site', () => {
+	const BRIEF = 'planning/briefs/2026-11-09-invoice-export.md';
+
+	it(
+		'a heading renders its inline Markdown, links its IDs, and counts for Linked from, over a blank section too',
+		() => {
+			const dir = scratchSite('headings-');
+
+			// Open questions is the brief's blank section; R-022 is named nowhere else in this brief.
+			mapRecordSections(dir, (section, key) => (key === BRIEF && section.heading === 'Open questions' ? { heading: 'Open questions for `R-022` and *pricing*', markdown: '' } : section));
+
+			const result = runCli(['build', join(dir, 'site')]);
+
+			expect(result.code, result.stderr).toBe(0);
+			const dist = join(dir, 'site', 'dist');
+			const page = readFileSync(join(dist, 'plan', 'briefs', '2026-11-09-invoice-export', 'index.html'), 'utf8');
+			const heading = page.match(/<h2[^>]*>(Open questions for[\s\S]*?)<\/h2>/)?.[1] ?? '';
+
+			expect(heading).toContain('<em>pricing</em>');
+			expect(heading).toContain('href="/plan/features/r-022/"');
+			expect(heading).not.toContain('`');
+			expect(page).toMatch(/Open questions for[\s\S]*?<\/h2>\s*<p>None recorded\.<\/p>/);
+			expect(readFileSync(join(dist, 'plan', 'features', 'r-022', 'index.html'), 'utf8')).toContain('href="/plan/briefs/2026-11-09-invoice-export/"');
+		},
+		BUILD,
+	);
+
+	it(
+		'every section blank: the headings render with None recorded, and no collection is reported empty',
+		() => {
+			const dir = scratchSite('headings-blank-');
+
+			mapRecordSections(dir, (section) => ({ heading: section.heading, markdown: '' }));
+
+			const result = runCli(['build', join(dir, 'site')]);
+			const output = result.stdout + result.stderr;
+
+			expect(result.code, result.stderr).toBe(0);
+			expect(output).not.toMatch(/collection "(brief-sections|inbox-sections)" does not exist or is empty/);
+			const page = readFileSync(join(dir, 'site', 'dist', 'plan', 'inbox', '2026-11-08-1010-csv-encoding', 'index.html'), 'utf8');
+
+			expect(page).toMatch(/<h2[^>]*>Reproduction<\/h2>\s*<p>None recorded\.<\/p>/);
+		},
+		BUILD,
+	);
+});

@@ -54,7 +54,7 @@ describe('pm-docs-site build', () => {
 			expect(home).not.toContain('just docs-preview');
 			expect(home).toContain('pm-docs-site build');
 			expect(output).not.toMatch(/src[\\/]content[\\/]docs/);
-			expect(output).not.toMatch(/collection "(docs|i18n)" does not exist or is empty/);
+			expect(output).not.toMatch(/collection "(docs|i18n|adr-sections|brief-sections|inbox-sections)" does not exist or is empty/);
 			expect(output).not.toMatch(/Entry docs → 404 was not found/);
 			const notFound = readFileSync(join(dir, 'site', 'dist', '404.html'), 'utf8');
 			expect(notFound).toContain('Page not found');
@@ -430,19 +430,25 @@ describe('pm-docs-site arguments', () => {
 		65_000,
 	);
 
+	// One runCli per test, each under CHECK: its child limit (childTimeout) is 10s
+	// under the test's, so a hung child is killed and reports before bun kills the test.
 	it('peers architecture prints the astroc4 install command', () => {
 		const result = runCli(['peers', 'architecture']);
 
 		expect(result.code, result.stderr).toBe(0);
 		expect(result.stdout).toBe(`${INSTALL_COMMAND}\n`);
-	});
+	}, CHECK);
 
-	it('any other peers argument prints usage and exits 2', () => {
+	it('a bare peers prints usage and exits 2', () => {
 		const bare = runCli(['peers']);
-		const unknown = runCli(['peers', 'nope']);
 
 		expect(bare.code).toBe(2);
 		expect(bare.stderr).toContain('usage: pm-docs-site <dev | build | check>');
+	}, CHECK);
+
+	it('an unknown peers argument prints usage and exits 2', () => {
+		const unknown = runCli(['peers', 'nope']);
+
 		expect(unknown.code).toBe(2);
 		expect(unknown.stderr).toContain('usage: pm-docs-site <dev | build | check>');
 	}, CHECK);

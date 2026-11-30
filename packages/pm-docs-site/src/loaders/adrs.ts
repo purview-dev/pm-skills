@@ -10,7 +10,9 @@ import config from 'virtual:pm-docs-site/config';
 
 import { loadPlanning } from '../lib/planning';
 import type { Adr } from '../lib/planning-types';
-import { recordFile, renderSection } from './sections';
+import { hasContent, recordFile, renderSection } from './sections';
+
+export { hasContent };
 
 export const ADR_SECTIONS = [
 	{ key: 'context', label: 'Context' },
@@ -32,8 +34,6 @@ export function adrFile(planningPath: string, adrPath: string): string {
 /** The `adr-sections` entry id for one section. */
 export const adrSectionId = (adrId: string, section: AdrSection) => `${adrId.toLowerCase()}/${section}`;
 
-/** Whether a section has Markdown to render: present and not blank. */
-export const hasContent = (markdown: string | null): markdown is string => markdown !== null && markdown.trim() !== '';
 
 /** Each present, non-empty section's Markdown, with the ADR's file URL that relative images resolve against. */
 function sectionsOf(adr: Adr): { key: AdrSection; markdown: string; file: string }[] {

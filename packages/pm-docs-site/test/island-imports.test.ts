@@ -25,7 +25,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
 
-import { PACKAGE } from './helpers';
+import { PACKAGE, stripComments } from './helpers';
 
 const COMPONENTS = join(PACKAGE, 'src', 'components');
 const LIB_DIR = join(PACKAGE, 'src', 'lib');
@@ -40,15 +40,6 @@ const SCRIPTS = join(PACKAGE, 'src', 'scripts');
  */
 function bundledScripts(astroSource: string): string[] {
 	return [...astroSource.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(([, attributes]) => !/\bis:inline\b|\bdefine:vars\b/.test(attributes!)).map(([, , body]) => body!.trim());
-}
-
-/** Strips line and block comments, so prose that mentions `import` or `from` (the file header comments above) is never mistaken for one. */
-function stripComments(source: string): string {
-	return source
-		.replace(/\/\*[\s\S]*?\*\//g, '')
-		.split('\n')
-		.map((line) => (line.trim().startsWith('//') ? '' : line))
-		.join('\n');
 }
 
 /** True when every named specifier in a brace clause (for example `type X, type Y`) carries its own `type` modifier. */

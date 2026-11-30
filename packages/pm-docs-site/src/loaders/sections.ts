@@ -10,6 +10,9 @@ import type { LoaderContext } from 'astro/loaders';
 
 import { briefAnchor } from '../lib/planning';
 
+/** Whether a section has Markdown to render: present and not blank. */
+export const hasContent = (markdown: string | null): markdown is string => markdown !== null && markdown.trim() !== '';
+
 /** The PM root folders whose files a section may reference images beside. */
 export type RecordFolder = 'decisions' | 'briefs' | 'inbox';
 
@@ -30,10 +33,13 @@ export interface RecordEntry {
 	index: number;
 	heading: string;
 	markdown: string;
+	/** No Markdown to render: the page shows the heading and `None recorded.`. */
+	blank: boolean;
 }
 
 /**
- * Each non-blank section of each record as one entry. Two records with one
+ * Every section of each record as one entry, blank ones flagged, so every
+ * heading renders. Two records with one
  * slug would build one page over the other, so that throws.
  */
 export function recordEntries(records: { key: string; sections: { heading: string; markdown: string }[] }[]): RecordEntry[] {
@@ -46,7 +52,7 @@ export function recordEntries(records: { key: string; sections: { heading: strin
 		if (other !== undefined) throw new Error(`Duplicate section entry ${slug}: ${other} and ${key}`);
 		seen.set(slug, key);
 
-		return sections.flatMap(({ heading, markdown }, index) => (markdown.trim() === '' ? [] : [{ id: recordSectionId(slug, index), record: key, index, heading, markdown }]));
+		return sections.map(({ heading, markdown }, index) => ({ id: recordSectionId(slug, index), record: key, index, heading, markdown, blank: !hasContent(markdown) }));
 	});
 }
 
