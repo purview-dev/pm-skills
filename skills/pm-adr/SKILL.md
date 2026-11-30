@@ -169,11 +169,20 @@ the user).
    - Ask no question (the caller confirmed), use the caller's IDs, and
      copy only the listed files.
    - Rewrite every ID mention in the header and body by the map.
-   - A `Supersedes` link to a source ADR not in the list is `none`, and the
-     original line is kept verbatim in `## Context`. A `superseded by`
-     link to a source ADR not in the list is refused: reply `<file> is
-     superseded by <source ID>, which is not in the list.` and write
-     nothing, because `superseded by none` is not a valid status.
+   - A `Supersedes` or `superseded by` link whose target the map sends to
+     a local ID (a listed file, or a reused local ADR) is resolved: write
+     that local ID. Only a target the map sends to `<source repo name>
+     <ID>` is unresolved. An unresolved `Supersedes` is `none`, and the
+     original line is kept verbatim in `## Context`. An unresolved
+     `superseded by` is refused: reply `<file> is superseded by <source
+     ID>, which is not in the list.` and write nothing, because
+     `superseded by none` is not a valid status.
+   - **Reused ADRs to supersede:** the caller may also name local ADRs
+     that a listed file supersedes. Set each one's `Status: superseded by
+     <new ID>` in the same run, the one change `supersede` makes to an
+     old ADR. Each must be `proposed` or `accepted`; check them before
+     writing anything, and when one is not, reply `ADR-NNN <title> is
+     <status>.` and write nothing.
    - `Status` keeps the source status, `Item: none`, and `Source` is the
      path the caller gives.
    - Skip this skill's commit (step 10) and output: the caller commits

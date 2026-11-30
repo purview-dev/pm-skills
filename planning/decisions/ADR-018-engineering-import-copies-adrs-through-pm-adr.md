@@ -13,7 +13,7 @@
 
 ## Decision
 
-`pm-engineering import` collects the ADRs the chosen entries name (in `Decision` and in their text) and each one's `Supersedes` chain, and hands that file list to `pm-adr import`, which gains a file-list input and an ID map. Every copied text (entry fields and ADR bodies) has its `ADR-NNN` and `EP-NNN` mentions rewritten: an imported ID becomes its new ID, any other becomes `<source repo name> ADR-NNN` (or `R-NNN`, `EP-NNN`). Both skills stay prose, with no script (ADR-013).
+`pm-engineering import` collects the ADRs the chosen entries name (in `Decision` and in their text) and each one's `Supersedes` chain, and hands that file list to `pm-adr import`, which gains a file-list input and an ID map. Every copied text (entry fields and ADR bodies) has its `ADR-NNN` and `EP-NNN` mentions rewritten: an imported ID becomes its new ID, any other becomes `<source repo name> ADR-NNN` (or `R-NNN`, `RK-NNN`, `EP-NNN`). Both skills stay prose, with no script (ADR-013).
 
 ## Alternatives
 

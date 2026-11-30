@@ -62,9 +62,9 @@ likely modes as options.
   `ENGINEERING.md` and the ADR files step 7 needs from its decisions
   folder.
 - Never edit any other PM file, ADRs, or code. `import` writes ADRs only
-  through `pm-adr` (`import` with a file list, and the one `supersede`
-  status change in step 7.5), so `pm-adr` stays the only ADR writer
-  (ADR-001, ADR-018).
+  through `pm-adr` `import` with a file list, including the
+  `superseded by` change to a reused local ADR (step 7.8), so `pm-adr`
+  stays the only ADR writer (ADR-001, ADR-018).
 
 ## Steps
 
@@ -119,12 +119,14 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
    name, and write nothing. Show the output (view).
 7. **import** (ADR-018). `<repo name>` is the last folder name of
    `<path>`.
-   1. **Bring this file to the current format.** When
-      `<PM root>/ENGINEERING.md` exists and Bun is installed, run
-      `bun <pm-lint skill>/scripts/lint.ts fix <PM root>/ENGINEERING.md
-      --root "<main worktree>"`. If an `engineering/*` error remains, stop and list the
-      findings, with `pm-engineering change` as the fix; content is never
-      guessed. When the file is missing, create it (Guard).
+   1. **Check this file's format.** When `<PM root>/ENGINEERING.md`
+      exists and Bun is installed, run
+      `bun <pm-lint skill>/scripts/lint.ts check <PM root>/ENGINEERING.md
+      --root "<main worktree>"`. When an `engineering/*` error is one
+      `pm-lint fix` cannot fix (rules.md, Fix column `no`), stop and list
+      the findings, with `pm-engineering change` as the fix; content is
+      never guessed. Layout findings are fixed in step 8, after the
+      confirmation, so `Cancel` leaves the file untouched.
    2. **Read the source.** Parse every `### <Name>` under `## Technology`
       and `### EP-NNN <Title>` under `## Principles`; ignore `## Removed`.
       A field missing from a source entry goes into the fit questions.
@@ -140,7 +142,10 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       import from <repo name>: all <n> entries are already here.` and
       stop. Otherwise `<n>` is the number not skipped; ask one choice
       question: `Import <n> entries from <repo name>?` with
-      `Import all <n> (recommended)`, `Choose entries`, and `Cancel`. On
+      `Import all <n> (recommended)`, `Choose entries`, and `Cancel`; when
+      `<n>` is 1, ask `Import <entry> from <repo name>?` with `Import it
+      (recommended)` and `Cancel` instead. When the user chooses no entry,
+      reply `Nothing chosen; nothing written.` and stop. On
       `Choose entries`, offer the entries not skipped, in table order, as
       multi-select questions of 2 to 4 entries each (the question tool
       takes 2 to 4 options), up to 4 questions per prompt, until every one
@@ -178,28 +183,43 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       local ADR whose `Source` resolves to the same absolute file as the
       source ADR (resolve both, so `../api` and `P:/code/api` match); it
       maps to that local ID. When an imported ADR supersedes such a
-      reused local ADR, the local one gets `Status: superseded by <new
-      ID>`, the one change `pm-adr` `supersede` makes to an old ADR.
+      reused local ADR, the local one is a **reused ADR to supersede**: it
+      gets `Status: superseded by <new ID>` through `pm-adr` in step 8.
+      When it is not `proposed` or `accepted`, stop now, before the
+      confirmation: `ADR-NNN <title> is <status>; source <ID> supersedes
+      it.` Every entry here whose `Decision` names a reused ADR to
+      supersede gets its `Decision` changed to the new ID in step 8, so
+      `ENGINEERING.md` stays in sync with its ADRs (`engineering/decision-current`).
    6. **Build the ID map.** New ADR IDs (Shared definitions: ADR IDs) in
       the source's numeric order, and new EP IDs (Principle IDs) in the
-      source's order. Every other ID a copied text names, including
-      `R-NNN`, `RK-NNN`, and a skipped principle's `EP-NNN`, maps to
-      `<repo name> <ID>`. Apply the map in one pass: each mention is
+      source's order. A skipped principle matched by its `Source` maps to
+      that local EP ID. Every other ID a copied text names, including
+      `R-NNN`, `RK-NNN`, and any other skipped principle's `EP-NNN`, maps
+      to `<repo name> <ID>`. Copied text is each entry's title and fields
+      and each ADR's title, header, and body. Apply the map in one pass: each mention is
       looked up in the original text, and a rewritten ID is never
       rewritten again (source ADR-003 -> ADR-002 and ADR-002 -> ADR-001
       never turn a mention of ADR-003 into ADR-001).
    7. **Confirm.** Print the entries to write, the skipped entries, the
       ADRs to import (`<source ID> -> <new ID> <title> (<status>)`), each
-      reused ADR and any `superseded by` change to it, each `Decision`
-      remapped by its chain, and each ID rewrite in entry text. Ask `Write
+      reused ADR and any `superseded by` change to it, each local entry
+      whose `Decision` moves to the new ID (`<entry> Decision: ADR-NNN ->
+      ADR-MMM`), each `Decision` remapped by its chain, and each ID
+      rewrite in entry text. Ask `Write
       <n> entries and <m> ADRs?` with `Write them (recommended)` and
       `Cancel`.
    8. **Write.** Apply `pm-adr` `import` with the file list, the new IDs,
-      and the ID map; skip it when every collected ADR is reused. Then
+      the ID map, and the reused ADRs to supersede; skip it when every
+      collected ADR is reused and none is superseded. When
+      `ENGINEERING.md` is missing, create it (Guard); otherwise, with Bun,
+      run `bun <pm-lint skill>/scripts/lint.ts fix <PM root>/ENGINEERING.md
+      --root "<main worktree>"` for the layout findings step 1 found. Then
       write the entries: technology in alphabetical
       order ignoring case, principles appended by new ID, each field
       copied with the fit answers applied and ID mentions rewritten by the
-      map. `Decision` is the mapped ID.
+      map. `Decision` is the mapped ID. Change the `Decision` of each
+      local entry listed in step 7 as moving to a new ID; keep its other
+      fields.
       `Source: <path>/<its PM root>ENGINEERING.md (<Name | EP-NNN>)`
       names the source entry by its source name or source ID, never
       rewritten by the map, with `<path>` relative to this repository's root with `/`
