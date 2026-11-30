@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T16:36:18+00:00",
+  "generatedAt": "2026-11-30T22:22:58+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-060-docs-site-package-review-minors-after-r-042",
-    "head": "6ec4a34f5ca227dd019849a5bd02bc961fc1a221"
+    "branch": "main",
+    "head": "aad735e1f0e4a23041ecc220498ac0067f9fbaf6"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -452,34 +452,10 @@
   "roadmap": {
     "next": [
       {
-        "id": "R-054",
-        "title": "Git subprocess tests stable under load",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V4"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "`bun test scripts/` and the `skills/pm-lint` and `skills/pm-next/scripts/sync.test.ts` suites pass three runs in a row while `just package-test` runs at the same time, and `just test` passes.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-25 review (inbox 2026-11-24-2045, R-013 execute). During R-013, `bun test scripts/` gave 198 pass and 5 fail while builds and browser tests ran at the same time, and the same suite gave 244 pass and 0 fail on an idle machine. The failing tests were seen in `skills/pm-lint` and `skills/pm-next/scripts/sync.test.ts`, which spawn git subprocesses; they time out or race under load, so a pre-push `just lint-check` can fail without a code change.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-051",
         "title": "PM sync review minors",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V2"
@@ -707,13 +683,6 @@
     "columns": {
       "now": [],
       "next": [
-        {
-          "id": "R-054",
-          "title": "Git subprocess tests stable under load",
-          "owner": "agent",
-          "size": "S",
-          "detail": "ready"
-        },
         {
           "id": "R-051",
           "title": "PM sync review minors",
@@ -1150,6 +1119,15 @@
         "milestone": null,
         "owner": "agent",
         "result": "branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo"
+      },
+      {
+        "date": "2026-11-30",
+        "kind": "dropped",
+        "id": "R-054",
+        "title": "Git subprocess tests stable under load",
+        "milestone": null,
+        "owner": null,
+        "result": "Reason: the user dropped it during R-054 design. Findings: on an idle machine `just test` passed 241 of 241 in 315s; `skills/pm-next/scripts/sync.test.ts` took 300s (21 tests, about 55 git spawns each at about 200ms per process start), and `scripts/semver.test.ts` (18s) and the `lint.test.ts` `--staged` test spawn git and bun under Bun's default 5s timeout"
       },
       {
         "date": "2026-11-27",
@@ -2093,6 +2071,12 @@
       }
     ],
     "dropped": [
+      {
+        "date": "2026-11-30",
+        "id": "R-054",
+        "title": "Git subprocess tests stable under load",
+        "reason": "the user dropped it during R-054 design. Findings: on an idle machine `just test` passed 241 of 241 in 315s; `skills/pm-next/scripts/sync.test.ts` took 300s (21 tests, about 55 git spawns each at about 200ms per process start), and `scripts/semver.test.ts` (18s) and the `lint.test.ts` `--staged` test spawn git and bun under Bun's default 5s timeout"
+      },
       {
         "date": "2026-11-27",
         "id": null,
@@ -3277,14 +3261,14 @@
     }
   ],
   "counts": {
-    "next": 2,
+    "next": 1,
     "later": 8,
     "nextMax": 5,
     "openInbox": 12,
     "discuss": 5,
     "shapingBriefs": 0,
     "done": 44,
-    "dropped": 12,
+    "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
     "redRisks": 0,
@@ -3295,9 +3279,8 @@
     "reviewDue": true,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-054",
       "R-051"
     ],
-    "drift": true
+    "drift": false
   }
 }
