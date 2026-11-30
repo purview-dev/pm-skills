@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T12:58:43+00:00",
+  "generatedAt": "2026-11-30T13:00:49+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-061-pm-engineering-import-from-another-pm-skills-repo",
-    "head": "778b844086318d52b8d60ae3a124498455928135"
+    "head": "332159add75c134bfaf14a0b365664e7aa5c5a01"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -448,12 +448,12 @@
       "dependsOn": [],
       "revisits": null
     },
-    "stage": "plan",
+    "stage": "execute",
     "session": "feat/r-061-pm-engineering-import-from-another-pm-skills-repo",
     "brief": "planning/briefs/2026-11-30-engineering-constitution.md",
     "milestone": null,
     "spec": "docs/superpowers/specs/2026-11-30-pm-engineering-import-design.md",
-    "plan": null,
+    "plan": "docs/superpowers/plans/2026-11-30-pm-engineering-import.md",
     "started": "2026-11-30",
     "doneWhen": [
       "`pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry.",
@@ -464,7 +464,161 @@
     ],
     "checkpoint": null
   },
-  "plan": null,
+  "plan": {
+    "path": "docs/superpowers/plans/2026-11-30-pm-engineering-import.md",
+    "checked": 0,
+    "total": 27,
+    "tasks": [
+      {
+        "number": 1,
+        "title": "pm-adr import takes a file list and an ID map",
+        "checked": 0,
+        "total": 4,
+        "steps": [
+          {
+            "text": "**Step 1: Edit the Modes row** to `import <folder | files>`; append to its When cell: `` `pm-engineering import` hands it the ADRs its entries name``; Effect: `Copy every ADR in the folder, or the listed files, into the decisions folder with new IDs; the originals stay`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Edit Step 9** with the spec's \"pm-adr `import` with a file list\" bullets: list input skips the confirmation and uses the caller's IDs; ID-map rewriting of header and body mentions; an unlisted `Supersedes` target is `none` with the original line kept in `## Context`; an unlisted `superseded by` target is refused (`superseded by none` is not a valid status); called by `pm-engineering import`, it skips its own commit and output. State that a folder import without a map is unchanged.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Verify**",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "pm-engineering import mode",
+        "checked": 0,
+        "total": 7,
+        "steps": [
+          {
+            "text": "**Step 1: Frontmatter description:** add `import` to the verbs and the trigger example `\"import the engineering from ../api\"`; keep it one line.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Modes table:** add the spec's row for `import <path>`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Guard:** add the spec's three guard bullets (rule 4 during a workflow; source PM root from its `AGENTS.md` or `CLAUDE.md`, else `planning/`, with the refusal line `<path> has no <its PM root>ENGINEERING.md; import needs a repository that uses pm-engineering.`; read only the source `ENGINEERING.md` and needed ADRs). Change the existing \"During an active workflow\" bullet's list (`add`, `change`, `remove`) to include `import`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Steps:** insert `7. **import:**` with sub-steps 1 to 8 from the spec's Design (format upgrade, read source, choose entries with the 4-by-4 multi-select, fit questions, collect ADR chains both ways with the source-chain Decision check and resolved-path reuse and the reused-ADR supersede write, build the ID map, confirm, write through `pm-adr import` then the entries with relative `Source`). Renumber Commit to 8 and add the message `docs(pm): import engineering from <repo name>`; state `import` makes one commit covering the ADRs and `ENGINEERING.md`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Output (import):** add the spec's template verbatim, with the line that the ID-rewrites list is exempt from the 5-bullet limit.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Verify**",
+            "checked": false
+          },
+          {
+            "text": "**Step 7: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Tables, upgrade note, and version",
+        "checked": 0,
+        "total": 4,
+        "steps": [
+          {
+            "text": "**Step 1: Apply the four edits above**, keeping `AGENTS.md`'s installed section equal to the reference minus the marker's `version=`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Bump**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Verify**",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "Rehearsal against scratch repositories",
+        "checked": 0,
+        "total": 10,
+        "steps": [
+          {
+            "text": "**Step 1: Build the source:** `planning/ENGINEERING.md` with technologies `Bun` (Decision ADR-001) and `TUnit` (Decision none); principles `EP-001 Work is proved by automated tests` (Rule ends `See ADR-002.`, Decision ADR-003, Check `` `just test` ``) and `EP-002 Scripts are TypeScript` (Applies to `scripts/**`, Check review). `planning/decisions/`: ADR-001 accepted; ADR-002 accepted, superseded by ADR-003; ADR-003 accepted, Supersedes ADR-002. `bun <repo>/skills/pm-lint/scripts/lint.ts check planning --root <source>` is clean.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Build the target:** `planning/ENGINEERING.md` with technology `bun` (lowercase, to test case-insensitive skip) and no principles; no `justfile`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Case A, import all** from the target with `pm-engineering import ../source`. Expected: `bun` skipped and listed; `TUnit`, EP-001, EP-002 written; ADR-001 to ADR-003 imported as new IDs with `Source: ../source/planning/decisions/...`; the ADR-002/003 pair agrees; EP-001's `Decision` is the new ADR-003 ID and its `Rule` says `See <new ADR-002 ID>.`; fit question asked for EP-001's `just test` (no `justfile`) and EP-002's `scripts/**` (no path).",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Lint the target**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Case B, refusal:** `pm-engineering import <temp>/empty` on a folder with no `planning/ENGINEERING.md`. Expected: the one refusal line, nothing written.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Case D, re-run** with `pm-engineering import <absolute path of source>`. Expected: every entry skipped, every ADR reused, no new ADR files.",
+            "checked": false
+          },
+          {
+            "text": "**Step 7: Case E, many entries:** add 18 technologies to the source and run `Choose entries`. Expected: two prompts, all 18 offered, 4 per question.",
+            "checked": false
+          },
+          {
+            "text": "**Step 8: Case F, non-default PM root:** rename the source's `planning/` to `pm/` and set `PM state directory: pm/`. Expected: the import reads `pm/ENGINEERING.md`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 9: Record** each case's result (pass or the failing line) under `## Rehearsal results` in this plan. A failure goes back to Task 1 or 2 before this step is checked.",
+            "checked": false
+          },
+          {
+            "text": "**Step 10: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "Final verification",
+        "checked": 0,
+        "total": 2,
+        "steps": [
+          {
+            "text": "**Step 1:** Run `just lint-check`. Expected: exit 0.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2:** Confirm each `## Done when` line in `planning/NOW.md` against Task 3's output and the rehearsal results; list any unproven line instead of checking this box.",
+            "checked": false
+          }
+        ]
+      }
+    ]
+  },
   "roadmap": {
     "next": [
       {
@@ -775,7 +929,7 @@
           "title": "pm-engineering import from another pm-skills repo",
           "owner": "agent",
           "size": "M",
-          "detail": "plan"
+          "detail": "execute, 0/27 plan steps"
         }
       ],
       "next": [

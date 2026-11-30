@@ -14,7 +14,7 @@ Milestone: optional; the item's milestone while it is active
 - Status: active
 - Item: R-061 pm-engineering import from another pm-skills repo
 - Session: feat/r-061-pm-engineering-import-from-another-pm-skills-repo
-- Stage: plan
+- Stage: execute
 - Brief: planning/briefs/2026-11-30-engineering-constitution.md
 - Milestone:
 - Serves: V5
@@ -24,7 +24,7 @@ Milestone: optional; the item's milestone while it is active
 - Revisits:
 - Note: The "engineering constitution" (user, 2026-11-30). `ENGINEERING.md` is the broad strokes of how to deliver; ADRs hold the detailed rules, and the two stay in sync. Extend `pm-adr import` to take a file list and call it for each chosen entry's `Decision` and its supersedes chain. Files: `skills/pm-engineering/SKILL.md`, `skills/pm-adr/SKILL.md`, `skills/pm-help/SKILL.md`. A `skills/` change, so a rules bump. Not in scope: current-repo inference and new-repo interview (Not doing, R-035).
 - Spec: docs/superpowers/specs/2026-11-30-pm-engineering-import-design.md
-- Plan:
+- Plan: docs/superpowers/plans/2026-11-30-pm-engineering-import.md
 - Started: 2026-11-30
 
 ## Done when
