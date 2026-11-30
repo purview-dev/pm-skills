@@ -35,9 +35,11 @@
 Constrained by ADR-018 and ADR-001.
 
 **Files:**
+
 - Modify: `skills/pm-adr/SKILL.md` (Modes row `import`, line 29; Step 9, lines 122-165; Output (import) note)
 
 **Interfaces:**
+
 - Produces: `pm-adr` `import <folder | files>`. With files, the caller supplies the file list, the new ID for each file, and an ID map (`<source ID> -> <new ID>` or `-> <repo name> <ID>`) covering `ADR-NNN`, `EP-NNN`, `R-NNN`, `RK-NNN`. Called this way it asks no question, writes no output, and does not commit.
 
 - [ ] **Step 1: Edit the Modes row** to `import <folder | files>`; append to its When cell: `` `pm-engineering import` hands it the ADRs its entries name``; Effect: `Copy every ADR in the folder, or the listed files, into the decisions folder with new IDs; the originals stay`.
@@ -59,9 +61,11 @@ git commit -m "feat(pm-adr): import a file list with an ID map (R-061)"
 Constrained by ADR-018, ADR-009, ADR-013.
 
 **Files:**
+
 - Modify: `skills/pm-engineering/SKILL.md` (description frontmatter, line 3; Modes table, lines 22-28; Guard, lines 33-56; Steps, new step 7 before Commit, which becomes step 8; Output (import) after Output (view))
 
 **Interfaces:**
+
 - Consumes: Task 1's `pm-adr import <files>` with the ID map.
 - Produces: mode `import <path>`; output heading `## Engineering imported from <repo name>`.
 
@@ -85,6 +89,7 @@ git commit -m "feat(pm-engineering): import from another pm-skills repo (R-061)"
 ### Task 3: Tables, upgrade note, and version
 
 **Files:**
+
 - Modify: `skills/pm-help/SKILL.md:49` (`pm-engineering` row: add `import`, example `"import the engineering from ../api"`)
 - Modify: `README.md:46` (purpose: `Show, add, change, remove, or import the technology and engineering principles`)
 - Modify: `skills/pm-setup/references/AGENTS-section.md:31` (purpose: `Show, add, change, remove, or import technology and principles in the engineering file`) and the same row in the installed section of `AGENTS.md`
@@ -118,6 +123,7 @@ git commit -m "docs(pm-engineering): list import in the skill tables (R-061)"
 Proves every `Done when` line in `planning/NOW.md`. Run in a fresh folder under the system temp directory (`$env:TEMP/r061-rehearsal`), never inside this repository; follow the edited skill text literally, as a consumer agent would.
 
 **Files:**
+
 - Create (scratch, not committed): `<temp>/source/` and `<temp>/target/`, each `git init`, each with `AGENTS.md` naming `PM state directory: planning/` and a `planning/` from `skills/pm-init/templates/` (no `{{` placeholders left).
 - Modify: this plan, appending `## Rehearsal results`.
 
