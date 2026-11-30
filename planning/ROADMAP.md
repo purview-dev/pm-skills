@@ -14,6 +14,17 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 
 <!-- Ordered. Maximum is set in config.md. -->
 
+### R-061 pm-engineering import from another pm-skills repo
+
+- Serves: V5
+- Owner: agent
+- Done when: `pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry; the two ADRs arrive with new IDs, `Source` naming their original paths, the supersedes pair agreeing, and the entry's `Decision` naming the new current ID; an entry already present here is listed as skipped and an existing `ENGINEERING.md` keeps its content and passes `pm-lint check`; a source with no `ENGINEERING.md` is refused with one line; `just validate` and `just test` pass, and `pm-help`'s skill guide row for `pm-engineering` names `import`.
+- Size: M
+- Depends on: none
+- Status: ready
+- Brief: planning/briefs/2026-11-30-engineering-constitution.md
+- Note: The "engineering constitution" (user, 2026-11-30). `ENGINEERING.md` is the broad strokes of how to deliver; ADRs hold the detailed rules, and the two stay in sync. Extend `pm-adr import` to take a file list and call it for each chosen entry's `Decision` and its supersedes chain. Files: `skills/pm-engineering/SKILL.md`, `skills/pm-adr/SKILL.md`, `skills/pm-help/SKILL.md`. A `skills/` change, so a rules bump. Not in scope: current-repo inference and new-repo interview (Not doing, R-035).
+
 ### R-059 pm-setup runs read-only checks on a current install
 
 - Serves: V1
@@ -55,16 +66,6 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 - Status: ready
 - Note: From the 2026-11-25 review (inbox 2026-11-22-1933, R-044 execute). Deferred minors from the R-044 final review. (1) `release` reports a pure fast-forward of the PM branch as "Moved 0 PM commits". (2) The carry commit does not consult `PM state commit: ask | never`, and a carry onto a PM branch that is not checked out leaves `planning.json` stale (reported in its line). (3) No test for a detached HEAD or `core.autocrlf=true`. (4) Remote names containing `/` are split wrongly in `options()`, and a PM branch that exists only on the remote makes `rev-list` throw (fails safe). (5) Existing behaviour, not R-044: PM commits made on a pending pull request's branch after its last push are never delivered if the pull request merges without another push.
 
-### R-030 Pre-push runs fast checks only
-
-- Serves: V4
-- Owner: agent
-- Done when: the lefthook pre-push hook no longer runs `package-test`, finishes offline in under 15 seconds, and CI still runs `just package-test` on every pull request.
-- Size: S
-- Depends on: none
-- Status: ready
-- Note: From the 2026-11-20 review (question, decided: CI-only package-test). R-008 added `package-test` to `just lint-check`, which the lefthook pre-push hook runs. It adds two Astro builds, a pack, and a networked `bun install` to every push: about 40 to 60 seconds, and a push fails offline. Files: `justfile`, `.config/lefthook.yml`.
-
 ## Later
 
 <!-- Grouped by milestone where one is set. Same item format. -->
@@ -80,6 +81,16 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 - Status: ready
 - Brief: planning/briefs/2026-11-17-docs-site-package.md
 - Note: From the 2026-11-25 review (inbox 2026-11-23-1525, user, R-013 design). Not stable until it contains everything, with complete instructions (user, 2026-11-23). Release `@purview-dev/pm-docs-site` 1.0.0 once R-013, R-045 Docs-site package: architecture view, and the brief and inbox pages, and research items are done (S, both). This replaces the brief's 2026-11-18 answer that R-013 releases 1.0.0; R-013 publishes 0.1.0-pre.4 instead. The research reports item is being shaped (inbox 2026-11-23-1525-docs-site-package-research.md); add its ID to `Depends on` when pm-shape creates it.
+
+### R-030 Pre-push runs fast checks only
+
+- Serves: V4
+- Owner: agent
+- Done when: the lefthook pre-push hook no longer runs `package-test`, finishes offline in under 15 seconds, and CI still runs `just package-test` on every pull request.
+- Size: S
+- Depends on: none
+- Status: ready
+- Note: From the 2026-11-20 review (question, decided: CI-only package-test). R-008 added `package-test` to `just lint-check`, which the lefthook pre-push hook runs. It adds two Astro builds, a pack, and a networked `bun install` to every push: about 40 to 60 seconds, and a push fails offline. Files: `justfile`, `.config/lefthook.yml`.
 
 ### R-024 Self-contained aspire module test example
 
