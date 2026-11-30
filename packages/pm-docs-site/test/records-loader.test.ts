@@ -15,7 +15,7 @@ const context = () => ({
 	config: { root: pathToFileURL(join(FIXTURES, 'site', '/')) },
 	store: { set: mock(), clear: mock(), delete: mock() },
 	parseData: async ({ data }: { data: unknown }) => data,
-	renderMarkdown: mock(async () => ({ html: '' })),
+	renderMarkdown: mock(async (_markdown: string) => ({ html: '' })),
 	generateDigest: () => 'digest',
 	logger: { info: mock() },
 });
