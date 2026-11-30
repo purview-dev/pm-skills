@@ -43,14 +43,17 @@ async function build(): Promise<SiteRefs> {
 	const collect = async (name: 'brief-sections' | 'inbox-sections', on: boolean, records: { key: string; sections: { markdown: string }[] }[]) => {
 		if (!on) return;
 		for (const record of records) recordKeys.set(record.key, new Set());
-		// An empty collection is never looked up: Astro warns that it does not exist.
-		if (!records.some((record) => record.sections.some((section) => hasContent(section.markdown)))) return;
+		// Every section is an entry (its heading renders, blank or not), so the
+		// collection is empty only when no record has a section; an empty one is
+		// never looked up: Astro warns that it does not exist.
+		if (!records.some((record) => record.sections.length > 0)) return;
 
 		for (const entry of await getCollection(name)) {
-			const html = entry.rendered?.html;
-			const keys = recordKeys.get((entry.data as RecordSectionData).record);
+			const data = entry.data as RecordSectionData;
+			const keys = recordKeys.get(data.record);
 
-			if (html && keys) for (const linked of linkHtml(html, known).keys) keys.add(linked);
+			if (!keys) continue;
+			for (const html of [data.headingHtml, entry.rendered?.html]) if (html) for (const linked of linkHtml(html, known).keys) keys.add(linked);
 		}
 	};
 

@@ -1,20 +1,24 @@
 ---
-// A brief's or inbox file's sections in file order: each heading, then its
-// rendered Content with the IDs in it linked, or `None recorded.` when the
-// section is blank (ADR-016, ADR-017).
+// A brief's or inbox file's sections in file order: each heading as its
+// rendered inline Markdown, then its rendered Content, both with the IDs in
+// them linked, or `None recorded.` when the section is blank (ADR-016, ADR-017).
 import LinkedHtml from './LinkedHtml.astro';
 
 interface Props {
-	sections: { heading: string; Content: ((props: Record<string, unknown>) => unknown) | null }[];
+	sections: { headingHtml: string; Content: ((props: Record<string, unknown>) => unknown) | null }[];
 }
 
 const { sections } = Astro.props;
 ---
 
 {
-	sections.map(({ heading, Content }) => (
+	sections.map(({ headingHtml, Content }) => (
 		<section>
-			<h2>{heading}</h2>
+			<h2>
+				<LinkedHtml>
+					<Fragment set:html={headingHtml} />
+				</LinkedHtml>
+			</h2>
 			{Content ? (
 				<LinkedHtml>
 					<Content />

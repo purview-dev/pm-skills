@@ -33,8 +33,9 @@ export const collections = {
 	adrs: defineCollection({ loader: adrsLoader() }),
 	// The same sections as rendered entries, so Astro resolves their relative images (ADR-012).
 	'adr-sections': defineCollection({ loader: adrSectionsLoader() }),
-	// Each brief's and inbox file's sections, rendered once, with relative images
-	// resolved beside the file in briefs/ or inbox/ (src/loaders/records.ts, ADR-017).
+	// Each brief's and inbox file's sections, one entry each: the heading as inline
+	// HTML, and a non-blank body rendered once, with relative images resolved
+	// beside the file in briefs/ or inbox/ (src/loaders/records.ts, ADR-017).
 	'brief-sections': defineCollection({ loader: briefSectionsLoader() }),
 	'inbox-sections': defineCollection({ loader: inboxSectionsLoader() }),
 };

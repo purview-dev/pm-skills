@@ -11,6 +11,7 @@ import ExportStamp from '../../../components/ExportStamp.astro';
 import LinkedFrom from '../../../components/LinkedFrom.astro';
 import LinkedText from '../../../components/LinkedText.astro';
 import RecordSections from '../../../components/RecordSections.astro';
+import type { RecordSectionData } from '../../../loaders/records';
 import RefLink from '../../../components/RefLink.astro';
 import { briefAnchor, loadPlanning } from '../../../lib/planning';
 import type { InboxEntry } from '../../../lib/planning-types';
@@ -26,10 +27,12 @@ const slug = briefAnchor(entry.file);
 const kind = entry.kind ?? 'idea';
 const kindLabel = kind.charAt(0).toUpperCase() + kind.slice(1);
 const sections = await Promise.all(
-	entry.sections.map(async ({ heading, markdown }, index) => {
-		const stored = markdown.trim() === '' ? undefined : await getEntry('inbox-sections', `${slug}/${index}`);
+	entry.sections.map(async (_section, index) => {
+		// Every section is an entry: its heading as inline HTML, and a body unless blank.
+		const stored = (await getEntry('inbox-sections', `${slug}/${index}`))!;
+		const data = stored.data as RecordSectionData;
 
-		return { heading, Content: stored ? (await render(stored)).Content : null };
+		return { headingHtml: data.headingHtml, Content: data.blank ? null : (await render(stored)).Content };
 	}),
 );
 const facts = [

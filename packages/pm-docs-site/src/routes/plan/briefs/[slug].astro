@@ -11,6 +11,7 @@ import ExportStamp from '../../../components/ExportStamp.astro';
 import LinkedFrom from '../../../components/LinkedFrom.astro';
 import LinkedText from '../../../components/LinkedText.astro';
 import RecordSections from '../../../components/RecordSections.astro';
+import type { RecordSectionData } from '../../../loaders/records';
 import RefLink from '../../../components/RefLink.astro';
 import { briefAnchor, loadPlanning } from '../../../lib/planning';
 import type { Brief } from '../../../lib/planning-types';
@@ -23,10 +24,12 @@ export function getStaticPaths() {
 const { brief } = Astro.props as { brief: Brief };
 const slug = briefAnchor(brief.path);
 const sections = await Promise.all(
-	brief.sections.map(async ({ heading, markdown }, index) => {
-		const entry = markdown.trim() === '' ? undefined : await getEntry('brief-sections', `${slug}/${index}`);
+	brief.sections.map(async (_section, index) => {
+		// Every section is an entry: its heading as inline HTML, and a body unless blank.
+		const entry = (await getEntry('brief-sections', `${slug}/${index}`))!;
+		const data = entry.data as RecordSectionData;
 
-		return { heading, Content: entry ? (await render(entry)).Content : null };
+		return { headingHtml: data.headingHtml, Content: data.blank ? null : (await render(entry)).Content };
 	}),
 );
 const facts = [
