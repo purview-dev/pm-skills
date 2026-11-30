@@ -149,8 +149,8 @@ git commit -m "docs(plan): R-061 import rehearsal results"
 
 ### Task 5: Final verification
 
-- [ ] **Step 1:** Run `just lint-check`. Expected: exit 0.
-- [ ] **Step 2:** Confirm each `## Done when` line in `planning/NOW.md` against Task 3's output and the rehearsal results; list any unproven line instead of checking this box.
+- [x] **Step 1:** Run `just lint-check`. Expected: exit 0.
+- [x] **Step 2:** Confirm each `## Done when` line in `planning/NOW.md` against Task 3's output and the rehearsal results; list any unproven line instead of checking this box.
 
 ## Rehearsal results
 
@@ -163,3 +163,4 @@ Run 2026-11-30 by a separate agent in `%TEMP%\r061-rehearsal`, following the ski
 - Case E (E2, 21 entries): PASS. Two prompts, questions of 4, 4, 4, 4 then 3, 2; no 1-option question, no Explain escape; lint clean.
 - Case F: PASS (first run; text unchanged since). Source PM root read from `PM state directory: pm/`; `Source` is `../source-pm/pm/...`; lint clean.
 - Lint command: `lint.ts check --root <repo>`, not `check planning --root <repo>` (which prints `no PM files given`).
+- Case G (final review, reused ADR superseded): RED on the old text (`Supersedes: none`, confirmed by the rehearsal agent); GREEN on c95b2fe's predecessor: source ADR-004 imported as ADR-003 with `Supersedes: ADR-002`, local ADR-002 `superseded by ADR-003`, EP-004 names ADR-003. Two `decision-current` warnings on earlier-imported entries led to c95b2fe, which moves their `Decision` to the new ID in the same run.
