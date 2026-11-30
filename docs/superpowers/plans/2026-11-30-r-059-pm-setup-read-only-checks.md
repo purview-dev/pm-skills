@@ -38,11 +38,11 @@
 
 - Produces: `skillCountDrift(file: string, text: string, expected: number): string[]` (unchanged signature). Message: `` `${file}:${line}: skill count ${n} (${role}), expected ${expected}` `` with `role` `"installed" | "total"`.
 
-- [ ] **Step 1: Update the tests.** Change every expected count message to the new form: line 18 `skill count 25 (installed), expected 26`; line 24 and line 53 `skill count 25 (total), expected 26`; the "reports each wrong number" case expects `["pm-setup/SKILL.md:2: skill count 27 (installed), expected 26", "pm-setup/SKILL.md:2: skill count 27 (total), expected 26"]` and is renamed `names the installed count and the total`.
-- [ ] **Step 2: Run** `bun test scripts/skill-counts.test.ts`. Expected: 4 FAIL.
-- [ ] **Step 3: Implement.** Give each `countLines` entry a `roles` array (`["total"]` for the plan line, `["installed", "total"]` for the output line) and use `roles[i]` in the message. Update the header comment to say which number is which.
-- [ ] **Step 4: Run** `bun test scripts/skill-counts.test.ts`. Expected: 8 pass, 0 fail.
-- [ ] **Step 5: Commit** `fix(validate): name the installed count or the total (R-059)`.
+- [x] **Step 1: Update the tests.** Change every expected count message to the new form: line 18 `skill count 25 (installed), expected 26`; line 24 and line 53 `skill count 25 (total), expected 26`; the "reports each wrong number" case expects `["pm-setup/SKILL.md:2: skill count 27 (installed), expected 26", "pm-setup/SKILL.md:2: skill count 27 (total), expected 26"]` and is renamed `names the installed count and the total`.
+- [x] **Step 2: Run** `bun test scripts/skill-counts.test.ts`. Expected: 4 FAIL.
+- [x] **Step 3: Implement.** Give each `countLines` entry a `roles` array (`["total"]` for the plan line, `["installed", "total"]` for the output line) and use `roles[i]` in the message. Update the header comment to say which number is which.
+- [x] **Step 4: Run** `bun test scripts/skill-counts.test.ts`. Expected: 8 pass, 0 fail.
+- [x] **Step 5: Commit** `fix(validate): name the installed count or the total (R-059)`.
 
 ### Task 2: pm-setup prints the outside ADR Note before any stop
 
@@ -51,15 +51,15 @@
 - Modify: `skills/pm-setup/SKILL.md` (Step 2, Step 4 template and rules, Step 5 item 7, Output)
 - Modify: `scripts/validate.ts:94-98`
 
-- [ ] **Step 1: Add the validate pin.** In `scripts/validate.ts` after line 98: fail with `skills/pm-setup/SKILL.md: the plan has no outside ADR Note line` when `setupSkill` lacks `- Note: <Existing ADRs in <folder>`. Update the comment to `(R-057, R-059)`.
-- [ ] **Step 2: Run** `just validate`. Expected: FAIL with that message.
-- [ ] **Step 3: Move the check.** Cut Step 5, item 7 and add it as Step 2, item 8, same label and Note texts; it says it records the Note rather than adding it to the output. Step 4 template: add `- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>` after `Active item fields`. Change the stop rule to `If the mode is "already current" and no skills are missing, stop after showing the plan; its Note line is the read-only check result.` The Output `Note` line says it is the Step 2, item 8 result. Grep `skills/` and `scripts/` for `Step 5, item 7` and fix any reference.
-- [ ] **Step 4: Run** `just validate` and `bunx markdownlint-cli2 skills/pm-setup/SKILL.md`. Expected: both pass.
-- [ ] **Step 5: Commit** `fix(pm-setup): show read-only checks on a current install (R-059)`.
+- [x] **Step 1: Add the validate pin.** In `scripts/validate.ts` after line 98: fail with `skills/pm-setup/SKILL.md: the plan has no outside ADR Note line` when `setupSkill` lacks `- Note: <Existing ADRs in <folder>`. Update the comment to `(R-057, R-059)`.
+- [x] **Step 2: Run** `just validate`. Expected: FAIL with that message.
+- [x] **Step 3: Move the check.** Cut Step 5, item 7 and add it as Step 2, item 8, same label and Note texts; it says it records the Note rather than adding it to the output. Step 4 template: add `- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>` after `Active item fields`. Change the stop rule to `If the mode is "already current" and no skills are missing, stop after showing the plan; its Note line is the read-only check result.` The Output `Note` line says it is the Step 2, item 8 result. Grep `skills/` and `scripts/` for `Step 5, item 7` and fix any reference.
+- [x] **Step 4: Run** `just validate` and `bunx markdownlint-cli2 skills/pm-setup/SKILL.md`. Expected: both pass.
+- [x] **Step 5: Commit** `fix(pm-setup): show read-only checks on a current install (R-059)`.
 
 ### Task 3: Bump and verify
 
-- [ ] **Step 1: Run** `just bump prerelease`. Expected: `package.json` moves to the next `-pre.N`.
-- [ ] **Step 2: Run** `just lint-check`. Expected: Markdown, validate, tests, and `pm-lint` all pass.
-- [ ] **Step 3: Commit** `chore(release): bump prerelease (R-059)`.
-- [ ] **Step 4: Done when check.** Read `skills/pm-setup/SKILL.md` Step 4: the `already current` stop follows a plan holding the `- Note:` line. `just validate` and `just test` pass.
+- [x] **Step 1: Run** `just bump prerelease`. Expected: `package.json` moves to the next `-pre.N`.
+- [x] **Step 2: Run** `just lint-check`. Expected: Markdown, validate, tests, and `pm-lint` all pass.
+- [x] **Step 3: Commit** `chore(release): bump prerelease (R-059)`.
+- [x] **Step 4: Done when check.** Read `skills/pm-setup/SKILL.md` Step 4: the `already current` stop follows a plan holding the `- Note:` line. `just validate` and `just test` pass.

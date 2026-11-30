@@ -316,7 +316,7 @@ Rules for this step:
 - Commits: <PM state commit <value>, Export on commit <value> | PM state not initialised>
 - PM state: <not initialized | current | missing version 4 files: names>
 - Upgrade gate: <cleared, rules at v<n> | unchanged>
-- Note: <the Step 2, item 8 Note: Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>
+- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in.>; <.gitattributes changed: run git add .gitattributes && git commit -m "chore: register the planning.json merge driver">; or none
 
 ## Do this next
 

@@ -101,6 +101,13 @@ const setupPlan = setupSkill.split("## pm-setup plan")[1]?.split("```")[0] ?? ""
 if (!setupPlan.includes("- Note: <Existing ADRs in <folder>")) {
   fail("skills/pm-setup/SKILL.md: the plan has no outside ADR Note line");
 }
+// The output Note carries both the outside ADR result and Step 5, item 6's .gitattributes commit (R-059).
+const setupOutputNote = (setupSkill.split("## pm-setup done")[1]?.split("```")[0] ?? "")
+  .split("\n")
+  .find((line) => line.startsWith("- Note:")) ?? "";
+if (!setupOutputNote.includes("Existing ADRs in <folder>") || !setupOutputNote.includes("git add .gitattributes")) {
+  fail("skills/pm-setup/SKILL.md: the output Note lacks the outside ADR result or the .gitattributes commit");
+}
 
 for (const name of repo) {
   const fm = checkFrontmatter("skills", name);
