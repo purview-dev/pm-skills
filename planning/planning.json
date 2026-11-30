@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-27T17:27:27+00:00",
+  "generatedAt": "2026-11-30T13:42:59+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-016-rehearse-the-lifecycle-guards",
-    "head": "0415865c64a637a3474b2da7dd121966f04c7258"
+    "branch": "feat/r-061-pm-engineering-import-from-another-pm-skills-repo",
+    "head": "2f6af8c1aa67757b238788e206df9c3e164514e2"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -187,6 +187,12 @@
       }
     ],
     "decisions": [
+      {
+        "date": "2026-11-30",
+        "decision": "Added R-061 pm-engineering import from another pm-skills repo to the top of Next (pm-shape, brief `planning/briefs/2026-11-30-engineering-constitution.md`).",
+        "why": "a consumer repository asked for it, the revisit condition of the Not doing entry for inference; import copies entries and their ADRs and is not inference, so that entry stays.",
+        "rejected": "current-repo inference and a new-repo interview in this item; a separate constitution file (ADR-009)."
+      },
       {
         "date": "2026-11-27",
         "decision": "M3 Verified lifecycle guards complete.",
@@ -540,30 +546,6 @@
         "note": "From the 2026-11-25 review (inbox 2026-11-22-1933, R-044 execute). Deferred minors from the R-044 final review. (1) `release` reports a pure fast-forward of the PM branch as \"Moved 0 PM commits\". (2) The carry commit does not consult `PM state commit: ask | never`, and a carry onto a PM branch that is not checked out leaves `planning.json` stale (reported in its line). (3) No test for a detached HEAD or `core.autocrlf=true`. (4) Remote names containing `/` are split wrongly in `options()`, and a PM branch that exists only on the remote makes `rev-list` throw (fails safe). (5) Existing behaviour, not R-044: PM commits made on a pending pull request's branch after its last push are never delivered if the pull request merges without another push.",
         "revisits": null,
         "claimable": true
-      },
-      {
-        "id": "R-030",
-        "title": "Pre-push runs fast checks only",
-        "section": "next",
-        "position": 5,
-        "label": "next",
-        "serves": [
-          "V4"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "the lefthook pre-push hook no longer runs `package-test`, finishes offline in under 15 seconds, and CI still runs `just package-test` on every pull request.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-20 review (question, decided: CI-only package-test). R-008 added `package-test` to `just lint-check`, which the lefthook pre-push hook runs. It adds two Astro builds, a pack, and a networked `bun install` to every push: about 40 to 60 seconds, and a push fails offline. Files: `justfile`, `.config/lefthook.yml`.",
-        "revisits": null,
-        "claimable": true
       }
     ],
     "later": [
@@ -594,10 +576,34 @@
         "claimable": false
       },
       {
+        "id": "R-030",
+        "title": "Pre-push runs fast checks only",
+        "section": "later",
+        "position": 2,
+        "label": "later",
+        "serves": [
+          "V4"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "the lefthook pre-push hook no longer runs `package-test`, finishes offline in under 15 seconds, and CI still runs `just package-test` on every pull request.",
+        "size": "S",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": null,
+        "note": "From the 2026-11-20 review (question, decided: CI-only package-test). R-008 added `package-test` to `just lint-check`, which the lefthook pre-push hook runs. It adds two Astro builds, a pack, and a networked `bun install` to every push: about 40 to 60 seconds, and a push fails offline. Files: `justfile`, `.config/lefthook.yml`.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
         "id": "R-024",
         "title": "Self-contained aspire module test example",
         "section": "later",
-        "position": 2,
+        "position": 3,
         "label": "later",
         "serves": [
           "V4"
@@ -621,7 +627,7 @@
         "id": "R-032",
         "title": "pm-checkpoint and pm-lint Note follow-ups",
         "section": "later",
-        "position": 3,
+        "position": 4,
         "label": "later",
         "serves": [
           "V2"
@@ -645,7 +651,7 @@
         "id": "R-046",
         "title": "Upgrade, format, and git rules move to references",
         "section": "later",
-        "position": 4,
+        "position": 5,
         "label": "later",
         "serves": [
           "V2"
@@ -671,7 +677,7 @@
         "id": "R-047",
         "title": "Core rules file and a 15 KB managed section",
         "section": "later",
-        "position": 5,
+        "position": 6,
         "label": "waiting",
         "serves": [
           "V2"
@@ -697,7 +703,7 @@
         "id": "R-048",
         "title": "Repository AGENTS.md top part into dedicated files",
         "section": "later",
-        "position": 6,
+        "position": 7,
         "label": "later",
         "serves": [
           "V2"
@@ -721,7 +727,7 @@
         "id": "R-049",
         "title": "Trim the largest SKILL.md files",
         "section": "later",
-        "position": 7,
+        "position": 8,
         "label": "waiting",
         "serves": [
           "V2"
@@ -776,18 +782,20 @@
           "owner": "agent",
           "size": "S",
           "detail": "ready"
-        },
-        {
-          "id": "R-030",
-          "title": "Pre-push runs fast checks only",
-          "owner": "agent",
-          "size": "S",
-          "detail": "ready"
         }
       ],
       "foryou": [],
       "waiting": [],
       "done": [
+        {
+          "date": "2026-11-30",
+          "id": "R-061",
+          "title": "pm-engineering import from another pm-skills repo",
+          "milestone": null,
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-11-30-pm-engineering-import.md",
+          "result": "branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo"
+        },
         {
           "date": "2026-11-27",
           "id": "R-016",
@@ -1160,6 +1168,15 @@
       ]
     },
     "activity": [
+      {
+        "date": "2026-11-30",
+        "kind": "done",
+        "id": "R-061",
+        "title": "pm-engineering import from another pm-skills repo",
+        "milestone": null,
+        "owner": "agent",
+        "result": "branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo"
+      },
       {
         "date": "2026-11-27",
         "kind": "done",
@@ -1704,6 +1721,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-11-30",
+        "id": "R-061",
+        "title": "pm-engineering import from another pm-skills repo",
+        "milestone": null,
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-11-30-pm-engineering-import.md",
+        "result": "branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo"
+      },
       {
         "date": "2026-11-27",
         "id": "R-016",
@@ -2325,6 +2351,27 @@
           "markdown": "- Expected: one instruction for `/pm-shape <idea>` typed during an active workflow.\n- Actual: rule 4 says ask; the `pm-shape` Guard and rule 5 say park without asking.\n- Steps: start a plan with `executing-plans`, then type `/pm-shape more pies`.\n- Frequency: every run.\n- Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b."
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-11-30-1342-engineering-import-review-minors.md",
+      "title": "pm-engineering import review minors",
+      "captured": "2026-11-30 13:42",
+      "source": "agent (R-061 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "R-061",
+      "context": "R-061 done",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "Deferred minors from the R-061 final review of `skills/pm-engineering/SKILL.md` step 7 (import): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`).",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "Deferred minors from the R-061 final review of `skills/pm-engineering/SKILL.md` step 7 (import): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`)."
+        }
+      ]
     }
   ],
   "briefs": [
@@ -2704,6 +2751,64 @@
       ]
     },
     {
+      "path": "planning/briefs/2026-11-30-engineering-constitution.md",
+      "id": null,
+      "title": "Engineering constitution for new or existing repos",
+      "status": "done",
+      "origin": "planning/inbox/2026-11-30-1216-engineering-constitution.md",
+      "updated": "2026-11-30",
+      "decision": "2026-11-30 Build it now: added as R-061 pm-engineering import from another pm-skills repo at the top of Next; R-030 Pre-push runs fast checks only moved to Later (Unassigned top) to keep Next at 5. Reason: a consumer repository that uses pm-skills needs it now, which meets the Not doing revisit condition for inference; this item is import, and inference stays in Not doing.",
+      "problem": "A developer who starts using pm-skills in a repository has an empty `ENGINEERING.md`. Their engineering principles and technology already exist in another local repository that uses pm-skills. Today they re-enter each entry by hand with `pm-engineering add`, one question round per entry.",
+      "doneWhen": "`pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry.",
+      "revisions": [],
+      "sections": [
+        {
+          "heading": "Problem",
+          "markdown": "- A developer who starts using pm-skills in a repository has an empty `ENGINEERING.md`. Their engineering principles and technology already exist in another local repository that uses pm-skills. Today they re-enter each entry by hand with `pm-engineering add`, one question round per entry.\n- Answers (2026-11-30): first version covers **another local repository** only (current-repo inference and new-repo interview are not in it). Entry point: a new `pm-engineering` mode. Outcome: one run fills a lint-clean `ENGINEERING.md` with technology and principles, each with a `Source`, and at least one command check. First consumer: a local repository that already uses pm-skills."
+        },
+        {
+          "heading": "Who and evidence",
+          "markdown": "- Close variant dropped: `LOG.md` Dropped, `2026-11-25 R-035 pm-engineering infer from an existing repository. Reason: not needed now; recording technology by hand with pm-engineering add is enough (user, during R-035 design).`\n- Matches `Not doing` in `STRATEGY.md`: \"Inferring `ENGINEERING.md` from a repository (`pm-engineering infer`) ... Revisit: when a consumer asks for it, or after M5 Docs-site package 1.0.0 is done.\" M5 is `planned`, not done; no consumer request is recorded.\n- The code partly does it: `skills/pm-engineering/SKILL.md` records technology and `EP-NNN` principles one entry at a time (`add`, `change`, `remove`); `pm-checkpoint` (`done`) runs principle command checks (R-036). There is no bulk mode, no interview, and `pm-init` does not ask for principles on a new repository.\n- Origin brief `planning/briefs/2026-11-20-technology-and-engineering-principles.md` slice 2 already specified inference from manifests, lockfiles, config, agent files, and code; `pm-init` to run it on existing repos, `pm-setup` to offer it on upgrade.\n- New in this idea: the word \"constitution\" (a single governing document of principles, as in GitHub Spec Kit's `constitution.md`), a new-repository interview path, and reading another local repository, especially one with pm-skills state (`ENGINEERING.md`, `decisions/`).\n- ADR-009 Engineering file records state, ADRs reasons (accepted): `ENGINEERING.md` owned by `pm-engineering` is the record; a separate constitution file would conflict unless it is that file."
+        },
+        {
+          "heading": "Original idea",
+          "markdown": "Add an 'engineering constitution' - can be for a new repo, worked out from the current repo, or given an existing local repo and work out and ask questions (especially if it's also using pm-skills)"
+        },
+        {
+          "heading": "Proposal",
+          "markdown": "- `pm-engineering import <path>`: read `<path>`'s PM root (from its agent file's `PM state directory`, default `planning/`), refuse when it has no `ENGINEERING.md`.\n- One multi-select lists every source technology and principle; entries that match one here (same name, same rule) are listed as skipped. Then questions only for the fields of chosen entries that do not fit here (`Applies to` globs that match no path, `Check` commands whose tool is missing).\n- For each chosen entry's `Decision`, import that ADR and its supersedes chain through `pm-adr import` (extended to take a file list), rewrite `Decision` to the new ID, and set `Source: <path>/<PM root>/ENGINEERING.md (<Name | EP-NNN>)`. Principles get new `EP` IDs here.\n- Before writing, upgrade this repo's existing `ENGINEERING.md` to the current format, keeping its content (`pm-lint fix`, then the owner's corrections).\n- One PM commit, `docs(pm): import engineering from <repo name>`. Docs site: nothing new, because no PM state, format, or setting is added; the entries and ADRs surface where they already do (the Decisions view; `ENGINEERING.md` is not exported since R-037 was dropped)."
+        },
+        {
+          "heading": "Alternatives considered",
+          "markdown": "| Option | Effort | Benefit | Cost |\n| --- | --- | --- | --- |\n| Do nothing: re-enter entries with `pm-engineering add` | none | No skills change, no rules bump | One question round per entry; ADR links are lost or copied by hand |\n| Smallest: `pm-engineering import <path>`, entries only, `Decision: none` | S | Fast bulk copy | Breaks the user's sync requirement: entries lose their ADRs |\n| **Recommended:** `pm-engineering import <path>` with named ADRs and their chains through an extended `pm-adr import` | M | Entries and ADRs arrive linked; reuses the import mapping | Two skills change; rules bump; renumbering and chain logic to rehearse |\n| Full idea: import plus current-repo inference plus new-repo interview | L | Covers all three starting points | Reopens R-035 (dropped, Not doing); the user chose another local repo only for the first version |\n| Separate constitution file | M | Familiar name (Spec Kit) | Contradicts ADR-009; the user rejected it |\n\nRecommended: the third option. Strongest argument against: the source repo's ADRs carry its history and item IDs, so the import brings context that is foreign here. `Source` and `Item: none` mark that context, and nothing is lost."
+        },
+        {
+          "heading": "Challenges and answers",
+          "markdown": "- 2026-11-30 Challenge: R-035 (inference) was dropped on 2026-11-25 and is in Not doing until a consumer asks or M5 is done. Answer: both apply. A consumer repository needs it now, which meets the revisit condition, and the new value is an interview that asks questions, not inference alone. Reason: user.\n- 2026-11-30 Question: copied entries name the source repo's ADRs. Answer: ADRs and `ENGINEERING.md` stay in sync. `ENGINEERING.md` is the broad strokes, an AGENTS.md for *how* to deliver at a high level (for example \"Work is proved through automated testing, using TUnit\", then \"See ADR-NNN\"). The ADRs hold the detailed rules (how tests are written, which kind of test when, which constructs). `pm-engineering` and `pm-adr` must work side by side, so an entry's ADRs come with it. Reason: user.\n- 2026-11-30 Question: how entries are confirmed. Answer: one multi-select of every source entry, then questions only for fields that need changing here. Reason: user.\n- 2026-11-30 Question: a source repo without pm-skills state. Answer: refused; reading agent files or manifests is inference, which stays in Not doing. Reason: user.\n- 2026-11-30 Question: this repo already has entries. Answer: \"Bring it to latest spec/mode\", clarified as: upgrade this repo's file to the current `ENGINEERING.md` format and keep its content. A source entry that matches one here (same technology name or same principle rule) is skipped and listed. Reason: user.\n- 2026-11-30 Question: which ADRs come across. Answer: each ADR a chosen entry's `Decision` names, plus its supersedes chain. Each gets a new ID here, the entry's `Decision` is rewritten to the new ID, and the ADR's `Source` names the original path. Reason: user.\n- 2026-11-30 Challenge: `pm-adr import <folder>` copies a whole folder only (`skills/pm-adr/SKILL.md` step 9), so a selective import needs a new input to it. Answer: extend `pm-adr import` to take a list of ADR files and reuse its mapping rules; `pm-engineering` calls it, so the two skills stay in sync (no second ADR writer). Reason: agent, following the user's sync answer.\n- 2026-11-30 Challenge: copied entries can name paths and commands this repo lacks (`Applies to` globs, `Check` commands), and copied ADR prose names the source repo's `R-NNN` items. Answer: the multi-select is followed by questions for those fields only (user answer above); ADR bodies stay verbatim with `Item: none` and `Source` naming the original, as `pm-adr import` already does. Reason: agent.\n- 2026-11-30 Challenge (strongest argument against): one consumer, about 4 hours a week, and `pm-engineering add` already works; the import saves typing, not capability. Answer: the user has a consumer now (the Not doing revisit condition), and keeping `ENGINEERING.md` in sync with its ADRs across repositories cannot be done by hand without losing the links. Reason: user.\n- 2026-11-30 Challenge: a separate constitution file would conflict with ADR-009 Engineering file records state, ADRs reasons (accepted). Answer: the constitution fills `ENGINEERING.md` (Technology and Principles) in bulk; ADR-009 stands. Reason: user."
+        },
+        {
+          "heading": "Ramifications",
+          "markdown": "| Area | Effect | Mitigation |\n| --- | --- | --- |\n| Data and migrations | Writes `ENGINEERING.md` and new ADR files; rewrites an existing `ENGINEERING.md` to the current format | Content kept; one PM commit, revertible; `pm-lint` checks the result |\n| Security and privacy | Reads another local repository's PM root only | Never read config or env files (existing `pm-engineering` guard); read only `ENGINEERING.md` and the named ADRs |\n| Performance | One read of one file plus the named ADRs | none found |\n| User experience | One multi-select, then field questions only where needed | Skipped entries are listed, so nothing disappears silently |\n| Operations and cost | none found | none found |\n| Maintenance | `pm-adr import` gains a file-list input; `pm-engineering` gains a mode; `pm-help` row and the `pm-engineering` mode table change | Both skills change in one item; the import mapping stays in one place |\n| Dependencies | Reads the PM file format of the source repo, which may be an older rules version | Upgrade the copied entries to the current format before writing; refuse a source without `ENGINEERING.md` |\n| Reversibility | Fully reversible: `git revert` of the PM commit | none found |\n\nEvery skills change is a rules bump (`AGENTS.md`, Releases). `STRATEGY.md` Not doing names inference, not import; this brief records the revisit (consumer asked)."
+        },
+        {
+          "heading": "Done when",
+          "markdown": "- `pm-engineering import <path>` against a scratch repository whose `planning/ENGINEERING.md` has 2 technologies and 2 principles, one naming an ADR that supersedes another, writes a lint-clean `ENGINEERING.md` here with the chosen entries, each `Source` naming the source file and entry.\n- The two ADRs arrive with new IDs, `Source` naming their original paths, the supersedes pair agreeing, and the entry's `Decision` naming the new current ID.\n- An entry already present here is listed as skipped, and an existing `ENGINEERING.md` keeps its content and passes `pm-lint check`.\n- A source with no `ENGINEERING.md` is refused with one line.\n- `just validate` and `just test` pass, and `pm-help`'s skill guide row for `pm-engineering` names the `import` mode."
+        },
+        {
+          "heading": "Size and slicing",
+          "markdown": "Size M, one item. Proposed: Serves V5, Milestone none (Unassigned; M4 Recorded technical decisions is done), Owner `agent`, Depends on none."
+        },
+        {
+          "heading": "Open questions",
+          "markdown": "- Current-repository inference and a new-repository interview are not in this version. They stay in Not doing (R-035 pm-engineering infer from an existing repository, dropped); they can be revisited after this item ships."
+        },
+        {
+          "heading": "Decision",
+          "markdown": "- 2026-11-30 Build it now: added as R-061 pm-engineering import from another pm-skills repo at the top of Next; R-030 Pre-push runs fast checks only moved to Later (Unassigned top) to keep Next at 5. Reason: a consumer repository that uses pm-skills needs it now, which meets the Not doing revisit condition for inference; this item is import, and inference stays in Not doing."
+        }
+      ]
+    },
+    {
       "path": "planning/briefs/R-020-docs-site-demo-fixture.md",
       "id": "R-020",
       "title": "Docs-site package: rich demo planning fixture",
@@ -3048,16 +3153,32 @@
       "decision": "`brief-sections` and `inbox-sections` content collections render each\nsection once with `renderMarkdown`, resolving relative images against\n`briefs/<file>` or `inbox/<file>` beside the configured `planning.json`.\nLinked from keys come from the same rendered HTML, as ADR-015 does for\nADRs. Every PM record is still read only from `planning.json`. A missing\nimage file fails the build.",
       "alternatives": "| Approach | Trade-off | Outcome |\n| --- | --- | --- |\n| Extend the ADR pipeline to briefs and inbox files | Same fidelity and link guarantees as ADR pages; two more collections | Chosen |\n| Plain text through `LinkedText` | Cheaper; lists and tables flatten | Rejected |\n| Read the brief and inbox Markdown files directly | Breaks the rule that the site reads the export only | Rejected |",
       "consequences": "- Two more content collections, each empty when its view is off.\n- Extends ADR-012 to two more folders without superseding it.\n- Follows ADR-012 The site reads image files beside an ADR and ADR-015 ADR\n  page references come from adr-sections."
+    },
+    {
+      "id": "ADR-018",
+      "path": "planning/decisions/ADR-018-engineering-import-copies-adrs-through-pm-adr.md",
+      "title": "Engineering import copies ADRs through pm-adr",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-11-30",
+      "category": "architecture",
+      "supersedes": null,
+      "item": "R-061",
+      "source": null,
+      "context": "`pm-engineering import <path>` copies technology and principles from another repository that uses pm-skills (brief `planning/briefs/2026-11-30-engineering-constitution.md`). `ENGINEERING.md` holds the broad strokes and its ADRs hold the detailed rules, so the two must arrive together and stay linked (ADR-009). ADR-001 makes `pm-adr` the only ADR writer, and `pm-adr import` copies only a whole folder. Copied text names the source repository's IDs (`See ADR-004` in a `Rule`, ADR bodies citing each other), which mean other decisions after renumbering. Spec: `docs/superpowers/specs/2026-11-30-pm-engineering-import-design.md`.",
+      "decision": "`pm-engineering import` collects the ADRs the chosen entries name (in `Decision` and in their text) and each one's `Supersedes` chain, and hands that file list to `pm-adr import`, which gains a file-list input and an ID map. Every copied text (entry fields and ADR bodies) has its `ADR-NNN` and `EP-NNN` mentions rewritten: an imported ID becomes its new ID, any other becomes `<source repo name> ADR-NNN` (or `R-NNN`, `RK-NNN`, `EP-NNN`). Both skills stay prose, with no script (ADR-013).",
+      "alternatives": "- `pm-engineering` copies the ADR files itself: one skill, but a second ADR writer, which breaks ADR-001.\n- A Bun script that parses, renumbers, and rewrites: deterministic and testable, but a script and tests to keep, which ADR-013 declined for principles.\n- Copy text verbatim and list stale mentions: no rewriting, but every `See ADR-NNN` points at the wrong local decision until fixed by hand.\n- Do nothing: entries re-entered with `pm-engineering add`, ADRs linked by hand.\n\nStrongest argument against the choice: rewriting IDs by hand in prose can miss a mention; the output lists every rewrite so the user can check them.",
+      "consequences": "- `pm-adr import` has two inputs: a folder (unchanged) and a file list with an ID map (used by `pm-engineering import`).\n- Imported ADRs keep their source `Status`; their `Item` is `none` and `Source` names the original path.\n- An ADR already imported (a local ADR whose `Source` resolves to the same file) is reused, not copied again, so a second import run does not duplicate it.\n- Each named ADR's whole chain (`Supersedes` back, `superseded by` forward) is imported, so every link has both ends and `adr/links` passes; a reused local ADR that a newly imported one supersedes gets `Status: superseded by <new ID>`."
     }
   ],
   "counts": {
-    "next": 5,
-    "later": 7,
+    "next": 4,
+    "later": 8,
     "nextMax": 5,
-    "openInbox": 6,
+    "openInbox": 7,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 41,
+    "done": 42,
     "dropped": 12,
     "blockers": 0,
     "openRisks": 0,
@@ -3072,8 +3193,7 @@
       "R-059",
       "R-060",
       "R-054",
-      "R-051",
-      "R-030"
+      "R-051"
     ],
     "drift": true
   }

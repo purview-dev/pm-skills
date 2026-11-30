@@ -4,6 +4,7 @@
 
 ## Done
 
+- 2026-11-30 R-061 pm-engineering import from another pm-skills repo. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-pm-engineering-import.md. Result: branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo.
 - 2026-11-27 R-016 Rehearse the lifecycle guards. Milestone: M3. Owner: both. Plan: docs/superpowers/plans/2026-11-27-lifecycle-guards-rehearsal.md. Result: branch feat/r-016-rehearse-the-lifecycle-guards.
 - 2026-11-27 R-042 Docs-site package: deferred review minors. Milestone: M5. Owner: agent. Plan: docs/superpowers/plans/2026-11-27-r-042-docs-site-deferred-review-minors.md. Result: branch feat/r-042-docs-site-package-deferred-review-minors.
 - 2026-11-27 R-056 Package tests stable under full lint-check. Milestone: M5. Owner: agent. Plan: docs/superpowers/plans/2026-11-26-package-tests-stable-under-load.md. Result: branch feat/r-056-package-tests-stable-under-full-lint-check.

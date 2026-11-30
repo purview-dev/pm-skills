@@ -119,6 +119,7 @@ Newest first. Nothing in this file changes without a line here.
 - <YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.
 -->
 
+- 2026-11-30 Added R-061 pm-engineering import from another pm-skills repo to the top of Next (pm-shape, brief `planning/briefs/2026-11-30-engineering-constitution.md`). Why: a consumer repository asked for it, the revisit condition of the Not doing entry for inference; import copies entries and their ADRs and is not inference, so that entry stays. Rejected: current-repo inference and a new-repo interview in this item; a separate constitution file (ADR-009).
 - 2026-11-27 M3 Verified lifecycle guards complete. Why: `planning/research/2026-11-27-m3-rehearsal.md` shows `pm-resume` naming R-016 Rehearse the lifecycle guards, `execute`, and the checkpoint's next action after `/clear` (Probe V2), and `/pm-shape` parking an idea with no brief during `executing-plans` (Probe V3b); the rule-4 conflict is inbox bug 2026-11-27-1631. Rejected: none.
 - 2026-11-27 Re-planned roadmap. Why: the focus moved to M3, so R-016 Rehearse the lifecycle guards leads Next; Next was full, so R-030 Pre-push runs fast checks only moved to the top of Unassigned in Later; Later is grouped M5, then Unassigned. Rejected: leaving R-016 in Later.
 - 2026-11-27 Current focus M3 Verified lifecycle guards, with bet B3 and assumption A6. Why: M2 is done, and M3 tests the riskiest open assumption (V2 and V3 unrehearsed). Rejected: focus on M5 Docs-site package 1.0.0.
