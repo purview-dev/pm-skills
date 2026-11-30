@@ -28,6 +28,15 @@ export async function headingHtml(context: Pick<LoaderContext, 'renderMarkdown'>
 	return paragraph && !paragraph[1]!.includes('<p>') ? paragraph[1]! : escapeHtml(heading);
 }
 
+/**
+ * What a page renders for one section: its stored heading HTML and whether it
+ * is blank. With no stored entry (under `dev`, a re-export the loader has not
+ * reloaded), the heading's escaped text and no body, so the page never fails.
+ */
+export function sectionParts(data: RecordSectionData | undefined, heading: string): { headingHtml: string; blank: boolean } {
+	return data ? { headingHtml: data.headingHtml, blank: data.blank } : { headingHtml: escapeHtml(heading), blank: true };
+}
+
 function sectionsLoader(name: string, folder: RecordFolder, on: () => boolean, records: () => { key: string; sections: { heading: string; markdown: string }[] }[]): Loader {
 	return {
 		name,

@@ -202,6 +202,13 @@ describe('brief and inbox pages', () => {
 		}
 	});
 
+	it('the briefs list names a brief with an ID once: <ID> <title>', () => {
+		const text = html('plan/briefs/index.html').replace(/<[^>]+>/g, '');
+
+		// The brief's full label is `<ID> <title>`, so no separate ID goes before it.
+		expect({ named: text.match(/R-012 Invoice export/g)?.length, doubled: text.includes('R-012 R-012') }).toEqual({ named: 1, doubled: false });
+	});
+
 	it("each inbox card's Open link is named for its entry", () => {
 		const page = html('plan/inbox/index.html');
 

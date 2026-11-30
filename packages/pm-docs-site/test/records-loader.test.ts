@@ -91,4 +91,10 @@ describe('record sections', () => {
 		expect(await headingHtml(ctx as never, 'Use `R-012` & <b>')).toBe('Use `R-012` & <b>');
 		expect(await headingHtml(ctx as never, '1. First & <b>')).toBe('1. First &amp; &lt;b&gt;');
 	});
+	it('a section with no stored entry (stale under dev) shows its escaped heading and no body, never a crash', async () => {
+		const { sectionParts } = await import('../src/loaders/records');
+
+		expect(sectionParts(undefined, 'Notes & <draft>')).toEqual({ headingHtml: 'Notes &amp; &lt;draft&gt;', blank: true });
+		expect(sectionParts({ record: 'p/a.md', index: 0, heading: 'A', headingHtml: '<em>A</em>', blank: false }, 'A')).toEqual({ headingHtml: '<em>A</em>', blank: false });
+	});
 });
