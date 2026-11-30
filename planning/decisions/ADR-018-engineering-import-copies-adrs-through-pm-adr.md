@@ -1,6 +1,6 @@
 # ADR-018 Engineering import copies ADRs through pm-adr
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-30
 - Category: architecture
 - Supersedes: none
