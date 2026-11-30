@@ -27,7 +27,7 @@ const sections = await Promise.all(
 	brief.sections.map(async ({ heading }, index) => {
 		// Every section is an entry: its heading as inline HTML, and a body unless blank.
 		const entry = await getEntry('brief-sections', `${slug}/${index}`);
-		const { headingHtml, blank } = sectionParts(.data as RecordSectionData | undefined, heading);
+		const { headingHtml, blank } = sectionParts(entry?.data as RecordSectionData | undefined, heading);
 
 		return { headingHtml, Content: blank || !entry ? null : (await render(entry)).Content };
 	}),

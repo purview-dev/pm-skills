@@ -30,7 +30,7 @@ const sections = await Promise.all(
 	entry.sections.map(async ({ heading }, index) => {
 		// Every section is an entry: its heading as inline HTML, and a body unless blank.
 		const stored = await getEntry('inbox-sections', `${slug}/${index}`);
-		const { headingHtml, blank } = sectionParts(.data as RecordSectionData | undefined, heading);
+		const { headingHtml, blank } = sectionParts(stored?.data as RecordSectionData | undefined, heading);
 
 		return { headingHtml, Content: blank || !stored ? null : (await render(stored)).Content };
 	}),
