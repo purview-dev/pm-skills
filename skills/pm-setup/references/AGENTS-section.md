@@ -28,7 +28,7 @@ repository root.
 | `pm-bug` | Capture a bug with the facts needed to fix it: symptom, expected and actual, reproduction, severity, and evidence | Any time (capture only during a workflow), user asks |
 | `pm-risk` | Capture, add, update, re-rate, close, or remove one risk in the risk register, with its RAG status; turn a mitigation into a roadmap item | Any time (capture and view only during a workflow), user asks |
 | `pm-adr` | Record, supersede, accept, deprecate, view, check, or import architecture decision records in the decisions folder | Any time (new, supersede, accept, view, and check during a workflow), user asks |
-| `pm-engineering` | Show, add, change, or remove one technology or principle in the engineering file | User asks (view only during a workflow) |
+| `pm-engineering` | Show, add, change, or remove one technology or principle in the engineering file, or import them with their ADRs from another pm-skills repository | User asks (view only during a workflow) |
 | `pm-shape` | Discuss, challenge, and flesh out one idea; decide park, roadmap, build, or drop | No active workflow, user asks |
 | `pm-discover` | Analyse the existing product, its history and usage, or answer a product question | No active workflow, user asks |
 | `pm-strategy` | Set vision, milestones, bets, and decisions; generate or re-plan the roadmap | User asks, or another PM skill recommends it |
@@ -1156,6 +1156,11 @@ flight: an inbox file, risk, or ADR written mid-workflow is committed with
 the record or named in a `Note`, never a reason to stop, and an item's
 ADR that `pm-adr` wrote in the main worktree is found and accepted there.
 No setting is added.
+
+Version 21 also adds `pm-engineering import <path>`: it copies another
+pm-skills repository's technology, principles, and the ADRs they name,
+with their chains, under new IDs, through `pm-adr import` with a file
+list (ADR-018). No setting is added.
 
 Version 21 also passes the ADRs the spec names and the principles that
 apply to its files to every plan handoff, has `pm-checkpoint` (`done`) run
