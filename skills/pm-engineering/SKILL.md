@@ -131,7 +131,9 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
    3. **Choose entries.** A source technology is **skipped** when its name
       matches one here, ignoring case; a principle is skipped when its
       `Rule` matches one here, ignoring case and whitespace, or its title
-      does. A skipped entry keeps this repository's content, and its
+      does. Either is also skipped when an entry here has a `Source` that
+      names the same source file and entry (an earlier import, whose text
+      the ID map may have changed). A skipped entry keeps this repository's content, and its
       source ADRs are not imported. Print the source entries as a table
       (`<Name>` or `EP-NNN <title>`, `Decision`, skipped or not), in
       source file order. When every entry is skipped, reply `Nothing to
@@ -193,7 +195,8 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       <n> entries and <m> ADRs?` with `Write them (recommended)` and
       `Cancel`.
    8. **Write.** Apply `pm-adr` `import` with the file list, the new IDs,
-      and the ID map. Then write the entries: technology in alphabetical
+      and the ID map; skip it when every collected ADR is reused. Then
+      write the entries: technology in alphabetical
       order ignoring case, principles appended by new ID, each field
       copied with the fit answers applied and ID mentions rewritten by the
       map. `Decision` is the mapped ID.
