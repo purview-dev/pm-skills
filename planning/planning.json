@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T14:46:37+00:00",
+  "generatedAt": "2026-11-30T15:01:20+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install",
-    "head": "788c68267c215f661084a4ac1ed90cc8078fadf2"
+    "branch": "feat/r-060-docs-site-package-review-minors-after-r-042",
+    "head": "6b21f29e7f56af1db4e742b5a90d0663c0b02407"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -436,50 +436,38 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
+    "status": "active",
+    "item": {
+      "id": "R-060",
+      "title": "Docs-site package: review minors after R-042",
+      "serves": [
+        "V4"
+      ],
+      "owner": "agent",
+      "size": "M",
+      "dependsOn": [],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-060-docs-site-package-review-minors-after-r-042",
     "brief": null,
-    "milestone": null,
+    "milestone": "M5",
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-11-30",
+    "doneWhen": [
+      "each finding listed in this Note is fixed or has a one-line won't-fix reason in the item's plan, and `just package-test` passes."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
     "next": [
       {
-        "id": "R-060",
-        "title": "Docs-site package: review minors after R-042",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V4"
-        ],
-        "milestone": "M5",
-        "owner": "agent",
-        "doneWhen": "each finding listed in this Note is fixed or has a one-line won't-fix reason in the item's plan, and `just package-test` passes.",
-        "size": "M",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-27 review; review minors in `packages/pm-docs-site`. R-058 (inbox 2026-11-26-1412): (1) the comment above `adrs:` in `src/content.config.ts` still says the sections are rendered there (ADR-015 moved rendering to `adr-sections`). (2) No test pins a whitespace-only section as blank (`hasContent('  \\n')` in `src/loaders/adrs.ts`); the fixture's empty section is `\"\"`. (3) The Decisions-view-off integration test does not assert the build skips the empty `adr-sections` collection (no \"does not exist or is empty\" warning). (4) `src/lib/site-refs.ts` repeats the loader's non-empty-section predicate inline; export one predicate beside `hasContent`. R-042 final review (2026-11-27): (5) the README CLI section and the `lib/cli.ts` header do not describe `--flag=value`, the unknown-option error, or that an empty value such as `--title ''` is now an error. (6) `boardUrl` in `src/lib/board.ts` re-encodes and reorders the query keys the board does not own (`?flag` becomes `?flag=`, `%20` becomes `+`). (7) `BOARD_KEYS` in `src/lib/board.ts` and the inline key list in `src/components/PlanInteractions.astro` have no test keeping them equal. (8) `stripComments` in `test/helpers.ts` treats an apostrophe in JSX text as a quote, as it does a regex literal. (9) `test/helpers.ts` and `test/island-imports.test.ts` each define a `stripComments`. R-052 (inbox 2026-11-26-1855): (10) `skills/pm-export/SKILL.md` field map: the `inbox[]` key list omits `sections[]` (the prose after it describes it); a `skills/` change, so `just bump prerelease`. (11) `src/lib/references.ts`: a brief page appears in Linked from as its title only (\"Invoice export\"), while its page title and feature and ADR pages use `<ID> <title>`. (12) `src/routes/plan/inbox.astro`: every card's `Open` link has the same accessible name; add an `aria-label` naming the entry. (13) `src/components/RecordSections.astro`: section headings render as raw text, so inline Markdown or an ID in a heading is neither formatted nor linked. (14) `src/routes/plan/inbox/[slug].astro`: the description starts lower case (\"bug in the inbox\"). Also noted: a relative Markdown link in a brief or inbox section resolves page-relative, as on ADR pages, and goes nowhere. R-056 (inbox 2026-11-27-0000): (15) `test/cli.test.ts` `peers` tests: two `runCli` calls with 50000ms child limits under one 60000ms `CHECK` test, and one under bun's 5000ms default, so a hung child there is killed by bun without its output. (16) `test/helpers.test.ts` kills a build after 50ms, before Astro loads, so no test shows a part-built scratch folder is removable after a kill on Windows; it also builds the shared `test/fixtures/site` that `cli.test.ts` builds, where a `scratchFixture` would keep them apart. (17) `test/hydration.test.ts` misses an arrow-function `hydrated` and accepts `HYDRATED` written only in a comment.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-054",
         "title": "Git subprocess tests stable under load",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V4"
@@ -503,7 +491,7 @@
         "id": "R-051",
         "title": "PM sync review minors",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "next",
         "serves": [
           "V2"
@@ -729,15 +717,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-060",
           "title": "Docs-site package: review minors after R-042",
           "owner": "agent",
           "size": "M",
-          "detail": "ready"
-        },
+          "detail": "design"
+        }
+      ],
+      "next": [
         {
           "id": "R-054",
           "title": "Git subprocess tests stable under load",
@@ -3214,7 +3203,7 @@
     }
   ],
   "counts": {
-    "next": 3,
+    "next": 2,
     "later": 8,
     "nextMax": 5,
     "openInbox": 9,
@@ -3232,7 +3221,6 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-060",
       "R-054",
       "R-051"
     ],
