@@ -26,7 +26,7 @@ root is its `PM state directory` setting (default `planning/`).
 | `deprecate <ADR-NNN> <reason>` | "ADR-002 no longer applies" | `Status: deprecated`, with the dated reason appended under `## Consequences` | No |
 | `view [<ADR-NNN>]` | "show the ADRs", "what did we decide about X?" | Read-only: one ADR, or the list grouped by category, then status | Yes, read-only, when the user asks |
 | `check` | "check the ADRs" | Read-only: missing fields, broken `Supersedes` links, duplicate IDs | Yes, read-only |
-| `import <folder>` | "import docs/adr", `pm-init` or `pm-help` names an outside ADR folder | Copy every ADR in the folder into the decisions folder with new IDs, in source order; the originals stay | No; asks one confirmation question listing the files |
+| `import <folder \| files>` | "import docs/adr", `pm-init` or `pm-help` names an outside ADR folder, `pm-engineering import` hands it the ADRs its entries name | Copy every ADR in the folder, or the listed files, into the decisions folder with new IDs; the originals stay | No; a folder import asks one confirmation question listing the files |
 
 If the request fits no mode, ask one choice question with the 2 or 3 most
 likely modes as options.
@@ -161,8 +161,26 @@ the user).
      --root "<main worktree>"` after writing, and correct any remaining
      finding before the output.
 
-   Leave the originals in place; this skill never deletes or edits a file
-   outside the PM root.
+   **A file list** (from `pm-engineering import`, ADR-018) comes with the
+   caller's new ID for each file and an **ID map**: each `ADR-NNN`,
+   `EP-NNN`, `R-NNN`, and `RK-NNN` of the source repository mapped to a
+   local ID, or to `<source repo name> <ID>` when it is not imported. With
+   a list, import as above with these differences:
+   - Ask no question (the caller confirmed), use the caller's IDs, and
+     copy only the listed files.
+   - Rewrite every ID mention in the header and body by the map.
+   - A `Supersedes` link to a source ADR not in the list is `none`, and the
+     original line is kept verbatim in `## Context`. A `superseded by`
+     link to a source ADR not in the list is refused: reply `<file> is
+     superseded by <source ID>, which is not in the list.` and write
+     nothing, because `superseded by none` is not a valid status.
+   - `Status` keeps the source status, `Item: none`, and `Source` is the
+     path the caller gives.
+   - Skip this skill's commit (step 10) and output: the caller commits
+     once and reports the import.
+
+   A folder import has no map and is unchanged. Leave the originals in
+   place; this skill never deletes or edits a file outside the PM root.
 10. **Commit** the PM state outside a workflow (rules: Committing PM
     state), with the message `docs(pm): record ADR-NNN <slug>`,
     `docs(pm): supersede ADR-NNN <slug>` (the old ADR), `docs(pm): accept
