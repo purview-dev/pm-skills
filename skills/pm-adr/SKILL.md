@@ -128,7 +128,7 @@ the user).
    every file its new ID first (step 1, counting up in source order), then
    for each file:
    - The title is its `#` heading without the source's own number
-     (`# 3. Use Bun` is `Use Bun`).
+     (`# 3. Use Bun` and `# ADR-003 Use Bun` are both `Use Bun`).
    - Map its header from field bullets (`- Status: ...` or `* Status:
      ...`, MADR 2.x), MADR YAML frontmatter (`status`, `date`,
      `category`), a plain `Date: YYYY-MM-DD` line with no bullet

@@ -122,7 +122,7 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
    1. **Bring this file to the current format.** When
       `<PM root>/ENGINEERING.md` exists and Bun is installed, run
       `bun <pm-lint skill>/scripts/lint.ts fix <PM root>/ENGINEERING.md
-      --root .`. If an `engineering/*` error remains, stop and list the
+      --root "<main worktree>"`. If an `engineering/*` error remains, stop and list the
       findings, with `pm-engineering change` as the fix; content is never
       guessed. When the file is missing, create it (Guard).
    2. **Read the source.** Parse every `### <Name>` under `## Technology`
@@ -131,25 +131,38 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
    3. **Choose entries.** A source technology is **skipped** when its name
       matches one here, ignoring case; a principle is skipped when its
       `Rule` matches one here, ignoring case and whitespace, or its title
-      does. Print the source entries as a table (`<Name>` or
-      `EP-NNN <title>`, `Decision`, skipped or not). Ask one choice
+      does. A skipped entry keeps this repository's content, and its
+      source ADRs are not imported. Print the source entries as a table
+      (`<Name>` or `EP-NNN <title>`, `Decision`, skipped or not), in
+      source file order. When every entry is skipped, reply `Nothing to
+      import from <repo name>: all <n> entries are already here.` and
+      stop. Otherwise `<n>` is the number not skipped; ask one choice
       question: `Import <n> entries from <repo name>?` with
       `Import all <n> (recommended)`, `Choose entries`, and `Cancel`. On
-      `Choose entries`,
-      ask multi-select questions of 4 entries each, up to 4 questions per
-      prompt (the question tool caps each question at 4 options), until
-      every entry not skipped has been offered.
+      `Choose entries`, offer the entries not skipped, in table order, as
+      multi-select questions of 2 to 4 entries each (the question tool
+      takes 2 to 4 options), up to 4 questions per prompt, until every one
+      has been offered: split the entries into the fewest questions of at
+      most 4, then move entries forward so no question has 1 (5 entries
+      are 3 and 2). The options are the entries themselves; these
+      questions add no `Explain <ID>` escape, because the table above
+      shows every entry.
    4. **Fit questions.** For each chosen entry, ask only about the fields
-      that may not fit here, up to 4 per prompt, drafting values:
-      - `Applies to`: a glob that matches no path in this repository.
-        Options: `Keep <glob>`, a drafted glob from this layout, and
+      that may not fit here, up to 4 per prompt, drafting values. Name the
+      entry and the reason in the question:
+      - `Applies to`: a glob that matches no path in this repository. Ask
+        `<entry>: Applies to <glob> matches no path here. Keep it?` with
+        `Keep <glob> (recommended)` (it applies when such files are
+        added), a glob drafted from this layout when one fits, and
         `Applies to: all`.
       - `Check`: a command whose program is not installed (`command -v`,
         or `Get-Command` in PowerShell), or whose `just` recipe or package
-        script is missing here. Options: `Keep the command`, `Check:
-        review`, and a drafted command.
-      - A missing required field: a value drafted from the entry's other
-        fields.
+        script is missing here. Ask `<entry>: Check <command> cannot run
+        here (<reason>). Which check?` with `Check: review (recommended)`
+        (a kept command fails `pm-checkpoint` `done`), a drafted command
+        when this repository has one that fits, and `Keep the command`.
+      - A missing required field: ask for it with a value drafted from
+        the entry's other fields, marked recommended.
    5. **Collect the ADRs.** For each chosen entry, take its `Decision` ADR
       and every `ADR-NNN` its `Reason` or `Rule` names. Walk each one's
       whole chain in the source: `Supersedes` back to the first ADR and
@@ -169,7 +182,10 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       the source's numeric order, and new EP IDs (Principle IDs) in the
       source's order. Every other ID a copied text names, including
       `R-NNN`, `RK-NNN`, and a skipped principle's `EP-NNN`, maps to
-      `<repo name> <ID>`.
+      `<repo name> <ID>`. Apply the map in one pass: each mention is
+      looked up in the original text, and a rewritten ID is never
+      rewritten again (source ADR-003 -> ADR-002 and ADR-002 -> ADR-001
+      never turn a mention of ADR-003 into ADR-001).
    7. **Confirm.** Print the entries to write, the skipped entries, the
       ADRs to import (`<source ID> -> <new ID> <title> (<status>)`), each
       reused ADR and any `superseded by` change to it, each `Decision`
@@ -178,10 +194,12 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       `Cancel`.
    8. **Write.** Apply `pm-adr` `import` with the file list, the new IDs,
       and the ID map. Then write the entries: technology in alphabetical
-      order, principles appended by new ID, each field copied with the fit
-      answers applied and ID mentions rewritten by the map. `Decision` is
-      the mapped ID. `Source: <path>/<its PM root>ENGINEERING.md (<Name |
-      EP-NNN>)`, with `<path>` relative to this repository's root with `/`
+      order ignoring case, principles appended by new ID, each field
+      copied with the fit answers applied and ID mentions rewritten by the
+      map. `Decision` is the mapped ID.
+      `Source: <path>/<its PM root>ENGINEERING.md (<Name | EP-NNN>)`
+      names the source entry by its source name or source ID, never
+      rewritten by the map, with `<path>` relative to this repository's root with `/`
       separators when it is on the same drive, else absolute; imported
       ADRs' `Source` uses the same form. `Added` is today.
 8. **Commit** the PM state (rules: Committing PM state), with the message
