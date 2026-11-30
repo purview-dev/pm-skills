@@ -39,18 +39,19 @@ never registers the driver is parked to the inbox.
 ## Design
 
 - `skills/pm-setup/SKILL.md`
-  - Step 2: add item 8 **Outside ADR folder** (the folder list, order, and
-    Note text now in Step 5, item 7) and item 9 **Handoffs skills**: when
-    `<PM state directory>/config.md` exists, each Handoffs skill that is not
-    installed is a Note `Handoffs skill <name> is not installed.`
-  - Step 4 plan template: add `- Notes: <Notes from Step 2, items 8 and 9 |
-    none>`. The `already current` stop rule says the plan, with its Notes,
-    is printed before the stop.
-  - Step 5, item 7 keeps the label `**Outside ADR folder (read-only).**`
-    (pinned by `scripts/validate.ts:96`) and its `After pm-init` wording,
-    and says its Note is the Step 2, item 8 result, carried to the output
-    `Note`. Step 5, item 4 reports missing Handoffs skills from Step 2,
-    item 9 instead of checking again.
+  - Step 5, item 7 moves to Step 2 as item 8, keeping the label
+    `**Outside ADR folder (read-only).**` and its `After pm-init` wording
+    (both pinned by `scripts/validate.ts:96`). Step 5 has six items.
+  - Step 4 plan template: add `- Note: <the Step 2, item 8 Note | none>`.
+    The `already current` stop rule says the plan, with its Note, is
+    printed before the stop. The output template's `Note` carries the same
+    Step 2 result.
+  - Builder's finding, my call: missing Handoffs skills are already in the
+    inventory (Step 2, item 6) and the plan's `Workflow skills` line, so no
+    second Handoffs check is added.
+  - `scripts/validate.ts` also fails when the plan template lacks the
+    `- Note: <Existing ADRs in <folder>` line, so the check cannot drop back
+    behind the stop.
 - `scripts/skill-counts.ts`: each count carries a role. The plan line's one
   number is `total`; the output line's numbers are `installed` then
   `total`. Message: `<file>:<line>: skill count <n> (<role>), expected <N>`.
