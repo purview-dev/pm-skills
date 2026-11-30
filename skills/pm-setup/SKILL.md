@@ -114,6 +114,17 @@ Collect these facts. Write nothing yet.
      conflicts with rule 6. Only the PM root is committed, by a PM commit.
    - "Ask the user to type yes to continue" conflicts with Asking the
      user.
+8. **Outside ADR folder (read-only).** Runs in every mode, whether or not
+   `<PM state directory>/config.md` exists. When `<PM state
+   directory>/decisions/` does not exist and one of `docs/adr/`,
+   `docs/decisions/`, `doc/adr/`, or `docs/architecture/decisions/` does,
+   take the first that exists, in that order, and record the Note
+   `Existing ADRs in <folder>. Run pm-adr import <folder> to bring them
+   in.`, or, when `config.md` does not exist, `Existing ADRs in <folder>.
+   After pm-init, run pm-adr import <folder> to bring them in.` (ADR-001).
+   Otherwise the Note is `none`. The plan (Step 4) and the output show it,
+   so an already current install, which stops after the plan, prints it
+   too. No question, no write.
 
 ## Step 3: Choose the target file
 
@@ -149,6 +160,7 @@ Step 5, item 5, are the only other questions.
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
 - PM state directory: <path>
 - Active item fields: <backfill R-NNN from <sha> | ask (claim commit not found) | none>
+- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>
 
 ## Conflicts in your existing instructions
 
@@ -187,7 +199,8 @@ Rules for this step:
 - If the PM state directory is ignored by git, add `Warning: <directory> is
   ignored by git, so PM state will not be committed.`
 - If the mode is "already current" and no skills are missing, stop after
-  showing the plan.
+  showing the plan; its `Note` line is the read-only check result from
+  Step 2, item 8.
 
 ## Step 5: Apply (only after the user chooses Apply)
 
@@ -272,15 +285,6 @@ Rules for this step:
    `git config` commands for the user to run. `pm-setup` does not commit
    `.gitattributes`: it is outside the PM root, so the output Note gives
    `git add .gitattributes` and a commit command for the user.
-7. **Outside ADR folder (read-only).** Runs whether or not
-   `<PM state directory>/config.md` exists. When `<PM state
-   directory>/decisions/` does not exist and one of `docs/adr/`,
-   `docs/decisions/`, `doc/adr/`, or `docs/architecture/decisions/` does,
-   take the first that exists, in that order, and add the output Note
-   `Existing ADRs in <folder>. Run pm-adr import <folder> to bring them
-   in.`, or, when `config.md` does not exist, `Existing ADRs in <folder>.
-   After pm-init, run pm-adr import <folder> to bring them in.` (ADR-001).
-   No question, no write.
 
 ## Step 6: Verify
 
@@ -312,7 +316,7 @@ Rules for this step:
 - Commits: <PM state commit <value>, Export on commit <value> | PM state not initialised>
 - PM state: <not initialized | current | missing version 4 files: names>
 - Upgrade gate: <cleared, rules at v<n> | unchanged>
-- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>
+- Note: <the Step 2, item 8 Note: Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>
 
 ## Do this next
 
