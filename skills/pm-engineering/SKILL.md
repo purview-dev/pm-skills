@@ -26,7 +26,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
 | `add principle <title>` | "record the principle that ...", "rule: scripts are TypeScript" | Write one principle block with a new EP ID, asking for the missing fields; challenged first |
 | `change <name or EP-NNN> <field> <value>` | "bump Bun to 1.3", "EP-002 applies to src/**" | Change the named fields of one entry |
 | `remove <name or EP-NNN> <reason>` | "we dropped Jest", "remove EP-003" | Delete one entry; log it under `## Removed` |
-| `import <path>` | "import the engineering from ../api", "copy our principles from <repo>" | Copy chosen technology, principles, and their ADRs from another pm-skills repository |
+| `import <path>` | "import the engineering from ../api", "copy our principles from ../web" | Copy chosen technology, principles, and their ADRs from another pm-skills repository |
 
 If the request fits no mode, ask one choice question with the 2 or 3 most
 likely modes as options.
@@ -131,10 +131,11 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
    3. **Choose entries.** A source technology is **skipped** when its name
       matches one here, ignoring case; a principle is skipped when its
       `Rule` matches one here, ignoring case and whitespace, or its title
-      does. Print the source entries as a table (`<Name>` or `EP-NNN
-      <title>`, `Decision`, skipped or not). Ask one choice question:
-      `Import <n> entries from <repo name>?` with `Import all <n>
-      (recommended)`, `Choose entries`, and `Cancel`. On `Choose entries`,
+      does. Print the source entries as a table (`<Name>` or
+      `EP-NNN <title>`, `Decision`, skipped or not). Ask one choice
+      question: `Import <n> entries from <repo name>?` with
+      `Import all <n> (recommended)`, `Choose entries`, and `Cancel`. On
+      `Choose entries`,
       ask multi-select questions of 4 entries each, up to 4 questions per
       prompt (the question tool caps each question at 4 options), until
       every entry not skipped has been offered.
