@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T18:25:34+00:00",
+  "generatedAt": "2026-12-01T18:48:48+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
-    "head": "fd4d4ec4ec01c81411da4877626fe079afe102d9"
+    "head": "fd471b90e1483d220f0aec4bb38918b9a91a6fbc"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -507,11 +507,11 @@
       "dependsOn": [],
       "revisits": null
     },
-    "stage": "design",
+    "stage": "plan",
     "session": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
     "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
     "milestone": "M6",
-    "spec": null,
+    "spec": "docs/superpowers/specs/2026-12-01-r-048-agents-md-top-part-design.md",
     "plan": null,
     "started": "2026-12-01",
     "doneWhen": [
@@ -784,7 +784,7 @@
           "title": "Repository AGENTS.md top part into dedicated files",
           "owner": "agent",
           "size": "S",
-          "detail": "design"
+          "detail": "plan"
         }
       ],
       "next": [
@@ -3347,6 +3347,22 @@
       "decision": "- Rules that only some skills need, at some steps, move verbatim into `skills/pm-setup/references/`: `upgrade.md`, `formats.md`, `git.md`, and `rules.md`.\n- The section keeps a `## Rule files` index that maps each file to the terms it holds. That index is the only term-to-file map.\n- Explicit citations take the form `(<pm-setup skill>/references/<file>: <Term>)`. In-line bold uses of a term stay as they are.\n- `scripts/validate.ts` fails when a cited file is missing, or when a moved term is cited in the old form.",
       "alternatives": "- One stub line per moved term in Shared definitions: each term stays findable where it is today, but the stubs cost about 1,500 more characters.\n- No pointers in the section: the smallest option, but `AGENTS.md` alone no longer shows that the rules exist.",
       "consequences": "- Sessions with no PM work save about 9,000 tokens.\n- A skill reads one more file at the step that cites it.\n- A copied install without the reference files is broken. The index tells the agent to run `pm-setup`.\n- The context report counts the cited files through `followReferences`."
+    },
+    {
+      "id": "ADR-021",
+      "path": "planning/decisions/ADR-021-repository-instructions-live-in-the-contributing-wiki.md",
+      "title": "Repository instructions live in the contributing wiki",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-12-01",
+      "category": "architecture",
+      "supersedes": null,
+      "item": "R-048",
+      "source": null,
+      "context": "This repository's own part of `AGENTS.md`, above the managed section, is 18,352 characters (about 4,600 tokens) and loads in every agent session. `docs/wiki/contributing/` already holds `Development.md` and `Repository-Layout.md`, which repeat part of it and have drifted. Spec: `docs/superpowers/specs/2026-12-01-r-048-agents-md-top-part-design.md`.",
+      "decision": "- The repository's instructions live in `docs/wiki/contributing/`: `Architecture.md`, `Development.md`, `Versions-and-Releases.md`, `Conventions.md`, and `Repository-Layout.md`. They are the one source; the wiki and the docs site render them.\n- The top part of `AGENTS.md` is 3,000 characters or less: a repository paragraph, the rules an agent breaks without reading further, and an index table of those files with when to read each.\n- `scripts/validate.ts` fails when the top part is over 3,000 characters or a file its index links to is missing.",
+      "alternatives": "- A new agent-only folder (`docs/agents/`): the smallest diff, but the wiki and the agent copy stay duplicated and drift.\n- Nested `AGENTS.md` files per folder: loaded only by agents that support nested files, so some agents miss them.",
+      "consequences": "- Every session saves about 3,900 tokens (ADR-008 Context cost is estimated as characters / 4); the context report does not follow wiki links, so the `always` line drops by the full amount.\n- An agent reads a wiki page when the index says it applies, as it reads a `pm-setup` reference file (ADR-020 Managed section points to pm-setup reference files).\n- The wiki pages are written for agents as well as people, so they are denser."
     }
   ],
   "counts": {
@@ -3370,6 +3386,6 @@
     "claimable": [
       "R-047"
     ],
-    "drift": true
+    "drift": false
   }
 }

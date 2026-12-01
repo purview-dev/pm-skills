@@ -14,7 +14,7 @@ Milestone: optional; the item's milestone while it is active
 - Status: active
 - Item: R-048 Repository AGENTS.md top part into dedicated files
 - Session: feat/r-048-repository-agents-md-top-part-into-dedicated-files
-- Stage: design
+- Stage: plan
 - Brief: planning/briefs/2026-11-22-agent-context-tidy.md
 - Milestone: M6
 - Serves: V2
@@ -23,7 +23,7 @@ Milestone: optional; the item's milestone while it is active
 - Depends on: none
 - Revisits:
 - Note: Slice 4 of 5 from pm-shape 2026-11-24. No `skills/` change, so no rules bump. The target folder is decided in design.
-- Spec:
+- Spec: docs/superpowers/specs/2026-12-01-r-048-agents-md-top-part-design.md
 - Plan:
 - Started: 2026-12-01
 
