@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T15:05:26+00:00",
+  "generatedAt": "2026-12-01T15:19:00+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-051-pm-sync-review-minors",
-    "head": "05a486dbd93f5e0095f0c49dfa197ee6bb07f915"
+    "head": "e91354ea74580b36151cff24d9ee39627fbfa232"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
