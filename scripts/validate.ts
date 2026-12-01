@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { SCHEMA_VERSION as EXPORTER_SCHEMA_VERSION } from "../skills/pm-export/scripts/planning.ts";
 import { formatErrors, validate as validateSchema } from "../skills/pm-export/scripts/schema.ts";
+import { agentsTopErrors } from "./agents-top.ts";
 import { versionDrift } from "./package-docs.ts";
 import { ruleFileErrors } from "./rule-files.ts";
 import { compare as compareVersions, parse as parseVersion } from "./semver.ts";
@@ -305,6 +306,14 @@ const installed = /<!-- pm-skills:start -->[\s\S]*?<!-- pm-skills:end -->/.exec(
 const expected = section.replace(/<!-- pm-skills:start version=\d+ -->/, "<!-- pm-skills:start -->").trimEnd();
 if (!installed) fail("AGENTS.md: no installed pm-skills section (run pm-setup)");
 else if (installed !== expected) fail("AGENTS.md: the installed pm-skills section differs from AGENTS-section.md (run pm-setup)");
+
+// The part above the managed section loads in every session: it stays 3,000
+// characters or less and indexes every contributing page (ADR-021).
+const contributingDir = join(root, "docs", "wiki", "contributing");
+const contributing = readdirSync(contributingDir)
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => `docs/wiki/contributing/${file}`);
+for (const error of agentsTopErrors(agents, (path) => existsSync(join(root, path)), contributing)) fail(error);
 
 // Rules moved out of the managed section live in pm-setup's references/
 // (ADR-020): the section indexes them, every cited file exists, and no skill

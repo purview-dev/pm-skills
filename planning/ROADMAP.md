@@ -14,18 +14,6 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 
 <!-- Ordered. Maximum is set in config.md. -->
 
-### R-048 Repository AGENTS.md top part into dedicated files
-
-- Serves: V2
-- Milestone: M6
-- Owner: agent
-- Done when: this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass.
-- Size: S
-- Depends on: none
-- Status: ready
-- Brief: planning/briefs/2026-11-22-agent-context-tidy.md
-- Note: Slice 4 of 5 from pm-shape 2026-11-24. No `skills/` change, so no rules bump. The target folder is decided in design.
-
 ### R-047 Core rules file and a 15 KB managed section
 
 - Serves: V2

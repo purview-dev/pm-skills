@@ -92,7 +92,10 @@ is versioned and tagged on its own
 - [The docs-site package](docs/wiki/guide/Docs-Site-Package.md)
 - [Planning files](docs/wiki/reference/Planning-Files.md) and the
   [version history](docs/wiki/reference/Version-History.md)
-- [Development](docs/wiki/contributing/Development.md) and the
+- Contributing: [architecture](docs/wiki/contributing/Architecture.md),
+  [development](docs/wiki/contributing/Development.md),
+  [versions and releases](docs/wiki/contributing/Versions-and-Releases.md),
+  [conventions](docs/wiki/contributing/Conventions.md), and the
   [repository layout](docs/wiki/contributing/Repository-Layout.md)
 
 ## License

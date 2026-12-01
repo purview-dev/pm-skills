@@ -18,5 +18,8 @@
 
 ## Contributing
 
+- [Architecture](contributing/Architecture.md)
 - [Development](contributing/Development.md)
+- [Versions and releases](contributing/Versions-and-Releases.md)
+- [Conventions](contributing/Conventions.md)
 - [Repository layout](contributing/Repository-Layout.md)

@@ -88,7 +88,10 @@ literal, predictable, low-friction output: one next action, an explicit
 | [The docs-site package](guide/Docs-Site-Package.md) | How a site uses `@purview-dev/pm-docs-site`: its options, commands, and versions |
 | [Planning files](reference/Planning-Files.md) | What `pm-init` creates and what each file holds |
 | [Version history](reference/Version-History.md) | What each rules version changed |
-| [Development](contributing/Development.md) | How to work on this repository |
+| [Architecture](contributing/Architecture.md) | How the skills, rules, exporter, linter, and docs-site package fit together |
+| [Development](contributing/Development.md) | How to work on this repository: tools, recipes, checks, hooks, adding a skill |
+| [Versions and releases](contributing/Versions-and-Releases.md) | How versions move and what the release workflows do |
+| [Conventions](contributing/Conventions.md) | The rules every change follows |
 | [Repository layout](contributing/Repository-Layout.md) | Where each file lives |
 
 Every skill, with its purpose and when it runs, is listed in the
