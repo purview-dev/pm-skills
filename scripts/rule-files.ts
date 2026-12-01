@@ -10,8 +10,10 @@ export interface RuleFileInput {
 const SECTION = "AGENTS-section.md";
 const norm = (text: string) => text.replace(/\r\n/g, "\n");
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A term as a pattern; its words may be split by any whitespace, as when a line wraps. */
+const pat = (term: string) => escape(term).replace(/ /g, "\\s+");
 /** A whole term: not part of a longer word, and not a staying `<Term> IDs`. */
-const termRe = (term: string) => new RegExp(`(?<![\\w-])${escape(term)}(?![\\w-])(?!\\s+IDs\\b)`, "g");
+const termRe = (term: string) => new RegExp(`(?<![\\w-])${pat(term)}(?![\\w-])(?!\\s+IDs\\b)`, "g");
 
 /** Term to file name, from the `## Rule files` table; null when the heading is missing. */
 export function parseRuleFiles(section: string): Map<string, string> | null {
@@ -36,7 +38,7 @@ interface Hit {
 
 /** Whether one comma-separated piece of a citation names the term. */
 const pieceNames = (piece: string, term: string) => {
-  const p = piece.trim().replace(/^and\s+/, "").replace(/\*\*/g, "");
+  const p = piece.replace(/\s+/g, " ").trim().replace(/^and /, "").replace(/\*\*/g, "");
   return p === term || (p.startsWith(`${term} `) && !p.startsWith(`${term} IDs`));
 };
 
@@ -49,18 +51,37 @@ function oldCitations(line: string, n: number, terms: [string, string][]): Hit[]
       if (body.includes(`references/${file}`)) continue;
       const cited =
         (after !== undefined && after.split(/[,;]/).some((piece) => pieceNames(piece, term))) ||
-        new RegExp(`^\\s*(?:\\*\\*)?${escape(term)}(?:\\*\\*)?,\\s*(?:step|rule)\\b`).test(body);
+        new RegExp(`^\\s*(?:\\*\\*)?${pat(term)}(?:\\*\\*)?,\\s*(?:step|rule)\\b`).test(body) ||
+        new RegExp(`^\\s*see\\s+(?:\\*\\*)?${pat(term)}(?:\\*\\*)?\\s*$`).test(body);
       if (cited) hits.push({ line: n, col: group.index!, term, file });
     }
   }
   for (const [term, file] of terms) {
-    const bold = new RegExp(`\\*\\*${escape(term)}\\*\\*\\s*\\(Shared definitions`).exec(line);
+    const bold = new RegExp(`\\*\\*${pat(term)}\\*\\*\\s*\\(Shared definitions`).exec(line);
     if (bold && !line.includes(`references/${file}`)) hits.push({ line: n, col: bold.index, term, file });
   }
   return hits;
 }
 
-function followParagraphs(lines: string[], terms: [string, string][]): Hit[] {
+/** The Follow-the paragraph's moved terms, when the paragraph does not name their file. */
+function followTerms(text: string, terms: [string, string][]): Hit[] {
+  const hits: Hit[] = [];
+  let masked = text;
+  for (const [term, file] of terms) {
+    for (const m of masked.matchAll(termRe(term))) {
+      if (!text.includes(`references/${file}`)) hits.push({ line: 0, col: m.index!, term, file });
+    }
+    masked = masked.replace(termRe(term), (s) => " ".repeat(s.length));
+  }
+  return hits;
+}
+
+/**
+ * Old citations and Follow-the terms, found in each paragraph joined into one
+ * line, so a citation wrapped across a line break is still found. A hit's
+ * line is the line its match starts on.
+ */
+function paragraphHits(lines: string[], terms: [string, string][]): Hit[] {
   const hits: Hit[] = [];
   let n = 0;
   while (n < lines.length) {
@@ -70,16 +91,19 @@ function followParagraphs(lines: string[], terms: [string, string][]): Hit[] {
     }
     const first = n;
     while (n < lines.length && lines[n]!.trim()) n++;
-    if (!/^\s*Follow the\b/.test(lines[first]!)) continue;
-    const para = lines.slice(first, n).join("\n");
+    const starts: number[] = [];
+    let offset = 0;
     for (let i = first; i < n; i++) {
-      let text = lines[i]!;
-      for (const [term, file] of terms) {
-        for (const m of text.matchAll(termRe(term))) {
-          if (!para.includes(`references/${file}`)) hits.push({ line: i + 1, col: m.index!, term, file });
-        }
-        text = text.replace(termRe(term), (s) => " ".repeat(s.length));
-      }
+      starts.push(offset);
+      offset += lines[i]!.length + 1;
+    }
+    const joined = lines.slice(first, n).join(" ");
+    const found = oldCitations(joined, 0, terms);
+    if (/^\s*Follow the\b/.test(lines[first]!)) found.push(...followTerms(joined, terms));
+    for (const h of found) {
+      let i = starts.length - 1;
+      while (starts[i]! > h.col) i--;
+      hits.push({ ...h, line: first + i + 1 });
     }
   }
   return hits;
@@ -105,9 +129,8 @@ export function ruleFileErrors(section: string, files: RuleFileInput[], existing
         }
       }
     });
-    const hits = [...lines.flatMap((line, i) => oldCitations(line, i + 1, terms)), ...followParagraphs(lines, terms)];
     const seen = new Set<string>();
-    hits
+    paragraphHits(lines, terms)
       .sort((a, b) => a.line - b.line || a.col - b.col)
       .forEach((h) => {
         const key = `${h.line}:${h.term}`;

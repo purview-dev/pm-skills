@@ -93,6 +93,25 @@ describe("rule files citations", () => {
     ).toEqual([]);
   });
 
+  it("flags a citation wrapped across lines", () => {
+    expect(check("Follow the Persistence, Committing", "PM state, and Asking the user.", "", "Run it (rules:", "Feature branches) now.")).toEqual([
+      moved(1, "Committing PM state", "git.md"),
+      moved(4, "Feature branches", "git.md"),
+    ]);
+  });
+
+  it("flags a see-citation", () => {
+    expect(check("the add and commit of one PM commit (see **Committing PM state**), and")).toEqual([
+      moved(1, "Committing PM state", "git.md"),
+    ]);
+  });
+
+  it("flags a citation wrapped onto an indented line", () => {
+    expect(check("- Run the upgrade check (rules: Upgrading before work", "  resumes). Then stop.")).toEqual([
+      moved(1, "Upgrading before work resumes", "upgrade.md"),
+    ]);
+  });
+
   it("flags moved material left in the section", () => {
     const left = `${section}\nVersion 11 adds the stack.\n\n## Feature branches (mandatory)\n`;
     const lines = left.split("\n");
