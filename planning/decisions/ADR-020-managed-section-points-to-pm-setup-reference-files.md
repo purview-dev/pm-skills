@@ -1,6 +1,6 @@
 # ADR-020 Managed section points to pm-setup reference files
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-01
 - Category: architecture
 - Supersedes: none

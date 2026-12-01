@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T16:11:00+00:00",
+  "generatedAt": "2026-12-01T16:56:14+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
-    "head": "0f8da850ff09d94301ba8785ee0c10dd07b24b04"
+    "head": "0c886559d92e1bfee165e5b7b2efd4cd794b6b80"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -495,187 +495,19 @@
     ]
   },
   "now": {
-    "status": "active",
-    "item": {
-      "id": "R-046",
-      "title": "Upgrade, format, and git rules move to references",
-      "serves": [
-        "V2"
-      ],
-      "owner": "agent",
-      "size": "M",
-      "dependsOn": [
-        "R-043"
-      ],
-      "revisits": null
-    },
-    "stage": "execute",
-    "session": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
-    "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-    "milestone": "M6",
-    "spec": "docs/superpowers/specs/2026-12-01-r-046-rules-move-to-references-design.md",
-    "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
-    "started": "2026-12-01",
-    "doneWhen": [
-      "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline."
-    ],
+    "status": "idle",
+    "item": null,
+    "stage": null,
+    "session": null,
+    "brief": null,
+    "milestone": null,
+    "spec": null,
+    "plan": null,
+    "started": null,
+    "doneWhen": [],
     "checkpoint": null
   },
-  "plan": {
-    "path": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
-    "checked": 0,
-    "total": 27,
-    "tasks": [
-      {
-        "number": 1,
-        "title": "Rule-files check module",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** in `scripts/rule-files.test.ts`, with these cases and assertions:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run the tests and confirm they fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Implement `parseRuleFiles` and `ruleFileErrors`** in `scripts/rule-files.ts`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run the tests and confirm they pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Commit.** Message: `test(validate): rule-files citation check (R-046)`.",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 2,
-        "title": "Context report never re-counts the section",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing test.** `followReferences skips AGENTS-section.md`. In a temporary root, `skills/pm-setup/references/upgrade.md` contains `references/AGENTS-section.md` and `AGENTS-section.md` exists. The start file cites `<pm-setup skill>/references/upgrade.md`. Assert that `files` equals `[<…>/upgrade.md]` and `missing` equals `[]`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run the test and confirm it fails**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Skip the file.** In `visit`, add `if (basename(ref) === \"AGENTS-section.md\") continue;` before the `seen` check.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run the tests and confirm they pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Commit.** Message: `fix(pm-help): context report skips the managed section reference (R-046)`.",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 3,
-        "title": "Move the text into the four reference files",
-        "checked": 0,
-        "total": 6,
-        "steps": [
-          {
-            "text": "**Step 1: Write the four files.** Each starts with `# <Title>`, then one header line: `Part of the pm-skills rules, installed with pm-setup. The version of record is Rules version in <PM root>/config.md.` Then comes the moved text under its original headings, cut verbatim from the section. The spec's \"What moves where\" table lists the blocks: definitions keep their `- **Term:**` bullets, and `## … (mandatory)` headings keep `(mandatory)`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Cut the section.** Delete the moved blocks from `AGENTS-section.md`. Add the `## Rule files` section, with the spec's wording, right after the skill table and before `## Shared definitions`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Repoint the citations in the section and the reference files.**",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Reinstall the section into `AGENTS.md`.** Replace the text between `<!-- pm-skills:start -->` and `<!-- pm-skills:end -->` with the reference text, without `version=21`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Verify**",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Commit.** Message: `refactor(pm-setup): move upgrade, format, git rules to references (R-046)`.",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 4,
-        "title": "Repoint the skills and enforce the check",
-        "checked": 0,
-        "total": 6,
-        "steps": [
-          {
-            "text": "**Step 1: Wire the check into `validate.ts`.** Call `ruleFileErrors` with:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run `just validate` and confirm it fails.** Expected: a list of `<Term> moved to references/<file>; cite it there` lines across the skills. That list is the worklist for Step 3.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Rewrite each listed citation** to `(<pm-setup skill>/references/<file>: <Term>)`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Repoint the top part of `AGENTS.md`** as listed under Files.",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Verify**",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Commit.** Message: `refactor(skills): cite the pm-setup rule files (R-046)`.",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 5,
-        "title": "Measure, bump, and record",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1: Run the report.** Run `bun skills/pm-help/scripts/context.ts --root .`. Expected: the `always` row is at most 15,211, and no line reports a missing reference. If `always` is above 15,211, stop and report the number. Do not move more text: that is R-047's scope.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Write the research report.** It follows the layout of `planning/research/2026-11-24-context-baseline.md`: Item, Command, Commit, and Estimate (ADR-008); the report table; the change from the baseline for each session; and the `## Next` line naming R-047 Core rules file and a 15 KB managed section.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Bump the version.** Run `just bump prerelease`. Expected: `package.json` moves to the next `21.0.0-pre.N`, and the marker stays `version=21`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run the full verification**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Commit `package.json` only.** Message: `chore(release): bump prerelease for R-046`. The research report is in the PM root, so `pm-checkpoint` (`done`) commits it with the completion record.",
-            "checked": false
-          }
-        ]
-      }
-    ]
-  },
+  "plan": null,
   "roadmap": {
     "next": [
       {
@@ -707,7 +539,7 @@
         "title": "Core rules file and a 15 KB managed section",
         "section": "next",
         "position": 2,
-        "label": "waiting",
+        "label": "next",
         "serves": [
           "V2"
         ],
@@ -726,7 +558,7 @@
         "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
         "note": "Slice 3 of 5 from pm-shape 2026-11-24. A rules change. From the 2026-12-01 strategy (bug, inbox 2026-11-27-1631, severity minor, from R-016 execute): Non-interruption rule 4 says to ask `<skill> is at <step>. When should pm-shape run?` when the user names `pm-shape` mid-workflow, while the `pm-shape` Guard and rule 5 say to park the idea with `pm-park` and reply in one line; make rule 4 name the `pm-shape` exception (rule 5 wins), or change the Guard to ask the rule-4 question. Reproduction: start a plan with `executing-plans`, then type `/pm-shape more pies`; every run. Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b.",
         "revisits": null,
-        "claimable": false
+        "claimable": true
       },
       {
         "id": "R-062",
@@ -958,15 +790,7 @@
   },
   "board": {
     "columns": {
-      "now": [
-        {
-          "id": "R-046",
-          "title": "Upgrade, format, and git rules move to references",
-          "owner": "agent",
-          "size": "M",
-          "detail": "execute, 0/27 plan steps"
-        }
-      ],
+      "now": [],
       "next": [
         {
           "id": "R-048",
@@ -974,17 +798,17 @@
           "owner": "agent",
           "size": "S",
           "detail": "ready"
-        }
-      ],
-      "foryou": [],
-      "waiting": [
+        },
         {
           "id": "R-047",
           "title": "Core rules file and a 15 KB managed section",
           "owner": "agent",
           "size": "M",
-          "detail": "needs R-046 Upgrade, format, and git rules move to references"
-        },
+          "detail": "ready"
+        }
+      ],
+      "foryou": [],
+      "waiting": [
         {
           "id": "R-062",
           "title": "Re-rehearse the guards after the context cut",
@@ -1001,6 +825,15 @@
         }
       ],
       "done": [
+        {
+          "date": "2026-12-01",
+          "id": "R-046",
+          "title": "Upgrade, format, and git rules move to references",
+          "milestone": "M6",
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
+          "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
+        },
         {
           "date": "2026-12-01",
           "id": "R-051",
@@ -1409,6 +1242,15 @@
       ]
     },
     "activity": [
+      {
+        "date": "2026-12-01",
+        "kind": "done",
+        "id": "R-046",
+        "title": "Upgrade, format, and git rules move to references",
+        "milestone": "M6",
+        "owner": "agent",
+        "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
+      },
       {
         "date": "2026-12-01",
         "kind": "done",
@@ -1998,6 +1840,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-12-01",
+        "id": "R-046",
+        "title": "Upgrade, format, and git rules move to references",
+        "milestone": "M6",
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
+        "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
+      },
       {
         "date": "2026-12-01",
         "id": "R-051",
@@ -2657,6 +2508,27 @@
           "markdown": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time"
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-12-01-1642-scoped-validation-with-full-threshold.md",
+      "title": "Scoped validation with a full-suite threshold",
+      "captured": "2026-12-01 16:42",
+      "source": "user",
+      "kind": "improvement",
+      "severity": null,
+      "affects": null,
+      "context": "R-046 execute",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "When validating tasks are done running the full suite of tests can be extradordinariliy slow, defeating in-part some of the purpose of these types of skills and tools. This function should account for running only the validation required, but still offering full test validation when all tests begin to go over a project-bound threshold. This should be user definable and offer the user an option to change it",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "When validating tasks are done running the full suite of tests can be extradordinariliy slow, defeating in-part some of the purpose of these types of skills and tools. This function should account for running only the validation required, but still offering full test validation when all tests begin to go over a project-bound threshold. This should be user definable and offer the user an option to change it"
+        }
+      ]
     }
   ],
   "briefs": [
@@ -2854,9 +2726,9 @@
     },
     {
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
-      "id": "R-046",
+      "id": "R-047",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-046, R-047, R-048, R-049), active (R-046)",
+      "status": "on roadmap (R-047, R-048, R-049)",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3475,7 +3347,7 @@
       "id": "ADR-020",
       "path": "planning/decisions/ADR-020-managed-section-points-to-pm-setup-reference-files.md",
       "title": "Managed section points to pm-setup reference files",
-      "status": "proposed",
+      "status": "accepted",
       "supersededBy": null,
       "date": "2026-12-01",
       "category": "architecture",
@@ -3492,10 +3364,10 @@
     "next": 4,
     "later": 7,
     "nextMax": 5,
-    "openInbox": 6,
+    "openInbox": 7,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 45,
+    "done": 46,
     "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
@@ -3507,8 +3379,9 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-048"
+      "R-048",
+      "R-047"
     ],
-    "drift": false
+    "drift": true
   }
 }
