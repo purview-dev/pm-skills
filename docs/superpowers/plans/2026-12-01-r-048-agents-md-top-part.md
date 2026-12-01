@@ -32,10 +32,12 @@
 ### Task 1: Move the content into `docs/wiki/contributing/`
 
 **Files:**
+
 - Create: `docs/wiki/contributing/Architecture.md`, `docs/wiki/contributing/Versions-and-Releases.md`, `docs/wiki/contributing/Conventions.md`
 - Modify: `docs/wiki/contributing/Development.md`, `docs/wiki/contributing/Repository-Layout.md`, `docs/wiki/_Sidebar.md`, `docs/wiki/Home.md:91-92`, `README.md:95-96`
 
 **Interfaces:**
+
 - Produces: the five page paths above; Task 2's index links to each.
 
 - [ ] **Step 1: Save the old top part for the audit**
@@ -68,10 +70,12 @@ git commit -m "docs(wiki): move repository instructions into the contributing pa
 ### Task 2: Index in `AGENTS.md` and the 3,000-character guard
 
 **Files:**
+
 - Create: `scripts/agents-top.ts`, `scripts/agents-top.test.ts`
 - Modify: `scripts/validate.ts` (after the installed-section check, about line 307), `AGENTS.md` (everything above `<!-- pm-skills:start -->`), `.github/copilot-instructions.md`
 
 **Interfaces:**
+
 - Consumes: Task 1's page paths.
 - Produces: `export const AGENTS_TOP_LIMIT = 3000;` `export function agentsTop(agents: string): string | null` (text before the start marker, `\r\n` normalised to `\n`; `null` without a marker); `export function agentsTopErrors(agents: string, exists: (repoPath: string) => boolean, required: string[]): string[]`.
 
