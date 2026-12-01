@@ -105,7 +105,7 @@ schema uses, and `export.ts` the CLI (`write`, `check`, `validate`, `get`,
 `find`, `summary`). A format change edits the schema, the example, the
 SKILL.md field map, and `planning.ts` together, and `just test` runs
 `export.test.ts` against the synthetic repository in
-`scripts/__fixtures__/repo/`.
+`skills/pm-export/scripts/__fixtures__/repo/`.
 
 ## The PM file format
 

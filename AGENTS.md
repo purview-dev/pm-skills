@@ -8,9 +8,10 @@ directly.
 
 ## Rules that always apply
 
-- Every change under `skills/` is a rules bump: raise the marker in
-  `skills/pm-setup/references/AGENTS-section.md`, run `pm-setup`, and add a
-  `Version N` upgrade note when the rules change.
+- Every change under `skills/` raises the rules version: `just bump major`
+  or `premajor`, then `pm-setup` (on an unreleased `N.0.0-pre` line,
+  `just bump prerelease`). Add a `Version N` upgrade note when the rules
+  change. Details: Versions and releases.
 - An export format change edits the schema, the example, the SKILL.md field
   map, and `skills/pm-export/scripts/planning.ts` together.
 - A PM file format change edits its `pm-lint` rule in the same commit.

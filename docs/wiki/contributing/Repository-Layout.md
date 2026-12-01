@@ -40,6 +40,7 @@ skills/
     references/planning.schema.json
     references/planning.example.json
     scripts/                 planning.ts, schema.ts, export.ts
+    scripts/__fixtures__/repo/  the synthetic repository the exporter tests run on
   pm-docs-site/
     SKILL.md
     references/spec.md       the four-file site on the @purview-dev/pm-docs-site package
@@ -87,7 +88,6 @@ scripts/                   each with its .test.ts where it has one
   check-version.ts         just version-check
   check-demo.ts            just demo-check
   workflows.test.ts        pins the publish workflow's release rules
-  __fixtures__/repo/       the synthetic repository the exporter tests run on
 .github/
   copilot-instructions.md
   workflows/
