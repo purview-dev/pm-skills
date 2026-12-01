@@ -310,12 +310,12 @@ else if (installed !== expected) fail("AGENTS.md: the installed pm-skills sectio
 // (ADR-020): the section indexes them, every cited file exists, and no skill
 // cites a moved rule without naming its file.
 const setupRefs = join(skillsDir, "pm-setup", "references");
-const ruleFileInputs = [
-  ...authored.map((name) => `skills/${name}/SKILL.md`),
-  ...readdirSync(setupRefs)
-    .filter((name) => name.endsWith(".md"))
-    .map((name) => `skills/pm-setup/references/${name}`),
-]
+const ruleFileInputs = authored
+  .flatMap((name) => {
+    const refs = join(skillsDir, name, "references");
+    const docs = existsSync(refs) ? readdirSync(refs).filter((file) => file.endsWith(".md")) : [];
+    return [`skills/${name}/SKILL.md`, ...docs.map((file) => `skills/${name}/references/${file}`)];
+  })
   .filter((path) => existsSync(join(root, path)))
   .map((path) => ({ path, text: read(path) }));
 for (const message of ruleFileErrors(section, ruleFileInputs, new Set(readdirSync(setupRefs)))) fail(message);

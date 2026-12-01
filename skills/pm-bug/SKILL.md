@@ -50,7 +50,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
    either way; use `none` when nothing matches.
 2. **Open the file** at `<PM root>/inbox/<YYYY-MM-DD-HHMM>-<slug>.md`, the
    slug built from the symptom (lowercase ASCII, digits, hyphens, at most 5
-   words). Write the Inbox file format from Shared definitions with
+   words). Write the Inbox file format from `<pm-setup skill>/references/formats.md` with
    `Source: user`, `Kind: bug`, `Context` from `NOW.md`, `Discuss: no`,
    `Brief: none`, `Reviewed: never`, and the user's words verbatim under
    `## Idea`.

@@ -53,7 +53,7 @@ directory` setting (default `planning/`).
    **Pending pull request** and `git rev-list --count @{upstream}..HEAD`
    is not 0, add the Note `<branch> has <n> commits not in its pull
    request. Push it before it merges.`
-5. If `Status: idle`: check for drift first (Shared definitions). When the
+5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/git.md`: Drift). When the
    current branch is a **Pending pull request** whose `## Done` line is
    written, it is not drift: the next action is `pm-next`, which starts
    from the **PM base**, with the Note `Stay on <branch> until its pull
@@ -79,8 +79,8 @@ directory` setting (default `planning/`).
    - Check whether the session branch is merged: run
      `git branch -a --merged <remote>/<PM branch>`, using the refs fetched
      in step 4 (a repository with no remote uses the local PM branch). If
-     the session branch is listed, the item is **Merged-unclosed** (Shared
-     definitions): add the Note `Branch <branch> is merged but <ID> <title>
+     the session branch is listed, the item is **Merged-unclosed**
+     (`<pm-setup skill>/references/git.md`):  add the Note `Branch <branch> is merged but <ID> <title>
      is still active.` and make the next action `pm-rejoin`. Never close it
      after the merge.
    - If total > 0 and open = 0, the next action is `pm-checkpoint` (`done`)

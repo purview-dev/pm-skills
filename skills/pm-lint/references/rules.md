@@ -5,10 +5,10 @@ person writes it. `pm-lint` checks these rules and fixes the ones marked
 `Fix: yes`; `scripts/lint.ts` in this skill's folder implements them, and
 its tests keep this list and the code in step. A skill that writes a PM
 file writes it to these rules, and a PM commit runs `pm-lint` before it
-commits (rules: Committing PM state).
+commits (`<pm-setup skill>/references/git.md`: Committing PM state).
 
 The file formats themselves are defined in the pm-skills section of the
-agent instructions (Shared definitions) and the `pm-init` templates. These
+agent instructions (Shared definitions), in `<pm-setup skill>/references/formats.md`, and the `pm-init` templates. These
 rules restate them as checks; they never add a field or a state.
 
 ## Scope
@@ -21,13 +21,13 @@ rules restate them as checks; they never add a field or a state.
 | `NOW.md` | The `pm-init` template, and the checkpoint `pm-checkpoint` writes | format, fields, now |
 | `ROADMAP.md` | **Item fields** (Shared definitions) | format, fields, roadmap |
 | `LOG.md` | The `pm-init` template's line formats | format, log |
-| `RISKS.md` | **Risk register** (Shared definitions) | format, fields, risks |
-| `ENGINEERING.md` | **Engineering file** (Shared definitions) | format, fields, engineering |
-| `STACK.md` | **Stack file** (Shared definitions) | format, fields, stack |
-| `PAUSE.md` | **Pause file** (Shared definitions) | format, fields, pause |
-| `inbox/*.md` | **Inbox file** (Shared definitions) | format, fields, inbox |
-| `briefs/*.md` | **Brief** (Shared definitions) | format, fields, brief |
-| `decisions/ADR-*.md` | **ADR** (Shared definitions) | format, header, sections, IDs, links |
+| `RISKS.md` | **Risk register** (`<pm-setup skill>/references/formats.md`) | format, fields, risks |
+| `ENGINEERING.md` | **Engineering file** (`<pm-setup skill>/references/formats.md`) | format, fields, engineering |
+| `STACK.md` | **Stack file** (`<pm-setup skill>/references/formats.md`) | format, fields, stack |
+| `PAUSE.md` | **Pause file** (`<pm-setup skill>/references/formats.md`) | format, fields, pause |
+| `inbox/*.md` | **Inbox file** (`<pm-setup skill>/references/formats.md`) | format, fields, inbox |
+| `briefs/*.md` | **Brief** (`<pm-setup skill>/references/formats.md`) | format, fields, brief |
+| `decisions/ADR-*.md` | **ADR** (`<pm-setup skill>/references/formats.md`) | format, header, sections, IDs, links |
 | `research/*.md`, every `README.md`, any other Markdown | Free text | format |
 | `planning.json` | **Export file**, against `planning.schema.json` | export |
 

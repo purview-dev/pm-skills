@@ -64,8 +64,8 @@ facts:
 
 1. **Milestones.** Propose milestones as checkable outcomes that group `V`
    lines, ordered so each unlocks the next. Prefer the order that tests
-   the riskiest assumption soonest. Show the milestone legend (Shared
-   definitions: Reference legend) before asking. Ask with the question
+   the riskiest assumption soonest. Show the milestone legend
+   (`<pm-setup skill>/references/rules.md`: Reference legend) before asking. Ask with the question
    tool: `Use these milestones?` with the options `Use them
    (recommended)`, and up to 2 meaningfully different orderings, each
    labelled by what it puts first, plus `Explain M<n>` and `Show the

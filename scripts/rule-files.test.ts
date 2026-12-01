@@ -100,6 +100,44 @@ describe("rule files citations", () => {
     ]);
   });
 
+  it("flags a citation where Shared definitions wraps", () => {
+    expect(check("- The legend (Shared", "  definitions: Reference legend) is printed.", "", "- a **Quick capture** (Shared", "  definitions), in")).toEqual([
+      moved(1, "Reference legend", "rules.md"),
+      moved(4, "Quick capture", "rules.md"),
+    ]);
+  });
+
+  it("flags every bold term in a list before (Shared definitions)", () => {
+    expect(check("from **PM sync**, and **Pull latest** (Shared definitions).")).toEqual([
+      moved(1, "PM sync", "git.md"),
+      moved(1, "Pull latest", "git.md"),
+    ]);
+  });
+
+  it("flags a moved term pointed at Shared definitions in prose", () => {
+    expect(check("Write the file in the **Inbox file** format from Shared definitions.", "", "Each brief (Shared definitions) holds it.")).toEqual([
+      moved(1, "Inbox file", "formats.md"),
+      moved(3, "Brief", "formats.md"),
+    ]);
+    expect(check("Evaluate **Review due** (Shared definitions).")).toEqual([]);
+  });
+
+  it("flags a prose citation that ends in a colon", () => {
+    expect(check("Write the file in the **Inbox file**", "   format from Shared definitions:", "   - `## Idea` holds it.")).toEqual([
+      moved(1, "Inbox file", "formats.md"),
+    ]);
+  });
+
+  it("does not flag a prose term before a citation of a staying rule", () => {
+    expect(check("Read the accepted ADR titles in the folder (Shared definitions: **Read before deciding**).")).toEqual([]);
+  });
+
+  it("flags a prose citation even when the paragraph cites the file elsewhere", () => {
+    expect(check("Fetch (`<pm-setup skill>/references/git.md`: PM sync). Then run pull latest first (Shared definitions).")).toEqual([
+      moved(1, "Pull latest", "git.md"),
+    ]);
+  });
+
   it("flags a see-citation", () => {
     expect(check("the add and commit of one PM commit (see **Committing PM state**), and")).toEqual([
       moved(1, "Committing PM state", "git.md"),

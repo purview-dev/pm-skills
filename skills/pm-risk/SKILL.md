@@ -63,8 +63,8 @@ Whenever a question or reply names an ID, show `RK-NNN <title> (<RAG>)` or
 `R-NNN <title>` with it and add `Explain <ID>` to the question (Asking the
 user).
 
-1. **capture:** during a workflow this is a **Quick capture** (Shared
-   definitions): hand it to a background task when the agent has one,
+1. **capture:** during a workflow this is a **Quick capture**
+   (`<pm-setup skill>/references/rules.md`): hand it to a background task when the agent has one,
    otherwise run it inline on the fast path. Classify without asking.
    - `Title`: at most 8 words from the user's words; keep their wording.
    - `Likelihood` and `Impact`: the levels the words state ("likely",

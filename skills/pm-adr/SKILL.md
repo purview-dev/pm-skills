@@ -74,7 +74,7 @@ the user).
    (Shared definitions: ADR IDs). The file is
    `<PM root>/decisions/ADR-NNN-<slug>.md`, the slug from the title in
    lowercase words joined by `-`.
-2. **new:** write one ADR in the Shared definitions format.
+2. **new:** write one ADR in the format in `<pm-setup skill>/references/formats.md` (ADR).
    - Title: at most 8 words from the decision; keep its wording.
    - `Status: proposed`, or `accepted` when the caller says the decision
      is accepted. `Date: <today>`.

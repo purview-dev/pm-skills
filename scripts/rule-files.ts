@@ -13,7 +13,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A term as a pattern; its words may be split by any whitespace, as when a line wraps. */
 const pat = (term: string) => escape(term).replace(/ /g, "\\s+");
 /** A whole term: not part of a longer word, and not a staying `<Term> IDs`. */
-const termRe = (term: string) => new RegExp(`(?<![\\w-])${pat(term)}(?![\\w-])(?!\\s+IDs\\b)`, "g");
+const termRe = (term: string, flags = "g") => new RegExp(`(?<![\\w-])${pat(term)}(?![\\w-])(?!\\s+IDs\\b)`, flags);
 
 /** Term to file name, from the `## Rule files` table; null when the heading is missing. */
 export function parseRuleFiles(section: string): Map<string, string> | null {
@@ -46,19 +46,28 @@ function oldCitations(line: string, n: number, terms: [string, string][]): Hit[]
   const hits: Hit[] = [];
   for (const group of line.matchAll(/\(([^()]*)\)/g)) {
     const body = group[1]!;
-    const after = /(?:rules|Shared definitions):\s*(.*)$/.exec(body)?.[1];
+    const after = /(?:rules|Shared\s+definitions):\s*(.*)$/.exec(body)?.[1];
     for (const [term, file] of terms) {
       if (body.includes(`references/${file}`)) continue;
       const cited =
-        (after !== undefined && after.split(/[,;]/).some((piece) => pieceNames(piece, term))) ||
+        (after !== undefined && after.split(/[,;]|\s+and\s+/).some((piece) => pieceNames(piece, term))) ||
         new RegExp(`^\\s*(?:\\*\\*)?${pat(term)}(?:\\*\\*)?,\\s*(?:step|rule)\\b`).test(body) ||
         new RegExp(`^\\s*see\\s+(?:\\*\\*)?${pat(term)}(?:\\*\\*)?\\s*$`).test(body);
       if (cited) hits.push({ line: n, col: group.index!, term, file });
     }
   }
-  for (const [term, file] of terms) {
-    const bold = new RegExp(`\\*\\*${pat(term)}\\*\\*\\s*\\(Shared definitions`).exec(line);
-    if (bold && !line.includes(`references/${file}`)) hits.push({ line: n, col: bold.index, term, file });
+  // A moved term earlier in the sentence that points at Shared definitions:
+  // `**Inbox file** format from Shared definitions`, `a brief (Shared definitions)`.
+  for (const shared of line.matchAll(/Shared\s+definitions(?!\s*:\s*[A-Z*])/g)) {
+    const start = Math.max(line.lastIndexOf(". ", shared.index), line.lastIndexOf(": ", shared.index)) + 1;
+    let sentence = line.slice(start, shared.index);
+    const near = line.slice(start, shared.index + 120);
+    for (const [term, file] of terms) {
+      for (const m of sentence.matchAll(termRe(term, "gi"))) {
+        if (!near.includes(`references/${file}`)) hits.push({ line: n, col: start + m.index!, term, file });
+      }
+      sentence = sentence.replace(termRe(term, "gi"), (s) => " ".repeat(s.length));
+    }
   }
   return hits;
 }

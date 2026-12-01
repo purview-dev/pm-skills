@@ -57,7 +57,7 @@ steps of the current plan.
    definitions). The filename is
    `<PM root>/inbox/<YYYY-MM-DD-HHMM>-<slug>.md`; if it exists, append
    `-2`, then `-3`, before `.md`. Write the file in the **Inbox file**
-   format from Shared definitions:
+   format from `<pm-setup skill>/references/formats.md`:
    - `## Idea` holds the user's words verbatim. In `agent` mode, write what
      was observed and where (file path and line), in one to three
      sentences.
