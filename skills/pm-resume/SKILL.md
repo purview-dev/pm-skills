@@ -49,7 +49,10 @@ directory` setting (default `planning/`).
    behind <upstream>. Pull: git pull --ff-only`. When the current branch
    is not the PM branch and the local PM branch is behind `<remote>/<PM
    branch>`, name the count only; `pm-next` branches from the **PM base**,
-   so the PM branch needs no checkout.
+   so the PM branch needs no checkout. When the current branch is a
+   **Pending pull request** and `git rev-list --count @{upstream}..HEAD`
+   is not 0, add the Note `<branch> has <n> commits not in its pull
+   request. Push it before it merges.`
 5. If `Status: idle`: check for drift first (Shared definitions). When the
    current branch is a **Pending pull request** whose `## Done` line is
    written, it is not drift: the next action is `pm-next`, which starts
