@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T19:57:47+00:00",
+  "generatedAt": "2026-12-01T20:38:40+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
-    "head": "e9a6b8d37a374afad2f50261b3db1a2afe9acc25"
+    "branch": "feat/r-047-core-rules-file-and-a-15-kb-managed-section",
+    "head": "4da9542026d89d0a213d4c10ea02e16ef96246ba"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -495,52 +495,40 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
-    "brief": null,
-    "milestone": null,
+    "status": "active",
+    "item": {
+      "id": "R-047",
+      "title": "Core rules file and a 15 KB managed section",
+      "serves": [
+        "V2"
+      ],
+      "owner": "agent",
+      "size": "M",
+      "dependsOn": [
+        "R-046"
+      ],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-047-core-rules-file-and-a-15-kb-managed-section",
+    "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+    "milestone": "M6",
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-12-01",
+    "doneWhen": [
+      "the managed section is 15,000 characters or less and holds the skill table, the Non-interruption rules, Read before deciding, and a pointer index; `skills/pm-setup/references/rules.md` holds the remaining shared rules and each PM skill reads it once per session; `just validate` fails above 15,000 characters; `pm-help` diagnose reports a missing reference file."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
     "next": [
       {
-        "id": "R-047",
-        "title": "Core rules file and a 15 KB managed section",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": "M6",
-        "owner": "agent",
-        "doneWhen": "the managed section is 15,000 characters or less and holds the skill table, the Non-interruption rules, Read before deciding, and a pointer index; `skills/pm-setup/references/rules.md` holds the remaining shared rules and each PM skill reads it once per session; `just validate` fails above 15,000 characters; `pm-help` diagnose reports a missing reference file.",
-        "size": "M",
-        "dependsOn": [
-          "R-046"
-        ],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 3 of 5 from pm-shape 2026-11-24. A rules change. From the 2026-12-01 strategy (bug, inbox 2026-11-27-1631, severity minor, from R-016 execute): Non-interruption rule 4 says to ask `<skill> is at <step>. When should pm-shape run?` when the user names `pm-shape` mid-workflow, while the `pm-shape` Guard and rule 5 say to park the idea with `pm-park` and reply in one line; make rule 4 name the `pm-shape` exception (rule 5 wins), or change the Guard to ask the rule-4 question. Reproduction: start a plan with `executing-plans`, then type `/pm-shape more pies`; every run. Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-062",
         "title": "Re-rehearse the guards after the context cut",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "waiting",
         "serves": [
           "V2",
@@ -567,7 +555,7 @@
         "id": "R-049",
         "title": "Trim the largest SKILL.md files",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "waiting",
         "serves": [
           "V2"
@@ -766,16 +754,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-047",
           "title": "Core rules file and a 15 KB managed section",
           "owner": "agent",
           "size": "M",
-          "detail": "ready"
+          "detail": "design"
         }
       ],
+      "next": [],
       "foryou": [],
       "waiting": [
         {
@@ -2772,7 +2760,7 @@
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
       "id": "R-047",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-047, R-049)",
+      "status": "on roadmap (R-047, R-049), active",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3421,7 +3409,7 @@
     }
   ],
   "counts": {
-    "next": 3,
+    "next": 2,
     "later": 7,
     "nextMax": 5,
     "openInbox": 9,
@@ -3438,9 +3426,7 @@
   "checks": {
     "reviewDue": false,
     "lastReview": "2026-11-27",
-    "claimable": [
-      "R-047"
-    ],
+    "claimable": [],
     "drift": true
   }
 }
