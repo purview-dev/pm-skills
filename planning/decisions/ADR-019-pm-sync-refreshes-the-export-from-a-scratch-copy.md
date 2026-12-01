@@ -1,6 +1,6 @@
 # ADR-019 PM sync refreshes the export from a scratch copy
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-01
 - Category: tooling
 - Supersedes: none

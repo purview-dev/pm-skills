@@ -4,6 +4,7 @@
 
 ## Done
 
+- 2026-12-01 R-051 PM sync review minors. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md. Result: branch feat/r-051-pm-sync-review-minors.
 - 2026-11-30 R-060 Docs-site package: review minors after R-042. Milestone: M5. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md. Result: branch feat/r-060-docs-site-package-review-minors-after-r-042.
 - 2026-11-30 R-059 pm-setup runs read-only checks on a current install. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-r-059-pm-setup-read-only-checks.md. Result: branch feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install.
 - 2026-11-30 R-061 pm-engineering import from another pm-skills repo. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-pm-engineering-import.md. Result: branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo.
