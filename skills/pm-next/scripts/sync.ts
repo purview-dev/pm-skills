@@ -93,12 +93,19 @@ interface Position {
   behind: number;
 }
 
-/** Fetch, then compare the PM branch with its remote. Null when there is nothing to compare with. */
-function position(opts: SyncOptions): Position | null {
-  if (!opts.remote) return null;
+/** Why there is nothing to compare: the result both commands return. */
+type Nothing = { nothing: SyncResult };
+
+/** Fetch, then compare the PM branch with its remote. */
+function position(opts: SyncOptions): Position | Nothing {
+  const none = (message: string): Nothing => ({ nothing: { action: "none", moved: 0, message } });
+  if (!opts.remote) return none("no remote");
   git(opts.root, ["fetch", "-q", opts.remote, "--prune"]);
   const remoteRef = `${opts.remote}/${opts.pmBranch}`;
-  if (run(opts.root, ["rev-parse", "-q", "--verify", `refs/remotes/${remoteRef}`]).status !== 0) return null;
+  if (run(opts.root, ["rev-parse", "-q", "--verify", `refs/remotes/${remoteRef}`]).status !== 0) return none("no remote");
+  if (run(opts.root, ["rev-parse", "-q", "--verify", `refs/heads/${opts.pmBranch}`]).status !== 0) {
+    return none(`No local ${opts.pmBranch}; nothing to sync.`);
+  }
   const [ahead, behind] = git(opts.root, ["rev-list", "--left-right", "--count", `${opts.pmBranch}...${remoteRef}`])
     .split(/\s+/)
     .map(Number);
@@ -107,7 +114,7 @@ function position(opts: SyncOptions): Position | null {
 
 export function release(opts: SyncOptions): SyncResult {
   const at = position(opts);
-  if (!at) return { action: "none", moved: 0, message: "no remote" };
+  if ("nothing" in at) return at.nothing;
   if (at.ahead === 0 && at.behind === 0) {
     return { action: "none", moved: 0, message: `${opts.pmBranch} already matches ${at.remoteRef}.` };
   }
@@ -129,6 +136,13 @@ export function release(opts: SyncOptions): SyncResult {
     }
   } else {
     git(opts.root, ["branch", "-f", opts.pmBranch, at.remoteRef]);
+  }
+  if (at.ahead === 0) {
+    return {
+      action: "fast-forward",
+      moved: at.behind,
+      message: `${opts.pmBranch} fast-forwarded ${at.behind} commits to ${at.remoteRef}.`,
+    };
   }
   return {
     action: "released",
@@ -172,7 +186,7 @@ function refreshExport(worktree: string, pmRoot: string): boolean {
 export function pull(opts: SyncOptions): SyncResult {
   const pm = dir(opts.pmRoot);
   const at = position(opts);
-  if (!at) return { action: "none", moved: 0, message: "no remote" };
+  if ("nothing" in at) return at.nothing;
   const { remoteRef, ahead, behind } = at;
   const worktree = checkedOutAt(opts.root, opts.pmBranch);
 
@@ -299,7 +313,7 @@ export function driver(opts: SyncOptions): SyncResult {
 }
 
 /** Options from the command line, with defaults from `<PM root>/config.md` and git. */
-function options(argv: string[]): SyncOptions {
+export function parseOptions(argv: string[]): SyncOptions {
   const flag = (name: string) => {
     const index = argv.indexOf(`--${name}`);
     return index >= 0 ? argv[index + 1] : undefined;
@@ -309,10 +323,12 @@ function options(argv: string[]): SyncOptions {
   const config = join(root, dir(pmRoot), "config.md");
   const configured = existsSync(config) ? /^- PM branch: *`?([^`\s]+)`?/m.exec(readFileSync(config, "utf8"))?.[1] : undefined;
   const pmBranch = flag("pm-branch") ?? configured ?? git(root, ["branch", "--show-current"]);
+  if (!pmBranch) throw new SyncError(`No PM branch: set PM branch in ${dir(pmRoot)}/config.md or pass --pm-branch.`);
+  // The tracked remote from branch config: a remote name may itself contain `/`.
   let remote: string | null = flag("remote") ?? null;
   if (!remote) {
-    const upstream = run(root, ["rev-parse", "--abbrev-ref", `${pmBranch}@{upstream}`]);
-    if (upstream.status === 0 && upstream.stdout.includes("/")) remote = upstream.stdout.split("/")[0]!;
+    const tracked = run(root, ["config", "--get", `branch.${pmBranch}.remote`]).stdout;
+    if (tracked && tracked !== ".") remote = tracked;
     else if (run(root, ["remote"]).stdout.split(/\r?\n/).includes("origin")) remote = "origin";
   }
   return { root, pmRoot, pmBranch, remote };
@@ -327,7 +343,7 @@ if (import.meta.main) {
     process.exit(2);
   }
   try {
-    console.log(handler(options(rest)).message);
+    console.log(handler(parseOptions(rest)).message);
   } catch (error) {
     console.error(`sync: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

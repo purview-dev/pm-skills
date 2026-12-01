@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { driver, pull, release, type SyncOptions } from "./sync";
+import { driver, parseOptions, pull, release, type SyncOptions } from "./sync";
 
 // Scratch repositories: a bare remote, the user's clone (`work`), and a
 // second clone (`hub`) that plays GitHub merging the pull request.
@@ -29,18 +29,22 @@ function write(cwd: string, path: string, text: string): void {
   writeFileSync(join(cwd, path), text);
 }
 
+/** Scratch folders whose clones set core.autocrlf=true. */
+const crlf = new Set<string>();
+
 function clone(dir: string, name: string): string {
   git(dir, "clone", "-q", "remote.git", name);
   const cwd = join(dir, name);
   git(cwd, "config", "user.email", "test@example.com");
   git(cwd, "config", "user.name", "Test");
-  git(cwd, "config", "core.autocrlf", "false");
+  git(cwd, "config", "core.autocrlf", crlf.has(dir) ? "true" : "false");
   return cwd;
 }
 
-function scratch(): { dir: string; work: string; opts: SyncOptions } {
+function scratch({ autocrlf = false }: { autocrlf?: boolean } = {}): { dir: string; work: string; opts: SyncOptions } {
   const dir = mkdtempSync(join(tmpdir(), "pm-sync-"));
   dirs.push(dir);
+  if (autocrlf) crlf.add(dir);
   git(dir, "init", "-q", "--bare", "-b", "main", "remote.git");
   const work = clone(dir, "work");
   git(work, "switch", "-q", "-c", "main");
@@ -96,6 +100,15 @@ function mergeUpstream(dir: string, method: Method): void {
 
 const sha = (cwd: string, ref: string) => git(cwd, "rev-parse", ref);
 
+/** One PM commit pushed to the remote's main from a fresh clone. */
+function pushUpstream(dir: string, name: string, change: (hub: string) => void): void {
+  const hub = clone(dir, `up-${name}`);
+  change(hub);
+  git(hub, "add", "-A");
+  git(hub, "commit", "-q", "-m", `docs(pm): ${name}`);
+  git(hub, "push", "-q", "origin", "main");
+}
+
 describe("release", () => {
   it("moves unpushed PM commits off main after an item branch is cut", () => {
     const { work, opts } = scratch();
@@ -119,6 +132,62 @@ describe("release", () => {
     expect(result.action).toBe("none");
     expect(result.message).toContain("Run release from the item branch.");
     expect(sha(work, "main")).toBe(before);
+  });
+
+  it("fast-forwards a PM branch that is only behind", () => {
+    const { dir, work, opts } = scratch();
+    pushUpstream(dir, "behind", (hub) => write(hub, "planning/inbox/up.md", "# Up\n"));
+    git(work, "fetch", "-q", "origin");
+    git(work, "switch", "-q", "-c", "item");
+
+    const result = release(opts);
+
+    expect(result).toMatchObject({ action: "fast-forward", moved: 1 });
+    expect(result.message).toBe("main fast-forwarded 1 commits to origin/main.");
+    expect(sha(work, "main")).toBe(sha(work, "origin/main"));
+  });
+
+  it("releases from a detached HEAD at the item commit", () => {
+    const { work, opts } = scratch();
+    idleThenItem(work);
+    git(work, "switch", "-q", "--detach", "item");
+
+    const result = release(opts);
+
+    expect(result).toMatchObject({ action: "released", moved: 2 });
+    expect(sha(work, "main")).toBe(sha(work, "origin/main"));
+  });
+
+  it("reports a PM branch that exists only on the remote", () => {
+    const { work, opts } = scratch();
+    idleThenItem(work);
+    git(work, "branch", "-q", "-D", "main");
+    const none = { action: "none", moved: 0, message: "No local main; nothing to sync." };
+
+    expect(release(opts)).toEqual(none);
+    expect(pull(opts)).toEqual(none);
+  });
+});
+
+describe("options", () => {
+  it("reads a remote name containing a slash from branch config", () => {
+    const { dir, work } = scratch();
+    git(work, "remote", "rename", "origin", "team/fork");
+
+    expect(parseOptions(["--root", work]).remote).toBe("team/fork");
+
+    pushUpstream(dir, "slash", (hub) => write(hub, "planning/inbox/up.md", "# Up\n"));
+    expect(pull(parseOptions(["--root", work]))).toMatchObject({ action: "fast-forward", moved: 1 });
+    expect(sha(work, "main")).toBe(sha(work, "team/fork/main"));
+  });
+
+  it("refuses an empty PM branch on a detached HEAD", () => {
+    const { work } = scratch();
+    write(work, "planning/config.md", "# Config\n");
+    git(work, "commit", "-q", "-am", "docs(pm): no PM branch");
+    git(work, "switch", "-q", "--detach");
+
+    expect(() => parseOptions(["--root", work])).toThrow("No PM branch");
   });
 });
 
@@ -167,6 +236,27 @@ describe("pull", () => {
     expect(readFileSync(join(work, "planning/inbox/late.md"), "utf8")).toBe("# Late idea\r\n\r\n- after the cut\r\n");
     expect(readFileSync(join(work, "planning/inbox/crlf.md"), "utf8")).toBe("# Windows file\r\n\r\n- line one\r\n");
     expect(git(work, "status", "--porcelain")).toBe("");
+  });
+
+  it.each(["repair", "carry"] as const)("pulls with core.autocrlf=true: %s", (kind) => {
+    const { dir, work, opts } = scratch({ autocrlf: true });
+    const blob = sha(work, "main:planning/inbox/crlf.md");
+    idleThenItem(work);
+    if (kind === "carry") {
+      release(opts);
+      git(work, "switch", "-q", "main");
+      write(work, "planning/inbox/late.md", "# Late idea\n");
+      git(work, "add", "-A");
+      git(work, "commit", "-q", "-m", "docs(pm): park late");
+    }
+    mergeUpstream(dir, "squash");
+    git(work, "switch", "-q", "main");
+
+    const result = pull(opts);
+
+    expect(result.action).toBe(kind === "repair" ? "repaired" : "carried");
+    expect(git(work, "status", "--porcelain")).toBe("");
+    expect(sha(work, "main:planning/inbox/crlf.md")).toBe(blob);
   });
 
   it("stops when a local-only commit touches a path outside the PM root", () => {
