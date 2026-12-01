@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T18:48:48+00:00",
+  "generatedAt": "2026-12-01T19:25:06+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
-    "head": "fd471b90e1483d220f0aec4bb38918b9a91a6fbc"
+    "head": "9ab5c8384f4b1a33b2b0c0f65ee98f1e2cb986c6"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -507,19 +507,129 @@
       "dependsOn": [],
       "revisits": null
     },
-    "stage": "plan",
+    "stage": "execute",
     "session": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
     "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
     "milestone": "M6",
     "spec": "docs/superpowers/specs/2026-12-01-r-048-agents-md-top-part-design.md",
-    "plan": null,
+    "plan": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
     "started": "2026-12-01",
     "doneWhen": [
       "this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass."
     ],
     "checkpoint": null
   },
-  "plan": null,
+  "plan": {
+    "path": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
+    "checked": 0,
+    "total": 20,
+    "tasks": [
+      {
+        "number": 1,
+        "title": "Move the content into `docs/wiki/contributing/`",
+        "checked": 0,
+        "total": 8,
+        "steps": [
+          {
+            "text": "**Step 1: Save the old top part for the audit**",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Write `Architecture.md`** from `## Project structure and architecture`: the lifecycle paragraph, `pm-export` and its schema contract and scripts, `pm-lint`, `pm-docs-site` and the package and `docs-site/`, the item/board/status skills, shared definitions and rule files, and maintaining the managed section and its version markers. Title `# Architecture`, one-line lead, then `##` sections per area.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Write `Versions-and-Releases.md`** from the release half of `## Build, test, and lint` (from \"Releases are driven by the `version` field\" to the end of that section) merged with `Development.md`'s `## Versions and releases` and `## The docs-site package` sections, which move here and are removed from `Development.md`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Merge build, test, and lint into `Development.md`**: tools, every `just` recipe bullet, markdownlint config, hooks (`.config/lefthook.yml`), adding a shipped, repo-local (`metadata.internal: true`), or CLI-installed (`skills-lock.json`) skill. Remove duplicates; fix stale lines (`just validate` no longer checks `docs-site/` against templates: it checks it holds only its four files; `just setup-skills` wording matches `AGENTS.md`).",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Write `Conventions.md`** from `## Repository conventions`, verbatim apart from links.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Update links**: `Development.md` \"Full conventions are in AGENTS.md\" points to `Conventions.md`; `Repository-Layout.md` drops prose now in `Architecture.md` and lists `scripts/agents-top.ts` (added in Task 2) and the current `scripts/` files; `_Sidebar.md` Contributing lists Architecture, Development, Versions and releases, Conventions, Repository layout; `Home.md` table and `README.md` contributing links gain the three new pages.",
+            "checked": false
+          },
+          {
+            "text": "**Step 7: Lint**",
+            "checked": false
+          },
+          {
+            "text": "**Step 8: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Index in `AGENTS.md` and the 3,000-character guard",
+        "checked": 0,
+        "total": 8,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests** in `scripts/agents-top.test.ts` (`describe(\"agentsTopErrors\")`):",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run them to fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Implement `scripts/agents-top.ts`** with the Interfaces signatures. Links are `](target)` matches; skip targets with a scheme (`/^[a-z]+:/i`) or starting with `#`; strip `#...`; strip a leading `./`. Numbers in messages use `toLocaleString(\"en-US\")`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run them to pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Wire into `validate.ts`**: after the installed-section check, `for (const e of agentsTopErrors(agents, (p) => existsSync(join(root, p)), contributing)) fail(e);` where `contributing` is every `docs/wiki/contributing/*.md` as a repo path. Comment cites ADR-021.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Rewrite the `AGENTS.md` top part** per the spec's \"What stays\": `# Agent instructions`, the repository paragraph, `## Rules that always apply` (the six bullets in the spec), and `## Where things are` (table: File | Holds | Read when) linking the five pages plus `skills/pm-setup/references/AGENTS-section.md` (managed rules source) and `.config/lefthook.yml`. Change `.github/copilot-instructions.md` to say `AGENTS.md` is the entry point and indexes `docs/wiki/contributing/`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 7: Validate**",
+            "checked": false
+          },
+          {
+            "text": "**Step 8: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Audit and verify",
+        "checked": 0,
+        "total": 4,
+        "steps": [
+          {
+            "text": "**Step 1: Audit coverage**: for each paragraph and bullet in `../r048-old-top.md`, find its destination by a distinctive phrase with Grep over `docs/wiki/contributing/` and `AGENTS.md`. Expected: every one found once; restore any missing one.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Full checks**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Context report**",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Remove the audit file**: `Remove-Item ../r048-old-top.md`.",
+            "checked": false
+          }
+        ]
+      }
+    ]
+  },
   "roadmap": {
     "next": [
       {
@@ -784,7 +894,7 @@
           "title": "Repository AGENTS.md top part into dedicated files",
           "owner": "agent",
           "size": "S",
-          "detail": "plan"
+          "detail": "execute, 0/20 plan steps"
         }
       ],
       "next": [
