@@ -127,7 +127,8 @@ export function followReferences(start: string[], root: string, home: string): {
   const seen = new Set<string>(start);
   const visit = (path: string) => {
     for (const ref of citedReferences(readText(path), skillDirOf(path), root, home)) {
-      if (seen.has(ref)) continue;
+      // The managed section is counted as the agent file; never count it again (R-046).
+      if (basename(ref) === "AGENTS-section.md" || seen.has(ref)) continue;
       seen.add(ref);
       if (!existsSync(ref)) {
         missing.push(ref);

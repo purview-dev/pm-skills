@@ -98,12 +98,12 @@ into?` with the options `Analyse the product for opportunities
 7. **Park.** Ask one multi-select question: `Which opportunities should I
    park in the inbox?` with each opportunity as an option (title, size,
    confidence), `high` confidence ones listed first. Write each chosen one
-   as an inbox file (Shared definitions) with `Source: agent (pm-discover)`,
+   as an inbox file (`<pm-setup skill>/references/formats.md`: Inbox file) with `Source: agent (pm-discover)`,
    `Discuss: yes`, the evidence under `## Idea`, and the report path under
    `## Links`. In question mode, offer this only if the answer revealed an
    opportunity.
 
-8. **Commit** the PM state (rules: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
    `docs(pm): discover <slug>`.
 
 ## Report template

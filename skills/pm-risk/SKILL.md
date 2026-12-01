@@ -9,11 +9,12 @@ The risk register. Capture one risk in one line at any time, or add,
 update, re-rate, review, close, remove, or mitigate one risk in
 `<PM root>/RISKS.md`. Capture never interrupts a workflow.
 
-Follow the Non-interruption rules, Shared definitions (Risk register, Risk
-IDs, RAG), Roadmap order and edits, Challenge protocol, Persistence,
-Committing PM state, Asking the user, and Communication contract in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+Follow the Non-interruption rules, Shared definitions (Risk IDs, RAG),
+Roadmap order and edits, Challenge protocol, Persistence, Asking the user,
+and Communication contract in the pm-skills section of the agent
+instructions file (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/formats.md` (Risk register) and
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Modes
@@ -62,8 +63,8 @@ Whenever a question or reply names an ID, show `RK-NNN <title> (<RAG>)` or
 `R-NNN <title>` with it and add `Explain <ID>` to the question (Asking the
 user).
 
-1. **capture:** during a workflow this is a **Quick capture** (Shared
-   definitions): hand it to a background task when the agent has one,
+1. **capture:** during a workflow this is a **Quick capture**
+   (`<pm-setup skill>/references/rules.md`): hand it to a background task when the agent has one,
    otherwise run it inline on the fast path. Classify without asking.
    - `Title`: at most 8 words from the user's words; keep their wording.
    - `Likelihood` and `Impact`: the levels the words state ("likely",
@@ -130,7 +131,7 @@ user).
    mistake. On remove, delete the block and append
    `- <date> RK-NNN <title>. Reason: <reason>.` to `## Removed`.
 9. **view:** read `RISKS.md` and write nothing. Show the output (view).
-10. **Commit** the PM state (rules: Committing PM state), with the message
+10. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
     `docs(pm): <mode> <RK-NNN>` (`docs(pm): review risks` for a review of
     more than one risk). `capture` and `view` never commit.
 

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { SCHEMA_VERSION as EXPORTER_SCHEMA_VERSION } from "../skills/pm-export/scripts/planning.ts";
 import { formatErrors, validate as validateSchema } from "../skills/pm-export/scripts/schema.ts";
 import { versionDrift } from "./package-docs.ts";
+import { ruleFileErrors } from "./rule-files.ts";
 import { compare as compareVersions, parse as parseVersion } from "./semver.ts";
 import { skillCountDrift } from "./skill-counts.ts";
 
@@ -304,6 +305,20 @@ const installed = /<!-- pm-skills:start -->[\s\S]*?<!-- pm-skills:end -->/.exec(
 const expected = section.replace(/<!-- pm-skills:start version=\d+ -->/, "<!-- pm-skills:start -->").trimEnd();
 if (!installed) fail("AGENTS.md: no installed pm-skills section (run pm-setup)");
 else if (installed !== expected) fail("AGENTS.md: the installed pm-skills section differs from AGENTS-section.md (run pm-setup)");
+
+// Rules moved out of the managed section live in pm-setup's references/
+// (ADR-020): the section indexes them, every cited file exists, and no skill
+// cites a moved rule without naming its file.
+const setupRefs = join(skillsDir, "pm-setup", "references");
+const ruleFileInputs = authored
+  .flatMap((name) => {
+    const refs = join(skillsDir, name, "references");
+    const docs = existsSync(refs) ? readdirSync(refs).filter((file) => file.endsWith(".md")) : [];
+    return [`skills/${name}/SKILL.md`, ...docs.map((file) => `skills/${name}/references/${file}`)];
+  })
+  .filter((path) => existsSync(join(root, path)))
+  .map((path) => ({ path, text: read(path) }));
+for (const message of ruleFileErrors(section, ruleFileInputs, new Set(readdirSync(setupRefs)))) fail(message);
 
 // The repository's own docs site is a package site: four files, with
 // everything else in @purview-dev/pm-docs-site.

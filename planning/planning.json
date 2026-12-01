@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T15:19:00+00:00",
+  "generatedAt": "2026-12-01T16:56:14+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-051-pm-sync-review-minors",
-    "head": "e91354ea74580b36151cff24d9ee39627fbfa232"
+    "branch": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
+    "head": "0c886559d92e1bfee165e5b7b2efd4cd794b6b80"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -511,36 +511,10 @@
   "roadmap": {
     "next": [
       {
-        "id": "R-046",
-        "title": "Upgrade, format, and git rules move to references",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": "M6",
-        "owner": "agent",
-        "doneWhen": "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline.",
-        "size": "M",
-        "dependsOn": [
-          "R-043"
-        ],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 2 of 5 from pm-shape 2026-11-24. A rules change; may stay on rules 21 while `main` is the unreleased `21.0.0-pre.N` line.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-048",
         "title": "Repository AGENTS.md top part into dedicated files",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V2"
@@ -564,8 +538,8 @@
         "id": "R-047",
         "title": "Core rules file and a 15 KB managed section",
         "section": "next",
-        "position": 3,
-        "label": "waiting",
+        "position": 2,
+        "label": "next",
         "serves": [
           "V2"
         ],
@@ -584,13 +558,13 @@
         "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
         "note": "Slice 3 of 5 from pm-shape 2026-11-24. A rules change. From the 2026-12-01 strategy (bug, inbox 2026-11-27-1631, severity minor, from R-016 execute): Non-interruption rule 4 says to ask `<skill> is at <step>. When should pm-shape run?` when the user names `pm-shape` mid-workflow, while the `pm-shape` Guard and rule 5 say to park the idea with `pm-park` and reply in one line; make rule 4 name the `pm-shape` exception (rule 5 wins), or change the Guard to ask the rule-4 question. Reproduction: start a plan with `executing-plans`, then type `/pm-shape more pies`; every run. Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b.",
         "revisits": null,
-        "claimable": false
+        "claimable": true
       },
       {
         "id": "R-062",
         "title": "Re-rehearse the guards after the context cut",
         "section": "next",
-        "position": 4,
+        "position": 3,
         "label": "waiting",
         "serves": [
           "V2",
@@ -617,7 +591,7 @@
         "id": "R-049",
         "title": "Trim the largest SKILL.md files",
         "section": "next",
-        "position": 5,
+        "position": 4,
         "label": "waiting",
         "serves": [
           "V2"
@@ -819,29 +793,22 @@
       "now": [],
       "next": [
         {
-          "id": "R-046",
-          "title": "Upgrade, format, and git rules move to references",
-          "owner": "agent",
-          "size": "M",
-          "detail": "ready"
-        },
-        {
           "id": "R-048",
           "title": "Repository AGENTS.md top part into dedicated files",
           "owner": "agent",
           "size": "S",
           "detail": "ready"
-        }
-      ],
-      "foryou": [],
-      "waiting": [
+        },
         {
           "id": "R-047",
           "title": "Core rules file and a 15 KB managed section",
           "owner": "agent",
           "size": "M",
-          "detail": "needs R-046 Upgrade, format, and git rules move to references"
-        },
+          "detail": "ready"
+        }
+      ],
+      "foryou": [],
+      "waiting": [
         {
           "id": "R-062",
           "title": "Re-rehearse the guards after the context cut",
@@ -858,6 +825,15 @@
         }
       ],
       "done": [
+        {
+          "date": "2026-12-01",
+          "id": "R-046",
+          "title": "Upgrade, format, and git rules move to references",
+          "milestone": "M6",
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
+          "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
+        },
         {
           "date": "2026-12-01",
           "id": "R-051",
@@ -1266,6 +1242,15 @@
       ]
     },
     "activity": [
+      {
+        "date": "2026-12-01",
+        "kind": "done",
+        "id": "R-046",
+        "title": "Upgrade, format, and git rules move to references",
+        "milestone": "M6",
+        "owner": "agent",
+        "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
+      },
       {
         "date": "2026-12-01",
         "kind": "done",
@@ -1855,6 +1840,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-12-01",
+        "id": "R-046",
+        "title": "Upgrade, format, and git rules move to references",
+        "milestone": "M6",
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
+        "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
+      },
       {
         "date": "2026-12-01",
         "id": "R-051",
@@ -2514,6 +2508,27 @@
           "markdown": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time"
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-12-01-1642-scoped-validation-with-full-threshold.md",
+      "title": "Scoped validation with a full-suite threshold",
+      "captured": "2026-12-01 16:42",
+      "source": "user",
+      "kind": "improvement",
+      "severity": null,
+      "affects": null,
+      "context": "R-046 execute",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "When validating tasks are done running the full suite of tests can be extradordinariliy slow, defeating in-part some of the purpose of these types of skills and tools. This function should account for running only the validation required, but still offering full test validation when all tests begin to go over a project-bound threshold. This should be user definable and offer the user an option to change it",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "When validating tasks are done running the full suite of tests can be extradordinariliy slow, defeating in-part some of the purpose of these types of skills and tools. This function should account for running only the validation required, but still offering full test validation when all tests begin to go over a project-bound threshold. This should be user definable and offer the user an option to change it"
+        }
+      ]
     }
   ],
   "briefs": [
@@ -2711,9 +2726,9 @@
     },
     {
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
-      "id": "R-046",
+      "id": "R-047",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-046, R-047, R-048, R-049)",
+      "status": "on roadmap (R-047, R-048, R-049)",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3327,16 +3342,32 @@
       "decision": "When the PM branch is not checked out, `pull` refreshes the export from a scratch copy:\n\n- It writes the carry tree's PM root to a temp folder with `git ls-tree -r` and `git cat-file`. This is a plain folder, not a worktree.\n- It runs `pm-export` `write` there with `GIT_DIR` set to the repository's common git dir and the new `--branch <PM branch> --head <carry sha>` flags.\n- It stores the two derived files with `git hash-object -w`, puts them in a scratch index, and builds the carry with `commit-tree` from that tree.\n- It is best effort: when the refresh fails, the carry keeps the stale export and the message keeps its `run pm-export` warning.",
       "alternatives": "- **Won't fix.** The warning stays, and the next PM commit on the PM branch refreshes the export (Committing PM state, step 6). Rejected by the user: until then, the export is behind its Markdown.\n- **A temporary worktree.** Rejected: PM skills never create or remove worktrees (Non-interruption rule 6).",
       "consequences": "- `hash-object -w` joins PM sync's allowed commands, in Non-interruption rule 6 and the `sync.ts` header. It writes only to the object database.\n- `export.ts write` gains `--branch` and `--head`, so an export built outside a checkout records the right source.\n- A carry never leaves the export stale while the exporter succeeds."
+    },
+    {
+      "id": "ADR-020",
+      "path": "planning/decisions/ADR-020-managed-section-points-to-pm-setup-reference-files.md",
+      "title": "Managed section points to pm-setup reference files",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-12-01",
+      "category": "architecture",
+      "supersedes": null,
+      "item": "R-046",
+      "source": null,
+      "context": "The managed section in `AGENTS.md` is 75,939 characters (about 19,000 tokens). It loads in every agent session, including sessions that do no PM work, and it grows with each rules version. M6 Lean agent context targets 15 KB. Spec: `docs/superpowers/specs/2026-12-01-r-046-rules-move-to-references-design.md`.",
+      "decision": "- Rules that only some skills need, at some steps, move verbatim into `skills/pm-setup/references/`: `upgrade.md`, `formats.md`, `git.md`, and `rules.md`.\n- The section keeps a `## Rule files` index that maps each file to the terms it holds. That index is the only term-to-file map.\n- Explicit citations take the form `(<pm-setup skill>/references/<file>: <Term>)`. In-line bold uses of a term stay as they are.\n- `scripts/validate.ts` fails when a cited file is missing, or when a moved term is cited in the old form.",
+      "alternatives": "- One stub line per moved term in Shared definitions: each term stays findable where it is today, but the stubs cost about 1,500 more characters.\n- No pointers in the section: the smallest option, but `AGENTS.md` alone no longer shows that the rules exist.",
+      "consequences": "- Sessions with no PM work save about 9,000 tokens.\n- A skill reads one more file at the step that cites it.\n- A copied install without the reference files is broken. The index tells the agent to run `pm-setup`.\n- The context report counts the cited files through `followReferences`."
     }
   ],
   "counts": {
-    "next": 5,
+    "next": 4,
     "later": 7,
     "nextMax": 5,
-    "openInbox": 6,
+    "openInbox": 7,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 45,
+    "done": 46,
     "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
@@ -3348,8 +3379,8 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-046",
-      "R-048"
+      "R-048",
+      "R-047"
     ],
     "drift": true
   }

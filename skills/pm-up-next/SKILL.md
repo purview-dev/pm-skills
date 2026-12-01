@@ -28,7 +28,7 @@ directory` setting (default `planning/`).
 1. Read `NOW.md`, `ROADMAP.md`, `STRATEGY.md`, `LOG.md`, `config.md`, and
    `STACK.md` (when it exists).
 2. Evaluate **Review due**, **Drift**, and **Uncommitted PM state** (Shared
-   definitions).
+   definitions; `<pm-setup skill>/references/git.md`: Drift, Uncommitted PM state).
 3. Build the queue:
    - `Next`: every `## Next` item in roadmap order, with owner, size,
      status, and whether it is claimable.

@@ -32,12 +32,12 @@ steps of the current plan.
 - Write in the main worktree, not the current feature worktree.
 - Create `<PM root>/inbox/` if it is missing.
 - Never commit. Inbox files are committed by the next skill that commits,
-  usually `pm-checkpoint` (rules: Committing PM state).
+  usually `pm-checkpoint` (`<pm-setup skill>/references/git.md`: Committing PM state).
 
 ## Steps
 
 1. Note whether a workflow is active (Non-interruption rule 1). If one is,
-   this run is a **Quick capture** (Shared definitions): no questions, no
+   this run is a **Quick capture** (`<pm-setup skill>/references/rules.md`): no questions, no
    evaluation, and no reads beyond the write. Hand it to a background task
    when the agent has one; otherwise run steps 2 to 5 inline on the fast
    path.
@@ -57,7 +57,7 @@ steps of the current plan.
    definitions). The filename is
    `<PM root>/inbox/<YYYY-MM-DD-HHMM>-<slug>.md`; if it exists, append
    `-2`, then `-3`, before `.md`. Write the file in the **Inbox file**
-   format from Shared definitions:
+   format from `<pm-setup skill>/references/formats.md`:
    - `## Idea` holds the user's words verbatim. In `agent` mode, write what
      was observed and where (file path and line), in one to three
      sentences.

@@ -50,7 +50,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
    either way; use `none` when nothing matches.
 2. **Open the file** at `<PM root>/inbox/<YYYY-MM-DD-HHMM>-<slug>.md`, the
    slug built from the symptom (lowercase ASCII, digits, hyphens, at most 5
-   words). Write the Inbox file format from Shared definitions with
+   words). Write the Inbox file format from `<pm-setup skill>/references/formats.md` with
    `Source: user`, `Kind: bug`, `Context` from `NOW.md`, `Discuss: no`,
    `Brief: none`, `Reviewed: never`, and the user's words verbatim under
    `## Idea`.
@@ -97,7 +97,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
 6. **State the challenge.** In one line each: the duplicate result, the
    severity with its consequence, and what the fix delays. A `blocker` also
    names the item it stops (Challenge protocol, scaled to the severity).
-7. **Commit** the PM state (rules: Committing PM state), with the message
+7. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
    `docs(pm): bug <slug>` or `docs(pm): merge bug into <ID>`.
 8. Show the output, then hand off to the skill named in `Do this next`.
 

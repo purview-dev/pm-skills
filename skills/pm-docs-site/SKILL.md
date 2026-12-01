@@ -15,9 +15,10 @@ package. The site only reads the export. Changing the plan still goes
 through the other `pm-*` skills, and a stale page is fixed with `pm-export`.
 
 Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, Challenge protocol, Persistence, Committing PM state, Asking the
-user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
+edits, Challenge protocol, Persistence, Asking the user, and Communication
+contract in the pm-skills section of the agent instructions file
+(`AGENTS.md` or `CLAUDE.md`), and `<pm-setup skill>/references/git.md`
+(Committing PM state). PM root is its `PM state
 directory` setting (default `planning/`).
 
 Spec: `references/spec.md` in this skill's folder. The Aspire AppHost
@@ -154,7 +155,7 @@ Search is part of the package.
    - `Note: Build with pm-docs-site <scaffold | extend <module or view> |
      upgrade> at <site root> (modules: <list | none>; views: <all | list |
      none>). Spec: pm-docs-site references/spec.md.`
-6. **Commit** the PM state (rules: Committing PM state) with
+6. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) with
    `docs(pm): add <ID> docs site`.
 7. Show the output.
 

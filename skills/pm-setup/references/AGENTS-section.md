@@ -42,7 +42,7 @@ repository root.
 | `pm-roadmap` | Show the full roadmap; move, add, or insert one item | User asks |
 | `pm-status` | Show the summary or the user's queue (read-only) | User asks |
 | `pm-export` | Write the machine-readable plan document and its schema with its script, check them against the schema and the Markdown, or query one value or ID | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
-| `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (Committing PM state, step 6) |
+| `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`<pm-setup skill>/references/git.md`: Committing PM state, step 6) |
 | `pm-docs-site` | Plan, build, extend, upgrade, or check the local, searchable project site that renders the export: board, roadmap, milestones, features, and the plan views | User asks (check only during a workflow); its build modes run in the execute stage of a docs-site item (rule 9) |
 | `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
 | `pm-help` | Explain the skills, find what is missing in the setup, recommend the next skill (read-only) | User asks (explain mode only during a workflow) |
@@ -50,6 +50,20 @@ repository root.
 State lives in the PM root (see `config.md` there). Handoffs to workflow
 skills are defined in the **Handoffs** table in that `config.md`. To change
 frameworks, edit that table. Do not edit the skills.
+
+## Rule files
+
+These rules live in `pm-setup`'s `references/` folder (`<pm-setup skill>`
+is its installed folder; locations: `pm-setup` step 2, item 4). Read a
+file when a step cites it. A missing file is a broken install: run
+`pm-setup`.
+
+| File | Holds |
+| --- | --- |
+| `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
+| `formats.md` | Inbox file, Brief, Stack file, Pause file, Bug, Risk register, ADR, Engineering file |
+| `git.md` | Committing PM state, Completion rides the branch, Feature branches, Main worktree, PM branch, Remote, Item branch, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Uncommitted PM state, Merged-unclosed, Drift |
+| `rules.md` | Quick capture, Reference legend |
 
 ## Shared definitions
 
@@ -91,25 +105,13 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   writes nothing when one fails, and also records, for a `Note` naming a
   Purview package found in a manifest, its technology entry in
   `ENGINEERING.md` (ADR-014). It is committed on the item's
-  branch, inside the item's pull request, before CI runs (rules:
-  Committing PM state, **Completion rides the branch**).
+  branch, inside the item's pull request, before CI runs
+  (`<pm-setup skill>/references/git.md`: Committing PM state, Completion
+  rides the branch).
 - **Unmerged completion:** a **Completion record** whose branch has not been
   merged. It is reversible: `pm-revise` (`fix-in-place`) removes the
   `## Done` line and restores `NOW.md` at `execute`, and the fix re-runs the
   finish order on the same pull request.
-- **Reference legend:** the short list of the IDs a question or a
-  discussion uses, each with the words needed to decide it: a milestone's
-  name, whether it is the focus, and the items in it; a roadmap item's
-  title, owner, size, status, and section position (`Next 3`, `Later, M2`);
-  a risk's title, RAG, and status; an ADR's title and status; a
-  principle's title, `Check`, and `Applies to`; a `V` line,
-  bet, or inbox file's one-line text. It lists every member of a range, not
-  its ends: `M1 to M4` lists M1, M2, M3, and M4, and `R-005 to R-010` lists
-  every item between them in roadmap order. A position (`before R-010`,
-  `after M2`) lists the item or milestone it names and its neighbours on
-  each side, so the user sees where the new position falls. It is printed
-  first, before the text that uses the IDs (Asking the user, Communication
-  contract).
 - **Named reference:** an ID written with the words that identify it, so
   the user never has to look a bare ID up. In a list, board, roadmap, or
   status it is `<ID> <title>`; in a question, choice, or change line it is
@@ -125,105 +127,6 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   missing in projects initialised before version 21, and so may
   `ENGINEERING.md`. Skills that read them
   treat a missing file as empty. Skills that write them create them.
-- **Inbox file:** one idea per file at
-  `<PM root>/inbox/<YYYY-MM-DD-HHMM>-<slug>.md`, written by `pm-park` and
-  `pm-discover`, in this format:
-
-  ```markdown
-  # <Short title, max 8 words>
-
-  - Captured: <YYYY-MM-DD HH:MM>
-  - Source: user | agent (<skill or item ID and stage>)
-  - Kind: feature | bug | improvement | question | inspiration | tech-debt
-  - Severity: blocker | major | minor | cosmetic
-  - Affects: <R-NNN, component, or path | none>
-  - Context: <active item ID and stage, or none>
-  - Discuss: yes | no
-  - Related: <IDs, inbox files, or briefs | none>
-  - Brief: <path, once pm-shape has started one | none>
-  - Reviewed: <YYYY-MM-DD, set when pm-review keeps it parked | never>
-
-  ## Idea
-
-  <the words as given, verbatim>
-
-  ## Reproduction
-
-  <steps, how often it happens, and the evidence: error text, log,
-  screenshot, or failing test — bugs only>
-
-  ## Links
-
-  - <URLs, file paths, or screenshots given with the idea>
-
-  ## Notes
-
-  - <YYYY-MM-DD> <text appended later, verbatim>
-  ```
-
-  Older inbox files may lack fields; treat missing fields as `none`, `no`,
-  or `never`. `Severity` and `## Reproduction` are written for `Kind: bug`
-  only, by `pm-bug`.
-- **Brief:** the persistent record of shaping one idea, at
-  `<PM root>/briefs/<R-NNN or YYYY-MM-DD>-<slug>.md`, written by
-  `pm-shape`. Headings, in order: `Problem`, `Who and evidence`,
-  `Original idea`, `Proposal`, `Alternatives considered`, `Challenges and
-  answers`, `Ramifications`, `Done when`, `Size and slicing`, `Open
-  questions`, `Decision`. Its header lists `Status` (`shaping`, `parked`,
-  `on roadmap (<ID>)`, `done`, `dropped`), `Origin`, and `Updated`. An
-  optional `## Revisions` heading after `Decision` holds dated corrections
-  written by `pm-revise`; a brief without one is complete.
-- **Stack file:** `<PM root>/STACK.md`, the newest-first list of suspended
-  operations written by `pm-checkpoint` (`push`, `pop`). Optional: a missing
-  file is an empty stack. It is session memory, not a plan, so `pm-export`
-  does not export it. A **stack entry** holds the item, its `Done when`, the
-  branch, the stage, the brief, spec, plan, milestone, the item's serves,
-  owner, size, depends on, revisits, and note, the started date, the reason it
-  was suspended, and its checkpoint block.
-- **Pause file:** `<PM root>/PAUSE.md`, the session's position written by
-  `pm-pause`: `Paused`, `Session` (a branch, matched like `NOW.md`),
-  `Item`, `Running` (the skill or workflow and its step), `Files`, the
-  uncommitted files outside the PM root, and a `## Resume with` block
-  (`Next action`, `Start with`, `Open question`) and `## Context`. It holds
-  one pause and points to the PM files that hold the decisions; it never
-  holds a decision only. Optional: a missing file means no pause.
-  `pm-resume` continues a pause whose `Session` matches and then deletes
-  the file, the one write `pm-resume` makes. It is session memory, so
-  `pm-export` does not export it.
-- **Bug:** an inbox file with `Kind: bug`, written by `pm-bug`, carrying
-  `Severity`, `Affects`, and a `## Reproduction` block. It is triaged like
-  any other inbox file (`pm-review`), shaped when the fix needs design
-  (`pm-shape`), and closed like any item once its outcome is a roadmap
-  item, at which point the inbox file is deleted. A bug is never a second
-  state system. `Severity` drives the recommendation: `blocker` is fixed
-  before the active item continues, `major` and `minor` are scheduled,
-  `cosmetic` is parked.
-- **Risk register:** `<PM root>/RISKS.md`, written only by `pm-risk`. It
-  has three sections: `## Open` (ordered red, amber, green, then by ID),
-  `## Closed` (newest first), and `## Removed` (one line per risk recorded
-  in error, so its ID is never reused). Optional: a missing file is an
-  empty register. A **risk** is one `### RK-NNN <Title>` block in this
-  format:
-
-  ```markdown
-  ### RK-001 <Title, max 8 words>
-
-  - Likelihood: low | medium | high
-  - Impact: low | medium | high
-  - RAG: red | amber | green
-  - RAG override: <reason | none>
-  - Status: open | mitigating | accepted | closed
-  - Owner: agent | user | both
-  - Affects: <R-NNN, milestone, component, or path | none>
-  - Trigger: <the observable signal that it is happening | none>
-  - Mitigation: <action, or the R-NNN item that carries it | none>
-  - Raised: <YYYY-MM-DD> (<user | agent (<skill or item ID and stage>)>)
-  - Reviewed: <YYYY-MM-DD | never>
-  - Closed: <YYYY-MM-DD>: <reason> (closed risks only)
-  ```
-
-  A removed risk is `- <YYYY-MM-DD> RK-NNN <title>. Reason: <reason>.`
-  under `## Removed`.
 - **Risk IDs:** `RK-NNN` (at least 3 digits), separate from item IDs. A new
   ID is the highest `RK` number in `RISKS.md` (all three sections), plus 1.
   IDs are never reused.
@@ -232,69 +135,9 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
 - **ADR IDs:** `ADR-NNN` (at least 3 digits), separate from item and risk
   IDs. A new ID is the highest `ADR` number in the folder plus 1. Never
   reused: a deprecated or superseded ADR keeps its file.
-- **ADR:** one technical decision (architecture, technology, library, or
-  pattern) at `<PM root>/decisions/ADR-NNN-<slug>.md`, written only by
-  `pm-adr`:
-
-  ```markdown
-  # ADR-001 <Title, max 8 words>
-
-  - Status: proposed | accepted | superseded by ADR-NNN | deprecated
-  - Date: <YYYY-MM-DD>
-  - Category: <architecture | data | security | tooling | testing | operations | another word>
-  - Supersedes: <ADR-NNN | none>
-  - Item: <R-NNN | none>
-  - Source: <imported path | none>
-
-  ## Context
-
-  ## Decision
-
-  ## Alternatives
-
-  ## Consequences
-  ```
-
-  `Category` is free text; the list is the suggested set. An accepted ADR
-  is never rewritten: a change is a new ADR that supersedes it.
-  `pm-checkpoint` (`done`) accepts the proposed ADRs that the item's spec
-  names and whose `Item` is that item, so `proposed` means a decision not
-  yet built.
 - **Decision split:** product decisions (whether and what) go in
   `STRATEGY.md` `## Decisions` and briefs; technical decisions in ADRs; one
   item's detail in its spec, which names the ADR IDs it writes or follows.
-- **Engineering file:** `<PM root>/ENGINEERING.md`, an **Optional file**
-  (a missing file is empty), written only by `pm-engineering`, or by
-  `pm-checkpoint` (`done`) through its write steps (ADR-014). It records
-  the current state: the technology in use and the principles work must
-  follow. The reason beyond one line lives in the ADR its `Decision` names.
-  Three sections, in order: `## Technology` (alphabetical), `## Principles`
-  (by ID), and `## Removed` (newest first, one line per removed entry):
-
-  ```markdown
-  ### <Name>
-
-  - Kind: runtime | framework | library | tool | service
-  - Version: <version or range | none>
-  - Reason: <one line>
-  - Decision: <ADR-NNN | none>
-  - Source: <file and heading, URL, or user (<YYYY-MM-DD>)>
-  - Added: <YYYY-MM-DD>
-
-  ### EP-001 <Title, max 8 words>
-
-  - Rule: <one or two sentences>
-  - Applies to: <comma-separated globs | all>
-  - Check: `<command>` | review
-  - Decision: <ADR-NNN | none>
-  - Source: <file and heading, URL, or user (<YYYY-MM-DD>)>
-  - Added: <YYYY-MM-DD>
-  ```
-
-  A removed entry is `- <YYYY-MM-DD> <Name | EP-NNN title>. Reason:
-  <reason>.` under `## Removed`. `Kind` is free text; the list is the
-  suggested set. `Source` is never empty. A `Decision` names an ADR that is
-  not superseded or deprecated.
 - **Principle IDs:** `EP-NNN` (at least 3 digits), separate from the other
   IDs. A new ID is the highest `EP` number in `## Principles` and
   `## Removed`, plus 1. IDs are never reused. A technology has no ID; its
@@ -336,26 +179,6 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   one, `RAG` always equals the derived value, and `pm-risk` recomputes it
   whenever Likelihood or Impact changes. `Status: accepted` and `closed` keep
   their RAG for the record.
-- **Quick capture:** how `pm-park` (`capture`, `agent`) and `pm-risk`
-  (`capture`) write during an active workflow, so the step in progress
-  keeps its pace and its context. It never asks, never commits, and reads
-  no PM file the write does not need.
-  - **Fast path:** classify from the words alone. Take the active item ID
-    and stage from the session, not from `NOW.md`. Write `Related: none`
-    without searching; `pm-review` searches when it triages the file. A
-    risk reads only `RISKS.md`, for its new ID and RAG position, right
-    before it writes.
-  - **Background:** when the agent can start a subagent or background task
-    that does not block the turn (in Claude Code, the `Agent` tool), hand
-    it the words verbatim, the mode, `Source`, and the active item ID and
-    stage. Reply with the skill's background line and continue the step at
-    once; the task writes on the fast path and reports back only a
-    failure, which the agent prints as `Not saved: <reason>. <the words>`.
-    A subagent that blocks the turn is no faster, so without a non-blocking
-    one the fast path runs inline: one timestamp and one file write. Run
-    one background risk capture at a time, so two never take the same ID.
-  - A skill is never forked as a whole for this (for example `context:
-    fork`), because its other modes ask the user questions.
 - **Revision:** work that was built and is not what the user wanted.
   `pm-revise` records it in the brief's `## Revisions` and the `NOW.md`
   checkpoint while the item is open, or as a new roadmap item whose
@@ -372,77 +195,10 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
 - **Review due:** true when the days since `Last review` are at least the
   review cadence, or the open inbox count is at least the inbox threshold.
   If `Last review` is `never`, only the inbox threshold applies.
-- **Main worktree:** the first path in `git worktree list`. PM root paths
-  are resolved inside it, and it holds the PM state when idle. A
-  **Completion record** may instead be written in the worktree that holds
-  the item's branch (rules: **Completion rides the branch**). Quote the
-  path in commands, because it may contain spaces.
-- **PM branch:** the branch named by `PM branch` in `<PM root>/config.md`.
-  It is where PM state lands, normally the repository's default branch:
-  by merging an item's branch, or by a PM commit when no item branch
-  applies. Installs without the setting use the main worktree's current
-  branch.
-- **Remote:** the remote the PM branch tracks
-  (`git rev-parse --abbrev-ref <PM branch>@{upstream}`), else `origin`
-  when it exists. A repository with no remote skips every fetch and pull,
-  and uses the local PM branch wherever these rules say
-  `<remote>/<PM branch>`.
-- **Item branch:** the branch named by the `Branch name pattern` in
-  `<PM root>/config.md` for the item's ID and slug (for example
-  `feat/r-007-tenant-billing`). It is where the item's work happens
-  (rules: Feature branches).
-- **Pull latest:** `git -C "<worktree>" fetch <remote> --prune`, then, when
-  the checked-out branch has an upstream and is behind it,
-  `git -C "<worktree>" pull --ff-only`. A pull that is not a fast-forward
-  stops: print the git output and the branch's ahead and behind counts.
-  Never merge, rebase, or stash to make it succeed. For the PM branch, run
-  **PM sync** (`pull`) instead when Bun is installed.
-- **PM sync:** `bun <pm-next skill>/scripts/sync.ts <release | pull |
-  driver> --root "<worktree it runs in>" --pm-root <PM root>`, the one
-  script that moves the PM branch, so it stays mergeable under every pull
-  request merge method (merge commit, squash, rebase). `release` runs from
-  the **Item branch** right after `pm-next` cuts it: the item branch now
-  carries the PM branch's unpushed commits, so the PM branch moves back to
-  `<remote>/<PM branch>` (with `reset --keep` in the worktree that has it
-  checked out, when that is another one) and the pull after the merge is a
-  fast-forward. `pull` fast-forwards the PM branch, or repairs a diverged
-  one whose local-only commits touch only the PM root: a local commit
-  whose change some remote commit already holds is delivered and dropped,
-  so a later upstream edit or delete of that state stays; the rest become
-  one `docs(pm): carry <n> PM commits onto <remote>/<PM branch>` commit,
-  built with `commit-tree` (no commit hooks run; its changes passed them
-  when first committed) with the export refreshed. A conflict, uncommitted
-  PM changes, or a local change outside the PM root stop it before
-  anything moves; it never drops an undelivered commit. `driver` registers
-  the `planning.json` merge driver and sets
-  `branch.<PM branch>.mergeOptions` to `--ff-only`, so a plain `git pull`
-  on the PM branch fast-forwards or refuses and never makes a merge; after
-  a refusal, run `pull`. Without Bun, `pull --ff-only` stops on divergence
-  as before.
-- **PM base:** the latest committed PM branch, found after
-  `git fetch <remote> --prune`: `<remote>/<PM branch>`, or the local PM
-  branch when it is ahead of the remote (it holds PM commits not yet
-  pushed). When the two have diverged, run **PM sync** (`pull`) first; stop
-  and print both ahead and behind counts only when it stops. New branches
-  and Completion records start from it.
-- **Pending pull request:** a branch other than the PM branch that has an
-  upstream and is not merged into `<remote>/<PM branch>`. The PM branch is
-  never one, even when it holds PM commits not yet pushed. Its item waits for review; the session stays
-  on it (rules: Feature branches).
-- **Claimed on a branch:** an item that `NOW.md` holds active, or that
-  `LOG.md` lists in `## Done`, on a local or remote branch whose name
-  matches the `Branch name pattern` and that is not merged into
-  `<remote>/<PM branch>`. Find the branches with
-  `git branch -a --no-merged <remote>/<PM branch>`, then read each file
-  with `git show <branch>:<PM root>/<file>`. The item is in progress or
-  waiting for its pull request there, so it is not claimed again.
-- **Uncommitted PM state:** the paths printed by
-  `git -C <worktree> status --porcelain -- <PM root>`, with the main
-  worktree as the default `worktree`.
 - **Export file:** `<PM root>/planning.json`, written only by `pm-export`
   (with its script, `scripts/export.ts`, when Bun is installed), either
-  when it runs or as the export refresh of a PM commit (rules:
-  Committing PM state). It is **derived**: the Markdown files are the
+  when it runs or as the export refresh of a PM commit
+  (`<pm-setup skill>/references/git.md`: Committing PM state). It is **derived**: the Markdown files are the
   state, and the export is a projection for other tools. Never hand-edit it
   and never read it as PM state; when the two disagree, the Markdown is
   correct. It is created on first use and committed like any other PM file.
@@ -467,28 +223,6 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   files are committed by the workflow that builds them. A site whose
   package does not read the export's `schemaVersion` fails its build until
   `pm-docs-site upgrade` runs.
-- **Merged-unclosed:** an item whose Session branch is merged into the PM
-  branch while `NOW.md` still holds it active. It means the **Completion
-  record** did not ride the branch. `pm-rejoin` finds and repairs it.
-- **Drift:** the PM state disagrees with the work in progress. Either
-  `NOW.md` is idle while the current branch matches the `Branch name
-  pattern`, `NOW.md` names another `Session` while this branch is the
-  item's own branch, or `NOW.md` is active for a **Merged-unclosed** item.
-  A **Pending pull request** whose `## Done` line is written is not drift:
-  the session waits on it (rules: Feature branches). `pm-rejoin` locates
-  drift and repairs it.
-- **Rules version:** the installed version of this section, recorded as
-  `Rules version` in the `Install` section of `<PM root>/config.md`. It is
-  the only version of record, and it survives edits, merges, and rewrites
-  of the agent instructions file.
-- **Skills version:** the `N` in `<!-- pm-skills:start version=N -->` at the
-  top of `references/AGENTS-section.md` in the installed `pm-setup` skill
-  folder (locations: `pm-setup` step 2, item 4). The rules and the skills
-  ship together, so equal numbers mean a current install.
-- **Legacy version:** an install made before version 6 carries `version=N`
-  in its start marker instead. Treat it as the **Rules version** when
-  `config.md` has none; `pm-setup` migrates it and rewrites the marker
-  without a version.
 
 ## Roadmap order and edits (mandatory)
 
@@ -540,7 +274,7 @@ the same state and render it without changing the order or writing.
 - **Confirm, then commit:** a view writes nothing. An edit shows one line
   (`R-012: Later -> Next top`), asks one choice question when it changes
   order, removes an item from `Next`, or adds an item, then applies it and
-  makes one PM commit (rules: Committing PM state).
+  makes one PM commit (`<pm-setup skill>/references/git.md`: Committing PM state).
 
 ## Non-interruption rules (mandatory)
 
@@ -578,7 +312,7 @@ might apply"). That rule does **not** apply to `pm-*` skills, except
    `pop` restores the top entry, and both reply in one line before the
    interrupted step resumes. No discussion, no evaluation, no follow-up
    questions for any of them, and `pm-adr` never commits. `pm-park` and
-   `pm-risk` run as a **Quick capture** (Shared definitions), in the
+   `pm-risk` run as a **Quick capture** (`<pm-setup skill>/references/rules.md`), in the
    background when the agent can. A capture the user types while the agent
    works is handled between tool calls and never ends the step in
    progress. If the user wants to discuss the
@@ -610,8 +344,8 @@ might apply"). That rule does **not** apply to `pm-*` skills, except
    feature starts only from `pm-next`.
 6. **PM state skills write only inside the PM root.** They write in the
    main worktree, except a Completion record, which is written in the
-   worktree that holds the item's branch (rules: **Completion rides the
-   branch**). `pm-setup` may also edit only the managed section in the
+   worktree that holds the item's branch (`<pm-setup skill>/references/git.md`: Completion rides the
+   branch). `pm-setup` may also edit only the managed section in the
    selected agent instructions file, the `Rules version` line in
    `<PM root>/config.md`, during an upgrade, the item fields of an
    active `NOW.md` (`pm-setup` Step 5, item 5), and the merge driver: the
@@ -628,9 +362,9 @@ might apply"). That rule does **not** apply to `pm-*` skills, except
    - stage or commit anything outside the PM root.
 
    The only state-changing git commands a skill runs are the `add` and
-   `commit` of one PM commit (see **Committing PM state**), and the
+   `commit` of one PM commit (`<pm-setup skill>/references/git.md`: Committing PM state), and the
    `fetch`, `pull --ff-only`, `switch`, and `switch -c` of a branch move
-   (rules: Feature branches). **PM sync** may also run `merge --ff-only`,
+   (`<pm-setup skill>/references/git.md`: Feature branches). **PM sync** may also run `merge --ff-only`,
    `branch -f`, `reset --keep`, `reset --soft`, `commit-tree`, and
    `hash-object -w` on the PM branch, and `config` for its merge driver;
    nothing else runs them.
@@ -682,48 +416,6 @@ returns to the suspended operation at its checkpoint. Nothing is lost, and
 the original operation finishes under its own scope. An emergency is never
 a reason to skip the `Done when` check, the completion record, or a PM
 commit.
-
-## Feature branches (mandatory)
-
-Item work happens on named feature branches, not on the PM branch, unless
-the user asks to stay there (rule 2). The skills move the session to the
-right branch; they do not leave it to the user to notice. PM edits made
-while no item is active (`pm-item`, `pm-review`, `pm-strategy`) are not
-item work: their PM commits land on the PM branch, or on the current
-branch when it is a **Pending pull request** (rules: Committing PM state,
-step 3).
-
-1. **Every item gets its own branch.** `pm-next` fetches, creates the
-   **Item branch** from the **PM base** with
-   `git switch -c <Item branch> <PM base>`, and claims the item on it. When
-   the **Item branch** already exists, it switches to it and runs **Pull
-   latest** instead. The claim, the checkpoints, and the Completion record
-   all ride that branch. After the cut, **PM sync** (`release`) moves the
-   PM branch back to its remote, so the PM branch never keeps commits the
-   item branch carries, and the pull after the merge is a fast-forward
-   whatever the merge method.
-2. **Stay when the user says so.** When the user asks to stay on the
-   current branch, no skill moves the session for the rest of that
-   operation. `Session` records the current branch, and the output `Note`
-   says `Stayed on <branch> at the user's request.`
-3. **Interruptions stay on the current branch.** A request that interrupts
-   the active item (update a package, fix a typo, answer a question, an
-   emergency) is done on the branch that is checked out. No skill creates
-   or switches a branch for it; `pm-checkpoint` (`push`) suspends the item
-   on the same branch, and `pop` restores it there.
-4. **Pull latest before every move.** Run **Pull latest** before creating
-   a branch, after switching to an existing branch, and before a Completion
-   record is built. A move needs a clean worktree outside the PM root: when
-   another path is changed, ask one choice question: `<n> uncommitted files
-   on <branch>. How should <operation> continue?` with the options `Stop so
-   I can commit them (recommended)` and `Stay on <branch>`. Never stash,
-   reset, or carry them across silently.
-5. **Stay on a pending pull request.** After the finish step pushes the
-   **Item branch**, it is a **Pending pull request**. Do not switch to the
-   PM branch while it is pending, and never recommend it: the next
-   `pm-next` creates its branch from the **PM base**, so no checkout of the
-   PM branch is needed. Once the pull request has
-   merged, a switch to the PM branch runs **Pull latest** first.
 
 ## Challenge protocol (mandatory)
 
@@ -816,376 +508,6 @@ built the previous item.
   before compaction or session end. After compaction, `pm-resume` reads
   the files; recalled conversation is discarded, and the files win.
 
-## Committing PM state (mandatory)
-
-PM files are the memory, so they are committed as part of the work. No
-skill leaves them loose in the working tree for the user to find, add, and
-commit later. A commit made this way is a **PM commit**.
-
-1. **Read the policy** from the `Commits` section of `<PM root>/config.md`:
-   `PM state commit: always | ask | never`, `PM branch: <branch>`, and
-   `Export on commit: always | if present | never`. A missing section
-   (installs before version 5) means `ask`, with the main worktree's
-   current branch as the PM branch. A missing `Export on commit` (installs
-   before version 14) means `if present`. The policy is the user's standing
-   answer: on `always`, never ask whether to commit.
-2. **Check the changes** in the **commit worktree**: the main worktree, or
-   the worktree that holds the item's branch for a Completion record.
-   **Uncommitted PM state** (Shared definitions). No output means there is
-   nothing to commit; say nothing about commits. Otherwise continue.
-3. **Choose the branch.** The commit target is the item's session branch
-   when an item is active and that branch is checked out, including a
-   Completion record written in another worktree; otherwise it is the PM
-   branch. Run `git -C "<commit worktree>" branch --show-current`. If it is
-   empty (detached HEAD) or is not the expected branch, ask one choice
-   question: `The worktree is on <branch>. How should the PM state be
-   committed?` with the options `Switch to <PM branch> and commit
-   (recommended)`, `Commit on <branch>`, and `Leave it uncommitted`. Offer
-   the switch only when every changed path in that worktree is inside the
-   PM root; otherwise omit that option and say which path blocks it. The
-   switch runs **Pull latest** after it, and the worktree stays on the PM
-   branch. When `<branch>` is a **Pending pull request**, or the user asked
-   to stay on it (rules: Feature branches), put `Commit on <branch>
-   (recommended)` first and drop `(recommended)` from the switch. Never
-   open a pull request whose only change is PM state.
-4. **Stop, print, and commit nothing** when the commit worktree has a merge,
-   rebase, cherry-pick, revert, or bisect in progress, or when the commit
-   fails. Show the git output, put the two commands from step 7 in a
-   `Note`, and finish the skill's own output. Repair a failed pre-commit
-   hook only when the repair is inside the PM root, then retry once. Never
-   retry with `--no-verify`, and never `stash` or `reset` to force a
-   commit.
-5. **Ask, unless the policy says otherwise.** On `ask`, ask one choice
-   question: `Commit the <n> changed PM files?` with the options `Commit
-   them (recommended)` and `Leave them uncommitted`; the free-text entry is
-   the commit message. On `always`, commit without asking. On `never`, put
-   the commands in a `Note` and run nothing.
-6. **Lint, then refresh the export**, after the last PM file is written and
-   before the commands in step 7, or before the `Note` on `never`. Skip
-   both when the user chose `Leave them uncommitted` or `Leave it
-   uncommitted`.
-   - **Lint** (**PM file format**). When Bun and `pm-lint` are installed,
-     run `bun <pm-lint skill>/scripts/lint.ts fix <changed PM paths> --root
-     "<commit worktree>"`, which fixes layout only and then checks. Correct
-     each remaining error in content this run wrote, and run it again. An
-     error in a file this run did not write goes in the `Note` as `Lint:
-     <n> errors (<file>:<line> <rule>)` for the skill that owns it. When a
-     pre-commit hook runs `pm-lint` and the commit then fails, step 4
-     applies. Without Bun or `pm-lint`, add `PM files not linted: <Bun |
-     pm-lint> is not installed.` to the `Note`.
-   - **Refresh the export.** It runs when `Export on commit` is `always`, or
-     `if present` and `<PM root>/planning.json` exists in the commit
-     worktree, and the changed paths include a PM file other than the
-     **Export file** and **Export schema**. Run `pm-export` (`write`) steps
-     1 to 5 in the commit worktree, without its commit or output; reading
-     every PM file is that step's scope. If its verify fails, leave the
-     **Export file** as it was, add `Export not refreshed: <first failure>`
-     to the `Note`, and commit the rest.
-7. **Run these two commands, in this order:**
-
-   ```bash
-   git -C "<commit worktree>" add -A -- "<PM root>"
-   git -C "<commit worktree>" commit -m "<message>" -- "<PM root>"
-   ```
-
-   The pathspec keeps another session's staged work out of the commit. Then
-   rerun the check from step 2 and confirm it prints nothing.
-
-8. **Message:** `docs(pm): <verb> <what changed>`, at most 72 characters,
-   for example `docs(pm): close R-007 tenant billing` or `docs(pm): pause
-   R-007 at execute`. Use the repository's own commit convention instead
-   when its agent instructions or contributing guide states one.
-
-Rules:
-
-- One commit per skill run, after the last PM file is written, and none at
-  all for a skill that wrote nothing.
-- Leftovers are swept in: PM files left uncommitted by an earlier session
-  belong in this commit. When `NOW.md` belongs to another session
-  (Non-interruption rule 7), commit only the paths this run changed.
-- Commit the PM root only. Source code, specs, plans, and agent instruction
-  files are never included, even when the same work changed them.
-- `pm-park` never commits, `pm-risk` never commits in capture mode, and
-  `pm-adr` never commits during a workflow: they run mid-workflow and must
-  return in one line. Their inbox files, risks, and ADRs are linted and
-  committed by the next skill that commits, usually `pm-checkpoint`.
-- The **Export file** and its **Export schema** are ordinary PM files
-  inside the PM root, so the same commit covers them. `pm-export` is the
-  only skill that writes them, including the refresh in step 6, so a PM
-  commit never leaves the export behind the Markdown it changed.
-- A PM commit never pushes, tags, merges, rebases, or creates or deletes
-  branches.
-- Report the result as one `Note` line: `<short sha> <subject>`, `PM state
-  unchanged`, or `PM state left uncommitted: <n> files`.
-- On a **Pending pull request**, add the Note `Push <branch>: this PM
-  commit is not in the pull request yet.` A pull request that merges
-  without that push never delivers the commit. PM skills never push.
-
-### Completion rides the branch
-
-A **Completion record** is committed on the branch that delivers the item,
-inside the item's pull request, before CI runs. It is never committed to
-the PM branch after the merge, and it never gets a pull request of its own.
-
-The finish order is fixed:
-
-1. Every plan checkbox is checked and the `Done when` checks pass on the
-   branch.
-2. `pm-checkpoint` (`done`) writes the Completion record and commits it
-   with `docs(pm): close <ID> <slug>` on the item's session branch.
-3. The workflow's finish step pushes that branch and opens the pull
-   request, so the record is part of it from the first CI run.
-4. If CI fails, the completion is unmerged and reversible: `pm-revise`
-   (`fix-in-place`) removes the `## Done` line and restores `NOW.md`, the
-   fix is applied, and steps 1 to 3 re-run on the same pull request. Never
-   open a new one.
-5. While the pull request is pending, the session stays on the item's
-   branch (rules: Feature branches, rule 5).
-6. The merge carries the record to the PM branch.
-
-The commit worktree:
-
-- The record starts from the **PM base** (Shared definitions), so it
-  fetches first. When the item's branch is the PM branch, write the record
-  in place. Otherwise (the normal case) read `LOG.md`, `NOW.md`,
-  `ROADMAP.md`, `STRATEGY.md`, `ENGINEERING.md`, and the brief from the
-  **PM base** (`git show <PM base>:<PM root>/<file>`), apply the record to
-  those contents, then write and commit them in the worktree that holds the
-  item's branch. This keeps the commit from reverting PM state the PM
-  branch gained after the branch was cut.
-- Stop when the PM branch and its remote have diverged, or when either
-  worktree has an uncommitted PM path other than a capture: the record must
-  start from committed state. A capture (an uncommitted inbox file,
-  decisions-folder file, or `RISKS.md`) never stops it: in the item's
-  worktree it is swept into the record's commit, and in the main worktree,
-  when that is another worktree, it is named in a `Note` for the next PM
-  commit there.
-- A completion that did not ride its branch is **Merged-unclosed**:
-  `pm-rejoin` closes it on the PM branch, with a `Note` that the next
-  branch carries it when the PM branch is protected. Never a pull request
-  of its own.
-
-## Upgrading before work resumes (mandatory)
-
-The rules and the skills carry the same version, and a new behaviour
-usually needs both. The version of the rules installed here is recorded in
-PM state (`Rules version` in `<PM root>/config.md`), not in the agent
-instructions file, so editing, merging, or rewriting that file cannot lose
-it.
-
-`pm-resume`, `pm-rejoin`, and `pm-next` run this check before anything
-else. `pm-help` reports it as a diagnosis. `pm-setup` never runs it,
-because it is the fix.
-
-1. **Read the state** (Shared definitions): the **Rules version** from
-   `<PM root>/config.md`, the **Skills version** from the installed
-   `pm-setup` reference, and whether any agent instructions file still
-   contains `<!-- pm-skills:start`. In bash,
-   `grep -o 'Rules version: [0-9]*' <PM root>/config.md`; in PowerShell,
-   `Select-String -Path '<PM root>/config.md' -Pattern 'Rules version: \d+'`.
-   If `<PM root>/config.md` is missing, skip this check: the skill's own
-   guard reports the missing state. If `pm-setup` is not installed, the
-   skills version is unknown: reply `Skills version unknown: pm-setup is
-   not installed.`, recommend
-   `npx skills add https://github.com/purview-dev/pm-skills -y`, and stop.
-2. **Compare:**
-
-   | Rules version | Start marker in the agent file | Action |
-   | --- | --- | --- |
-   | equal to the skills version | present | continue |
-   | older than the skills version | present | step 3 |
-   | any, including a legacy marker version | absent | step 4 |
-   | not recorded | present | step 4 |
-
-3. **Upgrade.** Ask one choice question: `Rules are v<old>; the skills are
-   v<new>. Upgrade before continuing?` with the options `Run pm-setup now
-   (recommended)` and `Continue on v<old> for this session`. On `Run
-   pm-setup now`, run it, show its output, then continue the skill that
-   asked. On `Continue`, put `Upgrade debt: rules v<old>, skills v<new>.`
-   in the output `Note` and continue.
-4. **Repair, record, or migrate.** Reply `Rules: v<version or not
-   recorded>; skills: v<version>; section: <present | missing>.` Then ask:
-   `Run pm-setup now?` with the options `Run pm-setup now (recommended)`
-   and `Continue`. `pm-setup` records the version, migrates a legacy marker,
-   and re-installs a missing section. On `Continue`, put `Upgrade debt:
-   rules <version or not recorded>, skills v<new>.` in the output `Note`
-   and continue, except when the section is missing: then stop, because the
-   rules the user relies on are not in the agent file.
-5. **Skills older:** reply `Skills are older than the rules (v<old> against
-   v<new>).` and ask: `Update the skills now?` with the options `Update,
-   then run pm-setup (recommended)` and `Continue on v<old>`. Print
-   `npx skills update` for the user to run; never run the skills CLI
-   yourself. Then run `pm-setup` when the user asks.
-6. **A start marker without a version is normal.** It marks the boundaries
-   only. A marker that still carries `version=N` is a legacy install, and
-   `pm-setup` migrates it.
-7. **During a workflow** these questions wait for the workflow to finish
-   (Non-interruption rule 4). `pm-checkpoint` and `pm-park` never run this
-   check: saving the state always comes first.
-
-After an upgrade, `pm-setup` checks `<PM root>/config.md` for the settings
-the new version adds; version 5 adds the `## Commits` section. When a
-`Commits` setting is missing it asks one choice question per setting and
-writes the answer, so every skill reads the policy from `config.md`
-instead of asking. If the user leaves `PM state commit` unset, PM commits
-ask before each commit.
-
-Version 11 adds the **Stack file** and **Completion rides the branch**.
-`pm-init` creates `<PM root>/STACK.md` on a fresh install; on an older
-install a missing file is an empty stack, and `pm-checkpoint` creates it on
-the first `push`. Version 11 also changes when an item is closed: run
-`pm-checkpoint` (`done`) on the item's branch before the finish step opens
-its pull request, and never close it on the PM branch after the merge.
-
-Version 12 adds the **Risk register** and `pm-risk`. `pm-init` creates
-`<PM root>/RISKS.md` on a fresh install; on an older install a missing file
-is an empty register, and `pm-risk` creates it on the first write. Version
-12 also moves the export to `schemaVersion` 3, which adds `risks`: run
-`pm-export`, and `pm-docs-site upgrade` for an installed docs site.
-
-Version 13 adds the **Context budget** and **Named reference** rules. Each
-item is one context: `pm-checkpoint` (`done`) ends its output by telling
-the user to start a new session (`/new` or `/clear`) before `pm-next`, and
-a stage handoff passes the spec or plan path instead of the conversation
-that produced it. Every skill prints an ID with its title (`<ID> <title>`)
-wherever its output names one, never a bare ID.
-
-Version 14 adds `Export on commit` to the `Commits` section: a PM commit
-refreshes `<PM root>/planning.json` before it commits, so the export never
-lags the Markdown. `pm-init` now writes `PM state commit: always` by
-default, and `pm-setup` writes any missing `Commits` setting on upgrade.
-
-Version 15 adds the **Feature branches** rules. `pm-next` pulls the latest
-PM branch, creates the **Item branch** from the **PM base**, and claims
-the item there, so the claim rides the branch like the Completion
-record. A session stays on its branch when the user asks, during an
-interruption, and while its pull request is pending. Every branch move
-pulls first, with `--ff-only`. No setting is added.
-
-Version 16 adds **Quick capture**. During a workflow, `pm-park` and
-`pm-risk` capture classify from the words alone, skip the `Related`
-search, and hand the write to a non-blocking background task when the
-agent has one, so the step in progress does not wait. `pm-review` runs the
-skipped `Related` search when it triages the file. No setting is added.
-
-Version 17 shows referenced IDs first. Output that discusses `V` lines,
-milestones, bets, or items prints a `## For this discussion` legend before
-the text that names them, and every legend lists each member of a range
-(`M1 to M4`) and the neighbours of a position (`after R-010`). Version 17
-also adds `pm-pause` and the **Pause file**: `pm-pause` writes the
-session's position to `<PM root>/PAUSE.md`, and `pm-resume` continues from
-it and deletes it. A missing file means no pause. From version 17 the
-release major is the rules version, so every skills release is a rules
-upgrade. No setting is added.
-
-Version 19 gives `pm-export` a script, `scripts/export.ts`, that builds
-`<PM root>/planning.json` from the Markdown the same way on every run,
-validates it against the schema without a package, checks it for
-staleness, and answers queries (`get`, `find`, `summary`). The export
-format stays at `schemaVersion` 3: run `pm-export` once so the export
-records the new skills version. Version 19 also adds the docs site's
-default views — Milestones and Features with one page per milestone and
-item, Now, Inbox, Briefs, and Strategy — and documents its search: run
-`pm-docs-site upgrade` for an installed site. Version 19 also adds
-`pm-lint` and the **PM file format**: every PM commit fixes the PM files'
-layout and checks their schema before it commits, and `pm-lint hook`
-prints a pre-commit hook (lefthook, husky, or git) that runs `pm-lint
-check --staged`. Run `pm-lint check` once after upgrading; older files may
-need `pm-lint fix` and the owning skill. No setting is added.
-
-Version 20 adds the claimed item's `Serves`, `Owner`, `Size`,
-`Depends on`, and `Revisits` to `NOW.md`, and `pm-setup` fills them in for
-an item that was active before the upgrade. The export moves to
-`schemaVersion` 4: run `pm-export`, and `pm-docs-site upgrade` for an
-installed site. `@purview-dev/pm-docs-site` reads `schemaVersion` 4 only
-from its next release; a site built on the published prerelease keeps
-reading a `schemaVersion` 3 export until it upgrades.
-
-Version 21 removes the unused `itemRef` definition from the export schema,
-so a consumer's `<PM root>/planning.schema.json` differs from `pm-export`'s
-until it re-exports: run `pm-export` once (the export moves to
-`schemaVersion` 5 below). `pm-board`'s Now card names `NOW.md`'s `Owner` and
-`Size` as the source of its owner and size. Version 21 also carries the
-claimed item's `Note`: `pm-next` writes it to `NOW.md` after `Revisits`,
-`pm-checkpoint` `push` and `pop` carry it through `STACK.md`, and `switch`
-writes it back to `ROADMAP.md`, recovering `Serves` and `Size` from the
-claim commit when `NOW.md` lacks them. No setting is added.
-
-Version 21 also adds `pm-adr` and the decisions folder
-(`<PM root>/decisions/`, optional): technical decisions are ADRs, the
-design stage records them with `pm-adr`, and `pm-adr import <folder>`
-brings an existing ADR folder in. No setting is added.
-
-Version 21 also moves the export to `schemaVersion` 5, which adds `adrs`:
-every ADR in the decisions folder, whole. Run `pm-export`, and
-`pm-docs-site upgrade` for an installed site; `@purview-dev/pm-docs-site`
-reads `schemaVersion` 5 from `0.1.0-pre.3`, with a Decisions view.
-
-Version 21 also puts ADRs across the PM skills. `pm-shape` and
-`pm-discover` read the accepted ADRs and challenge an idea that
-contradicts one; `pm-revise`, `pm-review`, `pm-purview`, and
-`pm-checkpoint` (`done`) change ADRs through `pm-adr`; `pm-status` counts
-them and `pm-help` reports stale proposed and broken ones; and every
-re-entry into design passes the ADR instruction. No setting is added.
-
-Version 21 also adds **PM sync** (`pm-next`'s `scripts/sync.ts`), so a
-squash or rebase merge never leaves the PM branch diverged. `pm-next`
-moves the PM branch back to its remote after it cuts an item branch, and
-**Pull latest** on the PM branch fast-forwards it or carries its PM-only
-commits onto the remote. `pm-setup` registers a merge driver that keeps
-the derived `<PM root>/planning.json` from conflicting in local merges and
-pulls, and makes a plain `git pull` on the PM branch fast-forward only;
-GitHub's server-side merge does not run custom drivers, so a pull
-request whose `planning.json` conflicts is updated locally (merge the PM
-branch into it) and the next PM commit regenerates the export. Run
-`pm-setup` once to register the driver. No setting is added.
-
-Version 21 also builds the **Docs site** on a package. `pm-docs-site` now
-installs `@purview-dev/pm-docs-site` (at least `0.1.0-pre.4`), and the
-site is four files: `package.json`, `astro.config.ts`, `bun.lock`, and
-`.gitignore`. `pm-docs-site upgrade` migrates a site built from the
-templates, including one with the architecture module, onto the package.
-Mermaid fences in the docs and ADR pages render as diagrams. Run
-`pm-docs-site check` for an installed site. No setting is added.
-
-Version 21 also adds `pm-engineering` and the **Engineering file**
-(`<PM root>/ENGINEERING.md`, optional): the technology in use and the
-principles work must follow, each pointing to the ADR that holds its
-reason. `pm-init` creates the file on a fresh install; on an older install
-a missing file is empty, and `pm-engineering` creates it on the first
-write. `pm-lint` checks it. No setting is added.
-
-Version 21 also lets `pm-checkpoint` (`done`) close with captures in
-flight: an inbox file, risk, or ADR written mid-workflow is committed with
-the record or named in a `Note`, never a reason to stop, and an item's
-ADR that `pm-adr` wrote in the main worktree is found and accepted there.
-No setting is added.
-
-Version 21 also adds `pm-engineering import <path>`: it copies another
-pm-skills repository's technology, principles, and the ADRs they name,
-with their chains, under new IDs, through `pm-adr import` with a file
-list (ADR-018). No setting is added.
-
-Version 21 also passes the ADRs the spec names and the principles that
-apply to its files to every plan handoff, has `pm-checkpoint` (`done`) run
-the principles' command checks before it closes an item (a failure blocks;
-a review finding is a `Note` and an inbox file), and records a package
-`pm-purview` accepted in `ENGINEERING.md` when its item closes. No setting
-is added.
-
-Version 21 also moves the export to `schemaVersion` 6 (ADR-016): each brief
-and inbox entry carries its `sections`, every `##` section in file order,
-and the docs site gives each brief and inbox file its own page. Run
-`pm-export`, and `pm-docs-site upgrade` for an installed site;
-`@purview-dev/pm-docs-site` reads `schemaVersion` 6 from `0.1.0-pre.7`. No
-setting is added.
-
-Version 21 also warns when a PM commit lands on a pending pull request's
-branch after its push (`Push <branch>`), in the commit's `Note` and in
-`pm-resume` and `pm-rejoin`, and PM sync refreshes the export of a PM
-branch that is not checked out, from a scratch copy (ADR-019). No setting
-is added.
-
 ## Asking the user (mandatory)
 
 - **Every question uses the agent's interactive question tool** (for
@@ -1204,7 +526,7 @@ is added.
 - **Name what you reference.** Never ask about a milestone, item, risk,
   bet, `V` line, brief, or inbox file by ID alone. Print a `## For this question`
   legend (Communication contract) above the question, listing each ID it
-  names with the words needed to decide it (Shared definitions: Reference
+  names with the words needed to decide it (`<pm-setup skill>/references/rules.md`: Reference
   legend). A range lists every member and a position lists its neighbours,
   so `Move R-005 after R-010?` and `Re-plan M1 to M4?` are never asked
   without them. Keep it to the IDs the question uses; do not print the
@@ -1255,7 +577,7 @@ Output must be literal, predictable, and immediately actionable.
 - **Show before discussing.** When output discusses, compares, challenges,
   or proposes a change to `V` lines, milestones, bets, or items (shaping,
   strategy, review, reordering, re-planning) and names them by ID, print a
-  `## For this discussion` legend first (Shared definitions: Reference
+  `## For this discussion` legend first (`<pm-setup skill>/references/rules.md`: Reference
   legend), before any sentence that uses the IDs. One legend covers the
   discussion; print it again only for IDs it does not list. A question in
   the same output reuses it instead of adding `## For this question`.

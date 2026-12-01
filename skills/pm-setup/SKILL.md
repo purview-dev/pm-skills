@@ -19,7 +19,7 @@ installed. Existing content is never rewritten, reordered, or removed.
 - If a workflow skill is active in this conversation (brainstorming,
   planning, executing, debugging, TDD), do not start. Reply:
   `Active: <skill> at <step>. I'll run pm-setup when this finishes.`
-- This skill is the fix for the upgrade check (rules: Upgrading before work
+- This skill is the fix for the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes), so it never runs that check.
 - The only PM state this skill writes is the `Rules version` line and the
   missing `Commits` settings in `<PM state directory>/config.md`, and,
@@ -273,8 +273,8 @@ Rules for this step:
    the next PM commit carries `NOW.md`, like the `Rules version` line.
 6. **Merge driver (version 21).** If `<PM state directory>/planning.json`
    exists, or `Export on commit` is `always`, register the merge driver
-   that keeps the derived export from conflicting in local merges (rules:
-   **PM sync**): run `bun <pm-next skill>/scripts/sync.ts driver --root .
+   that keeps the derived export from conflicting in local merges
+   (`<pm-setup skill>/references/git.md`: PM sync): run `bun <pm-next skill>/scripts/sync.ts driver --root .
    --pm-root <PM state directory>`, which appends
    `<PM state directory>/planning.json merge=pm-export` to `.gitattributes`
    (creating it when missing) and sets `merge.pm-export.name`,

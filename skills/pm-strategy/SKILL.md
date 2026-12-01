@@ -51,7 +51,7 @@ facts:
   criteria: `pm-checkpoint` (`done`) records the completion when the last
   item closes, and this run verifies it. If a criterion is not met, set the
   status back to `active` and append the reversal to `## Decisions`.
-- The milestone legend, one line each (Shared definitions: Reference
+- The milestone legend, one line each (`<pm-setup skill>/references/rules.md`: Reference
   legend): `M1 <Name> (focus): R-002 <title>, R-005 <title>`.
 - Throughput: items done per week over the last 4 weeks (from `LOG.md`).
 - Forecast: open items in the focus milestone divided by throughput, as an
@@ -64,8 +64,8 @@ facts:
 
 1. **Milestones.** Propose milestones as checkable outcomes that group `V`
    lines, ordered so each unlocks the next. Prefer the order that tests
-   the riskiest assumption soonest. Show the milestone legend (Shared
-   definitions: Reference legend) before asking. Ask with the question
+   the riskiest assumption soonest. Show the milestone legend
+   (`<pm-setup skill>/references/rules.md`: Reference legend) before asking. Ask with the question
    tool: `Use these milestones?` with the options `Use them
    (recommended)`, and up to 2 meaningfully different orderings, each
    labelled by what it puts first, plus `Explain M<n>` and `Show the
@@ -164,7 +164,7 @@ facts:
 
 ## Every mode
 
-**Commit** the PM state at the end (rules: Committing PM state), with the
+**Commit** the PM state at the end (`<pm-setup skill>/references/git.md`: Committing PM state), with the
 message `docs(pm): update strategy`.
 
 ## Output

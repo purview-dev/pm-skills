@@ -18,7 +18,7 @@ directory` setting (default `planning/`).
 
 ## Guard
 
-- Before step 1, run the upgrade check (rules: Upgrading before work
+- Before step 1, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes). Put any `Upgrade debt` in the `Note`. A workflow is never
   interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
@@ -37,13 +37,13 @@ directory` setting (default `planning/`).
 
 1. Read `NOW.md`, `config.md`, `ROADMAP.md`, and `STRATEGY.md` (focus
    milestone only). Read `STACK.md` when it exists and count its entries.
-   Read `PAUSE.md` when it exists (Shared definitions: Pause file). If
+   Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
 2. Count the open inbox (Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
 3. Evaluate **Review due** (Shared definitions).
-4. **Remote.** Run `git fetch <remote> --prune` (Shared definitions:
+4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/git.md`:
    Remote); it moves remote refs only and writes no file. When the current
    branch is behind its upstream, add the Note `<branch> is <n> commits
    behind <upstream>. Pull: git pull --ff-only`. When the current branch
@@ -53,7 +53,7 @@ directory` setting (default `planning/`).
    **Pending pull request** and `git rev-list --count @{upstream}..HEAD`
    is not 0, add the Note `<branch> has <n> commits not in its pull
    request. Push it before it merges.`
-5. If `Status: idle`: check for drift first (Shared definitions). When the
+5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/git.md`: Drift). When the
    current branch is a **Pending pull request** whose `## Done` line is
    written, it is not drift: the next action is `pm-next`, which starts
    from the **PM base**, with the Note `Stay on <branch> until its pull
@@ -79,8 +79,8 @@ directory` setting (default `planning/`).
    - Check whether the session branch is merged: run
      `git branch -a --merged <remote>/<PM branch>`, using the refs fetched
      in step 4 (a repository with no remote uses the local PM branch). If
-     the session branch is listed, the item is **Merged-unclosed** (Shared
-     definitions): add the Note `Branch <branch> is merged but <ID> <title>
+     the session branch is listed, the item is **Merged-unclosed**
+     (`<pm-setup skill>/references/git.md`):  add the Note `Branch <branch> is merged but <ID> <title>
      is still active.` and make the next action `pm-rejoin`. Never close it
      after the merge.
    - If total > 0 and open = 0, the next action is `pm-checkpoint` (`done`)
@@ -124,7 +124,7 @@ directory` setting (default `planning/`).
    the board first`.
 10. **Clear the pause.** When the user resumes a matching pause (`Resume
     it`, or `Do <user item> first`), delete `<PM root>/PAUSE.md`, make one
-    PM commit (rules: Committing PM state) with `docs(pm): resume session
+    PM commit (`<pm-setup skill>/references/git.md`: Committing PM state) with `docs(pm): resume session
     on <branch>`, and report it as a Note. Then start the pause's `Start
     with`. This is the only file `pm-resume` writes. After compaction, the
     silent resume in the Guard clears a matching pause the same way before

@@ -144,6 +144,13 @@ describe("sources", () => {
     put(root, "skills/pm-setup/references/rules.md", "rules\n");
     expect(followReferences([agent], root, home)).toEqual({ files: [join(root, "skills/pm-setup/references/rules.md")], missing: [] });
   });
+
+  test("followReferences skips AGENTS-section.md", () => {
+    const agent = put(root, "AGENTS.md", "Read <pm-setup skill>/references/upgrade.md.\n");
+    put(root, "skills/pm-setup/references/upgrade.md", "The marker in references/AGENTS-section.md.\n");
+    put(root, "skills/pm-setup/references/AGENTS-section.md", "section\n");
+    expect(followReferences([agent], root, home)).toEqual({ files: [join(root, "skills/pm-setup/references/upgrade.md")], missing: [] });
+  });
 });
 describe("report", () => {
   const SKILLS = ["pm-resume", "pm-next", "pm-checkpoint", "pm-review"];

@@ -39,7 +39,7 @@ label).
    path, and continue from its first empty heading or its `## Open
    questions`. Otherwise create
    `<PM root>/briefs/<R-NNN or YYYY-MM-DD>-<slug>.md` with the **Brief**
-   headings from Shared definitions, `Status: shaping`, `Origin: <inbox
+   headings from `<pm-setup skill>/references/formats.md`, `Status: shaping`, `Origin: <inbox
    file | roadmap ID | user request>`, and the idea copied verbatim under
    `## Original idea`. For an inbox file, set its `Brief:` to this path.
    Write the file now.
@@ -134,7 +134,7 @@ label).
     `Updated`. When the user chose `Keep it; design supersedes ADR-NNN`,
     the line ends `Supersedes ADR-NNN <title> in design.` If the decision rejected an earlier strategy line, append
     to `## Decisions` in `STRATEGY.md`.
-11. **Commit** the PM state (rules: Committing PM state), with the message
+11. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
     `docs(pm): shape <slug>`.
 
 If the user stops partway, the brief keeps `Status: shaping` with the

@@ -10,9 +10,10 @@ the Markdown formatting, each file's fields, sections, and values, the
 references between files, and the export's schema. The rules are in
 `references/rules.md` in this skill's folder; `scripts/lint.ts` runs them.
 
-Follow the Non-interruption rules, Shared definitions, Committing PM state,
-Asking the user, and Communication contract in the pm-skills section of the
-agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM
+Follow the Non-interruption rules, Shared definitions, Asking the user, and
+Communication contract in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`), and `<pm-setup skill>/references/git.md`
+(Committing PM state). PM root is its `PM
 state directory` setting (default `planning/`).
 
 ## Modes
@@ -25,7 +26,7 @@ state directory` setting (default `planning/`).
 | `hook [lefthook \| husky \| git]` | Read-only | "add a pre-commit hook", "check the plan before each commit" | Print the hook configuration for the user to add |
 
 Every PM commit also runs `fix` and then `check` on the files it commits
-(rules: Committing PM state). That run is part of the skill that commits.
+(`<pm-setup skill>/references/git.md`: Committing PM state). That run is part of the skill that commits.
 
 ## Script
 
@@ -98,7 +99,7 @@ file. `--no-export` skips the export rules; they also skip themselves when
 1. Run `bun <skill>/scripts/lint.ts fix`, with the paths the user named, if
    any. It prints `fixed: <path>` per file it changed, then the remaining
    findings.
-2. **Commit** the PM state (rules: Committing PM state) with
+2. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) with
    `docs(pm): lint <n> PM files`. Nothing changed means no commit.
 3. Show the output, with the remaining findings and their owners.
 
