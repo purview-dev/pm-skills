@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T22:22:58+00:00",
+  "generatedAt": "2026-12-01T09:16:33+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "main",
-    "head": "aad735e1f0e4a23041ecc220498ac0067f9fbaf6"
+    "branch": "feat/r-051-pm-sync-review-minors",
+    "head": "71f9caf2bc672915732a4aae185a4b2f80ceeca1"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -436,46 +436,33 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
+    "status": "active",
+    "item": {
+      "id": "R-051",
+      "title": "PM sync review minors",
+      "serves": [
+        "V2"
+      ],
+      "owner": "agent",
+      "size": "S",
+      "dependsOn": [],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-051-pm-sync-review-minors",
     "brief": null,
     "milestone": null,
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-12-01",
+    "doneWhen": [
+      "each of the five findings in this Note is fixed or has a one-line won't-fix reason in the item's plan, `skills/pm-next/scripts/sync.test.ts` covers a detached HEAD, `core.autocrlf=true`, and a remote name containing `/`, and `just test` passes."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
-    "next": [
-      {
-        "id": "R-051",
-        "title": "PM sync review minors",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "each of the five findings in this Note is fixed or has a one-line won't-fix reason in the item's plan, `skills/pm-next/scripts/sync.test.ts` covers a detached HEAD, `core.autocrlf=true`, and a remote name containing `/`, and `just test` passes.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-25 review (inbox 2026-11-22-1933, R-044 execute). Deferred minors from the R-044 final review. (1) `release` reports a pure fast-forward of the PM branch as \"Moved 0 PM commits\". (2) The carry commit does not consult `PM state commit: ask | never`, and a carry onto a PM branch that is not checked out leaves `planning.json` stale (reported in its line). (3) No test for a detached HEAD or `core.autocrlf=true`. (4) Remote names containing `/` are split wrongly in `options()`, and a PM branch that exists only on the remote makes `rev-list` throw (fails safe). (5) Existing behaviour, not R-044: PM commits made on a pending pull request's branch after its last push are never delivered if the pull request merges without another push.",
-        "revisits": null,
-        "claimable": true
-      }
-    ],
+    "next": [],
     "later": [
       {
         "id": "R-053",
@@ -681,16 +668,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-051",
           "title": "PM sync review minors",
           "owner": "agent",
           "size": "S",
-          "detail": "ready"
+          "detail": "design"
         }
       ],
+      "next": [],
       "foryou": [],
       "waiting": [],
       "done": [
@@ -3261,7 +3248,7 @@
     }
   ],
   "counts": {
-    "next": 1,
+    "next": 0,
     "later": 8,
     "nextMax": 5,
     "openInbox": 12,
@@ -3278,9 +3265,7 @@
   "checks": {
     "reviewDue": true,
     "lastReview": "2026-11-27",
-    "claimable": [
-      "R-051"
-    ],
+    "claimable": [],
     "drift": false
   }
 }

@@ -11,22 +11,25 @@ Brief: optional; the item's brief, if it has one
 Milestone: optional; the item's milestone while it is active
 -->
 
-- Status: idle
-- Item:
-- Session:
-- Stage:
+- Status: active
+- Item: R-051 PM sync review minors
+- Session: feat/r-051-pm-sync-review-minors
+- Stage: design
 - Brief:
 - Milestone:
-- Serves:
-- Owner:
-- Size:
-- Depends on:
+- Serves: V2
+- Owner: agent
+- Size: S
+- Depends on: none
 - Revisits:
+- Note: From the 2026-11-25 review (inbox 2026-11-22-1933, R-044 execute). Deferred minors from the R-044 final review. (1) `release` reports a pure fast-forward of the PM branch as "Moved 0 PM commits". (2) The carry commit does not consult `PM state commit: ask | never`, and a carry onto a PM branch that is not checked out leaves `planning.json` stale (reported in its line). (3) No test for a detached HEAD or `core.autocrlf=true`. (4) Remote names containing `/` are split wrongly in `options()`, and a PM branch that exists only on the remote makes `rev-list` throw (fails safe). (5) Existing behaviour, not R-044: PM commits made on a pending pull request's branch after its last push are never delivered if the pull request merges without another push. 2026-12-01: Started as is: it serves no milestone, and the current focus M3 Verified lifecycle guards has no open items (R-016 done); it is the only item in Next.
 - Spec:
 - Plan:
-- Started:
+- Started: 2026-12-01
 
 ## Done when
+
+- each of the five findings in this Note is fixed or has a one-line won't-fix reason in the item's plan, `skills/pm-next/scripts/sync.test.ts` covers a detached HEAD, `core.autocrlf=true`, and a remote name containing `/`, and `just test` passes.
 
 ## Checkpoint
 
