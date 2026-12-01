@@ -1,292 +1,34 @@
 # Agent instructions
 
-## Project structure and architecture
-
 This repository packages project-management workflows as reusable agent
-skills. Each `skills/pm-*/SKILL.md` defines a skill's trigger, guardrails,
-steps, and output format. `pm-init` supplies the templates for the state
-those skills manage in a consuming repository.
+skills (`skills/pm-*/SKILL.md`) and dogfoods them: `planning/` is its live
+PM state, changed only through the `pm-*` skills under the managed section
+below. Run `just setup-skills` once per clone so agents load `skills/pm-*`
+directly.
 
-This repository dogfoods its own skills. `planning/` is its live PM state,
-created by `pm-init` and changed only through the `pm-*` skills (rules
-below, in the managed section); `skills/pm-init/templates/` stays the
-consumer template. The managed section at the end of this file is
-installed by `pm-setup` from `skills/pm-setup/references/AGENTS-section.md`,
-and `docs-site/` is the project site that `pm-docs-site` builds from
-`planning/planning.json`. Run `just setup-skills` once per clone so the
-agents working here load `skills/pm-*` directly.
+## Rules that always apply
 
-The skills form a lifecycle: `pm-setup` installs the shared rules,
-`pm-init` creates project state, `pm-resume` reads it, `pm-next` claims an
-item and hands off to a development workflow, `pm-checkpoint` records
-progress, suspends and resumes an operation, commits the PM state, or
-closes the item on its branch, and `pm-review`
-triages the roadmap and inbox. `pm-rejoin` re-establishes the position
-when a session drifts out of the lifecycle. `pm-park` captures ideas (from
-the user or the agent) without interrupting active work. `pm-pause` writes
-the session's position to `PAUSE.md`, with or without an active item, and
-`pm-resume` continues from it and deletes it. `pm-shape`
-discusses and challenges one idea into a brief, `pm-discover` analyses the
-existing product for evidence, and `pm-strategy` owns vision, milestones,
-and roadmap generation. `pm-bug` logs a defect with the facts a fix needs
-and routes it, `pm-risk` captures a risk at any time (like `pm-park`) and
-manages the risk register (`RISKS.md`, RAG derived from likelihood and
-impact), `pm-revise` corrects built work, and `pm-checkpoint`
-`push`/`pop` suspends and resumes an operation, so an emergency never loses
-work. `pm-export` writes the derived
-`planning.json` and its schema inside the PM root or checks them.
-`pm-purview` matches .NET projects to Purview tools using the dated
-snapshot in `skills/pm-purview/references/catalogue.md`; refresh that
-snapshot from `https://purview.dev/llms.txt` when Purview releases change.
-`pm-export` owns `skills/pm-export/references/planning.schema.json`, the
-contract for the `<PM root>/planning.json` it writes. The export is derived
-output, so the schema, its `schemaVersion`, and
-`skills/pm-export/references/planning.example.json` change together;
-`scripts/validate.ts` fails when they drift, and validates the example and
-the docs-site fixture against the schema. `skills/pm-export/scripts/` is the
-exporter the skill runs: `planning.ts` is the field map as code (Markdown to
-document), `schema.ts` a dependency-free validator for the keywords the
-schema uses, and `export.ts` the CLI (`write`, `check`, `validate`, `get`,
-`find`, `summary`). A format change edits the schema, the example, the
-SKILL.md field map, and `planning.ts` together, and `just test` runs
-`export.test.ts` against the synthetic repository in
-`scripts/__fixtures__/repo/`.
-`pm-lint` owns the **PM file format** (managed section): the rules are in
-`skills/pm-lint/references/rules.md` and their code in
-`skills/pm-lint/scripts/` (`rules.ts` the catalogue, `format.ts` the
-Markdown subset, `structure.ts` the per-file schemas and cross-file
-references, `lint.ts` the CLI). A rule is added to the catalogue, the
-rules file, and a test together; `lint.test.ts` fails when the catalogue
-and `rules.md` differ, and requires a fresh `pm-init` install and the
-`pm-export` fixture to lint clean, so a template or file-format change that
-breaks a rule fails `just test`. When a skill's file format changes, change
-its rule in the same commit.
-`pm-docs-site` plans, builds, and checks a local Astro and Starlight site
-that renders that export, built on the `@purview-dev/pm-docs-site` package
-in `packages/pm-docs-site/`. Its spec is
-`skills/pm-docs-site/references/spec.md`. A package site is four files
-(`package.json`, `astro.config.ts`, `bun.lock`, `.gitignore`), and every
-page, view, and module comes from the package; the skill states a
-`Minimum package version` and `This skill reads schemaVersion N.`, never
-the current package version. `skills/pm-docs-site/scripts/consumer.ts`
-writes a package site (`write`) and migrates a site the old templates
-rendered (`inspect`, `migrate`), deleting only the paths frozen in
-`skills/pm-docs-site/references/template-files.md`; the skill ships no
-site templates and no `site.ts`, only `templates/aspire/` (the AppHost
-snippets). `scripts/validate.ts` fails when the package's
-`SUPPORTED_SCHEMA_VERSIONS` (`packages/pm-docs-site/lib/schema-version.ts`)
-lacks the export schema's `schemaVersion`, when the SKILL.md sentence names
-another version, when the SKILL.md minimum is above the package's version
-(SemVer order), when `packages/pm-docs-site/test/fixtures/planning.json`
-does not validate against the schema, when `docs-site/` holds anything but
-its four files, and when a copied Astro Components Kit file in
-`packages/pm-docs-site/src/components/lib/` loses its MIT attribution, so
-a schema change ships with the package change that reads it. The skill is
-the one exception to the PM-root-only boundary: its build modes write the
-site, as a step of the site item's `execute` stage (Non-interruption rule 9
-in the managed section), and never commit.
-`docs-site/` is this repository's package site: its dependency is
-`"@purview-dev/pm-docs-site": "file:../packages/pm-docs-site"`, and its
-options are in `astro.config.ts`. `just docs-check` builds the package
-first, then installs the site, and runs `bun run check` and
-`bun run build` there. A package change is verified by `just package-test`
-(the package's tests, its browser tests, and the demo site) and
-`just docs-check`.
-`pm-item` edits single roadmap items; `pm-board` and `pm-roadmap` are the
-task-board and full-roadmap views with move, add, and insert operations;
-`pm-status` is a read-only summary or user-queue view; `pm-up-next` is a
-read-only ordered queue. `pm-help` explains every skill and
-diagnoses gaps in the install and PM state; when adding or changing a
-skill, update its row in the `pm-help` skill guide and, if the skill
-needs setup, a diagnosis check. Shared definitions (IDs, item fields,
-owners, limits, session matching, timestamps), the Roadmap order and edits
-rules, and the Challenge protocol, Persistence, and Asking-the-user rules
-live in the managed section; the file formats, the git and commit rules,
-the upgrade rules, Quick capture, and Reference legend live in
-`skills/pm-setup/references/` (`formats.md`, `git.md`, `upgrade.md`,
-`rules.md`), listed in the section's `## Rule files` index. Skills cite
-them as `<pm-setup skill>/references/<file>: <Term>` and must not redefine
-them; `just validate` fails on a missing file or an old-form citation.
-The installed project's PM root (default `planning/`) contains `config.md`,
-the source of truth for workflow handoffs. Keep skills framework-neutral
-and change handoffs there rather than hardcoding a different framework into
-the skills.
+- Every change under `skills/` is a rules bump: raise the marker in
+  `skills/pm-setup/references/AGENTS-section.md`, run `pm-setup`, and add a
+  `Version N` upgrade note when the rules change.
+- An export format change edits the schema, the example, the SKILL.md field
+  map, and `skills/pm-export/scripts/planning.ts` together.
+- A PM file format change edits its `pm-lint` rule in the same commit.
+- A new shipped skill goes in the README, managed-section, `pm-setup`
+  inventory, and `pm-help` tables.
+- Keep skills framework-neutral: handoffs live in `planning/config.md`.
+- Run `just lint-check` before pushing.
 
-The shared rules merged by `pm-setup` are maintained in
-`skills/pm-setup/references/AGENTS-section.md`. Its start/end markers bound
-the section that setup replaces, and the version in that marker is the
-skills version. Installed copies keep the same markers without a version,
-because the version of record is `Rules version` in the consumer's
-`config.md`: an agent file can be merged, rewritten, or stripped without
-losing the record. Keep changes to the managed rules in this reference, not
-in generated copies, and bump its marker version when the section changes;
-`scripts/validate.ts` keeps `skills/pm-init/templates/config.md` equal to
-it, and keeps the copy installed at the end of this file equal to it (run
-`pm-setup`, or replace the section between the markers with the reference
-minus the marker's `version=`). The rules and the skills carry the same version, and `pm-resume`,
-`pm-rejoin`, and `pm-next` gate work on it: a consumer whose recorded rules
-are older than its installed skills is asked to run `pm-setup` before work
-resumes.
+## Where things are
 
-## Build, test, and lint
-
-The skills have no build system; the docs-site package
-(`packages/pm-docs-site/`) and the site built on it (`docs-site/`) are the
-built and tested parts. Validation, Markdown linting, and the docs-site
-check run locally and in CI (`.github/workflows/ci.yml`, which runs the
-same `bun` commands as the `just` recipes). Markdown is linted with
-`markdownlint-cli2`, using `.markdownlint-cli2.jsonc` (default rules, with
-`MD013` disabled, `node_modules/` ignored at any depth):
-
-- Install git hooks (requires `bun` and `lefthook`): `just install`
-- Link this repository's skills into `.claude/skills/` and
-  `.agents/skills/` (clears the old `pm-*` entries first; the links are
-  gitignored): `just setup-skills`. `just setup-skills --cli` uses
-  `bunx skills add ./ -y` instead, which copies the skills, so edits to
-  `skills/` go stale until it runs again.
-- Serve the project site: `just docs` (<http://localhost:4321>). Search
-  works only on a build: `just docs-preview`. Build the package, then
-  type-check and build the site: `just docs-check`.
-- Open the demo site (`examples/demo/`, an invented plan that fills every
-  view, built on the local `packages/pm-docs-site`): `just demo`. Check it:
-  `just demo-check` (part of `just package-test`). Its
-  `planning/planning.json` is derived: `just bump` refreshes it on a
-  major, and
-  `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
-  after a demo PM edit.
-- Test the skills' scripts (`pm-export`'s exporter, `pm-lint`):
-  `just test` (part of `just lint-check`).
-- Lint `planning/` against the PM file format: `just pm-lint` (fix the
-  layout findings: `just pm-lint fix`; part of `just lint-check`).
-- Lint all Markdown, validate skills, and test their scripts:
-  `just lint-check` (auto-fix Markdown: `just lint-fix`)
-- Validate only (`scripts/validate.ts`: frontmatter, README, managed-section
-  and setup inventory, `pm-setup`'s skill counts against the shipped
-  skills, markers, `pm-init` template placeholders, the export
-  schema against its example, the `pm-docs-site` package's supported
-  schema versions and fixture against the schema, the skill's minimum
-  package version against the package's, the Astro Components Kit MIT
-  attribution, the section installed in this file, `docs-site/` holding
-  only its four files, and the package's licence copy and pinned versions
-  in its docs): `just validate`
-- Lint one file: `bunx markdownlint-cli2 skills/pm-next/SKILL.md`
-- Adding a shipped skill: create `skills/<name>/SKILL.md`, then list it in
-  the README table, the managed-section table, the `pm-setup` inventory, and
-  the `pm-help` skill guide. `just validate` fails otherwise.
-- A repo-local skill that must not reach a consumer lives in
-  `.agents/skills/<name>/SKILL.md` and sets `metadata.internal: true`, which
-  hides it from the `skills` CLI. `just validate` checks its frontmatter and
-  requires the flag; it is exempt from the four consumer tables.
-- A skill installed from another repository with the `skills` CLI (for
-  example the purview.dev site skills) lives in `.agents/skills/` and is
-  recorded in `skills-lock.json`, which is committed. The CLI never offers
-  a skill listed in the source repository's lock, so it does not reach a
-  consumer; `just validate` exempts it from the flag. Update it with
-  `npx skills update`, never by hand.
-- Bump the version: `just bump <part>` (`scripts/bump-version.ts`, on the
-  SemVer helpers in `scripts/semver.ts`): `patch`, `minor`, `major`,
-  `prepatch`, `preminor`, `premajor`, `prerelease` (each pre part takes
-  `--preid <id>`, default `pre`), `release`, or `set <version>`. Raising
-  the major (`major`, `premajor`) is a rules bump.
-- Check the version against main: `just version-check`
-  (`scripts/check-version.ts`).
-
-Hooks are configured in `.config/lefthook.yml`: `pre-commit` runs
-`pm-lint check --staged` on the staged `planning/` files, `commit-msg` runs
-`bunx commitlint --edit {1}` (rules in `commitlint.config.mts`), and
-`pre-push` runs `just lint-check` and `just version-check`.
-
-Releases are driven by the `version` field in `package.json`, a SemVer 2.0
-version, and its major is the rules/skills version: rules `version=18` ships
-as `18.x.y`, and a prerelease of rules 19 as `19.0.0-pre.N`.
-
-- `.github/workflows/release.yml` creates the `v{version}` tag and a GitHub
-  release when `package.json` changes on `main`, and skips when the tag
-  already exists. A prerelease version (`19.0.0-pre.1`) becomes a GitHub
-  prerelease, never the latest release. Consumers who install from `main`
-  get whatever `main` holds, prerelease or not.
-- `.github/workflows/publish-pm-docs-site.yml` publishes
-  `@purview-dev/pm-docs-site` to npm when `packages/pm-docs-site/package.json`
-  changes on `main`, through npm trusted publishing (no token), then creates
-  the `pm-docs-site-v{version}` tag and a GitHub release. It follows
-  purview-dev/astroc4's release: it fails a non-SemVer version and a stable
-  version off `main`, skips when that tag already exists or while the
-  package is `private`, and skips a version already on npm.
-  `scripts/workflows.test.ts` pins those rules. The package has its own
-  version, outside the rules version: `scripts/check-version.ts` fails a
-  package version that goes back, is not SemVer, or is already tagged.
-  Never push a `pm-docs-site-v*` tag by hand; it makes that release skip.
-- Versions only move forward in SemVer order: `2.4.2` → `2.4.3-pre.1` →
-  `2.4.3-pre.2` → `2.4.3`, or `2.4.2` → `2.5.0-pre.1` or `3.0.0-pre.1`.
-  From a stable version: `patch`, `minor`, `major` give the next stable
-  version, `prepatch`, `preminor`, `premajor` start a prerelease of it.
-  From a prerelease: `prerelease` counts up (`--preid rc` moves `pre` to
-  `rc`), `release` drops the prerelease, `patch`, `minor`, or `major`
-  release it when it is already that part's change (`2.5.0-pre.2` minor is
-  `2.5.0`, as in npm), and a pre part starts a later prerelease line. The
-  script refuses a tagged version, a prerelease of an already released
-  version, and a skipped major.
-- `scripts/validate.ts` keeps the versions equal, so the repository runs the
-  release it ships: the `package.json` major,
-  `skills/pm-init/templates/config.md`, `Rules version` in
-  `planning/config.md`, and the section installed in this file all match the
-  `version=N` marker. `pm-setup` writes the last two.
-- `scripts/check-version.ts` compares the branch with the version on `main`
-  (CI: the pull request base; pre-push: the merge base with `origin/main`).
-  The version never goes back, and a bumped version has no `v{version}`
-  tag. A pull request that changes `skills/**` must raise the marker past
-  the one on `main`, so released rules are never changed in place. The one
-  exception is an unreleased prerelease line: while `main` is
-  `N.0.0-<pre>` and `vN.0.0` is not tagged, a skills change may stay on
-  rules N if `package.json` moves forward (`just bump prerelease`, or
-  `just bump release` to ship it). A pull request that touches nothing
-  under `skills/` (docs, CI, scripts, package metadata, this file) keeps
-  the rules version; it may keep `package.json` or move it forward within
-  that major.
-- `just bump major` or `just bump premajor` raises the marker, the config
-  template, and `package.json` to `<N+1>.0.0` or `<N+1>.0.0-pre.1`; then
-  run `pm-setup` to install the rules here. Every other part keeps the
-  major and writes `package.json` only. The repository-only `release`
-  skill (`skills/release/SKILL.md`) picks the part, bumps, and commits.
-- Every skills change is a rules bump, so a consumer's `pm-resume` asks it
-  to run `pm-setup` and the change reaches it. Add a `Version N` line to the
-  upgrade notes in `skills/pm-setup/references/upgrade.md` when the rules
-  themselves change.
-
-## Repository conventions
-
-- Keep each skill's directory name, YAML frontmatter `name`, and skill
-  references consistent. Put user-facing workflow behavior in its
-  `SKILL.md`; put reusable initial project files in `skills/pm-init/templates/`.
-- Skills should use explicit triggers and guards, ordered steps, and fixed
-  output templates. Preserve the lifecycle's handoffs and safety rules
-  when changing an individual skill.
-- Preserve the PM state model used by the templates and skills: roadmap
-  IDs are `R-NNN` and never reused; `NOW.md` in the configured PM root
-  holds the single active item; `ROADMAP.md` separates ordered `Next` from
-  `Later`; and parked ideas each have their own inbox file.
-- Every skill feature considers the docs site. When a skill adds or changes
-  PM state, a file format, a setting, or a record a user would browse (items,
-  briefs, risks, ADRs, and the like), its design states how `pm-docs-site`
-  surfaces it: a view, a page, a list with grouping, filters, and search, a
-  field on an existing view, or nothing, with the reason. Build the surface in
-  the same item, or add a roadmap item for it before the item closes. New
-  views go in `packages/pm-docs-site` (Not doing in `planning/STRATEGY.md`
-  freezes the templates), as rich interactive React islands.
-- Keep PM workflow actions bounded: PM skills operate on PM state in the
-  main worktree, except a completion record on the item's branch, and commit
-  only that PM root, as defined by *Committing PM state* in
-  `skills/pm-setup/references/git.md`. They never commit code, specs, plans, or
-  agent instruction files, and never push or merge. The only branch they
-  create is the item's feature branch (`pm-next`), and they move between
-  branches only as *Feature branches* in `git.md` allows: pull
-  first with `--ff-only`, and stay put when the user asks, during an
-  interruption, or while a pull request is pending.
-  `pm-docs-site`'s build modes are the only skill steps that write code;
-  keep them bounded by Non-interruption rule 9.
-- Markdown follows the repository's configured markdownlint defaults.
-  Long lines are allowed (`MD013` is disabled).
-
+| File | Holds | Read when |
+| --- | --- | --- |
+| [Architecture](docs/wiki/contributing/Architecture.md) | The lifecycle, shared rules, managed section, export, PM file format, docs site | Changing a skill, a format, the export, or the section |
+| [Development](docs/wiki/contributing/Development.md) | Tools, `just` recipes, checks, hooks, adding a skill | Building, testing, or adding a skill |
+| [Versions and releases](docs/wiki/contributing/Versions-and-Releases.md) | Version rules, bumps, release and publish workflows | Bumping or releasing |
+| [Conventions](docs/wiki/contributing/Conventions.md) | Skill structure, PM state model, docs site, bounded PM actions, Markdown | Any change |
+| [Repository layout](docs/wiki/contributing/Repository-Layout.md) | Where each file lives | Finding a file |
+| [`AGENTS-section.md`](skills/pm-setup/references/AGENTS-section.md) | The source of the managed section | Changing the shared rules |
 <!-- pm-skills:start -->
 <!-- Managed by pm-setup. Edit outside these markers; content inside is replaced on upgrade.
      Installed copies keep this marker without a version. The version of record is
