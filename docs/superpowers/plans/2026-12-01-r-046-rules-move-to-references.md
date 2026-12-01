@@ -121,7 +121,7 @@ Old citation forms to flag, for a moved term `T` whose file is `F`, when the sam
 
 **Interfaces:**
 
-- Consumes: Task 1's index format (`| \`<file>\` | <Term>, … |`).
+- Consumes: Task 1's index format (one row per file: the backticked file name, then its comma-separated terms).
 - Produces: the four files and the `## Rule files` index. Its rows are exactly the spec's table under "The pointer index", with `Engineering file` in the `formats.md` row.
 
 - [ ] **Step 1: Write the four files.** Each starts with `# <Title>`, then one header line: `Part of the pm-skills rules, installed with pm-setup. The version of record is Rules version in <PM root>/config.md.` Then comes the moved text under its original headings, cut verbatim from the section. The spec's "What moves where" table lists the blocks: definitions keep their `- **Term:**` bullets, and `## … (mandatory)` headings keep `(mandatory)`.
