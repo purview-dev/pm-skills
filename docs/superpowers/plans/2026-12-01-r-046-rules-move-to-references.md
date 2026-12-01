@@ -40,7 +40,7 @@
 **Interfaces:**
 
 - Produces:
-  - `parseRuleFiles(section: string): Map<string, string> | null`. It maps each term to its file name (`git.md`), taken from the `## Rule files` table rows `| \`<file>\` | <Term>, <Term>, … |`. It returns`null` when the heading is missing.
+  - `parseRuleFiles(section: string): Map<string, string> | null`. It maps each term to its file name (`git.md`), taken from the `## Rule files` table rows (the backticked file name, then its comma-separated terms). It returns`null` when the heading is missing.
   - `ruleFileErrors(section: string, files: { path: string; text: string }[], existing: Set<string>): string[]`. `existing` holds the file names present in `skills/pm-setup/references/`. `files` holds every `skills/*/SKILL.md`, `AGENTS-section.md`, and the four reference files, with repository-relative paths. It returns error strings in the exact formats below, and `[]` when clean.
 
 Error formats, copied exactly from the spec's Validation section:
