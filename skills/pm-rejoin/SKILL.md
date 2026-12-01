@@ -54,7 +54,9 @@ ambiguous, ask which one is true.
      --prune` (Shared definitions: Remote; it writes no file), then
      `git branch -a --merged <remote>/<PM branch>` (a repository with no
      remote uses the local PM branch). Note whether the current branch is
-     a **Pending pull request**.
+     a **Pending pull request**, and when it is, count
+     `git rev-list --count @{upstream}..HEAD`: when it is not 0, show the
+     `Unpushed` line under `## Where you are`.
    - Recent work that `NOW.md` does not mention: `git status --porcelain`
      plus `git log --since=24.hours --name-only --format=`, checked against
      the output locations in the Handoffs table.
@@ -177,6 +179,7 @@ ambiguous, ask which one is true.
 - Branch: <branch | detached HEAD>
 - Worktree: <current worktree>; PM state in <main worktree>
 - PM state: <n> uncommitted files | unchanged
+- Unpushed: <branch> has <n> commits not in its pull request. Push it before it merges.
 
 ## Drift
 
@@ -189,5 +192,6 @@ ambiguous, ask which one is true.
    - Done when: <observable check>
 ```
 
-Show `Drift` only when the position is not `recorded`. Then ask the
+Show `Unpushed` only for a **Pending pull request** with commits after
+its last push. Show `Drift` only when the position is not `recorded`. Then ask the
 question from step 5.

@@ -14,26 +14,6 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 
 <!-- Ordered. Maximum is set in config.md. -->
 
-### R-054 Git subprocess tests stable under load
-
-- Serves: V4
-- Owner: agent
-- Done when: `bun test scripts/` and the `skills/pm-lint` and `skills/pm-next/scripts/sync.test.ts` suites pass three runs in a row while `just package-test` runs at the same time, and `just test` passes.
-- Size: S
-- Depends on: none
-- Status: ready
-- Note: From the 2026-11-25 review (inbox 2026-11-24-2045, R-013 execute). During R-013, `bun test scripts/` gave 198 pass and 5 fail while builds and browser tests ran at the same time, and the same suite gave 244 pass and 0 fail on an idle machine. The failing tests were seen in `skills/pm-lint` and `skills/pm-next/scripts/sync.test.ts`, which spawn git subprocesses; they time out or race under load, so a pre-push `just lint-check` can fail without a code change.
-
-### R-051 PM sync review minors
-
-- Serves: V2
-- Owner: agent
-- Done when: each of the five findings in this Note is fixed or has a one-line won't-fix reason in the item's plan, `skills/pm-next/scripts/sync.test.ts` covers a detached HEAD, `core.autocrlf=true`, and a remote name containing `/`, and `just test` passes.
-- Size: S
-- Depends on: none
-- Status: ready
-- Note: From the 2026-11-25 review (inbox 2026-11-22-1933, R-044 execute). Deferred minors from the R-044 final review. (1) `release` reports a pure fast-forward of the PM branch as "Moved 0 PM commits". (2) The carry commit does not consult `PM state commit: ask | never`, and a carry onto a PM branch that is not checked out leaves `planning.json` stale (reported in its line). (3) No test for a detached HEAD or `core.autocrlf=true`. (4) Remote names containing `/` are split wrongly in `options()`, and a PM branch that exists only on the remote makes `rev-list` throw (fails safe). (5) Existing behaviour, not R-044: PM commits made on a pending pull request's branch after its last push are never delivered if the pull request merges without another push.
-
 ## Later
 
 <!-- Grouped by milestone where one is set. Same item format. -->

@@ -4,6 +4,7 @@
 
 ## Done
 
+- 2026-12-01 R-051 PM sync review minors. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md. Result: branch feat/r-051-pm-sync-review-minors.
 - 2026-11-30 R-060 Docs-site package: review minors after R-042. Milestone: M5. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md. Result: branch feat/r-060-docs-site-package-review-minors-after-r-042.
 - 2026-11-30 R-059 pm-setup runs read-only checks on a current install. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-r-059-pm-setup-read-only-checks.md. Result: branch feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install.
 - 2026-11-30 R-061 pm-engineering import from another pm-skills repo. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-pm-engineering-import.md. Result: branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo.
@@ -54,6 +55,7 @@
 
 ## Dropped
 
+- 2026-11-30 R-054 Git subprocess tests stable under load. Reason: the user dropped it during R-054 design. Findings: on an idle machine `just test` passed 241 of 241 in 315s; `skills/pm-next/scripts/sync.test.ts` took 300s (21 tests, about 55 git spawns each at about 200ms per process start), and `scripts/semver.test.ts` (18s) and the `lint.test.ts` `--staged` test spawn git and bun under Bun's default 5s timeout.
 - 2026-11-27 lint-check markdownlint matches no files. Reason: fixed already; on 2026-11-27 `just lint-check` printed `Linting: 232 files` and reported real issues.
 - 2026-11-26 R-015 Rehearse a fresh install in a scratch repository. Reason: the user dropped it during R-015 design (after choosing an isolated-home install); M2's fresh-install exit criterion, B3, and A6 go to pm-strategy.
 - 2026-11-26 GitHub issue and Project sync. Reason: the user dropped it in the 2026-11-26 review; brief `planning/briefs/2026-11-22-github-issue-project-sync.md` set to dropped.

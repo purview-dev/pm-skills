@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-11-30T16:36:18+00:00",
+  "generatedAt": "2026-12-01T10:54:24+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-060-docs-site-package-review-minors-after-r-042",
-    "head": "6ec4a34f5ca227dd019849a5bd02bc961fc1a221"
+    "branch": "feat/r-051-pm-sync-review-minors",
+    "head": "196e394498d097ca556b7b378bc0cec858f70bc7"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -450,56 +450,7 @@
   },
   "plan": null,
   "roadmap": {
-    "next": [
-      {
-        "id": "R-054",
-        "title": "Git subprocess tests stable under load",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V4"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "`bun test scripts/` and the `skills/pm-lint` and `skills/pm-next/scripts/sync.test.ts` suites pass three runs in a row while `just package-test` runs at the same time, and `just test` passes.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-25 review (inbox 2026-11-24-2045, R-013 execute). During R-013, `bun test scripts/` gave 198 pass and 5 fail while builds and browser tests ran at the same time, and the same suite gave 244 pass and 0 fail on an idle machine. The failing tests were seen in `skills/pm-lint` and `skills/pm-next/scripts/sync.test.ts`, which spawn git subprocesses; they time out or race under load, so a pre-push `just lint-check` can fail without a code change.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
-        "id": "R-051",
-        "title": "PM sync review minors",
-        "section": "next",
-        "position": 2,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "each of the five findings in this Note is fixed or has a one-line won't-fix reason in the item's plan, `skills/pm-next/scripts/sync.test.ts` covers a detached HEAD, `core.autocrlf=true`, and a remote name containing `/`, and `just test` passes.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": null,
-        "note": "From the 2026-11-25 review (inbox 2026-11-22-1933, R-044 execute). Deferred minors from the R-044 final review. (1) `release` reports a pure fast-forward of the PM branch as \"Moved 0 PM commits\". (2) The carry commit does not consult `PM state commit: ask | never`, and a carry onto a PM branch that is not checked out leaves `planning.json` stale (reported in its line). (3) No test for a detached HEAD or `core.autocrlf=true`. (4) Remote names containing `/` are split wrongly in `options()`, and a PM branch that exists only on the remote makes `rev-list` throw (fails safe). (5) Existing behaviour, not R-044: PM commits made on a pending pull request's branch after its last push are never delivered if the pull request merges without another push.",
-        "revisits": null,
-        "claimable": true
-      }
-    ],
+    "next": [],
     "later": [
       {
         "id": "R-053",
@@ -706,25 +657,19 @@
   "board": {
     "columns": {
       "now": [],
-      "next": [
-        {
-          "id": "R-054",
-          "title": "Git subprocess tests stable under load",
-          "owner": "agent",
-          "size": "S",
-          "detail": "ready"
-        },
-        {
-          "id": "R-051",
-          "title": "PM sync review minors",
-          "owner": "agent",
-          "size": "S",
-          "detail": "ready"
-        }
-      ],
+      "next": [],
       "foryou": [],
       "waiting": [],
       "done": [
+        {
+          "date": "2026-12-01",
+          "id": "R-051",
+          "title": "PM sync review minors",
+          "milestone": null,
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md",
+          "result": "branch feat/r-051-pm-sync-review-minors"
+        },
         {
           "date": "2026-11-30",
           "id": "R-060",
@@ -1125,6 +1070,15 @@
     },
     "activity": [
       {
+        "date": "2026-12-01",
+        "kind": "done",
+        "id": "R-051",
+        "title": "PM sync review minors",
+        "milestone": null,
+        "owner": "agent",
+        "result": "branch feat/r-051-pm-sync-review-minors"
+      },
+      {
         "date": "2026-11-30",
         "kind": "done",
         "id": "R-060",
@@ -1150,6 +1104,15 @@
         "milestone": null,
         "owner": "agent",
         "result": "branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo"
+      },
+      {
+        "date": "2026-11-30",
+        "kind": "dropped",
+        "id": "R-054",
+        "title": "Git subprocess tests stable under load",
+        "milestone": null,
+        "owner": null,
+        "result": "Reason: the user dropped it during R-054 design. Findings: on an idle machine `just test` passed 241 of 241 in 315s; `skills/pm-next/scripts/sync.test.ts` took 300s (21 tests, about 55 git spawns each at about 200ms per process start), and `scripts/semver.test.ts` (18s) and the `lint.test.ts` `--staged` test spawn git and bun under Bun's default 5s timeout"
       },
       {
         "date": "2026-11-27",
@@ -1696,6 +1659,15 @@
   "log": {
     "done": [
       {
+        "date": "2026-12-01",
+        "id": "R-051",
+        "title": "PM sync review minors",
+        "milestone": null,
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md",
+        "result": "branch feat/r-051-pm-sync-review-minors"
+      },
+      {
         "date": "2026-11-30",
         "id": "R-060",
         "title": "Docs-site package: review minors after R-042",
@@ -2094,6 +2066,12 @@
     ],
     "dropped": [
       {
+        "date": "2026-11-30",
+        "id": "R-054",
+        "title": "Git subprocess tests stable under load",
+        "reason": "the user dropped it during R-054 design. Findings: on an idle machine `just test` passed 241 of 241 in 315s; `skills/pm-next/scripts/sync.test.ts` took 300s (21 tests, about 55 git spawns each at about 200ms per process start), and `scripts/semver.test.ts` (18s) and the `lint.test.ts` `--staged` test spawn git and bun under Bun's default 5s timeout"
+      },
+      {
         "date": "2026-11-27",
         "id": null,
         "title": "lint-check markdownlint matches no files",
@@ -2475,6 +2453,31 @@
         {
           "heading": "Idea",
           "markdown": "The R-060 final review left five minors in `packages/pm-docs-site`: (1) `boardUrl`'s JSDoc sits orphaned above `queryKey` (`src/lib/board.ts:147-151`). (2) The `stripComments` docstring in `test/helpers.ts` reads `A ' or \"\" string`. (3) A double blank line at `src/loaders/adrs.ts:35-36`, and `test/helpers.test.ts`, `test/integration.test.ts`, `test/records-loader.test.ts` lack a final newline. (4) `hydratedBody` in `test/hydration.test.ts` matches only a column-0 `const hydrated = async (...) =>` arrow. (5) The kill-after-start test in `test/helpers.test.ts` calls `rmSync` without `maxRetries`, so a Windows EBUSY after the kill can flake it."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-12-01-1053-r-051-deferred-review-minors.md",
+      "title": "R-051 deferred PM sync review minors",
+      "captured": "2026-12-01 10:53",
+      "source": "agent (R-051 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "skills/pm-next/scripts/sync.ts",
+      "context": "R-051 execute",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "Six minors from the R-051 final review, deferred. (1) `refreshFromTree` creates its temp folder outside the `try` and removes it in `finally`; a Windows EBUSY on `rmSync` throws after `branch -f`, so `pull` reports a failure for a carry that landed. (2) The export's `source.head` is the pre-refresh carry SHA, which no branch reaches; use `<remote>/<PM branch>` and update ADR-019. (3) The plan-path regex in `refreshFromTree` keeps backticks and can match the NOW.md comment template, so the carried export can get `plan: null`. (4) The `; run pm-export` note shows when the repository has no `planning.json`. (5) The autocrlf test commits with `autocrlf=true` already set; there is no test for a CRLF blob pulled under `autocrlf=true`, or for autocrlf with the scratch copy. (6) Non-interruption rule 6's PM sync command list omits `read-tree`, `update-index`, `write-tree` on a scratch index, and `add` (this predates R-051).",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "Six minors from the R-051 final review, deferred. (1) `refreshFromTree` creates its temp folder outside the `try` and removes it in `finally`; a Windows EBUSY on `rmSync` throws after `branch -f`, so `pull` reports a failure for a carry that landed. (2) The export's `source.head` is the pre-refresh carry SHA, which no branch reaches; use `<remote>/<PM branch>` and update ADR-019. (3) The plan-path regex in `refreshFromTree` keeps backticks and can match the NOW.md comment template, so the carried export can get `plan: null`. (4) The `; run pm-export` note shows when the repository has no `planning.json`. (5) The autocrlf test commits with `autocrlf=true` already set; there is no test for a CRLF blob pulled under `autocrlf=true`, or for autocrlf with the scratch copy. (6) Non-interruption rule 6's PM sync command list omits `read-tree`, `update-index`, `write-tree` on a scratch index, and `add` (this predates R-051)."
+        },
+        {
+          "heading": "Links",
+          "markdown": "- skills/pm-next/scripts/sync.ts\n- planning/decisions/ADR-019-pm-sync-refreshes-the-export-from-a-scratch-copy.md"
         }
       ]
     }
@@ -3274,17 +3277,33 @@
       "decision": "`pm-engineering import` collects the ADRs the chosen entries name (in `Decision` and in their text) and each one's `Supersedes` chain, and hands that file list to `pm-adr import`, which gains a file-list input and an ID map. Every copied text (entry fields and ADR bodies) has its `ADR-NNN` and `EP-NNN` mentions rewritten: an imported ID becomes its new ID, any other becomes `<source repo name> ADR-NNN` (or `R-NNN`, `RK-NNN`, `EP-NNN`). Both skills stay prose, with no script (ADR-013).",
       "alternatives": "- `pm-engineering` copies the ADR files itself: one skill, but a second ADR writer, which breaks ADR-001.\n- A Bun script that parses, renumbers, and rewrites: deterministic and testable, but a script and tests to keep, which ADR-013 declined for principles.\n- Copy text verbatim and list stale mentions: no rewriting, but every `See ADR-NNN` points at the wrong local decision until fixed by hand.\n- Do nothing: entries re-entered with `pm-engineering add`, ADRs linked by hand.\n\nStrongest argument against the choice: rewriting IDs by hand in prose can miss a mention; the output lists every rewrite so the user can check them.",
       "consequences": "- `pm-adr import` has two inputs: a folder (unchanged) and a file list with an ID map (used by `pm-engineering import`).\n- Imported ADRs keep their source `Status`; their `Item` is `none` and `Source` names the original path.\n- An ADR already imported (a local ADR whose `Source` resolves to the same file) is reused, not copied again, so a second import run does not duplicate it.\n- Each named ADR's whole chain (`Supersedes` back, `superseded by` forward) is imported, so every link has both ends and `adr/links` passes; a reused local ADR that a newly imported one supersedes gets `Status: superseded by <new ID>`."
+    },
+    {
+      "id": "ADR-019",
+      "path": "planning/decisions/ADR-019-pm-sync-refreshes-the-export-from-a-scratch-copy.md",
+      "title": "PM sync refreshes the export from a scratch copy",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-12-01",
+      "category": "tooling",
+      "supersedes": null,
+      "item": "R-051",
+      "source": null,
+      "context": "A PM sync carry (ADR-004) onto a PM branch that no worktree has checked out leaves `<PM root>/planning.json` stale, and the message tells the user to run `pm-export` (R-044 final review, finding 2b). The export is derived, and a PM commit must never leave it behind the Markdown it changed. Spec: `docs/superpowers/specs/2026-12-01-pm-sync-review-minors-design.md`.",
+      "decision": "When the PM branch is not checked out, `pull` refreshes the export from a scratch copy:\n\n- It writes the carry tree's PM root to a temp folder with `git ls-tree -r` and `git cat-file`. This is a plain folder, not a worktree.\n- It runs `pm-export` `write` there with `GIT_DIR` set to the repository's common git dir and the new `--branch <PM branch> --head <carry sha>` flags.\n- It stores the two derived files with `git hash-object -w`, puts them in a scratch index, and builds the carry with `commit-tree` from that tree.\n- It is best effort: when the refresh fails, the carry keeps the stale export and the message keeps its `run pm-export` warning.",
+      "alternatives": "- **Won't fix.** The warning stays, and the next PM commit on the PM branch refreshes the export (Committing PM state, step 6). Rejected by the user: until then, the export is behind its Markdown.\n- **A temporary worktree.** Rejected: PM skills never create or remove worktrees (Non-interruption rule 6).",
+      "consequences": "- `hash-object -w` joins PM sync's allowed commands, in Non-interruption rule 6 and the `sync.ts` header. It writes only to the object database.\n- `export.ts write` gains `--branch` and `--head`, so an export built outside a checkout records the right source.\n- A carry never leaves the export stale while the exporter succeeds."
     }
   ],
   "counts": {
-    "next": 2,
+    "next": 0,
     "later": 8,
     "nextMax": 5,
-    "openInbox": 12,
+    "openInbox": 13,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 44,
-    "dropped": 12,
+    "done": 45,
+    "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
     "redRisks": 0,
@@ -3294,10 +3313,7 @@
   "checks": {
     "reviewDue": true,
     "lastReview": "2026-11-27",
-    "claimable": [
-      "R-054",
-      "R-051"
-    ],
+    "claimable": [],
     "drift": true
   }
 }

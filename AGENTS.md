@@ -915,8 +915,9 @@ might apply"). That rule does **not** apply to `pm-*` skills, except
    `commit` of one PM commit (see **Committing PM state**), and the
    `fetch`, `pull --ff-only`, `switch`, and `switch -c` of a branch move
    (rules: Feature branches). **PM sync** may also run `merge --ff-only`,
-   `branch -f`, `reset --keep`, `reset --soft`, and `commit-tree` on the PM
-   branch, and `config` for its merge driver; nothing else runs them.
+   `branch -f`, `reset --keep`, `reset --soft`, `commit-tree`, and
+   `hash-object -w` on the PM branch, and `config` for its merge driver;
+   nothing else runs them.
    Read-only git (`status`, `log`, `branch`,
    `worktree list`, `diff`, `show`, `rev-parse`, `rev-list`) is always
    allowed.
@@ -1200,6 +1201,9 @@ Rules:
   branches.
 - Report the result as one `Note` line: `<short sha> <subject>`, `PM state
   unchanged`, or `PM state left uncommitted: <n> files`.
+- On a **Pending pull request**, add the Note `Push <branch>: this PM
+  commit is not in the pull request yet.` A pull request that merges
+  without that push never delivers the commit. PM skills never push.
 
 ### Completion rides the branch
 
@@ -1459,6 +1463,12 @@ and the docs site gives each brief and inbox file its own page. Run
 `pm-export`, and `pm-docs-site upgrade` for an installed site;
 `@purview-dev/pm-docs-site` reads `schemaVersion` 6 from `0.1.0-pre.7`. No
 setting is added.
+
+Version 21 also warns when a PM commit lands on a pending pull request's
+branch after its push (`Push <branch>`), in the commit's `Note` and in
+`pm-resume` and `pm-rejoin`, and PM sync refreshes the export of a PM
+branch that is not checked out, from a scratch copy (ADR-019). No setting
+is added.
 
 ## Asking the user (mandatory)
 
