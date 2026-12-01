@@ -10,8 +10,8 @@ made along the way.
 
 ## Current focus
 
-- Milestone: M3 Verified lifecycle guards
-- Why now: M2 is done (2026-11-26), and the user chose M3 over M5 on 2026-11-27; V2 and V3 have never been rehearsed end to end, which is the riskiest open assumption, and the open major bug Bare IDs in questions and feedback shows guidance output still failing in use. Its one item (R-016, M, both) gives a forecast of about 0.1 weeks at 10 items per week (40 done in the last 4 weeks / 4).
+- Milestone: M6 Lean agent context
+- Why now: M3 is done (2026-11-27) and Next is empty. The always-loaded context grew from 21,711 to 23,500 estimated tokens between 2026-11-24 and 2026-12-01 (R-043 report), and every rules change adds to it; M6 tests the riskiest open assumption, that agents still follow rules read from reference files. Its four items (R-046, R-047, R-048, R-049) give a forecast of about 0.3 weeks at 13 items per week (52 done in the last 4 weeks / 4).
 
 ## Milestones
 
@@ -47,6 +47,13 @@ Ordered. Each milestone is a checkable outcome that serves V lines.
 - Target: none
 - Status: done (2026-11-27)
 
+### M6 Lean agent context
+
+- Serves: V2
+- Exit criteria: the managed section in `skills/pm-setup/references/AGENTS-section.md` is 15,000 characters or less and `just validate` fails above that, and `bun skills/pm-help/scripts/context.ts --root .` prints an `always` line at least 6,500 tokens below the 21,711 baseline in `planning/research/2026-11-24-context-baseline.md`, and a report in `planning/research/` shows the V2 and V3b probes of `planning/research/2026-11-27-m3-rehearsal.md` passing again in a fresh session after the cut.
+- Target: none
+- Status: active
+
 ### M5 Docs-site package 1.0.0
 
 - Serves: V4
@@ -80,6 +87,10 @@ Ordered. Each milestone is a checkable outcome that serves V lines.
 - B3: We believe rehearsing the lifecycle guards in a fresh session will show whether `pm-resume` and the Non-interruption rules hold, or exactly where they break, for solo developers who build with AI coding agents.
   Evidence: no report in `planning/research/` covers V2 or V3; the inbox bug Bare IDs in questions and feedback (major, 2026-11-24) shows guidance output failing in use.
   We will know when: R-016 Rehearse the lifecycle guards writes its report in `planning/research/`, showing `pm-resume` naming the active item, stage, and next action after `/clear`, and `pm-shape` parking an idea during an active workflow, or naming each step that failed.
+  Status: won (2026-11-27)
+- B4: We believe moving the upgrade notes, file formats, git rules, and the remaining shared rules out of the managed section into `pm-setup` reference files will cut every PM session's always-loaded context by at least 6,500 estimated tokens, while agents keep following those rules, for solo developers who build with AI coding agents.
+  Evidence: `planning/research/2026-11-24-context-baseline.md` shows the managed section at 80% of the agent file and 47% to 68% of every session's estimate; the `always` line was 23,500 on 2026-12-01.
+  We will know when: M6's exit criteria are met and no lifecycle guard that passed in `planning/research/2026-11-27-m3-rehearsal.md` fails afterwards.
   Status: open
 
 ## Assumptions and risks
@@ -98,6 +109,8 @@ Ordered. Each milestone is a checkable outcome that serves V lines.
 - A5: A design stage that is handed the applicable ADRs and principles follows them. Test: the next item whose spec names ADRs has its plan written by a separate session from the handoff, and that plan cites them (the R-036 rehearsal plan cited every ID, but one agent wrote both the handoff and the plan).
   Status: untested
 - A6: A rehearsal in this repository, with the skills loaded from `skills/` through `just setup-skills`, shows how a consumer's agent follows the guards. Test: R-016 Rehearse the lifecycle guards; it is broken if a consumer later reports a guard failure that the rehearsal passed.
+  Status: holds (2026-11-27)
+- A7: An agent reads a `pm-setup` reference file when the skill it runs cites it, and follows the rule there as it follows the managed section. Test: after R-047 Core rules file and a 15 KB managed section, re-run the V2 and V3b probes of `planning/research/2026-11-27-m3-rehearsal.md` in a fresh session; broken if either fails.
   Status: untested
 
 ## Not doing
@@ -119,6 +132,12 @@ Newest first. Nothing in this file changes without a line here.
 - <YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.
 -->
 
+- 2026-12-01 Re-planned roadmap. Why: the focus moved to M6 Lean agent context, so Next is R-046, R-048, R-047, new R-062 Re-rehearse the guards after the context cut, and R-049 (all M6, the claimable ones first, then by dependency, with the guard test before the last trim); new R-064 Docs-site package: R-060 minors and record links joins M5 after R-053; new R-063 PM sync and setup review minors and R-065 pm-engineering import review minors join Unassigned; the Rule 4 and pm-shape Guard conflict bug folds into R-047; no drops. Rejected: R-048 first; leaving the review minors parked.
+- 2026-12-01 M6 Lean agent context exit criteria add a re-run of the M3 V2 and V3b probes after the cut, carried by a new item that depends on R-047 Core rules file and a 15 KB managed section. Why: the size criteria alone let M6 close while agents stop following rules moved to reference files (B4, A7). Rejected: folding the re-run into R-047; leaving A7 untested.
+- 2026-12-01 Bet B3 won and assumption A6 holds; bet B4 and assumption A7 added for M6. Why: `planning/research/2026-11-27-m3-rehearsal.md` met B3's signal and A6's test; B4 and A7 are what M6 rests on. Rejected: leaving B3 open.
+- 2026-12-01 Not doing unchanged. Why: no new candidates; Board island props slimming, Portable vision export, and Deploy the demo site were declined for it on 2026-11-27 and no new evidence has appeared. Rejected: none.
+- 2026-12-01 Current focus M6 Lean agent context; M6 active. Why: M3 is done; M6 tests the riskiest open assumption and the always-loaded context grows with every rules change. Rejected: focus on M5 Docs-site package 1.0.0.
+- 2026-12-01 Milestone M6 Lean agent context added, serving V2, with R-046, R-047, R-048, and R-049; order for open work M6, then M5 Docs-site package 1.0.0. Why: M3 is done and Next is empty; the R-043 report's `always` line grew from 21,711 to 23,500 tokens in a week, and M6 tests the riskiest open assumption (agents still follow rules read from reference files). Rejected: M5 first; M5 only with no M6.
 - 2026-11-30 Added R-061 pm-engineering import from another pm-skills repo to the top of Next (pm-shape, brief `planning/briefs/2026-11-30-engineering-constitution.md`). Why: a consumer repository asked for it, the revisit condition of the Not doing entry for inference; import copies entries and their ADRs and is not inference, so that entry stays. Rejected: current-repo inference and a new-repo interview in this item; a separate constitution file (ADR-009).
 - 2026-11-27 M3 Verified lifecycle guards complete. Why: `planning/research/2026-11-27-m3-rehearsal.md` shows `pm-resume` naming R-016 Rehearse the lifecycle guards, `execute`, and the checkpoint's next action after `/clear` (Probe V2), and `/pm-shape` parking an idea with no brief during `executing-plans` (Probe V3b); the rule-4 conflict is inbox bug 2026-11-27-1631. Rejected: none.
 - 2026-11-27 Re-planned roadmap. Why: the focus moved to M3, so R-016 Rehearse the lifecycle guards leads Next; Next was full, so R-030 Pre-push runs fast checks only moved to the top of Unassigned in Later; Later is grouped M5, then Unassigned. Rejected: leaving R-016 in Later.

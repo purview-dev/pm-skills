@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T10:54:24+00:00",
+  "generatedAt": "2026-12-01T15:19:00+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-051-pm-sync-review-minors",
-    "head": "196e394498d097ca556b7b378bc0cec858f70bc7"
+    "head": "e91354ea74580b36151cff24d9ee39627fbfa232"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -53,8 +53,8 @@
   },
   "strategy": {
     "focus": {
-      "milestone": "M3 Verified lifecycle guards",
-      "whyNow": "M2 is done (2026-11-26), and the user chose M3 over M5 on 2026-11-27; V2 and V3 have never been rehearsed end to end, which is the riskiest open assumption, and the open major bug Bare IDs in questions and feedback shows guidance output still failing in use. Its one item (R-016, M, both) gives a forecast of about 0.1 weeks at 10 items per week (40 done in the last 4 weeks / 4)."
+      "milestone": "M6 Lean agent context",
+      "whyNow": "M3 is done (2026-11-27) and Next is empty. The always-loaded context grew from 21,711 to 23,500 estimated tokens between 2026-11-24 and 2026-12-01 (R-043 report), and every rules change adds to it; M6 tests the riskiest open assumption, that agents still follow rules read from reference files. Its four items (R-046, R-047, R-048, R-049) give a forecast of about 0.3 weeks at 13 items per week (52 done in the last 4 weeks / 4)."
     },
     "milestones": [
       {
@@ -87,6 +87,16 @@
         "exitCriteria": "a rehearsal report in `planning/research/` shows `pm-resume` naming the active item, stage, and next action after `/clear`, and `pm-shape` parking an idea instead of running during an active workflow.",
         "target": null,
         "status": "done (2026-11-27)"
+      },
+      {
+        "id": "M6",
+        "name": "Lean agent context",
+        "serves": [
+          "V2"
+        ],
+        "exitCriteria": "the managed section in `skills/pm-setup/references/AGENTS-section.md` is 15,000 characters or less and `just validate` fails above that, and `bun skills/pm-help/scripts/context.ts --root .` prints an `always` line at least 6,500 tokens below the 21,711 baseline in `planning/research/2026-11-24-context-baseline.md`, and a report in `planning/research/` shows the V2 and V3b probes of `planning/research/2026-11-27-m3-rehearsal.md` passing again in a fresh session after the cut.",
+        "target": null,
+        "status": "active"
       },
       {
         "id": "M5",
@@ -129,6 +139,13 @@
         "statement": "We believe rehearsing the lifecycle guards in a fresh session will show whether `pm-resume` and the Non-interruption rules hold, or exactly where they break, for solo developers who build with AI coding agents.",
         "evidence": "no report in `planning/research/` covers V2 or V3; the inbox bug Bare IDs in questions and feedback (major, 2026-11-24) shows guidance output failing in use.",
         "signal": "R-016 Rehearse the lifecycle guards writes its report in `planning/research/`, showing `pm-resume` naming the active item, stage, and next action after `/clear`, and `pm-shape` parking an idea during an active workflow, or naming each step that failed.",
+        "status": "won (2026-11-27)"
+      },
+      {
+        "id": "B4",
+        "statement": "We believe moving the upgrade notes, file formats, git rules, and the remaining shared rules out of the managed section into `pm-setup` reference files will cut every PM session's always-loaded context by at least 6,500 estimated tokens, while agents keep following those rules, for solo developers who build with AI coding agents.",
+        "evidence": "`planning/research/2026-11-24-context-baseline.md` shows the managed section at 80% of the agent file and 47% to 68% of every session's estimate; the `always` line was 23,500 on 2026-12-01.",
+        "signal": "M6's exit criteria are met and no lifecycle guard that passed in `planning/research/2026-11-27-m3-rehearsal.md` fails afterwards.",
         "status": "open"
       }
     ],
@@ -161,6 +178,12 @@
         "id": "A6",
         "statement": "A rehearsal in this repository, with the skills loaded from `skills/` through `just setup-skills`, shows how a consumer's agent follows the guards.",
         "test": "R-016 Rehearse the lifecycle guards; it is broken if a consumer later reports a guard failure that the rehearsal passed.",
+        "status": "holds (2026-11-27)"
+      },
+      {
+        "id": "A7",
+        "statement": "An agent reads a `pm-setup` reference file when the skill it runs cites it, and follows the rule there as it follows the managed section.",
+        "test": "after R-047 Core rules file and a 15 KB managed section, re-run the V2 and V3b probes of `planning/research/2026-11-27-m3-rehearsal.md` in a fresh session; broken if either fails.",
         "status": "untested"
       }
     ],
@@ -187,6 +210,42 @@
       }
     ],
     "decisions": [
+      {
+        "date": "2026-12-01",
+        "decision": "Re-planned roadmap.",
+        "why": "the focus moved to M6 Lean agent context, so Next is R-046, R-048, R-047, new R-062 Re-rehearse the guards after the context cut, and R-049 (all M6, the claimable ones first, then by dependency, with the guard test before the last trim); new R-064 Docs-site package: R-060 minors and record links joins M5 after R-053; new R-063 PM sync and setup review minors and R-065 pm-engineering import review minors join Unassigned; the Rule 4 and pm-shape Guard conflict bug folds into R-047; no drops.",
+        "rejected": "R-048 first; leaving the review minors parked."
+      },
+      {
+        "date": "2026-12-01",
+        "decision": "M6 Lean agent context exit criteria add a re-run of the M3 V2 and V3b probes after the cut, carried by a new item that depends on R-047 Core rules file and a 15 KB managed section.",
+        "why": "the size criteria alone let M6 close while agents stop following rules moved to reference files (B4, A7).",
+        "rejected": "folding the re-run into R-047; leaving A7 untested."
+      },
+      {
+        "date": "2026-12-01",
+        "decision": "Bet B3 won and assumption A6 holds; bet B4 and assumption A7 added for M6.",
+        "why": "`planning/research/2026-11-27-m3-rehearsal.md` met B3's signal and A6's test; B4 and A7 are what M6 rests on.",
+        "rejected": "leaving B3 open."
+      },
+      {
+        "date": "2026-12-01",
+        "decision": "Not doing unchanged.",
+        "why": "no new candidates; Board island props slimming, Portable vision export, and Deploy the demo site were declined for it on 2026-11-27 and no new evidence has appeared.",
+        "rejected": "none."
+      },
+      {
+        "date": "2026-12-01",
+        "decision": "Current focus M6 Lean agent context; M6 active.",
+        "why": "M3 is done; M6 tests the riskiest open assumption and the always-loaded context grows with every rules change.",
+        "rejected": "focus on M5 Docs-site package 1.0.0."
+      },
+      {
+        "date": "2026-12-01",
+        "decision": "Milestone M6 Lean agent context added, serving V2, with R-046, R-047, R-048, and R-049; order for open work M6, then M5 Docs-site package 1.0.0.",
+        "why": "M3 is done and Next is empty; the R-043 report's `always` line grew from 21,711 to 23,500 tokens in a week, and M6 tests the riskiest open assumption (agents still follow rules read from reference files).",
+        "rejected": "M5 first; M5 only with no M6."
+      },
       {
         "date": "2026-11-30",
         "decision": "Added R-061 pm-engineering import from another pm-skills repo to the top of Next (pm-shape, brief `planning/briefs/2026-11-30-engineering-constitution.md`).",
@@ -450,7 +509,137 @@
   },
   "plan": null,
   "roadmap": {
-    "next": [],
+    "next": [
+      {
+        "id": "R-046",
+        "title": "Upgrade, format, and git rules move to references",
+        "section": "next",
+        "position": 1,
+        "label": "next",
+        "serves": [
+          "V2"
+        ],
+        "milestone": "M6",
+        "owner": "agent",
+        "doneWhen": "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline.",
+        "size": "M",
+        "dependsOn": [
+          "R-043"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+        "note": "Slice 2 of 5 from pm-shape 2026-11-24. A rules change; may stay on rules 21 while `main` is the unreleased `21.0.0-pre.N` line.",
+        "revisits": null,
+        "claimable": true
+      },
+      {
+        "id": "R-048",
+        "title": "Repository AGENTS.md top part into dedicated files",
+        "section": "next",
+        "position": 2,
+        "label": "next",
+        "serves": [
+          "V2"
+        ],
+        "milestone": "M6",
+        "owner": "agent",
+        "doneWhen": "this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass.",
+        "size": "S",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+        "note": "Slice 4 of 5 from pm-shape 2026-11-24. No `skills/` change, so no rules bump. The target folder is decided in design.",
+        "revisits": null,
+        "claimable": true
+      },
+      {
+        "id": "R-047",
+        "title": "Core rules file and a 15 KB managed section",
+        "section": "next",
+        "position": 3,
+        "label": "waiting",
+        "serves": [
+          "V2"
+        ],
+        "milestone": "M6",
+        "owner": "agent",
+        "doneWhen": "the managed section is 15,000 characters or less and holds the skill table, the Non-interruption rules, Read before deciding, and a pointer index; `skills/pm-setup/references/rules.md` holds the remaining shared rules and each PM skill reads it once per session; `just validate` fails above 15,000 characters; `pm-help` diagnose reports a missing reference file.",
+        "size": "M",
+        "dependsOn": [
+          "R-046"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+        "note": "Slice 3 of 5 from pm-shape 2026-11-24. A rules change. From the 2026-12-01 strategy (bug, inbox 2026-11-27-1631, severity minor, from R-016 execute): Non-interruption rule 4 says to ask `<skill> is at <step>. When should pm-shape run?` when the user names `pm-shape` mid-workflow, while the `pm-shape` Guard and rule 5 say to park the idea with `pm-park` and reply in one line; make rule 4 name the `pm-shape` exception (rule 5 wins), or change the Guard to ask the rule-4 question. Reproduction: start a plan with `executing-plans`, then type `/pm-shape more pies`; every run. Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-062",
+        "title": "Re-rehearse the guards after the context cut",
+        "section": "next",
+        "position": 4,
+        "label": "waiting",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": "M6",
+        "owner": "both",
+        "doneWhen": "a report in `planning/research/` shows the V2 probe (`pm-resume` names the active item, stage, and next action after `/clear`) and the V3b probe (`/pm-shape` typed during `executing-plans` parks the idea) of `planning/research/2026-11-27-m3-rehearsal.md` passing in a fresh session on the R-047 rules, or names each step that failed.",
+        "size": "S",
+        "dependsOn": [
+          "R-047"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": null,
+        "note": "From the 2026-12-01 strategy: tests bet B4 and assumption A7 (an agent follows a rule read from a `pm-setup` reference file as it follows the managed section). Carries M6's rehearsal exit criterion.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-049",
+        "title": "Trim the largest SKILL.md files",
+        "section": "next",
+        "position": 5,
+        "label": "waiting",
+        "serves": [
+          "V2"
+        ],
+        "milestone": "M6",
+        "owner": "agent",
+        "doneWhen": "`pm-export`, `pm-docs-site`, `pm-setup`, `pm-help`, and `pm-checkpoint` `SKILL.md` are each at least 30% smaller, with the moved modes in their `references/`; the R-043 report's `claim` and `checkpoint` lines are lower than after R-047; `just lint-check` passes.",
+        "size": "M",
+        "dependsOn": [
+          "R-047"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+        "note": "Slice 5 of 5 from pm-shape 2026-11-24. A rules change. Conflicts with R-041 and R-032 edits to the same skills.",
+        "revisits": null,
+        "claimable": false
+      }
+    ],
     "later": [
       {
         "id": "R-053",
@@ -479,10 +668,34 @@
         "claimable": false
       },
       {
+        "id": "R-064",
+        "title": "Docs-site package: R-060 minors and record links",
+        "section": "later",
+        "position": 2,
+        "label": "later",
+        "serves": [
+          "V4"
+        ],
+        "milestone": "M5",
+        "owner": "agent",
+        "doneWhen": "a relative Markdown link in a brief or inbox section on its docs-site page opens the linked record's page or the file in the repository, with a package test for each; the five R-060 minors below are fixed; `just package-test` and `just docs-check` pass.",
+        "size": "M",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": null,
+        "note": "From the 2026-12-01 strategy. (a) Bug, inbox 2026-11-30-1508, severity minor, from R-060 design: a relative Markdown link in a brief or inbox section resolves page-relative, as on ADR pages, and goes nowhere; the fix needs its own design: map links to PM records to their site pages, or add a repository URL option the site lacks today (from the R-052 review, inbox 2026-11-26-1855). (b) Inbox 2026-11-30-1645, R-060 final review, in `packages/pm-docs-site`: (1) `boardUrl`'s JSDoc sits orphaned above `queryKey` (`src/lib/board.ts:147-151`). (2) The `stripComments` docstring in `test/helpers.ts` reads `A ' or \"\" string`. (3) A double blank line at `src/loaders/adrs.ts:35-36`, and `test/helpers.test.ts`, `test/integration.test.ts`, `test/records-loader.test.ts` lack a final newline. (4) `hydratedBody` in `test/hydration.test.ts` matches only a column-0 `const hydrated = async (...) =>` arrow. (5) The kill-after-start test in `test/helpers.test.ts` calls `rmSync` without `maxRetries`, so a Windows EBUSY after the kill can flake it.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
         "id": "R-030",
         "title": "Pre-push runs fast checks only",
         "section": "later",
-        "position": 2,
+        "position": 3,
         "label": "later",
         "serves": [
           "V4"
@@ -506,7 +719,7 @@
         "id": "R-024",
         "title": "Self-contained aspire module test example",
         "section": "later",
-        "position": 3,
+        "position": 4,
         "label": "later",
         "serves": [
           "V4"
@@ -530,7 +743,7 @@
         "id": "R-032",
         "title": "pm-checkpoint and pm-lint Note follow-ups",
         "section": "later",
-        "position": 4,
+        "position": 5,
         "label": "later",
         "serves": [
           "V2"
@@ -551,69 +764,18 @@
         "claimable": false
       },
       {
-        "id": "R-046",
-        "title": "Upgrade, format, and git rules move to references",
-        "section": "later",
-        "position": 5,
-        "label": "later",
-        "serves": [
-          "V2"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline.",
-        "size": "M",
-        "dependsOn": [
-          "R-043"
-        ],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 2 of 5 from pm-shape 2026-11-24. A rules change; may stay on rules 21 while `main` is the unreleased `21.0.0-pre.N` line.",
-        "revisits": null,
-        "claimable": false
-      },
-      {
-        "id": "R-047",
-        "title": "Core rules file and a 15 KB managed section",
+        "id": "R-063",
+        "title": "PM sync and setup review minors",
         "section": "later",
         "position": 6,
-        "label": "waiting",
-        "serves": [
-          "V2"
-        ],
-        "milestone": null,
-        "owner": "agent",
-        "doneWhen": "the managed section is 15,000 characters or less and holds the skill table, the Non-interruption rules, Read before deciding, and a pointer index; `skills/pm-setup/references/rules.md` holds the remaining shared rules and each PM skill reads it once per session; `just validate` fails above 15,000 characters; `pm-help` diagnose reports a missing reference file.",
-        "size": "M",
-        "dependsOn": [
-          "R-046"
-        ],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 3 of 5 from pm-shape 2026-11-24. A rules change.",
-        "revisits": null,
-        "claimable": false
-      },
-      {
-        "id": "R-048",
-        "title": "Repository AGENTS.md top part into dedicated files",
-        "section": "later",
-        "position": 7,
         "label": "later",
         "serves": [
+          "V1",
           "V2"
         ],
         "milestone": null,
         "owner": "agent",
-        "doneWhen": "this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass.",
+        "doneWhen": "`pm-setup` on an `already current` install registers a missing `planning.json` merge driver and `branch.<PM branch>.mergeOptions`; each R-051 and R-059 minor below is fixed or has a one-line won't-fix reason in the item's plan; `just test` and `just validate` pass.",
         "size": "S",
         "dependsOn": [],
         "status": {
@@ -621,34 +783,32 @@
           "reason": null,
           "since": null
         },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 4 of 5 from pm-shape 2026-11-24. No `skills/` change, so no rules bump. The target folder is decided in design.",
+        "brief": null,
+        "note": "From the 2026-12-01 strategy. (a) Bug, inbox 2026-11-30-1427, severity minor, from R-059 design: `pm-setup` Step 4 stops on an `already current` install, so Step 5, item 6 (register the planning.json merge driver and `branch.<PM branch>.mergeOptions`) never runs; an install that reached rules 21 before the driver was added within the 21 prerelease line never gets it. It writes, so R-059 (read-only checks) does not cover it. (b) Inbox 2026-12-01-1053, R-051 final review, `skills/pm-next/scripts/sync.ts`: (1) `refreshFromTree` creates its temp folder outside the `try` and removes it in `finally`; a Windows EBUSY on `rmSync` throws after `branch -f`, so `pull` reports a failure for a carry that landed. (2) The export's `source.head` is the pre-refresh carry SHA, which no branch reaches; use `<remote>/<PM branch>` and update ADR-019. (3) The plan-path regex in `refreshFromTree` keeps backticks and can match the NOW.md comment template, so the carried export can get `plan: null`. (4) The `; run pm-export` note shows when the repository has no `planning.json`. (5) The autocrlf test commits with `autocrlf=true` already set; there is no test for a CRLF blob pulled under `autocrlf=true`, or for autocrlf with the scratch copy. (6) Non-interruption rule 6's PM sync command list omits `read-tree`, `update-index`, `write-tree` on a scratch index, and `add`. (c) Inbox 2026-11-30-1446, R-059 final review: (1) `scripts/validate.ts`: the pm-setup plan Note pin checks only the first of its three forms (`- Note: <Existing ADRs in <folder>`), so losing the `After pm-init` form or `| none` passes. (2) `scripts/skill-counts.ts`: nothing ties `roles` to the capture groups; a pattern with a new group prints `(undefined)`; use `as const` tuples or a test that `roles.length` equals the group count. (3) `scripts/validate.ts:94-95` comment wording differs from the plan's `(R-057, R-059)`. A rules change (rule 6 and `pm-setup`); conflicts with R-046 and R-047 edits to the managed section, so it waits in Later.",
         "revisits": null,
         "claimable": false
       },
       {
-        "id": "R-049",
-        "title": "Trim the largest SKILL.md files",
+        "id": "R-065",
+        "title": "pm-engineering import review minors",
         "section": "later",
-        "position": 8,
-        "label": "waiting",
+        "position": 7,
+        "label": "later",
         "serves": [
-          "V2"
+          "V5"
         ],
         "milestone": null,
         "owner": "agent",
-        "doneWhen": "`pm-export`, `pm-docs-site`, `pm-setup`, `pm-help`, and `pm-checkpoint` `SKILL.md` are each at least 30% smaller, with the moved modes in their `references/`; the R-043 report's `claim` and `checkpoint` lines are lower than after R-047; `just lint-check` passes.",
-        "size": "M",
-        "dependsOn": [
-          "R-047"
-        ],
+        "doneWhen": "`skills/pm-engineering/SKILL.md` step 7 (import) fixes each of the five minors below or gives a one-line won't-fix reason in the item's plan, and `just lint-check` passes.",
+        "size": "S",
+        "dependsOn": [],
         "status": {
           "value": "ready",
           "reason": null,
           "since": null
         },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 5 of 5 from pm-shape 2026-11-24. A rules change. Conflicts with R-041 and R-032 edits to the same skills.",
+        "brief": null,
+        "note": "From the 2026-12-01 strategy (inbox 2026-11-30-1342, R-061 final review): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`). A rules change.",
         "revisits": null,
         "claimable": false
       }
@@ -657,9 +817,46 @@
   "board": {
     "columns": {
       "now": [],
-      "next": [],
+      "next": [
+        {
+          "id": "R-046",
+          "title": "Upgrade, format, and git rules move to references",
+          "owner": "agent",
+          "size": "M",
+          "detail": "ready"
+        },
+        {
+          "id": "R-048",
+          "title": "Repository AGENTS.md top part into dedicated files",
+          "owner": "agent",
+          "size": "S",
+          "detail": "ready"
+        }
+      ],
       "foryou": [],
-      "waiting": [],
+      "waiting": [
+        {
+          "id": "R-047",
+          "title": "Core rules file and a 15 KB managed section",
+          "owner": "agent",
+          "size": "M",
+          "detail": "needs R-046 Upgrade, format, and git rules move to references"
+        },
+        {
+          "id": "R-062",
+          "title": "Re-rehearse the guards after the context cut",
+          "owner": "both",
+          "size": "S",
+          "detail": "needs R-047 Core rules file and a 15 KB managed section"
+        },
+        {
+          "id": "R-049",
+          "title": "Trim the largest SKILL.md files",
+          "owner": "agent",
+          "size": "M",
+          "detail": "needs R-047 Core rules file and a 15 KB managed section"
+        }
+      ],
       "done": [
         {
           "date": "2026-12-01",
@@ -2298,123 +2495,6 @@
       ]
     },
     {
-      "file": "planning/inbox/2026-11-27-1631-rule-4-and-pm-shape-guard-conflict.md",
-      "title": "Rule 4 and pm-shape Guard conflict",
-      "captured": "2026-11-27 16:31",
-      "source": "agent (R-016 execute)",
-      "kind": "bug",
-      "severity": "minor",
-      "affects": "Non-interruption rule 4 (skills/pm-setup/references/AGENTS-section.md), skills/pm-shape/SKILL.md Guard",
-      "context": "R-016 execute",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "When the user names `pm-shape` mid-workflow, Non-interruption rule 4 says the agent asks `<skill> is at <step>. When should pm-shape run?` (`After <skill> finishes (recommended)`, `Pause now and run it`). But `pm-shape`'s Guard and rule 5 say park the idea with `pm-park` in capture mode and reply in one line. The two instructions disagree. The agent followed the Guard, so the rule-4 question never appeared. Make rule 4 name the exception for `pm-shape` (rule 5 wins), or change the Guard to ask the rule-4 question.",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "When the user names `pm-shape` mid-workflow, Non-interruption rule 4 says the agent asks `<skill> is at <step>. When should pm-shape run?` (`After <skill> finishes (recommended)`, `Pause now and run it`). But `pm-shape`'s Guard and rule 5 say park the idea with `pm-park` in capture mode and reply in one line. The two instructions disagree. The agent followed the Guard, so the rule-4 question never appeared. Make rule 4 name the exception for `pm-shape` (rule 5 wins), or change the Guard to ask the rule-4 question."
-        },
-        {
-          "heading": "Reproduction",
-          "markdown": "- Expected: one instruction for `/pm-shape <idea>` typed during an active workflow.\n- Actual: rule 4 says ask; the `pm-shape` Guard and rule 5 say park without asking.\n- Steps: start a plan with `executing-plans`, then type `/pm-shape more pies`.\n- Frequency: every run.\n- Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b."
-        }
-      ]
-    },
-    {
-      "file": "planning/inbox/2026-11-30-1342-engineering-import-review-minors.md",
-      "title": "pm-engineering import review minors",
-      "captured": "2026-11-30 13:42",
-      "source": "agent (R-061 done)",
-      "kind": "tech-debt",
-      "severity": null,
-      "affects": "R-061",
-      "context": "R-061 done",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "Deferred minors from the R-061 final review of `skills/pm-engineering/SKILL.md` step 7 (import): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`).",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "Deferred minors from the R-061 final review of `skills/pm-engineering/SKILL.md` step 7 (import): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`)."
-        }
-      ]
-    },
-    {
-      "file": "planning/inbox/2026-11-30-1427-current-install-never-registers-merge-driver.md",
-      "title": "Current install never registers merge driver",
-      "captured": "2026-11-30 14:27",
-      "source": "agent (R-059 design)",
-      "kind": "bug",
-      "severity": "minor",
-      "affects": "skills/pm-setup/SKILL.md",
-      "context": "R-059 design",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "pm-setup Step 4 stops on an `already current` install, so Step 5, item 6 (register the planning.json merge driver and `branch.<PM branch>.mergeOptions`) never runs. An install that reached rules 21 before the driver was added within the 21 prerelease line never gets it. It writes, so R-059 (read-only checks) does not cover it.",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "pm-setup Step 4 stops on an `already current` install, so Step 5, item 6 (register the planning.json merge driver and `branch.<PM branch>.mergeOptions`) never runs. An install that reached rules 21 before the driver was added within the 21 prerelease line never gets it. It writes, so R-059 (read-only checks) does not cover it."
-        },
-        {
-          "heading": "Reproduction",
-          "markdown": "On an install whose Rules version equals the skills version and whose `.gitattributes` lacks `planning.json merge=pm-export`, run pm-setup: it stops after the plan and the driver stays unregistered."
-        }
-      ]
-    },
-    {
-      "file": "planning/inbox/2026-11-30-1446-r-059-review-minors.md",
-      "title": "R-059 review minors",
-      "captured": "2026-11-30 14:46",
-      "source": "agent (R-059 done)",
-      "kind": "tech-debt",
-      "severity": null,
-      "affects": "R-059",
-      "context": "R-059 done",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "Deferred minors from the R-059 final review. (1) `scripts/validate.ts`: the pm-setup plan Note pin checks only the first of its three forms (`- Note: <Existing ADRs in <folder>`), so losing the `After pm-init` form or `| none` passes. (2) `scripts/skill-counts.ts`: nothing ties `roles` to the capture groups; a pattern with a new group prints `(undefined)`; use `as const` tuples or a test that `roles.length` equals the group count. (3) `scripts/validate.ts:94-95` comment wording differs from the plan's `(R-057, R-059)`.",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "Deferred minors from the R-059 final review. (1) `scripts/validate.ts`: the pm-setup plan Note pin checks only the first of its three forms (`- Note: <Existing ADRs in <folder>`), so losing the `After pm-init` form or `| none` passes. (2) `scripts/skill-counts.ts`: nothing ties `roles` to the capture groups; a pattern with a new group prints `(undefined)`; use `as const` tuples or a test that `roles.length` equals the group count. (3) `scripts/validate.ts:94-95` comment wording differs from the plan's `(R-057, R-059)`."
-        }
-      ]
-    },
-    {
-      "file": "planning/inbox/2026-11-30-1508-relative-links-in-record-sections.md",
-      "title": "Relative links in record sections go nowhere",
-      "captured": "2026-11-30 15:08",
-      "source": "agent (R-060 design)",
-      "kind": "bug",
-      "severity": "minor",
-      "affects": "packages/pm-docs-site",
-      "context": "R-060 design",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "A relative Markdown link in a brief or inbox section resolves page-relative, as on ADR pages, and goes nowhere. A fix needs its own design: map links to PM records to their site pages, or add a repository URL option the site lacks today. Won't fix in R-060 (from the R-052 review, inbox 2026-11-26-1855).",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "A relative Markdown link in a brief or inbox section resolves page-relative, as on ADR pages, and goes nowhere. A fix needs its own design: map links to PM records to their site pages, or add a repository URL option the site lacks today. Won't fix in R-060 (from the R-052 review, inbox 2026-11-26-1855)."
-        },
-        {
-          "heading": "Reproduction",
-          "markdown": "Write `[spec](../../docs/x.md)` in a brief section, build the docs site, and open the brief page: the link points under `/plan/briefs/<slug>/` and returns 404."
-        }
-      ]
-    },
-    {
       "file": "planning/inbox/2026-11-30-1630-always-push-and-create-pr.md",
       "title": "Config to always push and create PR",
       "captured": "2026-11-30 16:30",
@@ -2432,52 +2512,6 @@
         {
           "heading": "Idea",
           "markdown": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time"
-        }
-      ]
-    },
-    {
-      "file": "planning/inbox/2026-11-30-1645-r-060-deferred-review-minors.md",
-      "title": "R-060 deferred review minors",
-      "captured": "2026-11-30 16:45",
-      "source": "agent (R-060 done)",
-      "kind": "tech-debt",
-      "severity": null,
-      "affects": "R-060",
-      "context": "R-060 done",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "The R-060 final review left five minors in `packages/pm-docs-site`: (1) `boardUrl`'s JSDoc sits orphaned above `queryKey` (`src/lib/board.ts:147-151`). (2) The `stripComments` docstring in `test/helpers.ts` reads `A ' or \"\" string`. (3) A double blank line at `src/loaders/adrs.ts:35-36`, and `test/helpers.test.ts`, `test/integration.test.ts`, `test/records-loader.test.ts` lack a final newline. (4) `hydratedBody` in `test/hydration.test.ts` matches only a column-0 `const hydrated = async (...) =>` arrow. (5) The kill-after-start test in `test/helpers.test.ts` calls `rmSync` without `maxRetries`, so a Windows EBUSY after the kill can flake it.",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "The R-060 final review left five minors in `packages/pm-docs-site`: (1) `boardUrl`'s JSDoc sits orphaned above `queryKey` (`src/lib/board.ts:147-151`). (2) The `stripComments` docstring in `test/helpers.ts` reads `A ' or \"\" string`. (3) A double blank line at `src/loaders/adrs.ts:35-36`, and `test/helpers.test.ts`, `test/integration.test.ts`, `test/records-loader.test.ts` lack a final newline. (4) `hydratedBody` in `test/hydration.test.ts` matches only a column-0 `const hydrated = async (...) =>` arrow. (5) The kill-after-start test in `test/helpers.test.ts` calls `rmSync` without `maxRetries`, so a Windows EBUSY after the kill can flake it."
-        }
-      ]
-    },
-    {
-      "file": "planning/inbox/2026-12-01-1053-r-051-deferred-review-minors.md",
-      "title": "R-051 deferred PM sync review minors",
-      "captured": "2026-12-01 10:53",
-      "source": "agent (R-051 done)",
-      "kind": "tech-debt",
-      "severity": null,
-      "affects": "skills/pm-next/scripts/sync.ts",
-      "context": "R-051 execute",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "Six minors from the R-051 final review, deferred. (1) `refreshFromTree` creates its temp folder outside the `try` and removes it in `finally`; a Windows EBUSY on `rmSync` throws after `branch -f`, so `pull` reports a failure for a carry that landed. (2) The export's `source.head` is the pre-refresh carry SHA, which no branch reaches; use `<remote>/<PM branch>` and update ADR-019. (3) The plan-path regex in `refreshFromTree` keeps backticks and can match the NOW.md comment template, so the carried export can get `plan: null`. (4) The `; run pm-export` note shows when the repository has no `planning.json`. (5) The autocrlf test commits with `autocrlf=true` already set; there is no test for a CRLF blob pulled under `autocrlf=true`, or for autocrlf with the scratch copy. (6) Non-interruption rule 6's PM sync command list omits `read-tree`, `update-index`, `write-tree` on a scratch index, and `add` (this predates R-051).",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "Six minors from the R-051 final review, deferred. (1) `refreshFromTree` creates its temp folder outside the `try` and removes it in `finally`; a Windows EBUSY on `rmSync` throws after `branch -f`, so `pull` reports a failure for a carry that landed. (2) The export's `source.head` is the pre-refresh carry SHA, which no branch reaches; use `<remote>/<PM branch>` and update ADR-019. (3) The plan-path regex in `refreshFromTree` keeps backticks and can match the NOW.md comment template, so the carried export can get `plan: null`. (4) The `; run pm-export` note shows when the repository has no `planning.json`. (5) The autocrlf test commits with `autocrlf=true` already set; there is no test for a CRLF blob pulled under `autocrlf=true`, or for autocrlf with the scratch copy. (6) Non-interruption rule 6's PM sync command list omits `read-tree`, `update-index`, `write-tree` on a scratch index, and `add` (this predates R-051)."
-        },
-        {
-          "heading": "Links",
-          "markdown": "- skills/pm-next/scripts/sync.ts\n- planning/decisions/ADR-019-pm-sync-refreshes-the-export-from-a-scratch-copy.md"
         }
       ]
     }
@@ -3296,10 +3330,10 @@
     }
   ],
   "counts": {
-    "next": 0,
-    "later": 8,
+    "next": 5,
+    "later": 7,
     "nextMax": 5,
-    "openInbox": 13,
+    "openInbox": 6,
     "discuss": 5,
     "shapingBriefs": 0,
     "done": 45,
@@ -3311,9 +3345,12 @@
     "greenRisks": 0
   },
   "checks": {
-    "reviewDue": true,
+    "reviewDue": false,
     "lastReview": "2026-11-27",
-    "claimable": [],
+    "claimable": [
+      "R-046",
+      "R-048"
+    ],
     "drift": true
   }
 }
