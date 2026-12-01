@@ -14,18 +14,6 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 
 <!-- Ordered. Maximum is set in config.md. -->
 
-### R-046 Upgrade, format, and git rules move to references
-
-- Serves: V2
-- Milestone: M6
-- Owner: agent
-- Done when: the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline.
-- Size: M
-- Depends on: R-043
-- Status: ready
-- Brief: planning/briefs/2026-11-22-agent-context-tidy.md
-- Note: Slice 2 of 5 from pm-shape 2026-11-24. A rules change; may stay on rules 21 while `main` is the unreleased `21.0.0-pre.N` line.
-
 ### R-048 Repository AGENTS.md top part into dedicated files
 
 - Serves: V2

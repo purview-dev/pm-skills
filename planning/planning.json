@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T15:19:00+00:00",
+  "generatedAt": "2026-12-01T15:33:58+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-051-pm-sync-review-minors",
-    "head": "e91354ea74580b36151cff24d9ee39627fbfa232"
+    "branch": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
+    "head": "49391da559898fe96c222e7160bb22bf1d5a3361"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -495,52 +495,40 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
-    "brief": null,
-    "milestone": null,
+    "status": "active",
+    "item": {
+      "id": "R-046",
+      "title": "Upgrade, format, and git rules move to references",
+      "serves": [
+        "V2"
+      ],
+      "owner": "agent",
+      "size": "M",
+      "dependsOn": [
+        "R-043"
+      ],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
+    "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+    "milestone": "M6",
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-12-01",
+    "doneWhen": [
+      "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
     "next": [
       {
-        "id": "R-046",
-        "title": "Upgrade, format, and git rules move to references",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": "M6",
-        "owner": "agent",
-        "doneWhen": "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline.",
-        "size": "M",
-        "dependsOn": [
-          "R-043"
-        ],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 2 of 5 from pm-shape 2026-11-24. A rules change; may stay on rules 21 while `main` is the unreleased `21.0.0-pre.N` line.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-048",
         "title": "Repository AGENTS.md top part into dedicated files",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V2"
@@ -564,7 +552,7 @@
         "id": "R-047",
         "title": "Core rules file and a 15 KB managed section",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "waiting",
         "serves": [
           "V2"
@@ -590,7 +578,7 @@
         "id": "R-062",
         "title": "Re-rehearse the guards after the context cut",
         "section": "next",
-        "position": 4,
+        "position": 3,
         "label": "waiting",
         "serves": [
           "V2",
@@ -617,7 +605,7 @@
         "id": "R-049",
         "title": "Trim the largest SKILL.md files",
         "section": "next",
-        "position": 5,
+        "position": 4,
         "label": "waiting",
         "serves": [
           "V2"
@@ -816,15 +804,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-046",
           "title": "Upgrade, format, and git rules move to references",
           "owner": "agent",
           "size": "M",
-          "detail": "ready"
-        },
+          "detail": "design"
+        }
+      ],
+      "next": [
         {
           "id": "R-048",
           "title": "Repository AGENTS.md top part into dedicated files",
@@ -2713,7 +2702,7 @@
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
       "id": "R-046",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-046, R-047, R-048, R-049)",
+      "status": "on roadmap (R-046, R-047, R-048, R-049), active (R-046)",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3330,7 +3319,7 @@
     }
   ],
   "counts": {
-    "next": 5,
+    "next": 4,
     "later": 7,
     "nextMax": 5,
     "openInbox": 6,
@@ -3348,7 +3337,6 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-046",
       "R-048"
     ],
     "drift": true
