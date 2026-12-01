@@ -14,7 +14,7 @@ Milestone: optional; the item's milestone while it is active
 - Status: active
 - Item: R-046 Upgrade, format, and git rules move to references
 - Session: feat/r-046-upgrade-format-and-git-rules-move-to-references
-- Stage: plan
+- Stage: execute
 - Brief: planning/briefs/2026-11-22-agent-context-tidy.md
 - Milestone: M6
 - Serves: V2
@@ -24,7 +24,7 @@ Milestone: optional; the item's milestone while it is active
 - Revisits:
 - Note: Slice 2 of 5 from pm-shape 2026-11-24. A rules change; may stay on rules 21 while `main` is the unreleased `21.0.0-pre.N` line.
 - Spec: docs/superpowers/specs/2026-12-01-r-046-rules-move-to-references-design.md
-- Plan:
+- Plan: docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md
 - Started: 2026-12-01
 
 ## Done when

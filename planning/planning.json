@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T15:49:26+00:00",
+  "generatedAt": "2026-12-01T16:11:00+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
-    "head": "3ea75bea8a04816f12bde66f2e5260d4528d5f3b"
+    "head": "0f8da850ff09d94301ba8785ee0c10dd07b24b04"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -509,19 +509,173 @@
       ],
       "revisits": null
     },
-    "stage": "plan",
+    "stage": "execute",
     "session": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
     "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
     "milestone": "M6",
     "spec": "docs/superpowers/specs/2026-12-01-r-046-rules-move-to-references-design.md",
-    "plan": null,
+    "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
     "started": "2026-12-01",
     "doneWhen": [
       "the managed section holds no `Version N` paragraphs, no file-format blocks, and no Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, or PM base bodies; `skills/pm-setup/references/upgrade.md`, `formats.md`, and `git.md` hold them; every `SKILL.md` that cites one names its file; `just validate` fails when a cited reference file is missing; the R-043 report's `always` line is at least 6,500 tokens lower than its baseline."
     ],
     "checkpoint": null
   },
-  "plan": null,
+  "plan": {
+    "path": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
+    "checked": 0,
+    "total": 27,
+    "tasks": [
+      {
+        "number": 1,
+        "title": "Rule-files check module",
+        "checked": 0,
+        "total": 5,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests** in `scripts/rule-files.test.ts`, with these cases and assertions:",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run the tests and confirm they fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Implement `parseRuleFiles` and `ruleFileErrors`** in `scripts/rule-files.ts`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run the tests and confirm they pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Commit.** Message: `test(validate): rule-files citation check (R-046)`.",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Context report never re-counts the section",
+        "checked": 0,
+        "total": 5,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing test.** `followReferences skips AGENTS-section.md`. In a temporary root, `skills/pm-setup/references/upgrade.md` contains `references/AGENTS-section.md` and `AGENTS-section.md` exists. The start file cites `<pm-setup skill>/references/upgrade.md`. Assert that `files` equals `[<…>/upgrade.md]` and `missing` equals `[]`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run the test and confirm it fails**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Skip the file.** In `visit`, add `if (basename(ref) === \"AGENTS-section.md\") continue;` before the `seen` check.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run the tests and confirm they pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Commit.** Message: `fix(pm-help): context report skips the managed section reference (R-046)`.",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Move the text into the four reference files",
+        "checked": 0,
+        "total": 6,
+        "steps": [
+          {
+            "text": "**Step 1: Write the four files.** Each starts with `# <Title>`, then one header line: `Part of the pm-skills rules, installed with pm-setup. The version of record is Rules version in <PM root>/config.md.` Then comes the moved text under its original headings, cut verbatim from the section. The spec's \"What moves where\" table lists the blocks: definitions keep their `- **Term:**` bullets, and `## … (mandatory)` headings keep `(mandatory)`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Cut the section.** Delete the moved blocks from `AGENTS-section.md`. Add the `## Rule files` section, with the spec's wording, right after the skill table and before `## Shared definitions`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Repoint the citations in the section and the reference files.**",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Reinstall the section into `AGENTS.md`.** Replace the text between `<!-- pm-skills:start -->` and `<!-- pm-skills:end -->` with the reference text, without `version=21`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Verify**",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Commit.** Message: `refactor(pm-setup): move upgrade, format, git rules to references (R-046)`.",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "Repoint the skills and enforce the check",
+        "checked": 0,
+        "total": 6,
+        "steps": [
+          {
+            "text": "**Step 1: Wire the check into `validate.ts`.** Call `ruleFileErrors` with:",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run `just validate` and confirm it fails.** Expected: a list of `<Term> moved to references/<file>; cite it there` lines across the skills. That list is the worklist for Step 3.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Rewrite each listed citation** to `(<pm-setup skill>/references/<file>: <Term>)`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Repoint the top part of `AGENTS.md`** as listed under Files.",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Verify**",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Commit.** Message: `refactor(skills): cite the pm-setup rule files (R-046)`.",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "Measure, bump, and record",
+        "checked": 0,
+        "total": 5,
+        "steps": [
+          {
+            "text": "**Step 1: Run the report.** Run `bun skills/pm-help/scripts/context.ts --root .`. Expected: the `always` row is at most 15,211, and no line reports a missing reference. If `always` is above 15,211, stop and report the number. Do not move more text: that is R-047's scope.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Write the research report.** It follows the layout of `planning/research/2026-11-24-context-baseline.md`: Item, Command, Commit, and Estimate (ADR-008); the report table; the change from the baseline for each session; and the `## Next` line naming R-047 Core rules file and a 15 KB managed section.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Bump the version.** Run `just bump prerelease`. Expected: `package.json` moves to the next `21.0.0-pre.N`, and the marker stays `version=21`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run the full verification**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Commit `package.json` only.** Message: `chore(release): bump prerelease for R-046`. The research report is in the PM root, so `pm-checkpoint` (`done`) commits it with the completion record.",
+            "checked": false
+          }
+        ]
+      }
+    ]
+  },
   "roadmap": {
     "next": [
       {
@@ -810,7 +964,7 @@
           "title": "Upgrade, format, and git rules move to references",
           "owner": "agent",
           "size": "M",
-          "detail": "plan"
+          "detail": "execute, 0/27 plan steps"
         }
       ],
       "next": [
