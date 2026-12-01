@@ -1,0 +1,104 @@
+import { describe, expect, it } from "bun:test";
+
+import { parseRuleFiles, ruleFileErrors } from "./rule-files.ts";
+
+const index = [
+  "## Rule files",
+  "",
+  "| File | Holds |",
+  "| --- | --- |",
+  "| `upgrade.md` | Upgrading before work resumes, Rules version, Skills version, Legacy version |",
+  "| `formats.md` | Inbox file, Brief, ADR, Engineering file |",
+  "| `git.md` | Committing PM state, Completion rides the branch, Feature branches, PM sync, Pull latest, PM base |",
+  "| `rules.md` | Quick capture, Reference legend |",
+  "",
+].join("\n");
+const section = `# Section\n\n${index}\n## Shared definitions\n`;
+const all = new Set(["upgrade.md", "formats.md", "git.md", "rules.md"]);
+const skill = (...lines: string[]) => [{ path: "skills/pm-x/SKILL.md", text: lines.join("\n") }];
+const check = (...lines: string[]) => ruleFileErrors(section, skill(...lines), all);
+const moved = (line: number, term: string, file: string) =>
+  `skills/pm-x/SKILL.md:${line}: ${term} moved to references/${file}; cite it there`;
+
+describe("rule files index", () => {
+  it("parses the index", () => {
+    const map = parseRuleFiles(section)!;
+    expect(map.get("PM sync")).toBe("git.md");
+    expect(map.get("Quick capture")).toBe("rules.md");
+  });
+
+  it("parses the index with CRLF line endings", () => {
+    expect(parseRuleFiles(section.replace(/\n/g, "\r\n"))).toEqual(parseRuleFiles(section));
+  });
+
+  it("reports a missing index", () => {
+    expect(ruleFileErrors("# x\n", [], new Set())).toContain("AGENTS-section.md: missing ## Rule files index");
+  });
+
+  it("reports a listed file that is missing", () => {
+    expect(ruleFileErrors(section, [], new Set(["upgrade.md", "formats.md", "rules.md"]))).toEqual([
+      "AGENTS-section.md: Rule files lists git.md, which is missing",
+    ]);
+  });
+});
+
+describe("rule files citations", () => {
+  it("reports a cited reference that is missing", () => {
+    expect(check("a", "b", "(<pm-setup skill>/references/nope.md: PM sync)")).toEqual([
+      "skills/pm-x/SKILL.md:3: cites references/nope.md, which is missing",
+    ]);
+  });
+
+  it("flags every old citation form", () => {
+    expect(
+      check(
+        "(rules: Committing PM state)",
+        "(rules: **Completion rides the branch**)",
+        "(Shared definitions: Inbox file)",
+        "the **PM base** (Shared definitions) applies",
+        "(Committing PM state, step 6)",
+        "(Feature branches, rule 4)",
+        "(see the README; rules: Pull latest)",
+      ),
+    ).toEqual([
+      moved(1, "Committing PM state", "git.md"),
+      moved(2, "Completion rides the branch", "git.md"),
+      moved(3, "Inbox file", "formats.md"),
+      moved(4, "PM base", "git.md"),
+      moved(5, "Committing PM state", "git.md"),
+      moved(6, "Feature branches", "git.md"),
+      moved(7, "Pull latest", "git.md"),
+    ]);
+  });
+
+  it("accepts the new citation form", () => {
+    expect(check("(<pm-setup skill>/references/git.md: Committing PM state)")).toEqual([]);
+  });
+
+  it("does not flag a staying term that starts with a moved term", () => {
+    expect(check("(Shared definitions: ADR IDs)")).toEqual([]);
+  });
+
+  it("ignores in-line bold and prose", () => {
+    expect(check("run **Pull latest** first; a brief exists")).toEqual([]);
+  });
+
+  it("flags a Follow-the paragraph that names a moved section without its file", () => {
+    expect(check("Follow the Feature branches and Committing PM state in", "the pm-skills section.")).toEqual([
+      moved(1, "Feature branches", "git.md"),
+      moved(1, "Committing PM state", "git.md"),
+    ]);
+    expect(
+      check("Follow the rules in the pm-skills section, and", "<pm-setup skill>/references/git.md (Feature branches, Committing PM state)."),
+    ).toEqual([]);
+  });
+
+  it("flags moved material left in the section", () => {
+    const left = `${section}\nVersion 11 adds the stack.\n\n## Feature branches (mandatory)\n`;
+    const lines = left.split("\n");
+    expect(ruleFileErrors(left, [], all)).toEqual([
+      `AGENTS-section.md:${lines.indexOf("Version 11 adds the stack.") + 1}: Version 11 adds the stack. belongs in references/upgrade.md`,
+      `AGENTS-section.md:${lines.indexOf("## Feature branches (mandatory)") + 1}: ## Feature branches (mandatory) belongs in references/git.md`,
+    ]);
+  });
+});
