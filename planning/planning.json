@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T16:56:14+00:00",
+  "generatedAt": "2026-12-01T18:25:34+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
-    "head": "0c886559d92e1bfee165e5b7b2efd4cd794b6b80"
+    "branch": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
+    "head": "fd4d4ec4ec01c81411da4877626fe079afe102d9"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -495,50 +495,38 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
-    "brief": null,
-    "milestone": null,
+    "status": "active",
+    "item": {
+      "id": "R-048",
+      "title": "Repository AGENTS.md top part into dedicated files",
+      "serves": [
+        "V2"
+      ],
+      "owner": "agent",
+      "size": "S",
+      "dependsOn": [],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
+    "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
+    "milestone": "M6",
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-12-01",
+    "doneWhen": [
+      "this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
     "next": [
       {
-        "id": "R-048",
-        "title": "Repository AGENTS.md top part into dedicated files",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": "M6",
-        "owner": "agent",
-        "doneWhen": "this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass.",
-        "size": "S",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 4 of 5 from pm-shape 2026-11-24. No `skills/` change, so no rules bump. The target folder is decided in design.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-047",
         "title": "Core rules file and a 15 KB managed section",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V2"
@@ -564,7 +552,7 @@
         "id": "R-062",
         "title": "Re-rehearse the guards after the context cut",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "waiting",
         "serves": [
           "V2",
@@ -591,7 +579,7 @@
         "id": "R-049",
         "title": "Trim the largest SKILL.md files",
         "section": "next",
-        "position": 4,
+        "position": 3,
         "label": "waiting",
         "serves": [
           "V2"
@@ -790,15 +778,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-048",
           "title": "Repository AGENTS.md top part into dedicated files",
           "owner": "agent",
           "size": "S",
-          "detail": "ready"
-        },
+          "detail": "design"
+        }
+      ],
+      "next": [
         {
           "id": "R-047",
           "title": "Core rules file and a 15 KB managed section",
@@ -2728,7 +2717,7 @@
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
       "id": "R-047",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-047, R-048, R-049)",
+      "status": "on roadmap (R-047, R-048, R-049), active",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3361,7 +3350,7 @@
     }
   ],
   "counts": {
-    "next": 4,
+    "next": 3,
     "later": 7,
     "nextMax": 5,
     "openInbox": 7,
@@ -3379,7 +3368,6 @@
     "reviewDue": false,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-048",
       "R-047"
     ],
     "drift": true
