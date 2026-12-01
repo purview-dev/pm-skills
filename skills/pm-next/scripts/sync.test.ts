@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -41,15 +41,25 @@ function clone(dir: string, name: string): string {
   return cwd;
 }
 
-function scratch({ autocrlf = false }: { autocrlf?: boolean } = {}): { dir: string; work: string; opts: SyncOptions } {
+/** pm-export's complete PM root: the exporter can build it. */
+const EXPORT_FIXTURE = join(import.meta.dir, "..", "..", "pm-export", "scripts", "__fixtures__", "repo", "planning");
+
+function scratch({ autocrlf = false, fixture = false }: { autocrlf?: boolean; fixture?: boolean } = {}): {
+  dir: string;
+  work: string;
+  opts: SyncOptions;
+} {
   const dir = mkdtempSync(join(tmpdir(), "pm-sync-"));
   dirs.push(dir);
   if (autocrlf) crlf.add(dir);
   git(dir, "init", "-q", "--bare", "-b", "main", "remote.git");
   const work = clone(dir, "work");
   git(work, "switch", "-q", "-c", "main");
-  write(work, "planning/config.md", "# Config\n\n## Commits\n\n- PM branch: main\n");
-  write(work, "planning/LOG.md", "# Log\n\n## Done\n\n- 2026-11-01 R-001 First.\n");
+  if (fixture) cpSync(EXPORT_FIXTURE, join(work, "planning"), { recursive: true });
+  else {
+    write(work, "planning/config.md", "# Config\n\n## Commits\n\n- PM branch: main\n");
+    write(work, "planning/LOG.md", "# Log\n\n## Done\n\n- 2026-11-01 R-001 First.\n");
+  }
   write(work, "planning/planning.json", '{ "generatedAt": "1" }\n');
   write(work, "planning/inbox/crlf.md", "# Windows file\r\n\r\n- line one\r\n");
   write(work, "src/app.ts", "export const app = 1;\n");
@@ -257,6 +267,43 @@ describe("pull", () => {
     expect(result.action).toBe(kind === "repair" ? "repaired" : "carried");
     expect(git(work, "status", "--porcelain")).toBe("");
     expect(sha(work, "main:planning/inbox/crlf.md")).toBe(blob);
+  });
+
+  /** A local PM commit and an upstream one, with main checked out nowhere. */
+  function carryWithMainElsewhere(dir: string, work: string): void {
+    write(work, "planning/inbox/2026-11-10-0900-local.md", "# Local idea\n");
+    git(work, "add", "-A");
+    git(work, "commit", "-q", "-m", "docs(pm): park local");
+    pushUpstream(dir, "remote-idea", (hub) => write(hub, "planning/inbox/2026-11-10-0905-remote.md", "# Remote idea\n"));
+    git(work, "switch", "-q", "-c", "other");
+  }
+
+  it("refreshes the export when main is not checked out", () => {
+    const { dir, work, opts } = scratch({ fixture: true });
+    carryWithMainElsewhere(dir, work);
+
+    const result = pull(opts);
+
+    expect(result.action).toBe("carried");
+    expect(result.message).not.toContain("run pm-export");
+    const exported = JSON.parse(git(work, "show", "main:planning/planning.json"));
+    expect(exported.source.branch).toBe("main");
+    expect(exported.source.head).toMatch(/^[0-9a-f]{40}$/);
+    expect(exported.inbox.map((entry: { file: string }) => entry.file).join(" ")).toContain("2026-11-10-0900-local.md");
+    expect(git(work, "status", "--porcelain")).toBe("");
+  });
+
+  it("keeps the warning when the scratch export fails", () => {
+    const { dir, work, opts } = scratch();
+    // A size outside S, M, L: the exporter refuses a document that breaks the schema.
+    write(work, "planning/ROADMAP.md", "# Roadmap\n\n## Next\n\n### R-002 Bad\n\n- Serves: V1\n- Done when: x\n- Size: XL\n- Status: ready\n\n## Later\n");
+    carryWithMainElsewhere(dir, work);
+
+    const result = pull(opts);
+
+    expect(result.action).toBe("carried");
+    expect(result.message).toContain("; run pm-export on main");
+    expect(git(work, "show", "main:planning/inbox/2026-11-10-0900-local.md")).toBe("# Local idea");
   });
 
   it("stops when a local-only commit touches a path outside the PM root", () => {

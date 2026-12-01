@@ -9,7 +9,8 @@
 //            local-only commit (PM root only) is delivered when some remote
 //            commit already holds its change (merge commit, squash, or
 //            rebase); the rest are carried onto the remote as one
-//            `docs(pm): carry` commit with the export refreshed. A conflict
+//            `docs(pm): carry` commit with the export refreshed (from a
+//            scratch copy when no worktree has the PM branch). A conflict
 //            stops before anything moves; a later upstream edit or delete of
 //            delivered state is never undone.
 //   driver   Register the merge driver that keeps <PM root>/planning.json, a
@@ -17,14 +18,15 @@
 //            `git pull` on the PM branch fast-forward only.
 //
 // State-changing git commands, and only these: fetch, merge --ff-only,
-// branch -f, reset --keep, reset --soft, add, commit-tree, config, and
-// read-tree, update-index, and write-tree on a scratch index. The carry is
+// branch -f, reset --keep, reset --soft, add, commit-tree, hash-object -w
+// (ADR-019), config, and read-tree, update-index, and write-tree on a
+// scratch index. The carry is
 // built with commit-tree, so commit hooks do not run on it (its changes
 // passed them when first committed). It never pushes, stashes, rebases,
 // merges, or runs --hard, and never drops a commit.
 
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -183,6 +185,54 @@ function refreshExport(worktree: string, pmRoot: string): boolean {
   return result.status === 0;
 }
 
+/** A file's bytes at `ref:path`, or null when it is not in that tree. */
+function blob(root: string, ref: string, path: string): Buffer | null {
+  const result = spawnSync("git", ["cat-file", "blob", `${ref}:${path}`], { cwd: root });
+  return result.status === 0 ? result.stdout : null;
+}
+
+/**
+ * `tip`'s tree with the export refreshed, built from a scratch copy of the PM root (ADR-019):
+ * a temp folder, not a worktree, so no checkout is touched. Null on any failure (best effort).
+ */
+function refreshFromTree(root: string, pmRoot: string, pmBranch: string, tip: string): string | null {
+  const pm = dir(pmRoot);
+  if (!existsSync(exportScript()) || !blob(root, tip, `${pm}/planning.json`)) return null;
+  const scratch = mkdtempSync(join(tmpdir(), "pm-sync-export-"));
+  const env = { GIT_INDEX_FILE: join(scratch, "index") };
+  try {
+    const copy = join(scratch, "tree");
+    const files = git(root, ["ls-tree", "-r", "-z", "--name-only", tip, "--", `${pm}/`]).split("\0").filter(Boolean);
+    // The exporter also reads the plan NOW.md names, outside the PM root.
+    const plan = /^- Plan: *(\S+)/m.exec(blob(root, tip, `${pm}/NOW.md`)?.toString("utf8") ?? "")?.[1];
+    for (const path of plan ? [...files, plan] : files) {
+      const bytes = blob(root, tip, path);
+      if (!bytes) continue;
+      mkdirSync(dirname(join(copy, path)), { recursive: true });
+      writeFileSync(join(copy, path), bytes);
+    }
+    const gitDir = git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    const exported = spawnSync(
+      process.execPath,
+      [exportScript(), "write", "--root", copy, "--pm-root", pmRoot, "--branch", pmBranch, "--head", git(root, ["rev-parse", tip])],
+      { cwd: copy, encoding: "utf8", env: { ...process.env, GIT_DIR: gitDir } },
+    );
+    if (exported.status !== 0) return null;
+    git(root, ["read-tree", tip], env);
+    for (const name of DERIVED) {
+      const path = `${pm}/${name}`;
+      if (!existsSync(join(copy, path))) continue;
+      const stored = git(root, ["hash-object", "-w", "--no-filters", "--", join(copy, path)]);
+      git(root, ["update-index", "--add", "--cacheinfo", `100644,${stored},${path}`], env);
+    }
+    return git(root, ["write-tree"], env);
+  } catch {
+    return null;
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
 export function pull(opts: SyncOptions): SyncResult {
   const pm = dir(opts.pmRoot);
   const at = position(opts);
@@ -282,7 +332,18 @@ export function pull(opts: SyncOptions): SyncResult {
       git(worktree, ["reset", "-q", "--soft", commit]);
     }
     note = "";
-  }  return {
+  } else if (!worktree) {
+    // Checked out nowhere: refresh from a scratch copy of the carry's PM root (ADR-019).
+    const refreshed = refreshFromTree(opts.root, opts.pmRoot, opts.pmBranch, target);
+    if (refreshed) {
+      if (refreshed !== tree) {
+        commit = git(opts.root, ["commit-tree", refreshed, "-p", remoteRef, "-m", subject]);
+        git(opts.root, ["branch", "-f", opts.pmBranch, commit]);
+      }
+      note = "";
+    }
+  }
+  return {
     action: "carried",
     moved: pending.length,
     commit,
