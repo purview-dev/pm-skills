@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T19:25:06+00:00",
+  "generatedAt": "2026-12-01T19:57:47+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
-    "head": "9ab5c8384f4b1a33b2b0c0f65ee98f1e2cb986c6"
+    "head": "e9a6b8d37a374afad2f50261b3db1a2afe9acc25"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -495,141 +495,19 @@
     ]
   },
   "now": {
-    "status": "active",
-    "item": {
-      "id": "R-048",
-      "title": "Repository AGENTS.md top part into dedicated files",
-      "serves": [
-        "V2"
-      ],
-      "owner": "agent",
-      "size": "S",
-      "dependsOn": [],
-      "revisits": null
-    },
-    "stage": "execute",
-    "session": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
-    "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-    "milestone": "M6",
-    "spec": "docs/superpowers/specs/2026-12-01-r-048-agents-md-top-part-design.md",
-    "plan": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
-    "started": "2026-12-01",
-    "doneWhen": [
-      "this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass."
-    ],
+    "status": "idle",
+    "item": null,
+    "stage": null,
+    "session": null,
+    "brief": null,
+    "milestone": null,
+    "spec": null,
+    "plan": null,
+    "started": null,
+    "doneWhen": [],
     "checkpoint": null
   },
-  "plan": {
-    "path": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
-    "checked": 0,
-    "total": 20,
-    "tasks": [
-      {
-        "number": 1,
-        "title": "Move the content into `docs/wiki/contributing/`",
-        "checked": 0,
-        "total": 8,
-        "steps": [
-          {
-            "text": "**Step 1: Save the old top part for the audit**",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Write `Architecture.md`** from `## Project structure and architecture`: the lifecycle paragraph, `pm-export` and its schema contract and scripts, `pm-lint`, `pm-docs-site` and the package and `docs-site/`, the item/board/status skills, shared definitions and rule files, and maintaining the managed section and its version markers. Title `# Architecture`, one-line lead, then `##` sections per area.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Write `Versions-and-Releases.md`** from the release half of `## Build, test, and lint` (from \"Releases are driven by the `version` field\" to the end of that section) merged with `Development.md`'s `## Versions and releases` and `## The docs-site package` sections, which move here and are removed from `Development.md`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Merge build, test, and lint into `Development.md`**: tools, every `just` recipe bullet, markdownlint config, hooks (`.config/lefthook.yml`), adding a shipped, repo-local (`metadata.internal: true`), or CLI-installed (`skills-lock.json`) skill. Remove duplicates; fix stale lines (`just validate` no longer checks `docs-site/` against templates: it checks it holds only its four files; `just setup-skills` wording matches `AGENTS.md`).",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Write `Conventions.md`** from `## Repository conventions`, verbatim apart from links.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Update links**: `Development.md` \"Full conventions are in AGENTS.md\" points to `Conventions.md`; `Repository-Layout.md` drops prose now in `Architecture.md` and lists `scripts/agents-top.ts` (added in Task 2) and the current `scripts/` files; `_Sidebar.md` Contributing lists Architecture, Development, Versions and releases, Conventions, Repository layout; `Home.md` table and `README.md` contributing links gain the three new pages.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7: Lint**",
-            "checked": false
-          },
-          {
-            "text": "**Step 8: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 2,
-        "title": "Index in `AGENTS.md` and the 3,000-character guard",
-        "checked": 0,
-        "total": 8,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** in `scripts/agents-top.test.ts` (`describe(\"agentsTopErrors\")`):",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run them to fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Implement `scripts/agents-top.ts`** with the Interfaces signatures. Links are `](target)` matches; skip targets with a scheme (`/^[a-z]+:/i`) or starting with `#`; strip `#...`; strip a leading `./`. Numbers in messages use `toLocaleString(\"en-US\")`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run them to pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Wire into `validate.ts`**: after the installed-section check, `for (const e of agentsTopErrors(agents, (p) => existsSync(join(root, p)), contributing)) fail(e);` where `contributing` is every `docs/wiki/contributing/*.md` as a repo path. Comment cites ADR-021.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Rewrite the `AGENTS.md` top part** per the spec's \"What stays\": `# Agent instructions`, the repository paragraph, `## Rules that always apply` (the six bullets in the spec), and `## Where things are` (table: File | Holds | Read when) linking the five pages plus `skills/pm-setup/references/AGENTS-section.md` (managed rules source) and `.config/lefthook.yml`. Change `.github/copilot-instructions.md` to say `AGENTS.md` is the entry point and indexes `docs/wiki/contributing/`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7: Validate**",
-            "checked": false
-          },
-          {
-            "text": "**Step 8: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 3,
-        "title": "Audit and verify",
-        "checked": 0,
-        "total": 4,
-        "steps": [
-          {
-            "text": "**Step 1: Audit coverage**: for each paragraph and bullet in `../r048-old-top.md`, find its destination by a distinctive phrase with Grep over `docs/wiki/contributing/` and `AGENTS.md`. Expected: every one found once; restore any missing one.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Full checks**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Context report**",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Remove the audit file**: `Remove-Item ../r048-old-top.md`.",
-            "checked": false
-          }
-        ]
-      }
-    ]
-  },
+  "plan": null,
   "roadmap": {
     "next": [
       {
@@ -888,15 +766,7 @@
   },
   "board": {
     "columns": {
-      "now": [
-        {
-          "id": "R-048",
-          "title": "Repository AGENTS.md top part into dedicated files",
-          "owner": "agent",
-          "size": "S",
-          "detail": "execute, 0/20 plan steps"
-        }
-      ],
+      "now": [],
       "next": [
         {
           "id": "R-047",
@@ -924,6 +794,15 @@
         }
       ],
       "done": [
+        {
+          "date": "2026-12-01",
+          "id": "R-048",
+          "title": "Repository AGENTS.md top part into dedicated files",
+          "milestone": "M6",
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
+          "result": "branch feat/r-048-repository-agents-md-top-part-into-dedicated-files"
+        },
         {
           "date": "2026-12-01",
           "id": "R-046",
@@ -1341,6 +1220,15 @@
       ]
     },
     "activity": [
+      {
+        "date": "2026-12-01",
+        "kind": "done",
+        "id": "R-048",
+        "title": "Repository AGENTS.md top part into dedicated files",
+        "milestone": "M6",
+        "owner": "agent",
+        "result": "branch feat/r-048-repository-agents-md-top-part-into-dedicated-files"
+      },
       {
         "date": "2026-12-01",
         "kind": "done",
@@ -1939,6 +1827,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-12-01",
+        "id": "R-048",
+        "title": "Repository AGENTS.md top part into dedicated files",
+        "milestone": "M6",
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
+        "result": "branch feat/r-048-repository-agents-md-top-part-into-dedicated-files"
+      },
       {
         "date": "2026-12-01",
         "id": "R-046",
@@ -2628,6 +2525,54 @@
           "markdown": "When validating tasks are done running the full suite of tests can be extradordinariliy slow, defeating in-part some of the purpose of these types of skills and tools. This function should account for running only the validation required, but still offering full test validation when all tests begin to go over a project-bound threshold. This should be user definable and offer the user an option to change it"
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-12-01-2000-agents-top-guard-review-minors.md",
+      "title": "AGENTS.md top-part guard review minors",
+      "captured": "2026-12-01 20:00",
+      "source": "agent (R-048 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "R-048",
+      "context": "R-048 execute (final review)",
+      "discuss": "no",
+      "related": [
+        "2026-12-01-2010-docs-site-relative-md-links.md"
+      ],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "Minor findings from the R-048 final review, deferred:\n\n- `scripts/agents-top.ts`: the link regex skips links with a title (`[X](path \"title\")`), so a titled index link to a missing file passes.\n- Link existence is case-insensitive on Windows and case-sensitive in CI, so a wrongly cased link passes locally.\n- `agentsTop` cuts at the first pm-skills start-marker prefix, even one quoted in backticks; match it at the start of a line. pm-lint has the same blind spot: a backticked HTML comment opener in a PM file is reported as `format/unclosed`.\n- `scripts/validate.ts` throws instead of failing when `docs/wiki/contributing/` is missing.\n- The setup-skills line and the dogfood sentence repeat across `AGENTS.md`, `Architecture.md`, and `Development.md`; `Repository-Layout.md` omits `pm-lint/scripts/markdown.ts`, `pm-help/scripts/map.ts`, `sources.ts`, and `references/sessions.json`; `Development.md` omits `just pm-sync`; no blank line between the `AGENTS.md` index table and the marker.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "Minor findings from the R-048 final review, deferred:\n\n- `scripts/agents-top.ts`: the link regex skips links with a title (`[X](path \"title\")`), so a titled index link to a missing file passes.\n- Link existence is case-insensitive on Windows and case-sensitive in CI, so a wrongly cased link passes locally.\n- `agentsTop` cuts at the first pm-skills start-marker prefix, even one quoted in backticks; match it at the start of a line. pm-lint has the same blind spot: a backticked HTML comment opener in a PM file is reported as `format/unclosed`.\n- `scripts/validate.ts` throws instead of failing when `docs/wiki/contributing/` is missing.\n- The setup-skills line and the dogfood sentence repeat across `AGENTS.md`, `Architecture.md`, and `Development.md`; `Repository-Layout.md` omits `pm-lint/scripts/markdown.ts`, `pm-help/scripts/map.ts`, `sources.ts`, and `references/sessions.json`; `Development.md` omits `just pm-sync`; no blank line between the `AGENTS.md` index table and the marker."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-12-01-2010-docs-site-relative-md-links.md",
+      "title": "Docs site leaves relative .md links unresolved",
+      "captured": "2026-12-01 20:10",
+      "source": "agent (R-048 execute)",
+      "kind": "bug",
+      "severity": "minor",
+      "affects": "packages/pm-docs-site",
+      "context": "R-048 execute (final review)",
+      "discuss": "no",
+      "related": [],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "The `@purview-dev/pm-docs-site` repo-docs loader does not rewrite relative `.md` hrefs. The existing build emits raw hrefs such as `docs/wiki/guide/Installation.md` on `/project/readme/` and `../../../AGENTS.md` on `/docs/contributing/development/`, which 404 on the site. R-048 adds more of them: the `AGENTS.md` index links and the cross-links between the contributing pages. They work on GitHub and in the wiki.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "The `@purview-dev/pm-docs-site` repo-docs loader does not rewrite relative `.md` hrefs. The existing build emits raw hrefs such as `docs/wiki/guide/Installation.md` on `/project/readme/` and `../../../AGENTS.md` on `/docs/contributing/development/`, which 404 on the site. R-048 adds more of them: the `AGENTS.md` index links and the cross-links between the contributing pages. They work on GitHub and in the wiki."
+        },
+        {
+          "heading": "Reproduction",
+          "markdown": "Run `just docs-preview` and open `/project/readme/`: the Installation link goes to the raw href `docs/wiki/guide/Installation.md` and returns 404. This happens on every build; the evidence is the existing build output in `docs-site/dist/`."
+        }
+      ]
     }
   ],
   "briefs": [
@@ -2827,7 +2772,7 @@
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
       "id": "R-047",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-047, R-048, R-049), active",
+      "status": "on roadmap (R-047, R-049)",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3479,10 +3424,10 @@
     "next": 3,
     "later": 7,
     "nextMax": 5,
-    "openInbox": 7,
+    "openInbox": 9,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 46,
+    "done": 47,
     "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
@@ -3496,6 +3441,6 @@
     "claimable": [
       "R-047"
     ],
-    "drift": false
+    "drift": true
   }
 }

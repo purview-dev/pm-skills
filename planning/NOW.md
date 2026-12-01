@@ -11,25 +11,22 @@ Brief: optional; the item's brief, if it has one
 Milestone: optional; the item's milestone while it is active
 -->
 
-- Status: active
-- Item: R-048 Repository AGENTS.md top part into dedicated files
-- Session: feat/r-048-repository-agents-md-top-part-into-dedicated-files
-- Stage: execute
-- Brief: planning/briefs/2026-11-22-agent-context-tidy.md
-- Milestone: M6
-- Serves: V2
-- Owner: agent
-- Size: S
-- Depends on: none
+- Status: idle
+- Item:
+- Session:
+- Stage:
+- Brief:
+- Milestone:
+- Serves:
+- Owner:
+- Size:
+- Depends on:
 - Revisits:
-- Note: Slice 4 of 5 from pm-shape 2026-11-24. No `skills/` change, so no rules bump. The target folder is decided in design.
-- Spec: docs/superpowers/specs/2026-12-01-r-048-agents-md-top-part-design.md
-- Plan: docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md
-- Started: 2026-12-01
+- Spec:
+- Plan:
+- Started:
 
 ## Done when
-
-- this repository's top part of `AGENTS.md` (before the managed section) is 3,000 characters or less and indexes the dedicated files that now hold its content; `just lint-check` and `just validate` pass.
 
 ## Checkpoint
 

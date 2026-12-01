@@ -4,6 +4,7 @@
 
 ## Done
 
+- 2026-12-01 R-048 Repository AGENTS.md top part into dedicated files. Milestone: M6. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md. Result: branch feat/r-048-repository-agents-md-top-part-into-dedicated-files.
 - 2026-12-01 R-046 Upgrade, format, and git rules move to references. Milestone: M6. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md. Result: branch feat/r-046-upgrade-format-and-git-rules-move-to-references.
 - 2026-12-01 R-051 PM sync review minors. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md. Result: branch feat/r-051-pm-sync-review-minors.
 - 2026-11-30 R-060 Docs-site package: review minors after R-042. Milestone: M5. Owner: agent. Plan: docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md. Result: branch feat/r-060-docs-site-package-review-minors-after-r-042.
