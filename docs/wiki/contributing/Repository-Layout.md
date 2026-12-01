@@ -7,13 +7,16 @@ repository's own planning state and site live.
 skills/
   pm-setup/
     SKILL.md
-    references/AGENTS-section.md
+    references/AGENTS-section.md   the managed section
+    references/upgrade.md, formats.md, git.md, rules.md   rule files it cites
   pm-init/
     SKILL.md
     templates/
   pm-resume/SKILL.md
   pm-rejoin/SKILL.md
-  pm-next/SKILL.md
+  pm-next/
+    SKILL.md
+    scripts/sync.ts          PM sync
   pm-up-next/SKILL.md
   pm-park/SKILL.md
   pm-bug/SKILL.md
@@ -36,13 +39,23 @@ skills/
     SKILL.md
     references/planning.schema.json
     references/planning.example.json
+    scripts/                 planning.ts, schema.ts, export.ts
   pm-docs-site/
     SKILL.md
     references/spec.md       the four-file site on the @purview-dev/pm-docs-site package
     references/template-files.md  the frozen list of files the old templates rendered
     scripts/consumer.ts      writes a package site, or migrates a template site onto it
     templates/aspire/        module: the AppHost resource
-  pm-help/SKILL.md
+  pm-help/
+    SKILL.md
+    scripts/context.ts       the per-session context report
+  pm-lint/
+    SKILL.md
+    references/rules.md      the PM file format rules
+    scripts/                 rules.ts, format.ts, structure.ts, lint.ts
+  pm-adr/SKILL.md
+  pm-engineering/SKILL.md
+  release/SKILL.md           repository-only: picks and commits a version bump
 packages/
   pm-docs-site/            the @purview-dev/pm-docs-site npm package
     package.json           its own version, tagged pm-docs-site-v<version>
@@ -56,15 +69,25 @@ packages/
     test/                  unit, build, packed-install, and browser tests
     LICENSE.md             a copy of the root licence, checked by validate
 docs/wiki/                 this documentation, published on purview.dev
+  contributing/            this repository's instructions, indexed from AGENTS.md
+docs/superpowers/          specs and plans written by the workflow
+examples/demo/             the demo site's invented plan
 planning/                  this repository's own PM state
 docs-site/                 this repository's own project site: four files, on
                            file:../packages/pm-docs-site
-scripts/
-  validate.ts
-  setup-skills.ts
-  bump-version.ts
-  check-version.ts
+scripts/                   each with its .test.ts where it has one
+  validate.ts              just validate
+  agents-top.ts            the AGENTS.md top part limit and index
+  rule-files.ts            rule-file citations (ADR-020)
+  skill-counts.ts          pm-setup's skill counts
+  package-docs.ts          the package's pinned versions in its docs
+  setup-skills.ts          just setup-skills
+  bump-version.ts          just bump
+  semver.ts                SemVer helpers
+  check-version.ts         just version-check
+  check-demo.ts            just demo-check
   workflows.test.ts        pins the publish workflow's release rules
+  __fixtures__/repo/       the synthetic repository the exporter tests run on
 .github/
   copilot-instructions.md
   workflows/
