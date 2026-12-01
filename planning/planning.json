@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T09:16:33+00:00",
+  "generatedAt": "2026-12-01T09:33:57+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-051-pm-sync-review-minors",
-    "head": "71f9caf2bc672915732a4aae185a4b2f80ceeca1"
+    "head": "7d69f6e812ed05b55189861ba810088de0b85da2"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -448,11 +448,11 @@
       "dependsOn": [],
       "revisits": null
     },
-    "stage": "design",
+    "stage": "plan",
     "session": "feat/r-051-pm-sync-review-minors",
     "brief": null,
     "milestone": null,
-    "spec": null,
+    "spec": "docs/superpowers/specs/2026-12-01-pm-sync-review-minors-design.md",
     "plan": null,
     "started": "2026-12-01",
     "doneWhen": [
@@ -674,7 +674,7 @@
           "title": "PM sync review minors",
           "owner": "agent",
           "size": "S",
-          "detail": "design"
+          "detail": "plan"
         }
       ],
       "next": [],
@@ -3245,6 +3245,22 @@
       "decision": "`pm-engineering import` collects the ADRs the chosen entries name (in `Decision` and in their text) and each one's `Supersedes` chain, and hands that file list to `pm-adr import`, which gains a file-list input and an ID map. Every copied text (entry fields and ADR bodies) has its `ADR-NNN` and `EP-NNN` mentions rewritten: an imported ID becomes its new ID, any other becomes `<source repo name> ADR-NNN` (or `R-NNN`, `RK-NNN`, `EP-NNN`). Both skills stay prose, with no script (ADR-013).",
       "alternatives": "- `pm-engineering` copies the ADR files itself: one skill, but a second ADR writer, which breaks ADR-001.\n- A Bun script that parses, renumbers, and rewrites: deterministic and testable, but a script and tests to keep, which ADR-013 declined for principles.\n- Copy text verbatim and list stale mentions: no rewriting, but every `See ADR-NNN` points at the wrong local decision until fixed by hand.\n- Do nothing: entries re-entered with `pm-engineering add`, ADRs linked by hand.\n\nStrongest argument against the choice: rewriting IDs by hand in prose can miss a mention; the output lists every rewrite so the user can check them.",
       "consequences": "- `pm-adr import` has two inputs: a folder (unchanged) and a file list with an ID map (used by `pm-engineering import`).\n- Imported ADRs keep their source `Status`; their `Item` is `none` and `Source` names the original path.\n- An ADR already imported (a local ADR whose `Source` resolves to the same file) is reused, not copied again, so a second import run does not duplicate it.\n- Each named ADR's whole chain (`Supersedes` back, `superseded by` forward) is imported, so every link has both ends and `adr/links` passes; a reused local ADR that a newly imported one supersedes gets `Status: superseded by <new ID>`."
+    },
+    {
+      "id": "ADR-019",
+      "path": "planning/decisions/ADR-019-pm-sync-refreshes-the-export-from-a-scratch-copy.md",
+      "title": "PM sync refreshes the export from a scratch copy",
+      "status": "proposed",
+      "supersededBy": null,
+      "date": "2026-12-01",
+      "category": "tooling",
+      "supersedes": null,
+      "item": "R-051",
+      "source": null,
+      "context": "A PM sync carry (ADR-004) onto a PM branch that no worktree has checked out leaves `<PM root>/planning.json` stale, and the message tells the user to run `pm-export` (R-044 final review, finding 2b). The export is derived, and a PM commit must never leave it behind the Markdown it changed. Spec: `docs/superpowers/specs/2026-12-01-pm-sync-review-minors-design.md`.",
+      "decision": "When the PM branch is not checked out, `pull` refreshes the export from a scratch copy:\n\n- It writes the carry tree's PM root to a temp folder with `git ls-tree -r` and `git cat-file`. This is a plain folder, not a worktree.\n- It runs `pm-export` `write` there with `GIT_DIR` set to the repository's common git dir and the new `--branch <PM branch> --head <carry sha>` flags.\n- It stores the two derived files with `git hash-object -w`, puts them in a scratch index, and builds the carry with `commit-tree` from that tree.\n- It is best effort: when the refresh fails, the carry keeps the stale export and the message keeps its `run pm-export` warning.",
+      "alternatives": "- **Won't fix.** The warning stays, and the next PM commit on the PM branch refreshes the export (Committing PM state, step 6). Rejected by the user: until then, the export is behind its Markdown.\n- **A temporary worktree.** Rejected: PM skills never create or remove worktrees (Non-interruption rule 6).",
+      "consequences": "- `hash-object -w` joins PM sync's allowed commands, in Non-interruption rule 6 and the `sync.ts` header. It writes only to the object database.\n- `export.ts write` gains `--branch` and `--head`, so an export built outside a checkout records the right source.\n- A carry never leaves the export stale while the exporter succeeds."
     }
   ],
   "counts": {
