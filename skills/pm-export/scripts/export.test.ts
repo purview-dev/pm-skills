@@ -389,6 +389,15 @@ describe("export.ts", () => {
     expect(printed()).toBe("roadmap.next[0].title is Invoice emails from the Markdown and Invoice email in planning/planning.json.");
   });
 
+  it("write records --branch and --head", () => {
+    const head = "0123456789abcdef0123456789abcdef01234567";
+    expect(run("write", "--branch", "main", "--head", head)).toBe(0);
+    const written = JSON.parse(readFileSync(join(root, "planning", "planning.json"), "utf8"));
+
+    expect(written.source.branch).toBe("main");
+    expect(written.source.head).toBe(head);
+  });
+
   it("write --frozen keeps the export's time and source, and takes the new Markdown", () => {
     expect(run("write")).toBe(0);
     const exportPath = join(root, "planning", "planning.json");

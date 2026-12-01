@@ -1,6 +1,6 @@
 // pm-export's script: write, check, validate, and query <PM root>/planning.json.
 //
-//   bun <skill>/scripts/export.ts write    [--root <dir>] [--pm-root <dir>] [--dry-run] [--frozen]
+//   bun <skill>/scripts/export.ts write    [--root <dir>] [--pm-root <dir>] [--dry-run] [--frozen] [--branch <name>] [--head <sha>]
 //   bun <skill>/scripts/export.ts check    [--root <dir>] [--pm-root <dir>]
 //   bun <skill>/scripts/export.ts validate [<file>] [--schema <file>]
 //   bun <skill>/scripts/export.ts get      [<path>] [--fresh] [--root <dir>] [--pm-root <dir>]
@@ -22,6 +22,7 @@ const USAGE = `usage: bun export.ts <write | check | validate | get | find | sum
   write     Build planning.json from the Markdown PM state, validate it, and write it with its schema.
             --dry-run prints the document instead of writing it. --frozen keeps the existing
             export's generatedAt and source (for a synthetic plan such as the demo).
+            --branch <name> and --head <sha> set the source (for a root that is not a checkout).
   check     Read-only. Validate the export against the schema, then compare it with the Markdown.
   validate  Read-only. Validate one file (default: the export) against the schema.
   get       Print the value at a path (\`counts\`, \`roadmap.next[0].title\`); no path prints the document.
@@ -46,7 +47,7 @@ function parseArgs(argv: string[]): Args {
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith("--")) positional.push(arg);
-    else if (["--root", "--pm-root", "--schema"].includes(arg)) flags.set(arg, rest[++i] ?? "");
+    else if (["--root", "--pm-root", "--schema", "--branch", "--head"].includes(arg)) flags.set(arg, rest[++i] ?? "");
     else flags.set(arg, true);
   }
   return { command, positional, flags };
@@ -146,16 +147,22 @@ function write(args: Args): number {
       head: existing.source?.head ?? null,
     };
   }
+  // --branch and --head name the source when the root is not a checkout (PM sync's scratch copy, ADR-019).
+  const value = (name: string) => {
+    const flag = args.flags.get(name);
+    return typeof flag === "string" && flag ? flag : undefined;
+  };
+  const source = { branch: value("--branch"), head: value("--head") };
   const { document, assumptions } = frozen
     ? build({
         root,
         pmRoot,
         now: frozen.generatedAt ? new Date(frozen.generatedAt) : undefined,
         today: frozen.generatedAt?.slice(0, 10),
-        branch: frozen.branch,
-        head: frozen.head,
+        branch: source.branch ?? frozen.branch,
+        head: source.head ?? frozen.head,
       })
-    : build({ root, pmRoot });
+    : build({ root, pmRoot, ...(source.branch && { branch: source.branch }), ...(source.head && { head: source.head }) });
   if (frozen?.generatedAt) document.generatedAt = frozen.generatedAt;
   const errors = formatErrors(validate(document, schema()));
   if (errors.length) {
