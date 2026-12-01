@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T15:33:58+00:00",
+  "generatedAt": "2026-12-01T15:49:26+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
-    "head": "49391da559898fe96c222e7160bb22bf1d5a3361"
+    "head": "3ea75bea8a04816f12bde66f2e5260d4528d5f3b"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -509,11 +509,11 @@
       ],
       "revisits": null
     },
-    "stage": "design",
+    "stage": "plan",
     "session": "feat/r-046-upgrade-format-and-git-rules-move-to-references",
     "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
     "milestone": "M6",
-    "spec": null,
+    "spec": "docs/superpowers/specs/2026-12-01-r-046-rules-move-to-references-design.md",
     "plan": null,
     "started": "2026-12-01",
     "doneWhen": [
@@ -810,7 +810,7 @@
           "title": "Upgrade, format, and git rules move to references",
           "owner": "agent",
           "size": "M",
-          "detail": "design"
+          "detail": "plan"
         }
       ],
       "next": [
@@ -3316,6 +3316,22 @@
       "decision": "When the PM branch is not checked out, `pull` refreshes the export from a scratch copy:\n\n- It writes the carry tree's PM root to a temp folder with `git ls-tree -r` and `git cat-file`. This is a plain folder, not a worktree.\n- It runs `pm-export` `write` there with `GIT_DIR` set to the repository's common git dir and the new `--branch <PM branch> --head <carry sha>` flags.\n- It stores the two derived files with `git hash-object -w`, puts them in a scratch index, and builds the carry with `commit-tree` from that tree.\n- It is best effort: when the refresh fails, the carry keeps the stale export and the message keeps its `run pm-export` warning.",
       "alternatives": "- **Won't fix.** The warning stays, and the next PM commit on the PM branch refreshes the export (Committing PM state, step 6). Rejected by the user: until then, the export is behind its Markdown.\n- **A temporary worktree.** Rejected: PM skills never create or remove worktrees (Non-interruption rule 6).",
       "consequences": "- `hash-object -w` joins PM sync's allowed commands, in Non-interruption rule 6 and the `sync.ts` header. It writes only to the object database.\n- `export.ts write` gains `--branch` and `--head`, so an export built outside a checkout records the right source.\n- A carry never leaves the export stale while the exporter succeeds."
+    },
+    {
+      "id": "ADR-020",
+      "path": "planning/decisions/ADR-020-managed-section-points-to-pm-setup-reference-files.md",
+      "title": "Managed section points to pm-setup reference files",
+      "status": "proposed",
+      "supersededBy": null,
+      "date": "2026-12-01",
+      "category": "architecture",
+      "supersedes": null,
+      "item": "R-046",
+      "source": null,
+      "context": "The managed section in `AGENTS.md` is 75,939 characters (about 19,000 tokens). It loads in every agent session, including sessions that do no PM work, and it grows with each rules version. M6 Lean agent context targets 15 KB. Spec: `docs/superpowers/specs/2026-12-01-r-046-rules-move-to-references-design.md`.",
+      "decision": "- Rules that only some skills need, at some steps, move verbatim into `skills/pm-setup/references/`: `upgrade.md`, `formats.md`, `git.md`, and `rules.md`.\n- The section keeps a `## Rule files` index that maps each file to the terms it holds. That index is the only term-to-file map.\n- Explicit citations take the form `(<pm-setup skill>/references/<file>: <Term>)`. In-line bold uses of a term stay as they are.\n- `scripts/validate.ts` fails when a cited file is missing, or when a moved term is cited in the old form.",
+      "alternatives": "- One stub line per moved term in Shared definitions: each term stays findable where it is today, but the stubs cost about 1,500 more characters.\n- No pointers in the section: the smallest option, but `AGENTS.md` alone no longer shows that the rules exist.",
+      "consequences": "- Sessions with no PM work save about 9,000 tokens.\n- A skill reads one more file at the step that cites it.\n- A copied install without the reference files is broken. The index tells the agent to run `pm-setup`.\n- The context report counts the cited files through `followReferences`."
     }
   ],
   "counts": {
@@ -3339,6 +3355,6 @@
     "claimable": [
       "R-048"
     ],
-    "drift": true
+    "drift": false
   }
 }
