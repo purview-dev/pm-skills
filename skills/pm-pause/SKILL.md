@@ -13,9 +13,9 @@ workflow step. `pm-resume` reads the pause file first, continues from it,
 and deletes it.
 
 Follow the Non-interruption rules, Shared definitions, Persistence, Context
-budget, Committing PM state, Asking the user, and Communication contract in
-the pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+budget, Asking the user, and Communication contract in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Guard
@@ -25,7 +25,7 @@ the pm-skills section of the agent instructions file (`AGENTS.md` or
 - It runs mid-workflow only when the user asks to pause (Non-interruption
   rules 1 and 2): the user's pause ends the workflow at the step in
   progress. It never starts on its own.
-- It never runs the upgrade check (rules: Upgrading before work resumes):
+- It never runs the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work resumes):
   saving the state comes first.
 - If `NOW.md` is active and its `Session` does not match the current
   session (Shared definitions), the item belongs to another session: write
@@ -81,7 +81,7 @@ the pm-skills section of the agent instructions file (`AGENTS.md` or
    With an active item, `Next action` and `Start with` equal its new
    checkpoint. `Context` holds only what is not in the brief, spec, plan,
    or checkpoint (rules: Context budget), never a transcript.
-5. **Commit** the PM state (rules: Committing PM state) with
+5. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) with
    `docs(pm): pause session on <branch>`. Files outside the PM root are
    listed in the pause file and the `Note`; never stage or commit them.
 

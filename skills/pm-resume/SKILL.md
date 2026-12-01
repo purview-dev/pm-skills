@@ -18,7 +18,7 @@ directory` setting (default `planning/`).
 
 ## Guard
 
-- Before step 1, run the upgrade check (rules: Upgrading before work
+- Before step 1, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes). Put any `Upgrade debt` in the `Note`. A workflow is never
   interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
@@ -37,13 +37,13 @@ directory` setting (default `planning/`).
 
 1. Read `NOW.md`, `config.md`, `ROADMAP.md`, and `STRATEGY.md` (focus
    milestone only). Read `STACK.md` when it exists and count its entries.
-   Read `PAUSE.md` when it exists (Shared definitions: Pause file). If
+   Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
 2. Count the open inbox (Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
 3. Evaluate **Review due** (Shared definitions).
-4. **Remote.** Run `git fetch <remote> --prune` (Shared definitions:
+4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/git.md`:
    Remote); it moves remote refs only and writes no file. When the current
    branch is behind its upstream, add the Note `<branch> is <n> commits
    behind <upstream>. Pull: git pull --ff-only`. When the current branch
@@ -124,7 +124,7 @@ directory` setting (default `planning/`).
    the board first`.
 10. **Clear the pause.** When the user resumes a matching pause (`Resume
     it`, or `Do <user item> first`), delete `<PM root>/PAUSE.md`, make one
-    PM commit (rules: Committing PM state) with `docs(pm): resume session
+    PM commit (`<pm-setup skill>/references/git.md`: Committing PM state) with `docs(pm): resume session
     on <branch>`, and report it as a Note. Then start the pause's `Start
     with`. This is the only file `pm-resume` writes. After compaction, the
     silent resume in the Guard clears a matching pause the same way before

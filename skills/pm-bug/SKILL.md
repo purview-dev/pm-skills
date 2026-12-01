@@ -97,7 +97,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
 6. **State the challenge.** In one line each: the duplicate result, the
    severity with its consequence, and what the fix delays. A `blocker` also
    names the item it stops (Challenge protocol, scaled to the severity).
-7. **Commit** the PM state (rules: Committing PM state), with the message
+7. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
    `docs(pm): bug <slug>` or `docs(pm): merge bug into <ID>`.
 8. Show the output, then hand off to the skill named in `Do this next`.
 

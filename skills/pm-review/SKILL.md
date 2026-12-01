@@ -34,7 +34,7 @@ root is its `PM state directory` setting (default `planning/`).
      Later count.
    - Open `Kind: bug` files by severity, blockers named first.
    - Focus milestone progress: `<M Name>` done and open, with each open
-     item as `R-NNN <title>` (Shared definitions: Reference legend).
+     item as `R-NNN <title>` (`<pm-setup skill>/references/rules.md`: Reference legend).
 3. **Triage the open inbox one file at a time**: `Kind: bug` files with a
    higher severity first, then oldest first. Skip files
    whose `Reviewed` date is after the last review unless they have
@@ -69,7 +69,7 @@ root is its `PM state directory` setting (default `planning/`).
    - `Owner: user` items that block agent items and have not moved since
      the last review.
    - The active item running longer than twice the average from `LOG.md`.
-   - Open risks in `RISKS.md` (Shared definitions: Risk register) with
+   - Open risks in `RISKS.md` (`<pm-setup skill>/references/formats.md`: Risk register) with
      `Reviewed: never` or a date before the last review, and red risks whose
      `Mitigation` is `none`.
 
@@ -97,7 +97,7 @@ root is its `PM state directory` setting (default `planning/`).
    above its max, propose which items move to Later. If it has fewer
    claimable items than the max, propose promotions from Later. Order Next
    by focus milestone, then dependency, then the vision's v1 outcomes. Show
-   the proposed order as `R-NNN <title>` lines (Shared definitions:
+   the proposed order as `R-NNN <title>` lines (`<pm-setup skill>/references/rules.md`:
    Reference legend), then ask one choice question: `Accept this Next
    order?` with the options `Accept (recommended)`, `Change the order`, and
    `Show the roadmap`.
@@ -107,7 +107,7 @@ root is its `PM state directory` setting (default `planning/`).
    only with `pm-strategy` (vision mode).
 7. Set `Last review` Date in `config.md` to today. Append to `## Reviews`
    in `LOG.md`: `- <date> Inbox <n> to <m>. <one-line summary>.`
-8. **Commit** the PM state (rules: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
    `docs(pm): review <date>`.
 
 ## Output

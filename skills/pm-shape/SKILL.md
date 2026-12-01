@@ -134,7 +134,7 @@ label).
     `Updated`. When the user chose `Keep it; design supersedes ADR-NNN`,
     the line ends `Supersedes ADR-NNN <title> in design.` If the decision rejected an earlier strategy line, append
     to `## Decisions` in `STRATEGY.md`.
-11. **Commit** the PM state (rules: Committing PM state), with the message
+11. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
     `docs(pm): shape <slug>`.
 
 If the user stops partway, the brief keeps `Status: shaping` with the

@@ -10,11 +10,12 @@ principle in `<PM root>/ENGINEERING.md`. The file records what is in use
 and what work must follow; the reason beyond one line lives in the ADR an
 entry's `Decision` names.
 
-Follow the Non-interruption rules, Shared definitions (Engineering file,
-Principle IDs, ADR, Decision split), Challenge protocol, Persistence,
-Committing PM state, Asking the user, and Communication contract in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+Follow the Non-interruption rules, Shared definitions (Principle IDs,
+Decision split), Challenge protocol, Persistence, Asking the user, and
+Communication contract in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/formats.md` (Engineering file, ADR) and
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Modes
@@ -225,7 +226,7 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       rewritten by the map, with `<path>` relative to this repository's root with `/`
       separators when it is on the same drive, else absolute; imported
       ADRs' `Source` uses the same form. `Added` is today.
-8. **Commit** the PM state (rules: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
    `docs(pm): <add | change | remove> <name or EP-NNN> engineering`, or
    `docs(pm): import engineering from <repo name>` for `import`, whose one
    commit covers the ADRs and `ENGINEERING.md`. `view` never commits.

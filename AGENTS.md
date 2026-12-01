@@ -99,10 +99,14 @@ read-only ordered queue. `pm-help` explains every skill and
 diagnoses gaps in the install and PM state; when adding or changing a
 skill, update its row in the `pm-help` skill guide and, if the skill
 needs setup, a diagnosis check. Shared definitions (IDs, item fields,
-owners, file formats, limits, session matching, timestamps), the Roadmap
-order and edits rules, and the Challenge protocol, Persistence, and
-Asking-the-user rules live in the managed section, and skills must not
-redefine them.
+owners, limits, session matching, timestamps), the Roadmap order and edits
+rules, and the Challenge protocol, Persistence, and Asking-the-user rules
+live in the managed section; the file formats, the git and commit rules,
+the upgrade rules, Quick capture, and Reference legend live in
+`skills/pm-setup/references/` (`formats.md`, `git.md`, `upgrade.md`,
+`rules.md`), listed in the section's `## Rule files` index. Skills cite
+them as `<pm-setup skill>/references/<file>: <Term>` and must not redefine
+them; `just validate` fails on a missing file or an old-form citation.
 The installed project's PM root (default `planning/`) contains `config.md`,
 the source of truth for workflow handoffs. Keep skills framework-neutral
 and change handoffs there rather than hardcoding a different framework into
@@ -246,7 +250,8 @@ as `18.x.y`, and a prerelease of rules 19 as `19.0.0-pre.N`.
   skill (`skills/release/SKILL.md`) picks the part, bumps, and commits.
 - Every skills change is a rules bump, so a consumer's `pm-resume` asks it
   to run `pm-setup` and the change reaches it. Add a `Version N` line to the
-  upgrade notes in the managed section when the rules themselves change.
+  upgrade notes in `skills/pm-setup/references/upgrade.md` when the rules
+  themselves change.
 
 ## Repository conventions
 
@@ -270,11 +275,11 @@ as `18.x.y`, and a prerelease of rules 19 as `19.0.0-pre.N`.
   freezes the templates), as rich interactive React islands.
 - Keep PM workflow actions bounded: PM skills operate on PM state in the
   main worktree, except a completion record on the item's branch, and commit
-  only that PM root, as defined by *Committing PM state* in the managed
-  section. They never commit code, specs, plans, or
+  only that PM root, as defined by *Committing PM state* in
+  `skills/pm-setup/references/git.md`. They never commit code, specs, plans, or
   agent instruction files, and never push or merge. The only branch they
   create is the item's feature branch (`pm-next`), and they move between
-  branches only as *Feature branches* in the managed section allows: pull
+  branches only as *Feature branches* in `git.md` allows: pull
   first with `--ff-only`, and stay put when the user asks, during an
   interruption, or while a pull request is pending.
   `pm-docs-site`'s build modes are the only skill steps that write code;

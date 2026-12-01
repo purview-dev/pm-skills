@@ -8,13 +8,13 @@ description: Use when a session ends, the context is about to be compacted, a wo
 Save state so the next session, or this one after compaction, can continue
 with no memory of the conversation. Writes only inside the PM root: the
 main worktree, or the worktree that holds the item's branch in `done` mode
-(rules: **Completion rides the branch**).
+(`<pm-setup skill>/references/git.md`: Completion rides the branch).
 
-Follow the Non-interruption rules, Shared definitions, Feature branches,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
-directory` setting (default `planning/`).
+Follow the Non-interruption rules, Shared definitions, Persistence, Asking
+the user, and Communication contract in the pm-skills section of the agent
+instructions file (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/git.md` (Feature branches, Committing PM
+state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Modes
 
@@ -28,7 +28,7 @@ directory` setting (default `planning/`).
 | `pop` | The user asks to resume the stacked operation | Restore the top stack entry, hand off at its stage |
 
 If the mode is unclear, show the active item's legend line, `R-NNN <title>
-(owner, size, status)` (Shared definitions: Reference legend), then ask one
+(owner, size, status)` (`<pm-setup skill>/references/rules.md`: Reference legend), then ask one
 choice question: `<ID> <title> is at <stage>. What should I save?` with the
 options `Pause it (recommended)`, `Mark it done`, `Switch to another item`,
 and `Explain <ID>`.
@@ -38,7 +38,7 @@ and `Explain <ID>`.
 - If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
   pm-init.` Stop.
 - If `Status: idle` and the mode is not `pop`: commit **Uncommitted PM
-  state** if any (rules: Committing PM state), then reply `Nothing active.
+  state** if any (`<pm-setup skill>/references/git.md`: Committing PM state), then reply `Nothing active.
   Run pm-next.` when the stack is empty, or `Nothing active. Run
   pm-checkpoint pop.` when `STACK.md` has an entry, and report the commit.
   Stop.
@@ -60,8 +60,8 @@ and `Explain <ID>`.
   the entry's `Branch`, ask one choice question: `<ID> <title> is stacked
   on <branch>. Move there to restore it?` with the options `Switch to
   <branch> and pull (recommended)` and `Cancel pop`. On switch, run
-  `git switch <branch>`, then **Pull latest** (rules: Feature branches,
-  rule 4); a blocked move or a failed pull stops with nothing written.
+  `git switch <branch>`, then **Pull latest** (`<pm-setup skill>/references/git.md`:
+  Feature branches, rule 4); a blocked move or a failed pull stops with nothing written.
 - If a workflow is active and the user did not ask to pause or suspend,
   apply Non-interruption rule 4, except in `stage` mode right after a
   handoff skill finishes, in `pause` mode before compaction, and in `push`
@@ -107,7 +107,7 @@ and `Explain <ID>`.
    output, file existence, command output). If any is unproven, stay in
    `pause` and list them. If the plan file has any `- [ ]` box, stay in
    `pause` and name the open steps.
-   **The spec's ADRs** (Shared definitions: ADR): read every `ADR-NNN` ID
+   **The spec's ADRs** (`<pm-setup skill>/references/formats.md`: ADR): read every `ADR-NNN` ID
    in the file named by `Spec` in `NOW.md`. With no `Spec`, or no IDs in
    it, skip this check and write no ADR line. Look for each ID's
    `ADR-NNN-*.md` file in the decisions folder of the worktree that holds
@@ -152,7 +152,7 @@ and `Explain <ID>`.
      Note as **Check before writing** says. A review finding never blocks.
      Record the principles result as one Note:
      `Principles: <n> command checks passed, <m> review findings.`
-   - **Choose the commit worktree** (rules: **Completion rides the branch**).
+   - **Choose the commit worktree** (`<pm-setup skill>/references/git.md`: Completion rides the branch).
      Fetch first: the record starts from the **PM base**. When the item's
      branch is the PM branch, run **Pull latest** and write it in place.
      Otherwise read `LOG.md`, `NOW.md`, `ROADMAP.md`, `STRATEGY.md`,
@@ -215,7 +215,7 @@ and `Explain <ID>`.
      pushes this branch and opens the pull request, so the completion
      commit is part of it. Say so under "Do this next".
    - Stay on this branch while its pull request is pending; do not switch
-     to the PM branch (rules: Feature branches, rule 5). Add the Note
+     to the PM branch (`<pm-setup skill>/references/git.md`: Feature branches, rule 5). Add the Note
      `Stay on <branch> until its pull request merges; pm-next starts the
      next item from the PM base.`
    - End this item's context here. Add a second numbered action under
@@ -287,7 +287,7 @@ and `Explain <ID>`.
    and its checkpoint are now on the stack and nowhere else. Step 9
    commits, then reply in one line and resume the interrupted step. Never
    switch or create a branch for the interruption: it runs on the branch
-   that is checked out (rules: Feature branches, rule 3).
+   that is checked out (`<pm-setup skill>/references/git.md`: Feature branches, rule 3).
 8. **pop:** read the top entry of `STACK.md` (Guard checks the stack,
    branch, and active item). Write its fields back into `NOW.md`:
    `Status: active`, `Item`, `Session` (the entry's `Branch`), `Stage`,
@@ -309,7 +309,7 @@ and `Explain <ID>`.
    ADR instruction (Shared definitions: **Every design handoff**); when it
    is `plan`, the handoff also passes the principles and ADRs (Shared
    definitions: **Every plan handoff**).
-9. **Commit** the PM state (rules: Committing PM state) in every mode,
+9. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) in every mode,
    after the last PM file is written. In `done`, the commit worktree is the
    worktree that holds the item's branch and the message is
    `docs(pm): close <ID> <slug>`; the finish step pushes that commit inside

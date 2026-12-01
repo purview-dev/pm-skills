@@ -132,13 +132,13 @@ section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`).
      `Status: ready` and a `Note:` stating why.
    - Propose the top items for `## Next`, up to the max in `config.md`, in
      dependency order, with one reason per item, each shown as
-     `R-NNN <title>` (Shared definitions: Reference legend). Ask one choice
+     `R-NNN <title>` (`<pm-setup skill>/references/rules.md`: Reference legend). Ask one choice
      question: `Accept this Next list?` with the options `Accept
      (recommended)`, `Change the order or items`, and `Explain <ID>`.
 7. Verify the specs path in the Handoffs table: check whether the installed
    design skill states a save location. If it differs, update
    `<PM root>/config.md`.
-8. **Commit** the PM state (rules: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
    `docs(pm): initialise planning`. Then show the output.
 
 ## Output
