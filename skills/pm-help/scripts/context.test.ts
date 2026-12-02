@@ -338,6 +338,18 @@ describe("review fixes", () => {
     expect(renderText(base())).toContain("| claim | 100 | AGENTS.md 100; handoff: .agents/skills/brainstorming/SKILL.md 0 |");
   });
 
+  test("renderText reports the handoff cost and the cost without it", () => {
+    expect(renderText(base())).toContain("- Handoff: claim: .agents/skills/brainstorming/SKILL.md 40; 60 without it\n");
+  });
+
+  test("renderText warns when a handoff is over budget", () => {
+    const report = base();
+    report.sessions[0]!.contributors[0]!.tokens = 6_000;
+    expect(renderText(report)).toContain(
+      "- Handoff over budget: claim: .agents/skills/brainstorming/SKILL.md 6,000 tokens (limit 5,000). Point the stage in `config.md` at a leaner skill.\n",
+    );
+  });
+
   test("renderText lists what each session is missing", () => {
     expect(renderText(base())).toContain("- Missing: claim: skill pm-next, handoff sp:brain not installed\n");
   });

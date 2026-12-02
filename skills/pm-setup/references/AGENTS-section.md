@@ -84,6 +84,9 @@ installed consumer (`npx skills add`, `pm-init`).
   a PM write adds at most `pm-lint` and the export refresh.
 - **Skill reads.** A file a skill reads at one step is 5,000 estimated
   tokens or less; split a larger skill into `references/`.
+- **Handoff.** `just perf` reports the design, plan, execute, and finish
+  skill each stage loads from `config.md`, and warns above 5,000 estimated
+  tokens; point a stage at a leaner skill rather than carry an oversized one.
 
 A change that exceeds a budget restores it, or raises it with the measured
 number and the reason in a `Version N` note. Never leave a budget unmeasured.

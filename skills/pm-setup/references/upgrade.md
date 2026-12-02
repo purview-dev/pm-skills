@@ -268,7 +268,9 @@ Version 21 also states the performance budgets the layer must keep, measured
 in both this repository and an installed consumer (`npx skills add`, then
 `pm-init`): the `always` session at 2,600 estimated tokens here and 2,100 installed, every other
 installed session at 24,000, `just verify` at 30 seconds, a hook step at 2
-seconds, and a file a skill reads at one step at 5,000 estimated tokens.
+seconds, a file a skill reads at one step at 5,000 estimated tokens, and a
+configured handoff skill (design, plan, execute, finish) at 5,000, reported
+by `just perf` when it is larger.
 `scripts/performance.test.ts` builds an installed fixture and enforces the
 context budgets. No setting is added.
 

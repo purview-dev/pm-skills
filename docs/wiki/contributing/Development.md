@@ -61,6 +61,15 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   an installed consumer (`npx skills add`, then `pm-init`).
   `scripts/performance.test.ts` builds that installed fixture and fails
   when either case passes its budget.
+- The report also names the design, plan, execute, or finish skill each
+  stage loads and warns when one exceeds 5,000 estimated tokens. Those
+  skills come from the consumer's workflow framework, not from this
+  repository: with Superpowers 4.3.0, `brainstorming` is about 1,170,
+  `writing-plans` 820, `subagent-driven-development` 2,490,
+  `executing-plans` 640, and `finishing-a-development-branch` 1,060. A
+  stage that does not use subagents can point at `executing-plans` instead
+  of `subagent-driven-development` to save about 1,850 tokens per execute
+  session; change the `execute` row in `planning/config.md`.
 - Lint all Markdown, validate skills, and test their scripts:
   `just lint-check` (runs `just verify`, `just test-pm-sync`, and
   `just package-test`; auto-fix Markdown: `just lint-fix`). It is the full
