@@ -29,7 +29,7 @@ directly.
 | [Versions and releases](docs/wiki/contributing/Versions-and-Releases.md) | Version rules, bumps, release and publish workflows | Bumping or releasing |
 | [Conventions](docs/wiki/contributing/Conventions.md) | Skill structure, PM state model, docs site, bounded PM actions, Markdown | Any change |
 | [Repository layout](docs/wiki/contributing/Repository-Layout.md) | Where each file lives | Finding a file |
-| [`AGENTS-section.md`](skills/pm-setup/references/AGENTS-section.md) | The source of the managed section | Changing the shared rules |
+| [`AGENTS-section.md`](skills/pm-setup/references/AGENTS-section.md) | The source of the managed section; the shared rules are in `rules.md` beside it | Changing the shared rules |
 <!-- pm-skills:start -->
 <!-- Managed by pm-setup. Edit outside these markers; content inside is replaced on upgrade.
      Installed copies keep this marker without a version. The version of record is

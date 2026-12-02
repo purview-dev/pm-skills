@@ -237,3 +237,14 @@ branch after its push (`Push <branch>`), in the commit's `Note` and in
 `pm-resume` and `pm-rejoin`, and PM sync refreshes the export of a PM
 branch that is not checked out, from a scratch copy (ADR-019). No setting
 is added.
+
+Version 21 also moves every shared rule except the skill table, the
+`## Rule files` index, Read before deciding, and the Non-interruption rules
+out of the managed section into `references/rules.md` (ADR-022). Every PM
+skill reads `rules.md` once per session; a quick write (`pm-park` and
+`pm-risk` capture, `pm-adr` `new`, `supersede`, and `accept`, and
+`pm-checkpoint` `stage`, `push`, and `pop`) reads only the sections it
+cites. The section is capped at 15,000 characters, and Non-interruption
+rule 4 now parks `/pm-shape` typed during a workflow (rule 5) instead of
+asking when to run it. `pm-help` diagnose reports a reference file the
+install lacks. No setting is added.
