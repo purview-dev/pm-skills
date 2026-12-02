@@ -9,15 +9,17 @@ Claim the next roadmap item on its own feature branch and start its
 design. Writes only `NOW.md` and `ROADMAP.md`.
 
 Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
+Persistence, Asking the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/git.md` (Feature branches, Committing PM
 state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Guard
 
-- Before step 1, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
-  resumes). Do not claim an item while the rules are older than the skills,
+- Before step 1, run the upgrade check: compare `Rules version` in
+  `config.md` with `<pm-setup skill>/version.txt` and ask as `pm-resume`
+  does. Do not claim an item while the rules are older than the skills,
   unless the user accepts `Continue on v<old>` and the `Upgrade debt` Note
   is written.
 - If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run

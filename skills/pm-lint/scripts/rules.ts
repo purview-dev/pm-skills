@@ -99,7 +99,7 @@ export const RULES: Rule[] = [
   rule("risks/sections", "error", false, "`RISKS.md` has `## Open`, `## Closed`, and `## Removed`, in that order."),
   rule("risks/risk", "error", false, "A risk is `### RK-NNN <Title>` with every register field, in the register's order; Closed only on a closed risk."),
   rule("risks/values", "error", false, "Likelihood and Impact are low, medium, or high; RAG is red, amber, or green; Owner is agent, user, or both; Raised starts with a date; Reviewed is never or a date."),
-  rule("risks/rag", "error", true, "RAG is the value Likelihood × Impact derives (**RAG**, Shared definitions), unless RAG override gives a reason."),
+  rule("risks/rag", "error", true, "RAG is the value Likelihood × Impact derives (**RAG**, `<pm-setup skill>/references/definitions.md`), unless RAG override gives a reason."),
   rule("risks/section-status", "error", false, "An open risk is open, mitigating, or accepted with no Closed; a closed risk is closed with `Closed: YYYY-MM-DD: <reason>`."),
   rule("risks/order", "error", true, "Open is ordered red, amber, green, then by ID."),
   rule("risks/id-unique", "error", false, "A risk ID appears once across Open, Closed, and Removed."),

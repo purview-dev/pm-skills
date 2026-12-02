@@ -8,9 +8,10 @@ description: Use when the user asks for project status, a one-screen summary, or
 Show the project summary or the user's own queue. Read-only.
 
 Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
-directory` setting (default `planning/`).
+edits, and Communication contract in `<pm-setup skill>/references/rules.md`,
+and the managed section of the agent instructions (`AGENTS.md` or
+`CLAUDE.md`). PM root is its `PM state directory` setting (default
+`planning/`).
 
 ## Views
 

@@ -8,10 +8,11 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
   `Rules version` in the `Install` section of `<PM root>/config.md`. It is
   the only version of record, and it survives edits, merges, and rewrites
   of the agent instructions file.
-- **Skills version:** the `N` in `<!-- pm-skills:start version=N -->` at the
-  top of `references/AGENTS-section.md` in the installed `pm-setup` skill
-  folder (locations: `pm-setup` step 2, item 4). The rules and the skills
-  ship together, so equal numbers mean a current install.
+- **Skills version:** the number in `version.txt` in the installed
+  `pm-setup` skill folder (locations: `pm-setup` step 2, item 4). The rules
+  and the skills ship together, so equal numbers mean a current install.
+  This one small file is why the upgrade check costs a session almost
+  nothing: it never loads `AGENTS-section.md` or this file to compare.
 - **Legacy version:** an install made before version 6 carries `version=N`
   in its start marker instead. Treat it as the **Rules version** when
   `config.md` has none; `pm-setup` migrates it and rewrites the marker
@@ -31,10 +32,12 @@ because it is the fix.
 
 1. **Read the state** (Shared definitions): the **Rules version** from
    `<PM root>/config.md`, the **Skills version** from the installed
-   `pm-setup` reference, and whether any agent instructions file still
+   `pm-setup`'s `version.txt`, and whether any agent instructions file still
    contains `<!-- pm-skills:start`. In bash,
-   `grep -o 'Rules version: [0-9]*' <PM root>/config.md`; in PowerShell,
-   `Select-String -Path '<PM root>/config.md' -Pattern 'Rules version: \d+'`.
+   `grep -o 'Rules version: [0-9]*' <PM root>/config.md` and
+   `cat "<pm-setup skill>/version.txt"`; in PowerShell,
+   `Select-String -Path '<PM root>/config.md' -Pattern 'Rules version: \d+'`
+   and `Get-Content '<pm-setup skill>/version.txt'`.
    If `<PM root>/config.md` is missing, skip this check: the skill's own
    guard reports the missing state. If `pm-setup` is not installed, the
    skills version is unknown: reply `Skills version unknown: pm-setup is
@@ -237,3 +240,33 @@ branch after its push (`Push <branch>`), in the commit's `Note` and in
 `pm-resume` and `pm-rejoin`, and PM sync refreshes the export of a PM
 branch that is not checked out, from a scratch copy (ADR-019). No setting
 is added.
+
+Version 21 also moves every shared rule except the two handoff formats out
+of the managed section and into `references/rules.md`, so the section that
+loads in every session is about a quarter of its former size. Skills cite
+the file; nothing changes in what they do. The same version lets a size
+`S` item be claimed in the same session straight after a `done`, without
+the new-session reset that a size `M` or `L` item still needs. No setting
+is added.
+
+Version 21 also states the performance budgets the layer must keep, measured
+in both this repository and an installed consumer (`npx skills add`, then
+`pm-init`), because the installed case is the one that represents use: the
+`always` session at 3,000 estimated tokens here and 2,600 installed, every
+other installed session at 23,000, `just verify` at 30 seconds, a hook step
+at 2 seconds, and a file a skill reads at one step at 5,000 estimated
+tokens. `scripts/performance.test.ts` builds an installed fixture and
+enforces the context budgets. No setting is added.
+
+Version 21 also moves the upgrade check onto `version.txt` in the `pm-setup`
+skill folder: a resume, claim, or rejoin compares two numbers instead of
+loading `upgrade.md`, so those sessions no longer pay for the full upgrade
+rules. `pm-setup` and `release` keep the file equal to the start marker, and
+`just validate` fails when they drift. No setting is added.
+
+Version 21 also moves the definitions only some skills need (risk IDs and
+RAG, the decisions folder and ADR IDs, the decision split, principle IDs,
+read-before-deciding, the export file and schema, the docs site, revisions)
+out of `rules.md` into `references/definitions.md`, which only the skills that
+use them cite. A resume, claim, or checkpoint no longer counts them. No
+setting is added.

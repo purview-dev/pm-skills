@@ -10,9 +10,10 @@ on. Every finding cites evidence. Reads anything in the repository; writes
 only inside the PM root.
 
 Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM
-root is its `PM state directory` setting (default `planning/`).
+Persistence, Asking the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 
@@ -68,7 +69,7 @@ into?` with the options `Analyse the product for opportunities
      issues, and anything used far more or far less than its roadmap
      weight suggests.
    - **Decisions:** always, whatever the scope: the accepted ADR titles in
-     the decisions folder (Shared definitions: **Read before deciding**); a
+     the decisions folder (`<pm-setup skill>/references/definitions.md`: **Read before deciding**); a
      missing folder means none.
    - **question mode:** only the sources needed to answer, then go to
      step 6.

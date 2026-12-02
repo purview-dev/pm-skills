@@ -9,13 +9,14 @@ The risk register. Capture one risk in one line at any time, or add,
 update, re-rate, review, close, remove, or mitigate one risk in
 `<PM root>/RISKS.md`. Capture never interrupts a workflow.
 
-Follow the Non-interruption rules, Shared definitions (Risk IDs, RAG),
+Follow the Non-interruption rules, Shared definitions (Risk IDs and RAG in
+`<pm-setup skill>/references/definitions.md`),
 Roadmap order and edits, Challenge protocol, Persistence, Asking the user,
-and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`), and
-`<pm-setup skill>/references/formats.md` (Risk register) and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its `PM state directory` setting (default
-`planning/`).
+and Communication contract in `<pm-setup skill>/references/rules.md`, and
+the managed section of the agent instructions (`AGENTS.md` or `CLAUDE.md`),
+and `<pm-setup skill>/references/formats.md` (Risk register) and
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 
@@ -53,7 +54,7 @@ likely modes as options.
 - If the ID is not in `RISKS.md`, reply `<RK-NNN> not found.` and list the
   open risks as `RK-NNN <title> (<RAG>)`. Stop.
 - `RAG` is never set by hand except through `rag`. Every write that
-  changes Likelihood or Impact recomputes it (Shared definitions: RAG).
+  changes Likelihood or Impact recomputes it (`<pm-setup skill>/references/definitions.md`: RAG).
 - Never edit `NOW.md`, briefs, the inbox, or code. The only other PM file
   this skill writes is `ROADMAP.md`, in `mitigate`.
 
@@ -79,7 +80,7 @@ user).
    - `Raised: <date> (<user | agent (<skill or item ID and stage>)>)`,
      `Reviewed: never`.
 
-   Give it a new ID (Shared definitions: Risk IDs), insert it in `## Open`
+   Give it a new ID (`<pm-setup skill>/references/definitions.md`: Risk IDs), insert it in `## Open`
    at its RAG position, and reply with exactly one line:
    - Workflow active: `Risk: RK-NNN <title> (<RAG>). Back to <current step>.`
    - Handed to a background task: `Recording risk "<title>" (<RAG>). Back to <current step>.`

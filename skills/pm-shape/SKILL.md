@@ -11,9 +11,10 @@ This skill decides **whether** and **what**; the design handoff skill
 decides **how**.
 
 Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM
-root is its `PM state directory` setting (default `planning/`).
+Persistence, Asking the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Guard
 
@@ -55,7 +56,7 @@ label).
    - it matches `Out of scope` or `Not doing`,
    - the code already does it, fully or partly,
    - it contradicts an accepted ADR. Read the accepted ADR titles in the
-     decisions folder (Shared definitions: **Read before deciding**); a
+     decisions folder (`<pm-setup skill>/references/definitions.md`: **Read before deciding**); a
      missing folder means none.
 3. **Explore.** Ask the questions the brief still needs, using the question
    tool, one decision at a time (up to 4 independent ones in one prompt).

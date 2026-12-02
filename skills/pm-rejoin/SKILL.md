@@ -10,9 +10,10 @@ work actually is, and rejoin at that stage. `locate` writes nothing;
 `repair` writes `NOW.md`, the roadmap item it claims, and one PM commit.
 
 Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
-directory` setting (default `planning/`).
+the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 
@@ -26,8 +27,9 @@ ambiguous, ask which one is true.
 
 ## Guard
 
-- First, in both modes, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
-  resumes), then continue.
+- First, in both modes, run the upgrade check as `pm-resume` does (compare
+  `Rules version` in `config.md` with `<pm-setup skill>/version.txt`), then
+  continue.
 - If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
   pm-init.` Stop.
 - If `NOW.md` lacks the fields `pm-resume` requires, reply `NOW.md is

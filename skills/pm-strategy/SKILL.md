@@ -11,10 +11,10 @@ behind that choice, and every decision made along the way. `ROADMAP.md`
 is generated from both.
 
 Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, Challenge protocol, Persistence, Asking the user, and
-Communication contract in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
-setting (default `planning/`).
+edits, Challenge protocol, Persistence, Asking the user, and Communication
+contract in `<pm-setup skill>/references/rules.md`, and the managed section
+of the agent instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 

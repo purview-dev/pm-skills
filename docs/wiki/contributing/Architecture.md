@@ -56,13 +56,15 @@ needs setup, a diagnosis check.
 
 Shared definitions (IDs, item fields,
 owners, limits, session matching, timestamps), the Roadmap order and edits
-rules, and the Challenge protocol, Persistence, and Asking-the-user rules
-live in the managed section; the file formats, the git and commit rules,
-the upgrade rules, Quick capture, and Reference legend live in
-`skills/pm-setup/references/` (`formats.md`, `git.md`, `upgrade.md`,
-`rules.md`), listed in the section's `## Rule files` index. Skills cite
-them as `<pm-setup skill>/references/<file>: <Term>` and must not redefine
-them; `just validate` fails on a missing file or an old-form citation.
+rules, the Challenge protocol, Persistence, and Asking-the-user rules live
+in `skills/pm-setup/references/rules.md`, as do the file formats, the git
+and commit rules, the upgrade rules, Quick capture, and Reference legend
+(`formats.md`, `git.md`, `upgrade.md`, and `rules.md`). The managed section
+keeps only the skill table, the `## Rule files` index, and the two handoff
+formats, so the rules that load in every session stay small; the section
+points to `rules.md` for the rest. Skills cite a rule as
+`<pm-setup skill>/references/<file>: <Term>` and must not redefine it;
+`just validate` fails on a missing file or an old-form citation.
 
 The installed project's PM root (default `planning/`) contains `config.md`,
 the source of truth for workflow handoffs. Keep skills framework-neutral

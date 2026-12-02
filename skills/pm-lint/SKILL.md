@@ -11,10 +11,10 @@ references between files, and the export's schema. The rules are in
 `references/rules.md` in this skill's folder; `scripts/lint.ts` runs them.
 
 Follow the Non-interruption rules, Shared definitions, Asking the user, and
-Communication contract in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`), and `<pm-setup skill>/references/git.md`
-(Committing PM state). PM root is its `PM
-state directory` setting (default `planning/`).
+Communication contract in `<pm-setup skill>/references/rules.md`, and the
+managed section of the agent instructions (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 

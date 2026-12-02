@@ -10,9 +10,10 @@ inbox file with `Kind: bug`: the same parking lot as every other idea, with
 the fields a fix needs.
 
 Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM root
-is its `PM state directory` setting (default `planning/`).
+Persistence, Asking the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 

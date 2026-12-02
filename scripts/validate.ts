@@ -126,6 +126,12 @@ if (ends.length !== 1) fail("AGENTS-section.md: need exactly one end marker");
 
 // The template records the skills version, so keep it equal to the reference.
 const sectionVersion = /<!-- pm-skills:start version=(\d+) -->/.exec(section)?.[1];
+// The upgrade check reads this one small file instead of the whole section, so
+// it is the version every `pm-*` session can afford to load (R-047).
+const versionFile = read("skills", "pm-setup", "version.txt").trim();
+if (sectionVersion && versionFile !== sectionVersion) {
+  fail(`skills/pm-setup/version.txt: ${versionFile || "empty"} != AGENTS-section version ${sectionVersion}`);
+}
 const configTemplate = read("skills", "pm-init", "templates", "config.md");
 const templateVersion = /^- Rules version: (\d+)$/m.exec(configTemplate)?.[1];
 if (sectionVersion && templateVersion !== sectionVersion) {

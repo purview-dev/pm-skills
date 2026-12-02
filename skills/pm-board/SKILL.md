@@ -11,9 +11,9 @@ view writes nothing; an edit writes `ROADMAP.md` and, for a close,
 
 Follow the Non-interruption rules, Shared definitions, Roadmap order and
 edits, Challenge protocol, Asking the user, and Communication contract in
-the pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
-`planning/`).
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 

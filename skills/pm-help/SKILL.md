@@ -10,9 +10,10 @@ what is installed and what the PM state shows. Read-only: this skill never
 writes files and never runs the skill it recommends without asking.
 
 Follow the Non-interruption rules, Shared definitions, Asking the user, and
-Communication contract in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`), if that section exists. PM root is its
-`PM state directory` setting (default `planning/`).
+Communication contract in `<pm-setup skill>/references/rules.md`, and the
+managed section of the agent instructions (`AGENTS.md` or `CLAUDE.md`), if
+that section exists. PM root is its `PM state directory` setting (default
+`planning/`).
 
 ## Modes
 
@@ -28,7 +29,8 @@ file (`AGENTS.md` or `CLAUDE.md`), if that section exists. PM root is its
   then resume the step in progress. For `overview`, apply
   Non-interruption rule 4.
 - If the pm-skills section is missing from the agent instructions, still
-  run: diagnosis check 1 reports it.
+  run: diagnosis check 1 reports it, and `references/rules.md` may still
+  hold the shared rules.
 
 ## Skill guide
 
@@ -65,7 +67,8 @@ asked, the skill's own `SKILL.md` steps.
 | `pm-docs-site` | You want the plan as a local, searchable web site (Board, Roadmap, Milestones, Graph, Features, Log, Risks, Now, Inbox, Briefs, Strategy, Decisions), a module or view added to it, to know whether it is current, or to move a template-built site onto the package; it builds a local site on the `@purview-dev/pm-docs-site` package | "add a docs site", "add the features page", "is the docs site current?" | `ROADMAP.md` (plan); the site folder, inside the item's workflow (build modes) |
 | `pm-help` | Not sure which skill to use, or what is missing in the setup and how much context each session loads | "pm help" | Nothing |
 
-Concepts to explain on request, from the pm-skills section: the PM root,
+Concepts to explain on request, from the pm-skills rules
+(`<pm-setup skill>/references/rules.md`) and the managed section: the PM root,
 item IDs and fields, owners (agent, user, both), claimable items, the
 inbox file, briefs, the Challenge protocol, Persistence, the
 Non-interruption rules, PM commits and the `Commits` section in
@@ -97,7 +100,7 @@ push/pop to suspend).
    | # | Check | Finding if it fails | Fix |
    | --- | --- | --- | --- |
    | 1 | `AGENTS.md` or `CLAUDE.md` contains `<!-- pm-skills:start` | Rules not installed (`<PM root>/config.md` records the version when they were) | `pm-setup` |
-   | 2 | `Rules version` in `<PM root>/config.md` equals the `version=` in `pm-setup`'s `references/AGENTS-section.md`, if readable; a legacy `version=` in the marker counts when `config.md` records none | `Rules out of date (v<old>, v<new> available)`, `Rules version not recorded`, or `Skills older than the rules (v<old>, v<new>)` | `pm-setup`, or `npx skills update` then `pm-setup` |
+   | 2 | `Rules version` in `<PM root>/config.md` equals the number in `pm-setup`'s `version.txt`, if readable; a legacy `version=` in the marker counts when `config.md` records none | `Rules out of date (v<old>, v<new> available)`, `Rules version not recorded`, or `Skills older than the rules (v<old>, v<new>)` | `pm-setup`, or `npx skills update` then `pm-setup` |
    | 3 | Every skill in the guide has an installed `SKILL.md` (same locations as `pm-setup` step 2) | Missing skills: names | `npx skills add https://github.com/purview-dev/pm-skills -y` |
    | 4 | `<PM root>/config.md` and `NOW.md` exist | PM state not initialised | `pm-init` |
    | 5 | `VISION.md` has no `[...]` placeholders left | Vision incomplete | `pm-strategy` (vision) |
@@ -144,7 +147,8 @@ push/pop to suspend).
 2. Answer from the skill guide row and the skill's `SKILL.md`: what it
    does, when to use it, what to say to start it, what it writes, and
    what it never does. For a concept, quote the definition from the
-   pm-skills section.
+   pm-skills rules (`<pm-setup skill>/references/rules.md`) or the managed
+   section.
 3. If the PM state exists and the workflow is not active, add one line on
    whether the skill applies right now and why.
 

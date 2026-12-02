@@ -173,7 +173,7 @@ header, a stack entry, the pause file, and the `config.md` sections.
 | `risks/sections` | error | no | `RISKS.md` has `## Open`, `## Closed`, and `## Removed`, in that order. |
 | `risks/risk` | error | no | A risk is `### RK-NNN <Title>` with every register field, in the register's order; Closed only on a closed risk. |
 | `risks/values` | error | no | Likelihood and Impact are low, medium, or high; RAG is red, amber, or green; Owner is agent, user, or both; Raised starts with a date; Reviewed is never or a date. |
-| `risks/rag` | error | yes | RAG is the value Likelihood × Impact derives (**RAG**, Shared definitions), unless RAG override gives a reason. |
+| `risks/rag` | error | yes | RAG is the value Likelihood × Impact derives (**RAG**, `<pm-setup skill>/references/definitions.md`), unless RAG override gives a reason. |
 | `risks/section-status` | error | no | An open risk is open, mitigating, or accepted with no Closed; a closed risk is closed with `Closed: YYYY-MM-DD: <reason>`. |
 | `risks/order` | error | yes | Open is ordered red, amber, green, then by ID. |
 | `risks/id-unique` | error | no | A risk ID appears once across Open, Closed, and Removed. |

@@ -11,8 +11,9 @@ main worktree, or the worktree that holds the item's branch in `done` mode
 (`<pm-setup skill>/references/git.md`: Completion rides the branch).
 
 Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`), and
+the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/git.md` (Feature branches, Committing PM
 state). PM root is its `PM state directory` setting (default `planning/`).
 

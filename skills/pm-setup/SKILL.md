@@ -61,8 +61,8 @@ Collect these facts. Write nothing yet.
    `<!-- pm-skills:start`, and whether that marker still carries a
    `version=` value (a legacy install, before version 6); whether any agent
    file contains the section heading `## Project management layer` without a
-   start marker (a stranded section); the version in
-   `references/AGENTS-section.md` (the skills version); and `Rules version`
+   start marker (a stranded section); the number in `version.txt` (the
+   skills version); and `Rules version`
    in `<PM state directory>/config.md`, if that file exists. A legacy
    marker's `version=` counts only when `config.md` records none.
 4. **Installed skills:** for each of `pm-init`, `pm-resume`, `pm-rejoin`,
@@ -215,8 +215,8 @@ Rules for this step:
    - Repair: when the section heading exists without a start marker, wrap
      the existing section instead of appending. Insert the start marker
      before the heading `## Project management layer` and the end marker
-     after the last line of its `## Communication contract` section, which
-     runs to the next level-two heading (`##`) that is not one of the
+     after the last line of the section's final heading, `## Core rules`,
+     which runs to the next level-two heading (`##`) that is not one of the
      section's own headings, or to the end of the file. Then replace the
      text between the markers with the reference. Never leave two copies of
      the section.
@@ -228,7 +228,7 @@ Rules for this step:
 2. **Import.** If Step 3 calls for it, append `@AGENTS.md` on its own line
    at the end of `CLAUDE.md`, preceded by one blank line.
 3. **Version of record.** If `<PM state directory>/config.md` exists, set
-   `Rules version` to the skills version from the reference, and create the
+   `Rules version` to the skills version from `version.txt`, and create the
    `## Install` section when it is missing. This is the migration: a legacy
    `version=` in the old marker becomes this line, and the marker is
    rewritten without it. Change nothing else in the file. If the file does

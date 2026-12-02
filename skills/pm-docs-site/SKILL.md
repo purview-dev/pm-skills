@@ -16,10 +16,10 @@ through the other `pm-*` skills, and a stale page is fixed with `pm-export`.
 
 Follow the Non-interruption rules, Shared definitions, Roadmap order and
 edits, Challenge protocol, Persistence, Asking the user, and Communication
-contract in the pm-skills section of the agent instructions file
-(`AGENTS.md` or `CLAUDE.md`), and `<pm-setup skill>/references/git.md`
-(Committing PM state). PM root is its `PM state
-directory` setting (default `planning/`).
+contract in `<pm-setup skill>/references/rules.md`, and the managed section
+of the agent instructions (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`PM state directory` setting (default `planning/`).
 
 Spec: `references/spec.md` in this skill's folder. The Aspire AppHost
 snippets: `templates/aspire/MODULE.md`.

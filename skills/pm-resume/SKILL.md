@@ -12,15 +12,19 @@ After compaction, this is how the session gets its memory back: the PM
 files win over anything recalled from the conversation.
 
 Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
-directory` setting (default `planning/`).
+the user, and Communication contract in
+`<pm-setup skill>/references/rules.md`, and the managed section of the agent
+instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Guard
 
-- Before step 1, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
-  resumes). Put any `Upgrade debt` in the `Note`. A workflow is never
-  interrupted by it.
+- Before step 1, run the upgrade check: compare `Rules version` in
+  `config.md` with the number in `<pm-setup skill>/version.txt`. If they
+  differ, or the start marker is missing, ask `Run pm-setup now?` with
+  `Run pm-setup now (recommended)` and `Continue on v<old> for this
+  session`; on `Continue`, put `Upgrade debt: rules v<old>, skills
+  v<new>.` in the `Note`. A workflow is never interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
   `No <PM root> state. Run pm-init.` Stop.
 - If a workflow is active and this is not a post-compaction resume, apply
@@ -35,9 +39,11 @@ directory` setting (default `planning/`).
 
 ## Steps
 
-1. Read `NOW.md`, `config.md`, `ROADMAP.md`, and `STRATEGY.md` (focus
-   milestone only). Read `STACK.md` when it exists and count its entries.
-   Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
+1. Read `NOW.md`, `config.md`, and `ROADMAP.md`. From `STRATEGY.md`,
+   read only `## Current focus` and the focus milestone's entry under
+   `## Milestones`, not the whole file. Read `STACK.md` when it exists and
+   count its entries. Read `PAUSE.md` when it exists
+   (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
 2. Count the open inbox (Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
