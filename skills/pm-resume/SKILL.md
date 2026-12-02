@@ -11,10 +11,12 @@ resumes a pause, `pm-resume` deletes the file and commits the deletion.
 After compaction, this is how the session gets its memory back: the PM
 files win over anything recalled from the conversation.
 
-Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
-directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Persistence, Asking the
+user, and Communication contract; follow the Non-interruption rules in the
+pm-skills section of the agent instructions file (`AGENTS.md` or
+`CLAUDE.md`). PM root is its `PM state directory` setting (default
+`planning/`).
 
 ## Guard
 
@@ -39,10 +41,10 @@ directory` setting (default `planning/`).
    milestone only). Read `STACK.md` when it exists and count its entries.
    Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
-2. Count the open inbox (Shared definitions) and the inbox files with
+2. Count the open inbox (`<pm-setup skill>/references/rules.md`: Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
-3. Evaluate **Review due** (Shared definitions).
+3. Evaluate **Review due** (`<pm-setup skill>/references/rules.md`: Shared definitions).
 4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/git.md`:
    Remote); it moves remote refs only and writes no file. When the current
    branch is behind its upstream, add the Note `<branch> is <n> commits
@@ -67,7 +69,7 @@ directory` setting (default `planning/`).
    claimable item, it is the user task that unblocks the most items, or
    `pm-review`.
 6. If `Status: active`:
-   - **Session match** (Shared definitions): a mismatch means another
+   - **Session match** (`<pm-setup skill>/references/rules.md`: Shared definitions): a mismatch means another
      session owns the item. Report it read-only, unless the current branch
      matches the `Branch name pattern` in `config.md` for this item's ID:
      then the work moved to this branch and the next action is `pm-rejoin`.
@@ -95,12 +97,12 @@ directory` setting (default `planning/`).
    - If the next action starts the `design` skill, add a bullet to it:
      `ADRs: <ADR-NNN <title> (<status>), ... | none>`, listing the accepted
      and proposed ADRs from the decisions folder, and say the design skill
-     reads the ones its decision touches first (Shared definitions:
+     reads the ones its decision touches first (`<pm-setup skill>/references/rules.md`:
      **Every design handoff**). This only lists them; it reads the folder
      and writes nothing.
    - If the next action starts the `plan` skill, add an `ADRs:` bullet and
      a `Principles:` bullet in that format
-     (Shared definitions: **Every plan handoff**). This only lists them; it
+     (`<pm-setup skill>/references/rules.md`: **Every plan handoff**). This only lists them; it
      reads the decisions folder and `ENGINEERING.md` and writes nothing.
 7. **Pause.** When the pause file exists:
    - Its `Session` matches the current session: the pause's `Next action`

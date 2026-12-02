@@ -8,9 +8,11 @@ description: Use only when the user explicitly asks to set up project management
 Create the configured PM root, write its `VISION.md` with the user, and
 seed the roadmap. This runs once per repository.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`).
 
 ## Guard
 

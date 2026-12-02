@@ -10,11 +10,15 @@ with no memory of the conversation. Writes only inside the PM root: the
 main worktree, or the worktree that holds the item's branch in `done` mode
 (`<pm-setup skill>/references/git.md`: Completion rides the branch).
 
-Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`), and
-`<pm-setup skill>/references/git.md` (Feature branches, Committing PM
-state). PM root is its `PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Persistence, Asking the
+user, and Communication contract; follow the Non-interruption rules in the
+pm-skills section of the agent instructions file (`AGENTS.md` or
+`CLAUDE.md`), and `<pm-setup skill>/references/git.md` (Feature branches,
+Committing PM state). PM root is its `PM state directory` setting (default
+`planning/`).
+During an active workflow, in `stage`, `push`, and `pop`, read only its `## Shared definitions` and
+`## Context budget`, unless this session has already read the whole file.
 
 ## Modes
 
@@ -43,7 +47,7 @@ and `Explain <ID>`.
   pm-checkpoint pop.` when `STACK.md` has an entry, and report the commit.
   Stop.
 - If `Status: active` and the `Session` in `NOW.md` does not match the
-  current session (Shared definitions), stop. Reply: `<ID> <title> belongs
+  current session (`<pm-setup skill>/references/rules.md`: Shared definitions), stop. Reply: `<ID> <title> belongs
   to <Session>. Not changed.`
 - **`done`:** if the item's branch is already merged into the PM branch,
   stop. Reply `Branch <branch> is merged but <ID> <title> is still active.
@@ -78,9 +82,9 @@ and `Explain <ID>`.
    (design, plan, execute, finish). Fill `Spec` or `Plan` with the file the
    finished skill wrote. Do not write a checkpoint block. Commit the PM
    state (step 9), then invoke the next handoff skill with that file path,
-   not the conversation that produced it (rules: Context budget). When the
+   not the conversation that produced it (`<pm-setup skill>/references/rules.md`: Context budget). When the
    next stage is `plan`, the handoff also passes the principles and ADRs
-   (Shared definitions: **Every plan handoff**). In the
+   (`<pm-setup skill>/references/rules.md`: **Every plan handoff**). In the
    output, show the commit as a Note, not under "Do this next".
 4. **pause:** replace `## Checkpoint` with this block, using real values:
 
@@ -99,7 +103,7 @@ and `Explain <ID>`.
    `Decisions` and `Context` from this session's conversation: anything
    agreed, ruled out, or discovered that would otherwise be lost on
    compaction. Write only what the next session needs, never a transcript
-   (rules: Context budget). If the item has a brief, also append agreed scope changes
+   (`<pm-setup skill>/references/rules.md`: Context budget). If the item has a brief, also append agreed scope changes
    to its `## Decision` with the date. List changed files outside the PM
    root as a Note, with one command that would commit them; do not run
    it. Step 9 commits the PM root.
@@ -221,7 +225,7 @@ and `Explain <ID>`.
    - End this item's context here. Add a second numbered action under
      "Do this next": `Start a new session (/new or /clear) before pm-next
      for another item.` The completion record and its handoff are all the
-     next session reads (rules: Context budget).
+     next session reads (`<pm-setup skill>/references/rules.md`: Context budget).
 6. **switch:** write a checkpoint first, as in `pause`. When the user names
    the item to switch to, show `R-NNN <title>`. Copy the active
    item to the top of `## Next` in `ROADMAP.md` with `Status: paused` and
@@ -306,9 +310,8 @@ and `Explain <ID>`.
    the Handoffs table in `config.md`, passing the checkpoint's
    `Next action`; when the stack still has entries, name the next one as a
    Note. When the restored `Stage` is `design`, the handoff also passes the
-   ADR instruction (Shared definitions: **Every design handoff**); when it
-   is `plan`, the handoff also passes the principles and ADRs (Shared
-   definitions: **Every plan handoff**).
+   ADR instruction (`<pm-setup skill>/references/rules.md`: **Every design handoff**); when it
+   is `plan`, the handoff also passes the principles and ADRs (`<pm-setup skill>/references/rules.md`: **Every plan handoff**).
 9. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) in every mode,
    after the last PM file is written. In `done`, the commit worktree is the
    worktree that holds the item's branch and the message is

@@ -4,6 +4,7 @@
 
 ## Done
 
+- 2026-12-02 R-047 Core rules file and a 15 KB managed section. Milestone: M6. Owner: agent. Plan: docs/superpowers/plans/2026-12-02-r-047-core-rules-file.md. Result: branch feat/r-047-core-rules-file-and-a-15-kb-managed-section.
 - 2026-12-01 R-048 Repository AGENTS.md top part into dedicated files. Milestone: M6. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md. Result: branch feat/r-048-repository-agents-md-top-part-into-dedicated-files.
 - 2026-12-01 R-046 Upgrade, format, and git rules move to references. Milestone: M6. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md. Result: branch feat/r-046-upgrade-format-and-git-rules-move-to-references.
 - 2026-12-01 R-051 PM sync review minors. Milestone: none. Owner: agent. Plan: docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md. Result: branch feat/r-051-pm-sync-review-minors.

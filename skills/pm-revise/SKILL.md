@@ -7,13 +7,14 @@ description: Use when work that was already designed, planned, or built is not w
 
 Correct work that is already built. A revision is recorded in PM state, not
 only in the conversation, and never reopens a `Done` line, except an
-**Unmerged completion** (rules: Shared definitions).
+**Unmerged completion** (`<pm-setup skill>/references/rules.md`: Shared definitions).
 
-Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, Challenge protocol, Persistence, Asking the user, and Communication
-contract in the pm-skills section of the agent instructions file
-(`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory` setting
-(default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Roadmap order and edits,
+Challenge protocol, Persistence, Asking the user, and Communication
+contract; follow the Non-interruption rules in the pm-skills section of the
+agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 
@@ -42,7 +43,7 @@ only in the conversation, and never resume the interrupted step silently.
 - Never edit source code, specs, or plans. PM skills record the correction
   in the brief's `## Revisions` and in `NOW.md`; the workflow skills change
   the spec and the plan.
-- If another session owns the active item (Shared definitions: Current
+- If another session owns the active item (`<pm-setup skill>/references/rules.md`: Current
   session) and this branch is not its branch, do not rewind or
   `fix-in-place`. Offer `new item` or `park`.
 - If the target is not found in `ROADMAP.md`, `NOW.md`, or `LOG.md`, reply
@@ -138,7 +139,7 @@ only in the conversation, and never resume the interrupted step silently.
    - Commit `docs(pm): revise <ID> rewind to <stage>` or `docs(pm): revise
      <ID> in place`, then hand off to the stage skill from the Handoffs
      table, passing the revision and naming the superseded files.
-6. **`new item`.** Create `R-NNN` with a new ID (Shared definitions),
+6. **`new item`.** Create `R-NNN` with a new ID (`<pm-setup skill>/references/rules.md`: Shared definitions),
    `Serves`, `Milestone` copied from the original where it has one, `Owner`,
    an observable `Done when` in the user's terms, `Size`, `Depends on: none`
    unless the user names one, `Status: ready`, `Revisits: <old ID>`, the
@@ -163,10 +164,10 @@ only in the conversation, and never resume the interrupted step silently.
 10. **Hand back.** Invoke the stage skill from the Handoffs table in
     `config.md` and pass the revision. Never name a development skill that
     is not in that table. When the stage is `design` (a `rewind` to
-    design), also pass the ADR instruction (Shared definitions:
+    design), also pass the ADR instruction (`<pm-setup skill>/references/rules.md`:
     **Every design handoff**), naming any ADR the revision reverses and any
     ADR that superseded it in step 5. When the stage is `plan` (a `rewind`
-    to plan), pass the principles and ADRs instead (Shared definitions:
+    to plan), pass the principles and ADRs instead (`<pm-setup skill>/references/rules.md`:
     **Every plan handoff**).
 
 ## Output

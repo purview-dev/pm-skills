@@ -9,10 +9,12 @@ Triage the inbox and re-order the roadmap against `VISION.md` and
 `STRATEGY.md`. Larger changes to focus or milestones go to `pm-strategy`;
 ideas that need discussion go to `pm-shape`.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM
-root is its `PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+setting (default `planning/`).
 
 ## Guard
 
@@ -48,7 +50,7 @@ root is its `PM state directory` setting (default `planning/`).
    when one matches. Wait for the answer, then apply it before the next
    file:
    - `Add to Next` or `Add to Later`: new roadmap item with a new ID
-     (Shared definitions), `Serves`, `Milestone`, `Owner`, `Done when`,
+     (`<pm-setup skill>/references/rules.md`: Shared definitions), `Serves`, `Milestone`, `Owner`, `Done when`,
      `Size`, `Depends on`, `Status: ready`, and the idea text in `Note:`.
      Place it with the **Roadmap order and edits** rules. If it has a
      brief, set `Brief:` and update the brief's `Status`. Recommend `Shape

@@ -10,13 +10,16 @@ ADR, supersede, accept, or deprecate one, show or check them, or import an
 existing ADR folder into `<PM root>/decisions/`. Recording never interrupts
 a workflow.
 
-Follow the Non-interruption rules, Shared definitions (Decisions folder,
-ADR IDs, Named reference), Challenge protocol, Persistence, Asking the
-user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`), and
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions (Decisions folder, ADR IDs,
+Named reference), Challenge protocol, Persistence, Asking the user, and
+Communication contract; follow the Non-interruption rules in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (ADR) and
 `<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
+During an active workflow, in `new`, `supersede`, and `accept`, read only its `## Shared definitions`,
+unless this session has already read the whole file.
 
 ## Modes
 
@@ -71,7 +74,7 @@ the user).
 
 1. **New ID:** the highest `ADR` number in the file names in
    `<PM root>/decisions/`, plus 1, written with at least 3 digits
-   (Shared definitions: ADR IDs). The file is
+   (`<pm-setup skill>/references/rules.md`: ADR IDs). The file is
    `<PM root>/decisions/ADR-NNN-<slug>.md`, the slug from the title in
    lowercase words joined by `-`.
 2. **new:** write one ADR in the format in `<pm-setup skill>/references/formats.md` (ADR).

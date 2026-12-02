@@ -9,10 +9,14 @@ Explain the `pm-*` skills and recommend which one to run now, based on
 what is installed and what the PM state shows. Read-only: this skill never
 writes files and never runs the skill it recommends without asking.
 
-Follow the Non-interruption rules, Shared definitions, Asking the user, and
-Communication contract in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`), if that section exists. PM root is its
-`PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Asking the user, and
+Communication contract; follow the Non-interruption rules in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), if
+that section exists. PM root is its `PM state directory` setting (default
+`planning/`).
+In `explain` mode, read only the `rules.md` section the question is about,
+unless this session has already read the whole file.
 
 ## Modes
 
@@ -65,7 +69,8 @@ asked, the skill's own `SKILL.md` steps.
 | `pm-docs-site` | You want the plan as a local, searchable web site (Board, Roadmap, Milestones, Graph, Features, Log, Risks, Now, Inbox, Briefs, Strategy, Decisions), a module or view added to it, to know whether it is current, or to move a template-built site onto the package; it builds a local site on the `@purview-dev/pm-docs-site` package | "add a docs site", "add the features page", "is the docs site current?" | `ROADMAP.md` (plan); the site folder, inside the item's workflow (build modes) |
 | `pm-help` | Not sure which skill to use, or what is missing in the setup and how much context each session loads | "pm help" | Nothing |
 
-Concepts to explain on request, from the pm-skills section: the PM root,
+Concepts to explain on request, from the pm-skills section and
+`<pm-setup skill>/references/rules.md`: the PM root,
 item IDs and fields, owners (agent, user, both), claimable items, the
 inbox file, briefs, the Challenge protocol, Persistence, the
 Non-interruption rules, PM commits and the `Commits` section in
@@ -99,35 +104,36 @@ push/pop to suspend).
    | 1 | `AGENTS.md` or `CLAUDE.md` contains `<!-- pm-skills:start` | Rules not installed (`<PM root>/config.md` records the version when they were) | `pm-setup` |
    | 2 | `Rules version` in `<PM root>/config.md` equals the `version=` in `pm-setup`'s `references/AGENTS-section.md`, if readable; a legacy `version=` in the marker counts when `config.md` records none | `Rules out of date (v<old>, v<new> available)`, `Rules version not recorded`, or `Skills older than the rules (v<old>, v<new>)` | `pm-setup`, or `npx skills update` then `pm-setup` |
    | 3 | Every skill in the guide has an installed `SKILL.md` (same locations as `pm-setup` step 2) | Missing skills: names | `npx skills add https://github.com/purview-dev/pm-skills -y` |
-   | 4 | `<PM root>/config.md` and `NOW.md` exist | PM state not initialised | `pm-init` |
-   | 5 | `VISION.md` has no `[...]` placeholders left | Vision incomplete | `pm-strategy` (vision) |
-   | 6 | `STRATEGY.md` exists and has at least one milestone and a `Current focus` | No strategy or focus | `pm-strategy` |
-   | 7 | Every skill named in the Handoffs table in `config.md` is installed | Handoff skill missing: name | Edit the Handoffs table, or install it |
-   | 8 | `NOW.md` is not malformed (fields as in `pm-resume`) | `NOW.md` malformed | Fix by hand, or `git restore` it |
-   | 9 | If an item is active: its last checkpoint is under 7 days old | `Active item idle for <n> days` | `pm-resume`, then `pm-checkpoint` |
-   | 10 | Next has a claimable item, or an item is active | Nothing claimable | `pm-review`, or the blocking user task |
-   | 11 | Review due is false (Shared definitions) | Review due | `pm-review` |
-   | 12 | No inbox file has `Discuss: yes` and no brief has `Status: shaping` | `<n> ideas waiting for discussion` | `pm-shape` |
-   | 13 | No `Owner: user` item blocks an agent item | `Your task <ID> <title> blocks <ID> <title>` | Do it, then `pm-item done <ID>` |
-   | 14 | If the repository has `.csproj`, `.slnx`, or `.sln` files: a `research/*purview-fit.md` report exists | Purview fit not assessed | `pm-purview` |
-   | 15 | If the repository has substantial code: a `research/` report exists | Roadmap not checked against the existing product | `pm-discover` |
-   | 16 | `NOW.md` agrees with the work: when idle, the current branch does not match the `Branch name pattern`, or is a **Pending pull request** whose `## Done` line is written; when active, `Session` equals the current branch and that branch is not merged into the PM branch | Drifted from the lifecycle, or `Completion for <ID> did not land` | `pm-rejoin` |
-   | 17 | **Uncommitted PM state** is empty | `<n>` uncommitted PM files | `pm-checkpoint`, which commits them |
-   | 18 | If `<PM root>/planning.json` exists: it parses, its top-level keys match the schema, and its item order and counts match the Markdown | Export is stale or invalid: first difference | `pm-export` |
-   | 19 | No open `Kind: bug` inbox file has `Severity: blocker` | Blocker bug open: title | `pm-revise`, or `pm-next` for its item |
-   | 20 | If a docs site exists outside `node_modules/`: it is a package site (an `astro.config.ts` that imports `@purview-dev/pm-docs-site`), not a template site (a `pm-docs-site.json`, or a `src/lib/planning.ts` containing `PlanningExportError`); its `@purview-dev/pm-docs-site` dependency (for a `file:` path, that folder's `package.json` `version`) is at least `pm-docs-site`'s `Minimum package version`; and the `schemaVersion` of `<PM root>/planning.json` is in the installed package's `SUPPORTED_SCHEMA_VERSIONS` | `Template site: run pm-docs-site upgrade`, `Docs site package <installed> is below the minimum <minimum>`, or `Docs site package reads schemaVersion <list>; the export is <m>` | `pm-docs-site check`, then its upgrade item |
-   | 21 | `STACK.md` is missing or empty | `<n> stacked operations waiting` | `pm-checkpoint` (`pop`) |
-   | 22 | No open risk in `RISKS.md` has `Reviewed: never`, and every red open risk has a `Mitigation` other than `none` | `<n> unreviewed risks`, or `Red risk without a mitigation: RK-NNN <title>` | `pm-risk review`, or `pm-risk mitigate <RK-NNN>` |
-   | 23 | The `Commits` section of `config.md` sets `PM state commit`, `PM branch`, and `Export on commit` | `Commits setting missing: <names>` (PM commits ask, or the export lags) | `pm-setup` |
-   | 24 | If an item is active, its `Session` is not the PM branch, and `git rev-list --count HEAD..@{upstream}` is 0 (against the remote refs already fetched) | `<ID> <title> is on the PM branch` (expected only when the user asked to stay there), or `<branch> is <n> commits behind <upstream>` | `pm-rejoin`, or `git pull --ff-only` |
-   | 25 | `PAUSE.md` is missing | `Paused on <Session> at <Paused>: <Running>` | `pm-resume` on `<Session>` |
-   | 26 | If Bun is installed: `bun <pm-lint skill>/scripts/lint.ts check --format json` reports no error (read-only) | `<n> PM format errors: <first file:line rule>` | `pm-lint fix`, then the skill that owns the file |
-   | 27 | If `<PM root>/decisions/` exists: no ADR has `Status: proposed` with a `Date` at least the review cadence before today (imported ADRs included), except one whose `Item` is still open (in `NOW.md` or `ROADMAP.md`) | `<n> ADRs proposed since <oldest date>` | `pm-review` |
-   | 28 | If `<PM root>/decisions/` exists: the `adr/*` rules (`adr/header`, `adr/sections`, `adr/id`, `adr/links`) report nothing, with `bun <pm-lint skill>/scripts/lint.ts check <PM root>/decisions --root . --no-export` when Bun is installed, else by reading each ADR | `<n> ADR findings: <first file:line rule>` | `pm-adr check` |
-   | 29 | If `<PM root>/planning.json` exists: `git check-attr merge -- <PM root>/planning.json` prints `pm-export`, `git config merge.pm-export.driver` is set, and the PM branch has not diverged from `<remote>/<PM branch>` (against the remote refs already fetched) | `planning.json merge driver not registered`, or `<PM branch> diverged from <remote>/<PM branch> (<a> ahead, <b> behind)` | `pm-setup`, or `bun <pm-next skill>/scripts/sync.ts pull` |
-   | 30 | If Bun is installed: `bun <pm-help skill>/scripts/context.ts --root . --format json` lists no `tidy` entry | `<file> is <n> characters (limit <m>); tidy it` | `pm-park` the tidy work |
+   | 4 | Every file named in the `## Rule files` table of the installed section exists in the installed `pm-setup`'s `references/`; skipped when check 1 fails | `Reference file missing: <file>` (one per file) | `npx skills update`, then `pm-setup` |
+   | 5 | `<PM root>/config.md` and `NOW.md` exist | PM state not initialised | `pm-init` |
+   | 6 | `VISION.md` has no `[...]` placeholders left | Vision incomplete | `pm-strategy` (vision) |
+   | 7 | `STRATEGY.md` exists and has at least one milestone and a `Current focus` | No strategy or focus | `pm-strategy` |
+   | 8 | Every skill named in the Handoffs table in `config.md` is installed | Handoff skill missing: name | Edit the Handoffs table, or install it |
+   | 9 | `NOW.md` is not malformed (fields as in `pm-resume`) | `NOW.md` malformed | Fix by hand, or `git restore` it |
+   | 10 | If an item is active: its last checkpoint is under 7 days old | `Active item idle for <n> days` | `pm-resume`, then `pm-checkpoint` |
+   | 11 | Next has a claimable item, or an item is active | Nothing claimable | `pm-review`, or the blocking user task |
+   | 12 | Review due is false (`<pm-setup skill>/references/rules.md`: Shared definitions) | Review due | `pm-review` |
+   | 13 | No inbox file has `Discuss: yes` and no brief has `Status: shaping` | `<n> ideas waiting for discussion` | `pm-shape` |
+   | 14 | No `Owner: user` item blocks an agent item | `Your task <ID> <title> blocks <ID> <title>` | Do it, then `pm-item done <ID>` |
+   | 15 | If the repository has `.csproj`, `.slnx`, or `.sln` files: a `research/*purview-fit.md` report exists | Purview fit not assessed | `pm-purview` |
+   | 16 | If the repository has substantial code: a `research/` report exists | Roadmap not checked against the existing product | `pm-discover` |
+   | 17 | `NOW.md` agrees with the work: when idle, the current branch does not match the `Branch name pattern`, or is a **Pending pull request** whose `## Done` line is written; when active, `Session` equals the current branch and that branch is not merged into the PM branch | Drifted from the lifecycle, or `Completion for <ID> did not land` | `pm-rejoin` |
+   | 18 | **Uncommitted PM state** is empty | `<n>` uncommitted PM files | `pm-checkpoint`, which commits them |
+   | 19 | If `<PM root>/planning.json` exists: it parses, its top-level keys match the schema, and its item order and counts match the Markdown | Export is stale or invalid: first difference | `pm-export` |
+   | 20 | No open `Kind: bug` inbox file has `Severity: blocker` | Blocker bug open: title | `pm-revise`, or `pm-next` for its item |
+   | 21 | If a docs site exists outside `node_modules/`: it is a package site (an `astro.config.ts` that imports `@purview-dev/pm-docs-site`), not a template site (a `pm-docs-site.json`, or a `src/lib/planning.ts` containing `PlanningExportError`); its `@purview-dev/pm-docs-site` dependency (for a `file:` path, that folder's `package.json` `version`) is at least `pm-docs-site`'s `Minimum package version`; and the `schemaVersion` of `<PM root>/planning.json` is in the installed package's `SUPPORTED_SCHEMA_VERSIONS` | `Template site: run pm-docs-site upgrade`, `Docs site package <installed> is below the minimum <minimum>`, or `Docs site package reads schemaVersion <list>; the export is <m>` | `pm-docs-site check`, then its upgrade item |
+   | 22 | `STACK.md` is missing or empty | `<n> stacked operations waiting` | `pm-checkpoint` (`pop`) |
+   | 23 | No open risk in `RISKS.md` has `Reviewed: never`, and every red open risk has a `Mitigation` other than `none` | `<n> unreviewed risks`, or `Red risk without a mitigation: RK-NNN <title>` | `pm-risk review`, or `pm-risk mitigate <RK-NNN>` |
+   | 24 | The `Commits` section of `config.md` sets `PM state commit`, `PM branch`, and `Export on commit` | `Commits setting missing: <names>` (PM commits ask, or the export lags) | `pm-setup` |
+   | 25 | If an item is active, its `Session` is not the PM branch, and `git rev-list --count HEAD..@{upstream}` is 0 (against the remote refs already fetched) | `<ID> <title> is on the PM branch` (expected only when the user asked to stay there), or `<branch> is <n> commits behind <upstream>` | `pm-rejoin`, or `git pull --ff-only` |
+   | 26 | `PAUSE.md` is missing | `Paused on <Session> at <Paused>: <Running>` | `pm-resume` on `<Session>` |
+   | 27 | If Bun is installed: `bun <pm-lint skill>/scripts/lint.ts check --format json` reports no error (read-only) | `<n> PM format errors: <first file:line rule>` | `pm-lint fix`, then the skill that owns the file |
+   | 28 | If `<PM root>/decisions/` exists: no ADR has `Status: proposed` with a `Date` at least the review cadence before today (imported ADRs included), except one whose `Item` is still open (in `NOW.md` or `ROADMAP.md`) | `<n> ADRs proposed since <oldest date>` | `pm-review` |
+   | 29 | If `<PM root>/decisions/` exists: the `adr/*` rules (`adr/header`, `adr/sections`, `adr/id`, `adr/links`) report nothing, with `bun <pm-lint skill>/scripts/lint.ts check <PM root>/decisions --root . --no-export` when Bun is installed, else by reading each ADR | `<n> ADR findings: <first file:line rule>` | `pm-adr check` |
+   | 30 | If `<PM root>/planning.json` exists: `git check-attr merge -- <PM root>/planning.json` prints `pm-export`, `git config merge.pm-export.driver` is set, and the PM branch has not diverged from `<remote>/<PM branch>` (against the remote refs already fetched) | `planning.json merge driver not registered`, or `<PM branch> diverged from <remote>/<PM branch> (<a> ahead, <b> behind)` | `pm-setup`, or `bun <pm-next skill>/scripts/sync.ts pull` |
+   | 31 | If Bun is installed: `bun <pm-help skill>/scripts/context.ts --root . --format json` lists no `tidy` entry | `<file> is <n> characters (limit <m>); tidy it` | `pm-park` the tidy work |
 
-   Stop at the first failing check among 1 to 4; later checks depend on
+   Stop at the first failing check among 1 to 5; later checks depend on
    them.
 2. **Recommend.** The recommendation is the fix for the first failing
    check. If nothing fails, it is the next action from `pm-resume`'s
@@ -144,7 +150,7 @@ push/pop to suspend).
 2. Answer from the skill guide row and the skill's `SKILL.md`: what it
    does, when to use it, what to say to start it, what it writes, and
    what it never does. For a concept, quote the definition from the
-   pm-skills section.
+   pm-skills section or `<pm-setup skill>/references/rules.md`.
 3. If the PM state exists and the workflow is not active, add one line on
    whether the skill applies right now and why.
 
@@ -184,7 +190,7 @@ every skill; it is exempt from the 5-bullet limit. The `Context` section
 is the context report's output verbatim: estimated tokens (characters / 4)
 for each session type with its three largest contributors, from the
 session map in `references/sessions.json`. It is information, never a
-finding (check 30 reports a tidy recommendation), and explain mode never
+finding (check 31 reports a tidy recommendation), and explain mode never
 runs it.
 
 ## Output (explain)

@@ -159,3 +159,63 @@ describe("rule files citations", () => {
     ]);
   });
 });
+
+describe("rule files: Shared definitions moved to rules.md", () => {
+  const coreIndex = index.replace(
+    "| `rules.md` | Quick capture, Reference legend |",
+    "| `rules.md` | Shared definitions, Challenge protocol, Quick capture, Reference legend |",
+  );
+  const core = `# Section\n\n${coreIndex}\n## Read before deciding (mandatory)\n`;
+  const checkCore = (...lines: string[]) => ruleFileErrors(core, skill(...lines), all);
+
+  it("flags a (Shared definitions: <Term>) citation of a term the index does not list", () => {
+    expect(checkCore("(Shared definitions: Claimable)")).toEqual([moved(1, "Shared definitions", "rules.md")]);
+  });
+
+  it("flags a bare (Shared definitions) citation", () => {
+    expect(checkCore("a claim (Shared definitions)")).toEqual([moved(1, "Shared definitions", "rules.md")]);
+  });
+
+  it("accepts the rules.md citation form", () => {
+    expect(checkCore("(<pm-setup skill>/references/rules.md: Claimable)")).toEqual([]);
+  });
+
+  it("flags a moved section heading left in the section", () => {
+    const left = `${core}\n## Challenge protocol (mandatory)\n`;
+    const line = left.split("\n").indexOf("## Challenge protocol (mandatory)") + 1;
+    expect(ruleFileErrors(left, [], all)).toEqual([
+      `AGENTS-section.md:${line}: ## Challenge protocol (mandatory) belongs in references/rules.md`,
+    ]);
+  });
+});
+describe("rule files: tables", () => {
+  it("checks each table row on its own, so an index row naming Shared definitions does not flag the rows above it", () => {
+    const coreIndex = index.replace(
+      "| `rules.md` | Quick capture, Reference legend |",
+      "| `rules.md` | Shared definitions, Quick capture, Reference legend |",
+    );
+    const core = `# Section\n\n${coreIndex}\n## Read before deciding (mandatory)\n`;
+    expect(ruleFileErrors(core, [{ path: "skills/pm-setup/references/AGENTS-section.md", text: core }], all)).toEqual([]);
+  });
+
+  it("still flags an old citation inside a table row", () => {
+    expect(check("| `pm-lint` | Lint | Every PM commit runs it (rules: Committing PM state, step 6) |")).toEqual([
+      moved(1, "Committing PM state", "git.md"),
+    ]);
+  });
+});
+describe("rule files: a file citing itself", () => {
+  it("does not flag a reference file citing a term it holds", () => {
+    const coreIndex = index.replace(
+      "| `rules.md` | Quick capture, Reference legend |",
+      "| `rules.md` | Shared definitions, Quick capture, Reference legend |",
+    );
+    const core = `# Section\n\n${coreIndex}\n`;
+    const own = [{ path: "skills/pm-setup/references/rules.md", text: "Write a named reference (Shared definitions) here.\n" }];
+    expect(ruleFileErrors(core, own, all)).toEqual([]);
+    const other = [{ path: "skills/pm-setup/references/git.md", text: "Write a named reference (Shared definitions) here.\n" }];
+    expect(ruleFileErrors(core, other, all)).toEqual([
+      "skills/pm-setup/references/git.md:1: Shared definitions moved to references/rules.md; cite it there",
+    ]);
+  });
+});

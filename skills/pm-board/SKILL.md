@@ -9,11 +9,12 @@ Show the task board, and apply one move, add, insert, or close on it. A
 view writes nothing; an edit writes `ROADMAP.md` and, for a close,
 `LOG.md`.
 
-Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, Challenge protocol, Asking the user, and Communication contract in
-the pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
-`planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Roadmap order and edits,
+Challenge protocol, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+setting (default `planning/`).
 
 ## Modes
 
@@ -46,7 +47,7 @@ likely modes as options.
 
 1. Read `NOW.md`, `ROADMAP.md`, `LOG.md`, `STRATEGY.md`, and `config.md`.
    Read `STACK.md` when it exists and count its entries. Count the open
-   inbox and the `Discuss: yes` files (Shared definitions). If `NOW.md` has
+   inbox and the `Discuss: yes` files (`<pm-setup skill>/references/rules.md`: Shared definitions). If `NOW.md` has
    a plan, count its checkboxes.
 2. Build the columns:
    - `Now`: the active item in `NOW.md`, with its stage and step count;
