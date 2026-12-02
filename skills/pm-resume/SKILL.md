@@ -11,17 +11,21 @@ resumes a pause, `pm-resume` deletes the file and commits the deletion.
 After compaction, this is how the session gets its memory back: the PM
 files win over anything recalled from the conversation.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow the Non-interruption rules in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too. PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Guard
 
-- Before step 1, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
-  resumes). Put any `Upgrade debt` in the `Note`. A workflow is never
+- Before step 1, run the upgrade check: compare `Rules version` in
+  `config.md` with the number in `<pm-setup skill>/version.txt`. If they
+  differ, or the start marker is missing, ask `Run pm-setup now?` with
+  `Run pm-setup now (recommended)` and `Continue on v<old> for this
+  session`; on `Continue`, put `Upgrade debt: rules v<old>, skills
+  v<new>.` in the `Note`. If `version.txt` is missing, the skills predate
+  it: reply `Skills version unknown: update the skills with npx skills
+  update.` and continue on the recorded rules. A workflow is never
   interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
   `No <PM root> state. Run pm-init.` Stop.
@@ -45,7 +49,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
 3. Evaluate **Review due** (`<pm-setup skill>/references/rules.md`: Shared definitions).
-4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/git.md`:
+4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/sync.md`:
    Remote); it moves remote refs only and writes no file. When the current
    branch is behind its upstream, add the Note `<branch> is <n> commits
    behind <upstream>. Pull: git pull --ff-only`. When the current branch
@@ -55,7 +59,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
    **Pending pull request** and `git rev-list --count @{upstream}..HEAD`
    is not 0, add the Note `<branch> has <n> commits not in its pull
    request. Push it before it merges.`
-5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/git.md`: Drift). When the
+5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/sync.md`: Drift). When the
    current branch is a **Pending pull request** whose `## Done` line is
    written, it is not drift: the next action is `pm-next`, which starts
    from the **PM base**, with the Note `Stay on <branch> until its pull
@@ -82,7 +86,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
      `git branch -a --merged <remote>/<PM branch>`, using the refs fetched
      in step 4 (a repository with no remote uses the local PM branch). If
      the session branch is listed, the item is **Merged-unclosed**
-     (`<pm-setup skill>/references/git.md`):  add the Note `Branch <branch> is merged but <ID> <title>
+     (`<pm-setup skill>/references/sync.md`):  add the Note `Branch <branch> is merged but <ID> <title>
      is still active.` and make the next action `pm-rejoin`. Never close it
      after the merge.
    - If total > 0 and open = 0, the next action is `pm-checkpoint` (`done`)
@@ -126,7 +130,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
    the board first`.
 10. **Clear the pause.** When the user resumes a matching pause (`Resume
     it`, or `Do <user item> first`), delete `<PM root>/PAUSE.md`, make one
-    PM commit (`<pm-setup skill>/references/git.md`: Committing PM state) with `docs(pm): resume session
+    PM commit (`<pm-setup skill>/references/commit.md`: Committing PM state) with `docs(pm): resume session
     on <branch>`, and report it as a Note. Then start the pause's `Start
     with`. This is the only file `pm-resume` writes. After compaction, the
     silent resume in the Guard clears a matching pause the same way before

@@ -8,11 +8,9 @@ description: Use when the user asks for the full roadmap, milestones, the plan, 
 Show the full roadmap, and apply one move, add, or insert on it. A view
 writes nothing; an edit writes `ROADMAP.md`.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits,
-Challenge protocol, Asking the user, and Communication contract; follow the
-Non-interruption rules in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+Challenge protocol, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 ## Modes
@@ -60,7 +58,7 @@ likely modes as options.
    top`), ask one choice question when the operation changes order, removes
    an item from `Next`, or adds an item — with `Show the board` as the
    escape option — then apply it.
-6. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+6. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): <verb> <ID>`. A `view` writes nothing and does not commit.
 
 ## Output

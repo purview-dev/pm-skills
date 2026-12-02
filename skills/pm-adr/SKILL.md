@@ -10,13 +10,14 @@ ADR, supersede, accept, or deprecate one, show or check them, or import an
 existing ADR folder into `<PM root>/decisions/`. Recording never interrupts
 a workflow.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
-first step, and follow its Shared definitions (Decisions folder, ADR IDs,
-Named reference), Challenge protocol, Persistence, Asking the user, and
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
+first step, and follow its Shared definitions (Named reference) and
+`<pm-setup skill>/references/definitions.md` (Decisions folder, ADR IDs),
+Challenge protocol, Persistence, Asking the user, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (ADR) and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`<pm-setup skill>/references/commit.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
 During an active workflow, in `new`, `supersede`, and `accept`, read only its `## Shared definitions`,
 unless this session has already read the whole file.
@@ -42,8 +43,7 @@ likely modes as options.
   ADR (not saved): <the decision, verbatim>`. Stop.
 - Write in the main worktree, not the current feature worktree, except
   `accept` applied by `pm-checkpoint` (`done`), which writes in the
-  worktree that holds the item's branch (`<pm-setup skill>/references/git.md`: Completion rides the
-  branch), or in the main worktree when the ADR is only there (ADR-010).
+  worktree that holds the item's branch (`<pm-setup skill>/references/commit.md`: Completion rides the branch), or in the main worktree when the ADR is only there (ADR-010).
 - If `<PM root>/decisions/` is missing, create it before the first write.
   `view` and `check` write nothing and report that there are no ADRs.
 - **During an active workflow** (Non-interruption rule 1), only `new`,
@@ -74,7 +74,7 @@ the user).
 
 1. **New ID:** the highest `ADR` number in the file names in
    `<PM root>/decisions/`, plus 1, written with at least 3 digits
-   (`<pm-setup skill>/references/rules.md`: ADR IDs). The file is
+   (`<pm-setup skill>/references/definitions.md`: ADR IDs). The file is
    `<PM root>/decisions/ADR-NNN-<slug>.md`, the slug from the title in
    lowercase words joined by `-`.
 2. **new:** write one ADR in the format in `<pm-setup skill>/references/formats.md` (ADR).
@@ -92,7 +92,7 @@ the user).
      the decision. A section with nothing to say holds `None recorded.`
 
    Outside a workflow, first read the titles of the accepted ADRs
-   (`<pm-setup skill>/references/formats.md`: ADR; rules: Read before deciding). When one covers the
+   (`<pm-setup skill>/references/formats.md`: ADR; `<pm-setup skill>/references/rules.md`: Read before deciding). When one covers the
    same decision, ask one choice question: `ADR-NNN <title> (accepted)
    covers this. Supersede it, or record a new ADR?` with `Supersede
    ADR-NNN (recommended)` and `Record a new ADR`. Then apply the Challenge
@@ -195,8 +195,7 @@ the user).
 
    A folder import has no map and is unchanged. Leave the originals in
    place; this skill never deletes or edits a file outside the PM root.
-10. **Commit** the PM state outside a workflow (`<pm-setup skill>/references/git.md`: Committing PM
-    state), with the message `docs(pm): record ADR-NNN <slug>`,
+10. **Commit** the PM state outside a workflow (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message `docs(pm): record ADR-NNN <slug>`,
     `docs(pm): supersede ADR-NNN <slug>` (the old ADR), `docs(pm): accept
     ADR-NNN <slug>`, `docs(pm): deprecate ADR-NNN <slug>`, or
     `docs(pm): import <n> ADRs`. During a workflow nothing is committed:

@@ -7,8 +7,10 @@ repository's own planning state and site live.
 skills/
   pm-setup/
     SKILL.md
-    references/AGENTS-section.md   the managed section
-    references/upgrade.md, formats.md, git.md, rules.md   rule files it cites
+    version.txt                    the skills version the upgrade check reads
+    references/AGENTS-section.md   the managed section (skill table, rule index, handoffs)
+    references/rules.md            the shared rules: definitions, order, challenge, persistence
+    references/upgrade.md, formats.md, git.md   rule files the section and skills cite
   pm-init/
     SKILL.md
     templates/

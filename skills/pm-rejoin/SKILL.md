@@ -9,11 +9,9 @@ Put a session back inside the lifecycle. Read the evidence, say where the
 work actually is, and rejoin at that stage. `locate` writes nothing;
 `repair` writes `NOW.md`, the roadmap item it claims, and one PM commit.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow the Non-interruption rules in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too. PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Modes
@@ -28,8 +26,9 @@ ambiguous, ask which one is true.
 
 ## Guard
 
-- First, in both modes, run the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
-  resumes), then continue.
+- First, in both modes, run the upgrade check as `pm-resume` does (compare
+  `Rules version` in `config.md` with `<pm-setup skill>/version.txt`), then
+  continue.
 - If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
   pm-init.` Stop.
 - If `NOW.md` lacks the fields `pm-resume` requires, reply `NOW.md is
@@ -53,7 +52,7 @@ ambiguous, ask which one is true.
    - For an ID in the current branch name: its line in `ROADMAP.md` (Next
      or Later) and any brief matching `<PM root>/briefs/<ID>-*.md`.
    - Whether the session branch is merged: run `git fetch <remote>
-     --prune` (`<pm-setup skill>/references/git.md`: Remote; it writes no file), then
+     --prune` (`<pm-setup skill>/references/sync.md`: Remote; it writes no file), then
      `git branch -a --merged <remote>/<PM branch>` (a repository with no
      remote uses the local PM branch). Note whether the current branch is
      a **Pending pull request**, and when it is, count
@@ -97,7 +96,7 @@ ambiguous, ask which one is true.
      When the branch is already a **Pending pull request**, ask instead
      `<ID> <title> waits for its pull request. What next?` with `Stay here
      and run pm-next (recommended)` and `Explain <ID>`; never recommend a
-     switch to the PM branch (`<pm-setup skill>/references/git.md`: Feature branches, rule 5).
+     switch to the PM branch (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
    - `stacked`: `Resume <ID> <title>?` with `Pop it (recommended)` (run
      `pm-checkpoint` pop) and `Explain <ID>`.
    - `recorded`: `Continue <ID> <title> at <stage>?` with
@@ -130,7 +129,7 @@ ambiguous, ask which one is true.
      <PackageId> not recorded; run pm-engineering add technology
      <PackageId>.` (ADR-014).
    - Set `NOW.md` to idle.
-   - Commit `docs(pm): close <ID> late` (`<pm-setup skill>/references/git.md`: Committing PM state); switch
+   - Commit `docs(pm): close <ID> late` (`<pm-setup skill>/references/commit.md`: Committing PM state); switch
      to the PM branch when the commit offers it, and run **Pull latest**
      there before the record is written, so it starts from the merged
      state. The next branch carries the
@@ -156,7 +155,7 @@ ambiguous, ask which one is true.
    `Decisions: none` unless the user stated one.
 5. **Roadmap.** Remove the item from `## Next` in `ROADMAP.md`. If it has a
    brief, set the brief's `Status` to `on roadmap (<ID>), active`.
-6. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+6. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): rejoin <ID> at <stage>`.
 7. **Hand off.** Invoke the skill for `Stage` from the Handoffs table in
    `config.md`, passing the item title, `Serves`, `Done when`, the brief

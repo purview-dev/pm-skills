@@ -7,7 +7,7 @@ description: Use when the user asks for project status, a one-screen summary, or
 
 Show the project summary or the user's own queue. Read-only.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM

@@ -82,6 +82,7 @@ console.log(`v${format(current)} -> v${format(next)}${isPrerelease(next) ? " (pr
 
 if (next.major > current.major) {
   writeFileSync(sectionPath, section.replace(marker[0], `<!-- pm-skills:start version=${next.major} -->`));
+  writeFileSync(join(root, "skills", "pm-setup", "version.txt"), `${next.major}\n`);
   const config = readFileSync(configPath, "utf8");
   writeFileSync(configPath, config.replace(/^- Rules version: \d+$/m, `- Rules version: ${next.major}`));
   console.log(`rules v${rules} -> v${next.major}. Run pm-setup to install them here (AGENTS.md and planning/config.md).`);

@@ -12,7 +12,10 @@ commit-msg:
 
 pre-push:
   jobs:
-    - name: lint
-      run: just lint-check
+    # Fast checks only: validate, the fast tests, pm-lint, and Markdown. The
+    # slow suites (pm-next's sync test, the docs-site package) run in CI and
+    # on demand with `just lint-check`, so a push is not a full CI run.
+    - name: verify
+      run: just verify
     - name: version
       run: just version-check

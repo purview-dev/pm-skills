@@ -42,7 +42,7 @@ repository root.
 | `pm-roadmap` | Show the full roadmap; move, add, or insert one item | User asks |
 | `pm-status` | Show the summary or the user's queue (read-only) | User asks |
 | `pm-export` | Write the machine-readable plan document and its schema with its script, check them against the schema and the Markdown, or query one value or ID | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
-| `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`<pm-setup skill>/references/git.md`: Committing PM state, step 6) |
+| `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`<pm-setup skill>/references/commit.md`: Committing PM state, step 6) |
 | `pm-docs-site` | Plan, build, extend, upgrade, or check the local, searchable project site that renders the export: board, roadmap, milestones, features, and the plan views | User asks (check only during a workflow); its build modes run in the execute stage of a docs-site item (rule 9) |
 | `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
 | `pm-help` | Explain the skills, find what is missing in the setup, recommend the next skill (read-only) | User asks (explain mode only during a workflow) |
@@ -54,105 +54,47 @@ this section and the files in **Rule files**.
 
 ## Rule files
 
-These rules live in `pm-setup`'s `references/` folder (`<pm-setup skill>`
-is its installed folder; locations: `pm-setup` step 2, item 4). Every PM
-skill reads `rules.md` once per session; read another file when a step
-cites it. A missing file is a broken install: run `pm-setup`.
+These rules live in `pm-setup`'s `references/` folder (`<pm-setup skill>`;
+`pm-setup` step 2, item 4). Every skill reads `rules.md` once per session;
+read another file when a step cites it. A missing file is a broken install:
+run `pm-setup`.
 
 | File | Holds |
 | --- | --- |
 | `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
 | `formats.md` | Inbox file, Brief, Stack file, Pause file, Bug, Risk register, ADR, Engineering file |
-| `git.md` | Committing PM state, Completion rides the branch, Feature branches, Main worktree, PM branch, Remote, Item branch, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Uncommitted PM state, Merged-unclosed, Drift, PM git commands |
-| `rules.md` | Shared definitions, Roadmap order and edits, Bounded operations, Challenge protocol, Persistence, Context budget, Asking the user, Communication contract, Mid-workflow detail, Quick capture, Reference legend |
+| `git.md` | Main worktree, PM branch, Item branch, Uncommitted PM state, PM git commands |
+| `commit.md` | Committing PM state, Completion rides the branch |
+| `branch.md` | Feature branches |
+| `sync.md` | Remote, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Merged-unclosed, Drift |
+| `rules.md` | Shared definitions, Read before deciding, Reference legend, Quick capture |
+| `workflow.md` | Non-interruption rules, Persistence, Asking the user, Communication contract |
+| `context.md` | Bounded operations, Context budget |
+| `edits.md` | Roadmap order and edits, Challenge protocol |
+| `definitions.md` | Risk IDs, RAG, Decisions folder, ADR IDs, Decision split, Principle IDs, Revision, Unmerged completion, Export file, Export schema, Docs site |
 
-## Read before deciding (mandatory)
+## Performance (mandatory)
 
-Any session, inside the lifecycle or not, reads the accepted ADR titles in
-the decisions folder before a technical decision, follows them, or
-supersedes one through `pm-adr`.
+Keep the layer fast to load and check. Measure this repository and an
+installed consumer (`npx skills add`, `pm-init`).
 
-## Non-interruption rules (mandatory)
+- **Session context.** `bun <pm-help skill>/scripts/context.ts --root .`:
+  `always` is 2,600 estimated tokens or less here and 2,100 or less
+  installed; every other installed session is 24,000 or less; this section
+  is 15,000 characters or less. `scripts/performance.test.ts` builds an
+  installed fixture and fails past either budget.
+- **Push.** `just verify` stays under 30 seconds. A suite at 10s per file or
+  more, or needing a browser, network, or built site, runs in CI and
+  `just lint-check`, never `just verify`.
+- **Per-write cost.** A pre-commit or commit-msg step stays under 2 seconds;
+  a PM write adds at most `pm-lint` and the export refresh.
+- **Skill reads.** A file a skill reads at one step is 5,000 estimated
+  tokens or less; split a larger skill into `references/`.
+- **Handoff.** `just perf` reports the design, plan, execute, and finish
+  skill each stage loads from `config.md`, and warns above 5,000 estimated
+  tokens; point a stage at a leaner skill rather than carry an oversized one.
 
-These rules override any general instruction to invoke skills eagerly,
-including Superpowers' `using-superpowers` rule ("invoke any skill that
-might apply"). That rule does **not** apply to `pm-*` skills, except
-`pm-park` in capture mode.
-
-1. **An active workflow owns the session.** A workflow is active when any
-   skill in the Handoffs table, or `systematic-debugging`,
-   `test-driven-development`, or `verification-before-completion`, has
-   started and not finished. It stays active until it finishes or the user
-   explicitly says "stop" or "pause".
-2. **No PM skill starts automatically during an active workflow.** PM skills
-   run only:
-   - when the user names them or asks for what they do, or
-   - at session start or after compaction (`pm-resume`), or
-   - immediately after a design or plan handoff skill completes
-     (`pm-checkpoint`, stage update only), or
-   - as the item's completion step, after the execute stage passes its
-     `Done when` checks and before the finish step pushes the branch
-     (`pm-checkpoint`, `done` only), or
-   - when the user asks to pause the session (`pm-pause`), or
-   - when the agent parks its own finding (`pm-park`, capture mode), or
-   - when the user or the agent names a risk (`pm-risk`, capture mode), or
-   - when the workflow records or accepts a technical decision (`pm-adr`
-     `new`, `supersede`, `accept`).
-3. **Mid-workflow, the only permitted PM writes are `pm-park` and
-   `pm-risk` in capture mode, `pm-adr` (`new`, `supersede`, `accept`), and
-   `pm-checkpoint` (`push`, `pop`) when the user asks to suspend or resume
-   an operation.** Each writes its file and replies in one line, with no
-   discussion, evaluation, or follow-up question, then the step in progress
-   resumes. The read-only modes the detail lists may run, and `pm-status`,
-   `pm-board`, `pm-roadmap`, and `pm-up-next` may render their view when
-   the user asks; none adds, moves, closes, or reorders anything. The other
-   PM writes are rule 2's stage update and `done`, rules 8 and 10, and
-   `pm-pause` when the user asks to pause. Detail: `<pm-setup skill>/references/rules.md`: Mid-workflow detail.
-4. **If the user names another PM skill mid-workflow**, other than a
-   capture, ADR record, view, stage update, `done`, pause, `push`, or `pop`
-   that rules 2, 3, and 10 allow, do not run it. `pm-shape` parks the idea instead
-   (rule 5). For any other skill, ask one choice question: `<skill> is at
-   <step>. When should <pm-skill> run?` with the options `After <skill>
-   finishes (recommended)` and `Pause now and run it`. If the user picks
-   pause, run `pm-checkpoint` (pause), then the requested skill. Otherwise
-   continue the step in progress.
-5. **New ideas during a workflow go to `pm-park`, never to `brainstorming`
-   or `pm-shape`.** Discussing an idea starts from `pm-shape`. Designing a
-   feature starts only from `pm-next`.
-6. **PM state skills write only inside the PM root.** They write in the
-   main worktree, except a Completion record, which is written in the
-   worktree that holds the item's branch. PM state skills never:
-   - edit source code, spec, or plan files,
-   - create or remove worktrees, or create branches other than the **Item
-     branch** that `pm-next` creates,
-   - `stash`, `reset`, `merge`, `push`, `rebase`, or `cherry-pick`, except
-     the PM branch moves of **PM sync**,
-   - switch branches, except the moves that the Feature branches rules
-     name,
-   - stage or commit anything outside the PM root.
-
-   Read-only git is always allowed. Detail: `<pm-setup skill>/references/rules.md`: Mid-workflow detail. The git commands:
-   `<pm-setup skill>/references/git.md`: PM git commands.
-7. **Other sessions' claims are read-only.** If the `Session` in `NOW.md`
-   does not match the current session, treat that item and its files as
-   read-only. Inbox files are one-file-per-idea so parallel sessions never
-   conflict.
-8. **`pm-revise` may interrupt a workflow to correct it.** It is the only
-   skill that may interrupt a workflow **to correct work**, and only when
-   the user names the behaviour that is wrong or asks to revise it. The
-   order is fixed: record the scope, then `pm-checkpoint` (`pause`), then
-   correct. The interrupted step is never resumed silently; the user
-   chooses `rewind`, `fix-in-place`, `new item`, or `park` (`pm-revise`).
-   `pm-bug` and every other edit skill still follow rule 4.
-9. **`pm-docs-site` build modes are a step of the workflow, not a PM
-   skill.** `scaffold`, `extend`, and `upgrade` write the **Docs site**,
-   which is code, only in the `execute` stage of the active docs-site item;
-   rule 4's question does not apply. They never write the PM root and never
-   commit. `pm-docs-site` `plan` and `check` follow rules 2 to 6. Detail: `<pm-setup skill>/references/rules.md`: Mid-workflow detail.
-10. **`pm-checkpoint` push and pop suspend and restore an operation.**
-    `push` writes one stack entry and idles `NOW.md`, and may run
-    mid-workflow; `pop` restores the top entry once the workflow that
-    replaced it finishes. Both reply in one line, and neither corrects work
-    (rule 8) nor captures ideas. Detail: `<pm-setup skill>/references/rules.md`: Mid-workflow detail.
+A change that exceeds a budget restores it, or raises it with the measured
+number and the reason in a `Version N` note. Never leave a budget unmeasured.
 
 <!-- pm-skills:end -->

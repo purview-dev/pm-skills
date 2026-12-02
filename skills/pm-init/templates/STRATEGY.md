@@ -4,8 +4,8 @@
 Written by pm-strategy, one approved section at a time. Read by pm-next,
 pm-review, pm-shape, pm-discover, pm-status, pm-board, pm-roadmap, and
 pm-up-next. VISION.md says what v1 is;
-this file says the order of attack, the bets behind it, and the decisions
-made along the way.
+this file says the order of attack and the bets behind it. The product
+decisions log lives in `PRODUCT-DECISIONS.md`.
 -->
 
 ## Current focus
@@ -45,12 +45,4 @@ Ordered. Each milestone is a checkable outcome that serves V lines.
 
 <!--
 - <thing>. Why: <reason>. Revisit: <condition | never>.
--->
-
-## Decisions
-
-<!--
-Newest first. Nothing in this file changes without a line here.
-
-- <YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.
 -->

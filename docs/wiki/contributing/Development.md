@@ -43,13 +43,37 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   major, and
   `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
   after a demo PM edit.
-- Test the skills' scripts (`pm-export`'s exporter, `pm-lint`):
-  `just test` (part of `just lint-check`).
+- Test the skills' scripts (`pm-export`'s exporter, `pm-lint`, and
+  `pm-docs-site`'s consumer script): `just test` (fast, seconds; part of
+  `just verify`).
+- Test `pm-next`'s PM branch sync against real git remotes:
+  `just test-pm-sync` (slow, minutes; CI runs it, every push does not).
 - Lint `planning/` against the PM file format: `just pm-lint` (fix the
-  layout findings: `just pm-lint fix`; part of `just lint-check`).
+  layout findings: `just pm-lint fix`; part of `just verify`).
+- Fast checks for a push: `just verify` (runs `just validate`, `just test`,
+  `just pm-lint`, and Markdown lint). It is the pre-push path and stays
+  under 30 seconds; the performance budgets live in the managed section's
+  `## Performance` rules and `scripts/performance.test.ts` enforces the
+  context ones.
+- Report the estimated tokens each session type loads, against those
+  budgets: `just perf`. The budgets are measured twice, because this
+  repository is not representative: here, with its grown PM state, and in
+  an installed consumer (`npx skills add`, then `pm-init`).
+  `scripts/performance.test.ts` builds that installed fixture and fails
+  when either case passes its budget.
+- The report also names the design, plan, execute, or finish skill each
+  stage loads and warns when one exceeds 5,000 estimated tokens. Those
+  skills come from the consumer's workflow framework, not from this
+  repository: with Superpowers 4.3.0, `brainstorming` is about 1,170,
+  `writing-plans` 820, `subagent-driven-development` 2,490,
+  `executing-plans` 640, and `finishing-a-development-branch` 1,060. A
+  stage that does not use subagents can point at `executing-plans` instead
+  of `subagent-driven-development` to save about 1,850 tokens per execute
+  session; change the `execute` row in `planning/config.md`.
 - Lint all Markdown, validate skills, and test their scripts:
-  `just lint-check` (runs `just validate`, the tests, `pm-lint`, and
-  `just package-test`; auto-fix Markdown: `just lint-fix`)
+  `just lint-check` (runs `just verify`, `just test-pm-sync`, and
+  `just package-test`; auto-fix Markdown: `just lint-fix`). It is the full
+  local run, matching CI, so run it on demand rather than on every push.
 - Validate only (`scripts/validate.ts`: frontmatter, README, managed-section
   and setup inventory, `pm-setup`'s skill counts against the shipped
   skills, markers, `pm-init` template placeholders, the export
@@ -66,7 +90,10 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 Hooks are configured in `.config/lefthook.yml`: `pre-commit` runs
 `pm-lint check --staged` on the staged `planning/` files, `commit-msg` runs
 `bunx commitlint --edit {1}` (rules in `commitlint.config.mts`), and
-`pre-push` runs `just lint-check` and `just version-check`.
+`pre-push` runs `just verify` and `just version-check`. `just verify` is
+deliberately fast: the slow suites (`just test-pm-sync`, `just
+package-test`) run in CI and on demand through `just lint-check`, so a
+push is not a full CI run.
 
 ## Adding a skill
 

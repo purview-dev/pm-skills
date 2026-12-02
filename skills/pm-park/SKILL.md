@@ -9,11 +9,9 @@ The parking lot. Capture one idea in one file, reply in one line, return to
 the task in progress. This is the only `pm-*` skill that may run during an
 active workflow.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow the Non-interruption rules in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too. PM root is its `PM state directory` setting (default
 `planning/`).
 In `capture` and `agent` mode, read only its `## Shared definitions` (Quick
 capture), unless this session has already read the whole file.
@@ -36,7 +34,7 @@ steps of the current plan.
 - Write in the main worktree, not the current feature worktree.
 - Create `<PM root>/inbox/` if it is missing.
 - Never commit. Inbox files are committed by the next skill that commits,
-  usually `pm-checkpoint` (`<pm-setup skill>/references/git.md`: Committing PM state).
+  usually `pm-checkpoint` (`<pm-setup skill>/references/commit.md`: Committing PM state).
 
 ## Steps
 

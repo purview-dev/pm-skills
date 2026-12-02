@@ -9,11 +9,9 @@ Triage the inbox and re-order the roadmap against `VISION.md` and
 `STRATEGY.md`. Larger changes to focus or milestones go to `pm-strategy`;
 ideas that need discussion go to `pm-shape`.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow the
-Non-interruption rules in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 ## Guard
@@ -109,7 +107,7 @@ setting (default `planning/`).
    only with `pm-strategy` (vision mode).
 7. Set `Last review` Date in `config.md` to today. Append to `## Reviews`
    in `LOG.md`: `- <date> Inbox <n> to <m>. <one-line summary>.`
-8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): review <date>`.
 
 ## Output

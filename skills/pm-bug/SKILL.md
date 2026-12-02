@@ -9,11 +9,9 @@ Capture one bug with the facts needed to fix it, then route it. A bug is an
 inbox file with `Kind: bug`: the same parking lot as every other idea, with
 the fields a fix needs.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow the
-Non-interruption rules in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 ## Modes
@@ -99,7 +97,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
 6. **State the challenge.** In one line each: the duplicate result, the
    severity with its consequence, and what the fix delays. A `blocker` also
    names the item it stops (Challenge protocol, scaled to the severity).
-7. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+7. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): bug <slug>` or `docs(pm): merge bug into <ID>`.
 8. Show the output, then hand off to the skill named in `Do this next`.
 

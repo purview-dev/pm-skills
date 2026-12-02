@@ -8,10 +8,11 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
   `Rules version` in the `Install` section of `<PM root>/config.md`. It is
   the only version of record, and it survives edits, merges, and rewrites
   of the agent instructions file.
-- **Skills version:** the `N` in `<!-- pm-skills:start version=N -->` at the
-  top of `references/AGENTS-section.md` in the installed `pm-setup` skill
-  folder (locations: `pm-setup` step 2, item 4). The rules and the skills
-  ship together, so equal numbers mean a current install.
+- **Skills version:** the number in `version.txt` in the installed
+  `pm-setup` skill folder (locations: `pm-setup` step 2, item 4). The rules
+  and the skills ship together, so equal numbers mean a current install.
+  This one small file is why the upgrade check costs a session almost
+  nothing: it never loads `AGENTS-section.md` or this file to compare.
 - **Legacy version:** an install made before version 6 carries `version=N`
   in its start marker instead. Treat it as the **Rules version** when
   `config.md` has none; `pm-setup` migrates it and rewrites the marker
@@ -31,15 +32,20 @@ because it is the fix.
 
 1. **Read the state** (this file's Shared definitions): the **Rules version** from
    `<PM root>/config.md`, the **Skills version** from the installed
-   `pm-setup` reference, and whether any agent instructions file still
+   `pm-setup`'s `version.txt`, and whether any agent instructions file still
    contains `<!-- pm-skills:start`. In bash,
-   `grep -o 'Rules version: [0-9]*' <PM root>/config.md`; in PowerShell,
-   `Select-String -Path '<PM root>/config.md' -Pattern 'Rules version: \d+'`.
+   `grep -o 'Rules version: [0-9]*' <PM root>/config.md` and
+   `cat "<pm-setup skill>/version.txt"`; in PowerShell,
+   `Select-String -Path '<PM root>/config.md' -Pattern 'Rules version: \d+'`
+   and `Get-Content '<pm-setup skill>/version.txt'`.
    If `<PM root>/config.md` is missing, skip this check: the skill's own
    guard reports the missing state. If `pm-setup` is not installed, the
    skills version is unknown: reply `Skills version unknown: pm-setup is
    not installed.`, recommend
    `npx skills add https://github.com/purview-dev/pm-skills -y`, and stop.
+   If `version.txt` is missing, the skills predate it: report `Skills
+   version unknown`, recommend `npx skills update`, and continue on the
+   recorded rules.
 2. **Compare:**
 
    | Rules version | Start marker in the agent file | Action |
@@ -248,3 +254,43 @@ cites. The section is capped at 15,000 characters, and Non-interruption
 rule 4 now parks `/pm-shape` typed during a workflow (rule 5) instead of
 asking when to run it. `pm-help` diagnose reports a reference file the
 install lacks. No setting is added.
+
+Version 21 also moves the upgrade check onto `version.txt` in the `pm-setup`
+skill folder: a resume, claim, or rejoin compares two numbers instead of
+loading `upgrade.md`, so those sessions no longer pay for the full upgrade
+rules. `pm-setup` and `release` keep the file equal to the start marker, and
+`just validate` fails when they drift. No setting is added.
+
+Version 21 also moves the definitions only some skills need (risk IDs and
+RAG, the decisions folder and ADR IDs, the decision split, principle IDs,
+the export file and schema, the docs site, revisions) out of `rules.md` into
+`references/definitions.md`, which only the skills that use them cite. No
+setting is added.
+
+Version 21 also states the performance budgets the layer must keep, measured
+in both this repository and an installed consumer (`npx skills add`, then
+`pm-init`): the `always` session at 2,600 estimated tokens here and 2,100 installed, every other
+installed session at 24,000, `just verify` at 30 seconds, a hook step at 2
+seconds, a file a skill reads at one step at 5,000 estimated tokens, and a
+configured handoff skill (design, plan, execute, finish) at 5,000, reported
+by `just perf` when it is larger.
+`scripts/performance.test.ts` builds an installed fixture and enforces the
+context budgets. No setting is added.
+
+Version 21 also supersedes ADR-022 (ADR-023): the managed section keeps only
+the skill table, the `## Rule files` index, and the performance budgets. Read
+before deciding and the Non-interruption rules moved into `rules.md`, which
+every PM skill already reads once per session, and
+`scripts/section-budget.ts` now requires `## Rule files` and
+`## Performance`. No setting is added.
+
+Version 21 also splits the rule files by when they are read (ADR-025):
+`rules.md` holds the shared definitions, `workflow.md` the non-interruption,
+persistence, context, asking, and communication rules, and `edits.md` the
+roadmap and challenge rules. Every skill reads `rules.md` and `workflow.md`
+once per session and `edits.md` only from a step that cites it. The same
+version moves the product decisions log out of `STRATEGY.md` into
+`PRODUCT-DECISIONS.md` (ADR-024); `pm-export` still writes
+`strategy.decisions`, and an install without the file falls back to
+`STRATEGY.md`. An existing install keeps its decisions in `STRATEGY.md` until
+`pm-strategy` next writes; nothing needs moving by hand. No setting is added.

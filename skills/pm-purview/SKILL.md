@@ -11,11 +11,9 @@ prevent real mistakes here. Recommending nothing is a valid and common
 result. Small projects benefit too: several Purview projects are one
 package or one file and remove boilerplate from the first day.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow the
-Non-interruption rules in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 Catalogue: `references/catalogue.md` in this skill's folder, a dated
@@ -121,8 +119,7 @@ snapshot of `https://purview.dev/llms.txt`.
    the item closes and finds it in a manifest (ADR-014). Park the ones the
    user wants to think about as inbox files with `Discuss: yes`.
    - **Record each accepted one as an ADR.** Read the accepted ADR titles
-     in the decisions folder (rules: **Read before
-     deciding**). When one covers the same decision, apply `pm-adr
+     in the decisions folder (`<pm-setup skill>/references/rules.md`: **Read before deciding**). When one covers the same decision, apply `pm-adr
      supersede <ADR-NNN>`; otherwise apply `pm-adr new`. Either way the new
      ADR has `Status: proposed` and `Item: <the new roadmap item's ID>`,
      because the decision is not built yet; `pm-checkpoint` (`done`)
@@ -140,7 +137,7 @@ snapshot of `https://purview.dev/llms.txt`.
      item lists it in `Depends on`.
    - If the project already uses an alternative that works, recommend
      nothing for that need.
-7. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+7. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): purview fit`.
 
 ## Output

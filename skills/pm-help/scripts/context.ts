@@ -188,6 +188,9 @@ export function buildReport(opts: ReportOptions): Report {
 const thousands = (n: number) => n.toLocaleString("en-GB");
 const hundreds = (n: number) => thousands(Math.round(n / 100) * 100);
 
+/** The most estimated tokens a configured handoff skill (design, plan, execute, finish) may cost. */
+export const HANDOFF_BUDGET = 5_000;
+
 /** The report as Markdown: one row per session with its three largest contributors. */
 export function renderText(report: Report): string {
   const rows = report.sessions.map((s) => {
@@ -197,6 +200,19 @@ export function renderText(report: Report): string {
       .map((c) => `${c.partial ? "≤ " : ""}${c.handoff ? "handoff: " : ""}${c.name} ${hundreds(c.tokens)}`)
       .join("; ");
     return `| ${s.id} | ${hundreds(s.tokens)} | ${top} |`;
+  });
+  const handoffs = report.sessions.flatMap((s) => {
+    const handoff = s.contributors.find((c) => c.handoff);
+    if (!handoff) return [];
+    const without = s.tokensWithoutHandoff === undefined ? "" : `; ${thousands(s.tokensWithoutHandoff)} without it`;
+    return [`- Handoff: ${s.id}: ${handoff.name} ${thousands(handoff.tokens)}${without}`];
+  });
+  const overBudget = report.sessions.flatMap((s) => {
+    const handoff = s.contributors.find((c) => c.handoff);
+    if (!handoff || handoff.tokens <= HANDOFF_BUDGET) return [];
+    return [
+      `- Handoff over budget: ${s.id}: ${handoff.name} ${thousands(handoff.tokens)} tokens (limit ${thousands(HANDOFF_BUDGET)}). Point the stage in \`config.md\` at a leaner skill.`,
+    ];
   });
   const pmState =
     report.tidy.length === 0
@@ -209,6 +225,8 @@ export function renderText(report: Report): string {
     "| --- | --- | --- |",
     ...rows,
     "",
+    ...handoffs,
+    ...overBudget,
     ...report.sessions.filter((s) => s.missing.length > 0).map((s) => `- Missing: ${s.id}: ${s.missing.join(", ")}`),
     pmState,
     "- Estimated tokens are characters / 4; ≤ marks files read in part, counted whole.",

@@ -9,13 +9,14 @@ The risk register. Capture one risk in one line at any time, or add,
 update, re-rate, review, close, remove, or mitigate one risk in
 `<PM root>/RISKS.md`. Capture never interrupts a workflow.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
-first step, and follow its Shared definitions (Risk IDs, RAG), Roadmap
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
+first step, and follow its Shared definitions and
+`<pm-setup skill>/references/definitions.md` (Risk IDs, RAG), Roadmap
 order and edits, Challenge protocol, Persistence, Asking the user, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (Risk register) and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`<pm-setup skill>/references/commit.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
 In `capture` mode, read only its `## Shared definitions` (Quick capture,
 Risk IDs, RAG), unless this session has already read the whole file.
@@ -56,7 +57,7 @@ likely modes as options.
 - If the ID is not in `RISKS.md`, reply `<RK-NNN> not found.` and list the
   open risks as `RK-NNN <title> (<RAG>)`. Stop.
 - `RAG` is never set by hand except through `rag`. Every write that
-  changes Likelihood or Impact recomputes it (`<pm-setup skill>/references/rules.md`: RAG).
+  changes Likelihood or Impact recomputes it (`<pm-setup skill>/references/definitions.md`: RAG).
 - Never edit `NOW.md`, briefs, the inbox, or code. The only other PM file
   this skill writes is `ROADMAP.md`, in `mitigate`.
 
@@ -82,7 +83,7 @@ user).
    - `Raised: <date> (<user | agent (<skill or item ID and stage>)>)`,
      `Reviewed: never`.
 
-   Give it a new ID (`<pm-setup skill>/references/rules.md`: Risk IDs), insert it in `## Open`
+   Give it a new ID (`<pm-setup skill>/references/definitions.md`: Risk IDs), insert it in `## Open`
    at its RAG position, and reply with exactly one line:
    - Workflow active: `Risk: RK-NNN <title> (<RAG>). Back to <current step>.`
    - Handed to a background task: `Recording risk "<title>" (<RAG>). Back to <current step>.`
@@ -134,7 +135,7 @@ user).
    mistake. On remove, delete the block and append
    `- <date> RK-NNN <title>. Reason: <reason>.` to `## Removed`.
 9. **view:** read `RISKS.md` and write nothing. Show the output (view).
-10. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+10. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
     `docs(pm): <mode> <RK-NNN>` (`docs(pm): review risks` for a review of
     more than one risk). `capture` and `view` never commit.
 

@@ -12,11 +12,9 @@ hold: a PM operation in progress (`pm-shape` at its third question,
 workflow step. `pm-resume` reads the pause file first, continues from it,
 and deletes it.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
-first step, and follow its Shared definitions, Persistence, Context budget,
-Asking the user, and Communication contract; follow the Non-interruption
-rules in the pm-skills section of the agent instructions file (`AGENTS.md`
-or `CLAUDE.md`), and `<pm-setup skill>/references/git.md` (Committing PM
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
+first step, and follow its Shared definitions, Persistence,
+Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, the context rules are in `<pm-setup skill>/references/context.md`, and `<pm-setup skill>/references/commit.md` (Committing PM
 state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Guard
@@ -81,8 +79,8 @@ state). PM root is its `PM state directory` setting (default `planning/`).
 
    With an active item, `Next action` and `Start with` equal its new
    checkpoint. `Context` holds only what is not in the brief, spec, plan,
-   or checkpoint (`<pm-setup skill>/references/rules.md`: Context budget), never a transcript.
-5. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) with
+   or checkpoint (`<pm-setup skill>/references/context.md`: Context budget), never a transcript.
+5. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state) with
    `docs(pm): pause session on <branch>`. Files outside the PM root are
    listed in the pause file and the `Note`; never stage or commit them.
 

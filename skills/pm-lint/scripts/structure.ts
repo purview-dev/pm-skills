@@ -27,12 +27,13 @@ export interface Finding {
   message: string;
 }
 
-export type Kind = "config" | "vision" | "strategy" | "now" | "roadmap" | "log" | "risks" | "engineering" | "stack" | "pause" | "inbox" | "brief" | "adr" | "markdown";
+export type Kind = "config" | "vision" | "strategy" | "product-decisions" | "now" | "roadmap" | "log" | "risks" | "engineering" | "stack" | "pause" | "inbox" | "brief" | "adr" | "markdown";
 
 const TOP_FILES: Record<string, Kind> = {
   "config.md": "config",
   "VISION.md": "vision",
   "STRATEGY.md": "strategy",
+  "PRODUCT-DECISIONS.md": "product-decisions",
   "NOW.md": "now",
   "ROADMAP.md": "roadmap",
   "LOG.md": "log",
@@ -304,6 +305,7 @@ export function checkStructure(context: Context): Finding[] {
       config: checkConfig,
       vision: checkVision,
       strategy: checkStrategy,
+      "product-decisions": checkProductDecisions,
       now: checkNow,
       roadmap: checkRoadmap,
       log: checkLog,
@@ -439,7 +441,7 @@ function checkStrategy(doc: Doc, add: Add, context: Context) {
     doc,
     add,
     "strategy/sections",
-    [["Current focus", /^Current focus/i], ["Milestones", /^Milestones/i], ["Bets", /^Bets/i], ["Assumptions and risks", /^Assumptions/i], ["Not doing", /^Not doing/i], ["Decisions", /^Decisions/i]],
+    [["Current focus", /^Current focus/i], ["Milestones", /^Milestones/i], ["Bets", /^Bets/i], ["Assumptions and risks", /^Assumptions/i], ["Not doing", /^Not doing/i]],
     true,
   );
   const focus = findSection(doc.h2, /^Current focus/i);
@@ -495,11 +497,18 @@ function checkStrategy(doc: Doc, add: Add, context: Context) {
   for (const b of lines(/^Not doing/i)) {
     if (!/Why:/.test(b.text) || !/Revisit:/.test(b.text)) add(b.n, "strategy/not-doing", "A Not doing line has `Why:` and `Revisit:`.");
   }
-  const decisions = lines(/^Decisions/i);
+}
+
+/** `PRODUCT-DECISIONS.md` holds the product decision log, newest first (ADR-024). */
+function checkProductDecisions(doc: Doc, add: Add) {
+  requireSections(doc, add, "product-decisions/sections", [["Decisions", /^Decisions/i]], true);
+  const section = findSection(doc.h2, /^Decisions/i);
+  if (!section) return;
+  const decisions = bullets(doc.lines, section);
   for (const b of decisions) {
-    if (!/^\d{4}-\d{2}-\d{2}\s/.test(b.text) || !/Why:/.test(b.text)) add(b.n, "strategy/decision", "A decision is `<YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.`");
+    if (!/^\d{4}-\d{2}-\d{2}\s/.test(b.text) || !/Why:/.test(b.text)) add(b.n, "product-decisions/decision", "A decision is `<YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.`");
   }
-  outOfOrder(decisions, add, "strategy/decision-order", "Decisions are newest first.");
+  outOfOrder(decisions, add, "product-decisions/order", "Decisions are newest first.");
 }
 
 /** Report the first bullet dated after the one before it (lists are newest first). */
@@ -1060,7 +1069,7 @@ export function fixStructure(rel: string, text: string): string {
     const removed = findSection(sections(lines, 2), /^Removed/i);
     if (removed) out = sortByDate(out, lines, removed);
   }
-  if (kind === "log" || kind === "strategy") {
+  if (kind === "log" || kind === "product-decisions") {
     lines = parseLines(out.join("\n") + "\n");
     const targets = kind === "log" ? [/^Done/i, /^Dropped/i, /^Reviews/i] : [/^Decisions/i];
     // Work from the bottom up so earlier line numbers stay valid.

@@ -7,9 +7,9 @@ description: Use when work that was already designed, planned, or built is not w
 
 Correct work that is already built. A revision is recorded in PM state, not
 only in the conversation, and never reopens a `Done` line, except an
-**Unmerged completion** (`<pm-setup skill>/references/rules.md`: Shared definitions).
+**Unmerged completion** (`<pm-setup skill>/references/definitions.md`).
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits,
 Challenge protocol, Persistence, Asking the user, and Communication
 contract; follow the Non-interruption rules in the pm-skills section of the

@@ -41,7 +41,3 @@
 ## Not doing
 
 - Multi-tenant SSO. Why: No pilot has asked for it. Revisit: When a pilot with 20 or more seats signs up.
-
-## Decisions
-
-- 2026-10-29 Bill per seat, not per usage. Why: Pilots can forecast a seat count. Rejected: Usage billing; invoicing outside the app.

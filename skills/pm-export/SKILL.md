@@ -9,11 +9,9 @@ Write the whole PM state as one JSON document, the same shape on every run,
 and keep it valid against the schema that ships with this skill. Other tools
 read it; the Markdown files stay the source of truth.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow the Non-interruption rules in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too. PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Modes
@@ -26,7 +24,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
 
 A PM commit also runs write steps 1 to 5, without the commit or the
 output, when `Export on commit` in `config.md` asks for it
-(`<pm-setup skill>/references/git.md`: Committing PM state, step 6). That refresh is part of the skill that
+(`<pm-setup skill>/references/commit.md`: Committing PM state, step 6). That refresh is part of the skill that
 commits, so it may run during a workflow and in the worktree that holds a
 Completion record.
 
@@ -70,7 +68,7 @@ pm-skills repository).
   Stop.
 - Write in the main worktree, never in a feature worktree, except the
   refresh for a Completion record, which writes in the commit worktree.
-- The **Export file** is derived (`<pm-setup skill>/references/rules.md`: Shared definitions): never hand-edit it,
+- The **Export file** is derived (`<pm-setup skill>/references/definitions.md`: Export file): never hand-edit it,
   never read it as PM state, and never resolve a disagreement in its favour.
   When the JSON and the Markdown differ, the Markdown is correct and the
   export is stale.
@@ -131,7 +129,7 @@ Top-level keys, in order:
 | `project` | `config.md` | `pmRoot`, `defaultBranch`, `branchPattern` |
 | `source` | git | `branch` (`git branch --show-current`, `null` when detached), `head` (`git rev-parse HEAD`) |
 | `vision` | `VISION.md` | `problem`, `customer`, `outcomes[]` as `{id: "V1", text}`, `outOfScope[]`, `constraints{timeAvailable, budget, stack}` |
-| `strategy` | `STRATEGY.md` | `focus{milestone, whyNow}` and the five lists below |
+| `strategy` | `STRATEGY.md`, `PRODUCT-DECISIONS.md` | `focus{milestone, whyNow}` and the five lists below; `decisions[]` comes from `PRODUCT-DECISIONS.md` |
 | `now` | `NOW.md` | `status`, `item{id, title, serves, owner, size, dependsOn, revisits}`, `stage`, `session`, `brief`, `milestone`, `spec`, `plan`, `started`, `doneWhen[]`, `checkpoint` |
 | `plan` | the plan at `now.plan` | `path`, `checked`, `total`, `tasks[]` as `{number, title, checked, total, steps[]}`, each step `{text, checked}`: one task per `### Task N` heading, one step per `- [ ]`/`- [x]` line with its text copied. `null` when `NOW.md` has no plan |
 | `roadmap` | `ROADMAP.md` | `next[]` and `later[]`, each an item object |
@@ -249,7 +247,7 @@ Remaining objects:
 1. **Run the script** in the commit worktree (the main worktree, or the
    one that holds a Completion record):
    `bun <skill>/scripts/export.ts write --root "<worktree>"`. It reads
-   `config.md`, `VISION.md`, `STRATEGY.md`, `NOW.md`, `ROADMAP.md`,
+   `config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`,
    `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, and the plan that `NOW.md`
    names (never `STACK.md` or `PAUSE.md`), treats a missing optional file
    as empty (`<pm-setup skill>/references/rules.md`: Optional files), and builds the document
@@ -274,7 +272,7 @@ Remaining objects:
    keys equal the schema's `required` list in order, `schemaVersion` equals
    the schema's const, and `counts` recompute from the files. Add
    `Validated by hand: Bun is not installed.` to the `Note`.
-6. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+6. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): export <YYYY-MM-DD>`.
 7. Show the output.
 

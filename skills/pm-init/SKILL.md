@@ -8,11 +8,9 @@ description: Use only when the user explicitly asks to set up project management
 Create the configured PM root, write its `VISION.md` with the user, and
 seed the roadmap. This runs once per repository.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow the
-Non-interruption rules in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`).
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`.
 
 ## Guard
 
@@ -38,6 +36,7 @@ file (`AGENTS.md` or `CLAUDE.md`).
    | `config.md` | `<PM root>/config.md` |
    | `VISION.md` | `<PM root>/VISION.md` |
    | `STRATEGY.md` | `<PM root>/STRATEGY.md` |
+   | `PRODUCT-DECISIONS.md` | `<PM root>/PRODUCT-DECISIONS.md` |
    | `NOW.md` | `<PM root>/NOW.md` |
    | `ROADMAP.md` | `<PM root>/ROADMAP.md` |
    | `LOG.md` | `<PM root>/LOG.md` |
@@ -140,7 +139,7 @@ file (`AGENTS.md` or `CLAUDE.md`).
 7. Verify the specs path in the Handoffs table: check whether the installed
    design skill states a save location. If it differs, update
    `<PM root>/config.md`.
-8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): initialise planning`. Then show the output.
 
 ## Output
@@ -148,7 +147,7 @@ file (`AGENTS.md` or `CLAUDE.md`).
 ```markdown
 ## Set up
 
-- Created: `<PM root>/config.md`, `VISION.md`, `STRATEGY.md`, `NOW.md`, `ROADMAP.md`, `LOG.md`, `STACK.md`, `RISKS.md`, `ENGINEERING.md`, `inbox/`, `briefs/`, `research/`<, `decisions/`: when the repository has no substantial code>
+- Created: `<PM root>/config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`, `LOG.md`, `STACK.md`, `RISKS.md`, `ENGINEERING.md`, `inbox/`, `briefs/`, `research/`<, `decisions/`: when the repository has no substantial code>
 - Vision: <n> v1 outcomes, <n> out-of-scope items, <n> challenges raised
 - Roadmap: <n> in Next (<n> for you), <n> in Later
 - Last review: never

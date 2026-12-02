@@ -13,7 +13,8 @@ the `version` field in `package.json`, a SemVer 2.0 version
 `v{version}` tag and a GitHub release when `package.json` changes on `main`,
 and marks a prerelease version as a GitHub prerelease.
 
-The major is the rules/skills version: the `version=N` start marker in
+The major is the rules/skills version: `skills/pm-setup/version.txt`, which
+matches the `version=N` start marker in
 `skills/pm-setup/references/AGENTS-section.md`. `scripts/check-version.ts`
 (CI and pre-push) requires a pull request that changes `skills/**` to raise
 that marker past the one on `main` (`major` or `premajor`), except along an
@@ -49,8 +50,8 @@ with the SemVer rules in `scripts/semver.ts`. Versions only move forward.
 `--preid` names the prerelease label (default `pre`; for example `beta` or
 `rc`). The script refuses a version that is already tagged, a prerelease of
 a version that is already released, a move backwards, and a skipped major.
-A bump that raises the major also raises the marker and `Rules version` in
-`skills/pm-init/templates/config.md`.
+A bump that raises the major also raises `version.txt`, the marker, and
+`Rules version` in `skills/pm-init/templates/config.md`.
 
 ## Guard
 

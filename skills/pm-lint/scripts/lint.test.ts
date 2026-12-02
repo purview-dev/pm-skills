@@ -216,14 +216,15 @@ describe("structure rules", () => {
     for (const rule of ["risks/rag", "risks/section-status", "risks/order", "risks/removed", "risks/values"]) expect(rules).toContain(rule);
   });
 
-  it("checks config.md, VISION.md, and STRATEGY.md", async () => {
+  it("checks config.md, VISION.md, STRATEGY.md, and PRODUCT-DECISIONS.md", async () => {
     const root = repo({
       "config.md": (text) => text.replace("- PM state commit: always", "- PM state commit: sometimes").replace("- Max items in Next: 5", "- Max items in Next: five"),
       "VISION.md": (text) => text.replace("- V2: A new tenant", "- V1: A new tenant"),
-      "STRATEGY.md": (text) => text.replace("- Status: planned", "- Status: soon").replace("- Milestone: M1", "- Milestone: M9").replace("- 2026-10-29 Bill", "- Bill"),
+      "STRATEGY.md": (text) => text.replace("- Status: planned", "- Status: soon").replace("- Milestone: M1", "- Milestone: M9"),
+      "PRODUCT-DECISIONS.md": (text) => text.replace("## Decisions", "## Decisions\n\n- Bill"),
     });
     const rules = await rulesOf(root);
-    for (const rule of ["config/commits", "config/limits", "vision/outcome", "strategy/milestone-status", "strategy/focus", "strategy/decision"]) expect(rules).toContain(rule);
+    for (const rule of ["config/commits", "config/limits", "vision/outcome", "strategy/milestone-status", "strategy/focus", "product-decisions/decision"]) expect(rules).toContain(rule);
   });
 });
 

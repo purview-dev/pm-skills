@@ -19,9 +19,13 @@ setup-skills *args:
 validate:
     bun scripts/validate.ts
 
-# Test the skills' scripts (pm-export's exporter, pm-lint, pm-next's PM branch sync, and pm-docs-site's consumer script).
+# Test the skills' scripts (pm-export's exporter, pm-lint, and pm-docs-site's consumer script). Fast; pm-next's slow git test is separate.
 test:
-    bun test scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-next/ skills/pm-docs-site/
+    bun test scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --parallel=4
+
+# Test pm-next's PM branch sync against real git remotes. Slow (minutes); run on demand and in CI, not on every push.
+test-pm-sync:
+    bun test skills/pm-next/
 
 # Bring main up to date after a pull request merges, whatever the merge method (pm-next's PM sync).
 pm-sync:
@@ -31,9 +35,16 @@ pm-sync:
 pm-lint command="check":
     bun skills/pm-lint/scripts/lint.ts {{command}}
 
-# Lint Markdown, validate skills, test their scripts, and lint planning/. Used by the lefthook pre-push hook.
-lint-check: validate test pm-lint package-test
+# Fast checks for every push: skill validation, the fast script tests, PM file format, and Markdown. Used by the lefthook pre-push hook.
+verify: validate test pm-lint
     bunx markdownlint-cli2 "**/*.md" "#node_modules"
+
+# Report the estimated tokens each session loads, against the performance budgets in the managed section.
+perf:
+    bun skills/pm-help/scripts/context.ts --root .
+
+# Full local check, everything CI runs: verify, then the slow PM sync test and the docs-site package suite. On demand only.
+lint-check: verify test-pm-sync package-test
 
 # Lint all Markdown and apply automatic fixes.
 lint-fix:

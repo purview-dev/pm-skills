@@ -10,7 +10,7 @@ says what v1 is. `STRATEGY.md` says which milestone comes first, the bets
 behind that choice, and every decision made along the way. `ROADMAP.md`
 is generated from both.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits,
 Challenge protocol, Persistence, Asking the user, and Communication
 contract; follow the Non-interruption rules in the pm-skills section of the
@@ -38,7 +38,9 @@ roadmap`, and `The v1 vision`.
   focus, say so as a Note; the user decides with `pm-checkpoint` (switch).
 - If `STRATEGY.md` is missing, create it from the `pm-init` template
   headings (`Current focus`, `Milestones`, `Bets`, `Assumptions and
-  risks`, `Not doing`, `Decisions`).
+  risks`, `Not doing`), and create `PRODUCT-DECISIONS.md` from
+  `<pm-init skill>/templates/PRODUCT-DECISIONS.md` with the `## Decisions`
+  heading.
 
 ## Step 1: Facts (all modes)
 
@@ -51,7 +53,7 @@ facts:
 - For each milestone whose `Status` is `done (<date>)`, re-check its exit
   criteria: `pm-checkpoint` (`done`) records the completion when the last
   item closes, and this run verifies it. If a criterion is not met, set the
-  status back to `active` and append the reversal to `## Decisions`.
+  status back to `active` and append the reversal to `## Decisions` in `PRODUCT-DECISIONS.md`.
 - The milestone legend, one line each (`<pm-setup skill>/references/rules.md`: Reference
   legend): `M1 <Name> (focus): R-002 <title>, R-005 <title>`.
 - Throughput: items done per week over the last 4 weeks (from `LOG.md`).
@@ -89,7 +91,8 @@ facts:
    deliver by its target date; a `Not doing` item that a `V` line needs.
    Ask a choice question for each material one.
 6. **Write through.** Write each section to `STRATEGY.md` as soon as it is
-   approved. Append one line per decision to `## Decisions`:
+   approved. Append one line per decision to `## Decisions` in
+   `PRODUCT-DECISIONS.md`:
    `- <date> <decision>. Why: <reason>. Rejected: <alternatives>.`
 7. Ask: `Re-plan the roadmap for this strategy now?` with the options
    `Re-plan it (recommended)` and `Leave the roadmap as is`. On re-plan,
@@ -146,7 +149,7 @@ facts:
    user did not change, including `Paused checkpoint`, `Brief`, and `Note`.
    Group Later by milestone. Append accepted drops to `## Dropped` in
    `LOG.md`, delete inbox files that became items, and append to
-   `## Decisions` in `STRATEGY.md`:
+   `## Decisions` in `PRODUCT-DECISIONS.md`:
    `- <date> Re-planned roadmap. Why: <reason>. Rejected: <alternatives>.`
 
 ## Mode: vision
@@ -159,13 +162,13 @@ facts:
    creates, and what it costs.
 3. Ask: `Change <line> to "<new wording>"?` with the options `Change it
    (recommended)` and `Keep the current line`. Write it, then append to
-   `## Decisions` in `STRATEGY.md`.
+   `## Decisions` in `PRODUCT-DECISIONS.md`.
 4. List roadmap items whose `Serves` no longer exists, and recommend Mode:
    roadmap.
 
 ## Every mode
 
-**Commit** the PM state at the end (`<pm-setup skill>/references/git.md`: Committing PM state), with the
+**Commit** the PM state at the end (`<pm-setup skill>/references/commit.md`: Committing PM state), with the
 message `docs(pm): update strategy`.
 
 ## Output

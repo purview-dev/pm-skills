@@ -4,7 +4,7 @@ import { SECTION_LIMIT, sectionBudgetErrors } from "./section-budget.ts";
 
 const START = "<!-- pm-skills:start version=21 -->\n";
 const END = "<!-- pm-skills:end -->";
-const KEPT = ["## Rule files", "## Read before deciding (mandatory)", "## Non-interruption rules (mandatory)"];
+const KEPT = ["## Rule files", "## Performance (mandatory)"];
 
 /** A section of exactly `size` LF characters, start marker to end marker, holding the given headings. */
 function sectionOf(size: number, headings = KEPT): string {
@@ -35,13 +35,13 @@ describe("section budget", () => {
   });
 
   it("reports each missing kept heading", () => {
-    const section = sectionOf(1_000, ["## Rule files", "## Non-interruption rules (mandatory)"]);
-    expect(sectionBudgetErrors(section)).toEqual(["AGENTS-section.md: missing ## Read before deciding (mandatory)"]);
+    const section = sectionOf(1_000, ["## Rule files"]);
+    expect(sectionBudgetErrors(section)).toEqual(["AGENTS-section.md: missing ## Performance (mandatory)"]);
   });
 
   it("does not take a heading inside a line as the kept heading", () => {
-    const section = sectionOf(1_000, ["## Rule files", "## Non-interruption rules (mandatory)", "see ## Read before deciding (mandatory)"]);
-    expect(sectionBudgetErrors(section)).toEqual(["AGENTS-section.md: missing ## Read before deciding (mandatory)"]);
+    const section = sectionOf(1_000, ["## Rule files", "see ## Performance (mandatory)"]);
+    expect(sectionBudgetErrors(section)).toEqual(["AGENTS-section.md: missing ## Performance (mandatory)"]);
   });
 
   it("ignores text outside the markers", () => {
