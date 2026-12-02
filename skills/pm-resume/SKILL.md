@@ -46,7 +46,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
 3. Evaluate **Review due** (`<pm-setup skill>/references/rules.md`: Shared definitions).
-4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/git.md`:
+4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/sync.md`:
    Remote); it moves remote refs only and writes no file. When the current
    branch is behind its upstream, add the Note `<branch> is <n> commits
    behind <upstream>. Pull: git pull --ff-only`. When the current branch
@@ -56,7 +56,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    **Pending pull request** and `git rev-list --count @{upstream}..HEAD`
    is not 0, add the Note `<branch> has <n> commits not in its pull
    request. Push it before it merges.`
-5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/git.md`: Drift). When the
+5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/sync.md`: Drift). When the
    current branch is a **Pending pull request** whose `## Done` line is
    written, it is not drift: the next action is `pm-next`, which starts
    from the **PM base**, with the Note `Stay on <branch> until its pull
@@ -83,7 +83,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
      `git branch -a --merged <remote>/<PM branch>`, using the refs fetched
      in step 4 (a repository with no remote uses the local PM branch). If
      the session branch is listed, the item is **Merged-unclosed**
-     (`<pm-setup skill>/references/git.md`):  add the Note `Branch <branch> is merged but <ID> <title>
+     (`<pm-setup skill>/references/sync.md`):  add the Note `Branch <branch> is merged but <ID> <title>
      is still active.` and make the next action `pm-rejoin`. Never close it
      after the merge.
    - If total > 0 and open = 0, the next action is `pm-checkpoint` (`done`)
@@ -127,7 +127,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    the board first`.
 10. **Clear the pause.** When the user resumes a matching pause (`Resume
     it`, or `Do <user item> first`), delete `<PM root>/PAUSE.md`, make one
-    PM commit (`<pm-setup skill>/references/git.md`: Committing PM state) with `docs(pm): resume session
+    PM commit (`<pm-setup skill>/references/commit.md`: Committing PM state) with `docs(pm): resume session
     on <branch>`, and report it as a Note. Then start the pause's `Start
     with`. This is the only file `pm-resume` writes. After compaction, the
     silent resume in the Guard clears a matching pause the same way before

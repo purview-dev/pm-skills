@@ -16,7 +16,7 @@ order and edits, Challenge protocol, Persistence, Asking the user, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (Risk register) and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`<pm-setup skill>/references/commit.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
 In `capture` mode, read only its `## Shared definitions` (Quick capture,
 Risk IDs, RAG), unless this session has already read the whole file.
@@ -135,7 +135,7 @@ user).
    mistake. On remove, delete the block and append
    `- <date> RK-NNN <title>. Reason: <reason>.` to `## Removed`.
 9. **view:** read `RISKS.md` and write nothing. Show the output (view).
-10. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+10. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
     `docs(pm): <mode> <RK-NNN>` (`docs(pm): review risks` for a review of
     more than one risk). `capture` and `view` never commit.
 

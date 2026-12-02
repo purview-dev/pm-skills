@@ -91,7 +91,7 @@ add `Explain <ID>` to the question (Asking the user).
 6. **block, unblock, move, insert, owner:** apply the edit. `move` and
    `insert` follow the **Roadmap order and edits** rules. Moving to Next
    goes at the requested position, else the bottom.
-7. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+7. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): <mode> <ID>`.
 
 ## Output

@@ -24,7 +24,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 
 A PM commit also runs write steps 1 to 5, without the commit or the
 output, when `Export on commit` in `config.md` asks for it
-(`<pm-setup skill>/references/git.md`: Committing PM state, step 6). That refresh is part of the skill that
+(`<pm-setup skill>/references/commit.md`: Committing PM state, step 6). That refresh is part of the skill that
 commits, so it may run during a workflow and in the worktree that holds a
 Completion record.
 
@@ -272,7 +272,7 @@ Remaining objects:
    keys equal the schema's `required` list in order, `schemaVersion` equals
    the schema's const, and `counts` recompute from the files. Add
    `Validated by hand: Bun is not installed.` to the `Note`.
-6. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+6. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): export <YYYY-MM-DD>`.
 7. Show the output.
 

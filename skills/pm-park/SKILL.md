@@ -34,7 +34,7 @@ steps of the current plan.
 - Write in the main worktree, not the current feature worktree.
 - Create `<PM root>/inbox/` if it is missing.
 - Never commit. Inbox files are committed by the next skill that commits,
-  usually `pm-checkpoint` (`<pm-setup skill>/references/git.md`: Committing PM state).
+  usually `pm-checkpoint` (`<pm-setup skill>/references/commit.md`: Committing PM state).
 
 ## Steps
 

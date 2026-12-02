@@ -52,7 +52,7 @@ the same state and render it without changing the order or writing.
 - **Confirm, then commit:** a view writes nothing. An edit shows one line
   (`R-012: Later -> Next top`), asks one choice question when it changes
   order, removes an item from `Next`, or adds an item, then applies it and
-  makes one PM commit (`<pm-setup skill>/references/git.md`: Committing PM state).
+  makes one PM commit (`<pm-setup skill>/references/commit.md`: Committing PM state).
 
 ## Challenge protocol (mandatory)
 

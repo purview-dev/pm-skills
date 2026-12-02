@@ -137,7 +137,7 @@ snapshot of `https://purview.dev/llms.txt`.
      item lists it in `Depends on`.
    - If the project already uses an alternative that works, recommend
      nothing for that need.
-7. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+7. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): purview fit`.
 
 ## Output

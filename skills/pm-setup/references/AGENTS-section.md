@@ -42,7 +42,7 @@ repository root.
 | `pm-roadmap` | Show the full roadmap; move, add, or insert one item | User asks |
 | `pm-status` | Show the summary or the user's queue (read-only) | User asks |
 | `pm-export` | Write the machine-readable plan document and its schema with its script, check them against the schema and the Markdown, or query one value or ID | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
-| `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`<pm-setup skill>/references/git.md`: Committing PM state, step 6) |
+| `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`<pm-setup skill>/references/commit.md`: Committing PM state, step 6) |
 | `pm-docs-site` | Plan, build, extend, upgrade, or check the local, searchable project site that renders the export: board, roadmap, milestones, features, and the plan views | User asks (check only during a workflow); its build modes run in the execute stage of a docs-site item (rule 9) |
 | `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
 | `pm-help` | Explain the skills, find what is missing in the setup, recommend the next skill (read-only) | User asks (explain mode only during a workflow) |
@@ -63,9 +63,13 @@ run `pm-setup`.
 | --- | --- |
 | `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
 | `formats.md` | Inbox file, Brief, Stack file, Pause file, Bug, Risk register, ADR, Engineering file |
-| `git.md` | Committing PM state, Completion rides the branch, Feature branches, Main worktree, PM branch, Remote, Item branch, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Uncommitted PM state, Merged-unclosed, Drift, PM git commands |
+| `git.md` | Main worktree, PM branch, Item branch, Uncommitted PM state, PM git commands |
+| `commit.md` | Committing PM state, Completion rides the branch |
+| `branch.md` | Feature branches |
+| `sync.md` | Remote, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Merged-unclosed, Drift |
 | `rules.md` | Shared definitions, Read before deciding, Reference legend, Quick capture |
-| `workflow.md` | Non-interruption rules, Bounded operations, Persistence, Context budget, Asking the user, Communication contract |
+| `workflow.md` | Non-interruption rules, Persistence, Asking the user, Communication contract |
+| `context.md` | Bounded operations, Context budget |
 | `edits.md` | Roadmap order and edits, Challenge protocol |
 | `definitions.md` | Risk IDs, RAG, Decisions folder, ADR IDs, Decision split, Principle IDs, Revision, Unmerged completion, Export file, Export schema, Docs site |
 

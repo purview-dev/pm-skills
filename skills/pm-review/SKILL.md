@@ -107,7 +107,7 @@ setting (default `planning/`).
    only with `pm-strategy` (vision mode).
 7. Set `Last review` Date in `config.md` to today. Append to `## Reviews`
    in `LOG.md`: `- <date> Inbox <n> to <m>. <one-line summary>.`
-8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): review <date>`.
 
 ## Output

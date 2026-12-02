@@ -167,7 +167,7 @@ facts:
 
 ## Every mode
 
-**Commit** the PM state at the end (`<pm-setup skill>/references/git.md`: Committing PM state), with the
+**Commit** the PM state at the end (`<pm-setup skill>/references/commit.md`: Committing PM state), with the
 message `docs(pm): update strategy`.
 
 ## Output

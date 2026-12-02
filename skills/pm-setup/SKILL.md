@@ -274,7 +274,7 @@ Rules for this step:
 6. **Merge driver (version 21).** If `<PM state directory>/planning.json`
    exists, or `Export on commit` is `always`, register the merge driver
    that keeps the derived export from conflicting in local merges
-   (`<pm-setup skill>/references/git.md`: PM sync): run `bun <pm-next skill>/scripts/sync.ts driver --root .
+   (`<pm-setup skill>/references/sync.md`: PM sync): run `bun <pm-next skill>/scripts/sync.ts driver --root .
    --pm-root <PM state directory>`, which appends
    `<PM state directory>/planning.json merge=pm-export` to `.gitattributes`
    (creating it when missing) and sets `merge.pm-export.name`,

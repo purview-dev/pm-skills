@@ -29,7 +29,7 @@ root is its `PM state directory` setting (default `planning/`).
 1. Read `NOW.md`, `ROADMAP.md`, `STRATEGY.md`, `LOG.md`, `config.md`, and
    `STACK.md` (when it exists).
 2. Evaluate **Review due**, **Drift**, and **Uncommitted PM state** (`<pm-setup skill>/references/rules.md`:
-   Review due; `<pm-setup skill>/references/git.md`: Drift, Uncommitted PM state).
+   Review due; `<pm-setup skill>/references/sync.md`: Drift, Uncommitted PM state).
 3. Build the queue:
    - `Next`: every `## Next` item in roadmap order, with owner, size,
      status, and whether it is claimable.

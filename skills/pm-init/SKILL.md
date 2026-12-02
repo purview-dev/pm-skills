@@ -139,7 +139,7 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
 7. Verify the specs path in the Handoffs table: check whether the installed
    design skill states a save location. If it differs, update
    `<PM root>/config.md`.
-8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): initialise planning`. Then show the output.
 
 ## Output

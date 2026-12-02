@@ -103,7 +103,7 @@ into?` with the options `Analyse the product for opportunities
    `## Links`. In question mode, offer this only if the answer revealed an
    opportunity.
 
-8. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+8. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): discover <slug>`.
 
 ## Report template

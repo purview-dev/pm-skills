@@ -58,7 +58,7 @@ likely modes as options.
    top`), ask one choice question when the operation changes order, removes
    an item from `Next`, or adds an item — with `Show the board` as the
    escape option — then apply it.
-6. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+6. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): <verb> <ID>`. A `view` writes nothing and does not commit.
 
 ## Output

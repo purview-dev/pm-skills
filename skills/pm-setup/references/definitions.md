@@ -38,7 +38,7 @@ some `pm-*` skills need; the rest are in `rules.md`.
 - **Export file:** `<PM root>/planning.json`, written only by `pm-export`
   (with its script, `scripts/export.ts`, when Bun is installed), either
   when it runs or as the export refresh of a PM commit
-  (`<pm-setup skill>/references/git.md`: Committing PM state). It is **derived**: the Markdown files are the
+  (`<pm-setup skill>/references/commit.md`: Committing PM state). It is **derived**: the Markdown files are the
   state, and the export is a projection for other tools. Never hand-edit it
   and never read it as PM state; when the two disagree, the Markdown is
   correct. It is created on first use and committed like any other PM file.

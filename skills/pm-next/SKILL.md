@@ -9,9 +9,8 @@ Claim the next roadmap item on its own feature branch and start its
 design. Writes only `NOW.md` and `ROADMAP.md`.
 
 Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
-first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`, and `<pm-setup skill>/references/git.md`
-(Feature branches, Committing PM state). PM root is its
+first step, and follow their Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, the edit rules are in `<pm-setup skill>/references/edits.md`, and the branch and commit rules are in `<pm-setup skill>/references/branch.md` and `<pm-setup skill>/references/commit.md`. PM root is its
 `PM state directory` setting (default `planning/`).
 
 ## Guard
@@ -36,7 +35,7 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
   the finish step, then pm-next.` A completion rides its branch, and a new
   item waits until it has. When it is pushed, it is a **Pending pull
   request**: continue from this branch, without switching to the PM branch
-  (`<pm-setup skill>/references/git.md`: Feature branches, rule 5).
+  (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 - If a workflow is active, apply Non-interruption rule 4 and stop.
 - If `Status: active`, stop. Ask: `<ID> <title> is active. What should
   happen to it?` with the options `Resume <ID> <title> (recommended)` (run
@@ -57,7 +56,7 @@ Steps 1 to 5 read and ask only. Their writes (split items, `Note:` lines,
 brief answers) are applied in step 8, on the **Item branch**, so nothing is
 written to the branch the session is leaving.
 
-1. **Pull latest.** Fetch and find the **PM base** (`<pm-setup skill>/references/git.md`).
+1. **Pull latest.** Fetch and find the **PM base** (`<pm-setup skill>/references/sync.md`).
    When the PM branch has diverged from its remote, run **PM sync**
    (`bun <this skill>/scripts/sync.ts pull`) first and show its line; when
    it stops, stop with its message and nothing written. Read `ROADMAP.md`, `LOG.md`, and `STRATEGY.md` from it
@@ -95,7 +94,7 @@ written to the branch the session is leaving.
    <assumption>` with the options `Yes, that's right (recommended)` and
    `No, it's different`. Write the answer to the item's brief, if any, or
    as a `Note:`.
-6. **Move to the Item branch** (`<pm-setup skill>/references/git.md`: Feature branches). Name it from the
+6. **Move to the Item branch** (`<pm-setup skill>/references/branch.md`: Feature branches). Name it from the
    `Branch name pattern` in `config.md` for the claimed ID and title.
    - When the user asked to stay on the current branch, stay, run **Pull
      latest** on it, and add the Note `Stayed on <branch> at the user's
@@ -135,7 +134,7 @@ written to the branch the session is leaving.
    writes held from steps 3 to 5 (split items, brief answers); a held
    `Note:` is already in `NOW.md` (step 7). If it has a brief, set the brief's
    `Status: on roadmap (<ID>), active`.
-9. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
+9. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): claim <ID> <slug>`, on the **Item branch**. The claim must
    survive compaction, so commit before the handoff.
 10. Invoke the `design` handoff skill from the Handoffs table in
@@ -145,7 +144,7 @@ written to the branch the session is leaving.
     ask those again. Tell it the work happens on `<Item branch>`, which is
     checked out, so it does not create another branch. Start that stage
     from the item, its brief, and this output only; never carry an earlier
-    item's conversation into it (`<pm-setup skill>/references/rules.md`: Context budget). List the accepted
+    item's conversation into it (`<pm-setup skill>/references/context.md`: Context budget). List the accepted
     and proposed ADRs (named references) from the decisions folder, or say
     there are none. Tell the design skill to read the ones its decision
     touches before proposing approaches, to record each architecture

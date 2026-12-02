@@ -45,7 +45,7 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   Purview package found in a manifest, its technology entry in
   `ENGINEERING.md` (ADR-014). It is committed on the item's
   branch, inside the item's pull request, before CI runs
-  (`<pm-setup skill>/references/git.md`: Committing PM state, Completion
+  (`<pm-setup skill>/references/commit.md`: Committing PM state, Completion
   rides the branch).
 - **Named reference:** an ID written with the words that identify it, so
   the user never has to look a bare ID up. In a list, board, roadmap, or

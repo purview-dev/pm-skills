@@ -17,7 +17,7 @@ Challenge protocol, Persistence, Asking the user, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (ADR) and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`<pm-setup skill>/references/commit.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
 During an active workflow, in `new`, `supersede`, and `accept`, read only its `## Shared definitions`,
 unless this session has already read the whole file.
@@ -43,8 +43,7 @@ likely modes as options.
   ADR (not saved): <the decision, verbatim>`. Stop.
 - Write in the main worktree, not the current feature worktree, except
   `accept` applied by `pm-checkpoint` (`done`), which writes in the
-  worktree that holds the item's branch (`<pm-setup skill>/references/git.md`: Completion rides the
-  branch), or in the main worktree when the ADR is only there (ADR-010).
+  worktree that holds the item's branch (`<pm-setup skill>/references/commit.md`: Completion rides the branch), or in the main worktree when the ADR is only there (ADR-010).
 - If `<PM root>/decisions/` is missing, create it before the first write.
   `view` and `check` write nothing and report that there are no ADRs.
 - **During an active workflow** (Non-interruption rule 1), only `new`,
@@ -196,8 +195,7 @@ the user).
 
    A folder import has no map and is unchanged. Leave the originals in
    place; this skill never deletes or edits a file outside the PM root.
-10. **Commit** the PM state outside a workflow (`<pm-setup skill>/references/git.md`: Committing PM
-    state), with the message `docs(pm): record ADR-NNN <slug>`,
+10. **Commit** the PM state outside a workflow (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message `docs(pm): record ADR-NNN <slug>`,
     `docs(pm): supersede ADR-NNN <slug>` (the old ADR), `docs(pm): accept
     ADR-NNN <slug>`, `docs(pm): deprecate ADR-NNN <slug>`, or
     `docs(pm): import <n> ADRs`. During a workflow nothing is committed:
