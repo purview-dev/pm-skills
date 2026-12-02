@@ -23,7 +23,10 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
   differ, or the start marker is missing, ask `Run pm-setup now?` with
   `Run pm-setup now (recommended)` and `Continue on v<old> for this
   session`; on `Continue`, put `Upgrade debt: rules v<old>, skills
-  v<new>.` in the `Note`. A workflow is never interrupted by it.
+  v<new>.` in the `Note`. If `version.txt` is missing, the skills predate
+  it: reply `Skills version unknown: update the skills with npx skills
+  update.` and continue on the recorded rules. A workflow is never
+  interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
   `No <PM root> state. Run pm-init.` Stop.
 - If a workflow is active and this is not a post-compaction resume, apply

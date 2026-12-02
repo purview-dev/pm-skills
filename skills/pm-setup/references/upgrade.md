@@ -43,6 +43,9 @@ because it is the fix.
    skills version is unknown: reply `Skills version unknown: pm-setup is
    not installed.`, recommend
    `npx skills add https://github.com/purview-dev/pm-skills -y`, and stop.
+   If `version.txt` is missing, the skills predate it: report `Skills
+   version unknown`, recommend `npx skills update`, and continue on the
+   recorded rules.
 2. **Compare:**
 
    | Rules version | Start marker in the agent file | Action |
@@ -289,4 +292,5 @@ once per session and `edits.md` only from a step that cites it. The same
 version moves the product decisions log out of `STRATEGY.md` into
 `PRODUCT-DECISIONS.md` (ADR-024); `pm-export` still writes
 `strategy.decisions`, and an install without the file falls back to
-`STRATEGY.md`. No setting is added.
+`STRATEGY.md`. An existing install keeps its decisions in `STRATEGY.md` until
+`pm-strategy` next writes; nothing needs moving by hand. No setting is added.

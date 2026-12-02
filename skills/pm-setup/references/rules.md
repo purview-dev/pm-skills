@@ -60,8 +60,11 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   root may be missing in projects initialised before version 4, and
   `RISKS.md` in projects initialised before version 12. `decisions/` may be
   missing in projects initialised before version 21, and so may
-  `ENGINEERING.md`. Skills that read them
-  treat a missing file as empty. Skills that write them create them.
+  `ENGINEERING.md`. `PRODUCT-DECISIONS.md` may be missing in an install
+  before version 21: readers treat its decisions as the `## Decisions`
+  section of `STRATEGY.md`, and `pm-strategy` creates the file on its next
+  write. Skills that read a missing file treat it as empty; skills that
+  write it create it.
 - **Every design handoff** (`pm-next` step 10, and a resume, `pop`,
   `rewind`, or `rejoin` into design) lists the accepted and proposed ADRs
   (named references) from the decisions folder, or says there are none,

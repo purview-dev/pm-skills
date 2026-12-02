@@ -38,8 +38,9 @@ roadmap`, and `The v1 vision`.
   focus, say so as a Note; the user decides with `pm-checkpoint` (switch).
 - If `STRATEGY.md` is missing, create it from the `pm-init` template
   headings (`Current focus`, `Milestones`, `Bets`, `Assumptions and
-  risks`, `Not doing`), and create `PRODUCT-DECISIONS.md` from its template
-  with the `## Decisions` heading.
+  risks`, `Not doing`), and create `PRODUCT-DECISIONS.md` from
+  `<pm-init skill>/templates/PRODUCT-DECISIONS.md` with the `## Decisions`
+  heading.
 
 ## Step 1: Facts (all modes)
 
