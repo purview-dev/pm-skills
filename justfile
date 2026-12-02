@@ -21,7 +21,7 @@ validate:
 
 # Test the skills' scripts (pm-export's exporter, pm-lint, and pm-docs-site's consumer script). Fast; pm-next's slow git test is separate.
 test:
-    bun test scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts'
+    bun test scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --parallel=4
 
 # Test pm-next's PM branch sync against real git remotes. Slow (minutes); run on demand and in CI, not on every push.
 test-pm-sync:
