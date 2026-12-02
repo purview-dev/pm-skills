@@ -9,10 +9,14 @@ The parking lot. Capture one idea in one file, reply in one line, return to
 the task in progress. This is the only `pm-*` skill that may run during an
 active workflow.
 
-Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in the pm-skills section of the agent
-instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state
-directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Persistence, Asking the
+user, and Communication contract; follow the Non-interruption rules in the
+pm-skills section of the agent instructions file (`AGENTS.md` or
+`CLAUDE.md`). PM root is its `PM state directory` setting (default
+`planning/`).
+In `capture` and `agent` mode, read only its `## Shared definitions` (Quick
+capture), unless this session has already read the whole file.
 
 ## Modes
 
@@ -53,7 +57,7 @@ steps of the current plan.
    - `Context`: the active item ID and stage, or `none`. During a workflow,
      take it from the session; otherwise read it from `NOW.md`.
 3. **capture** and **agent:** build the slug (lowercase ASCII letters,
-   digits, and hyphens, at most 5 words). Get the timestamp (Shared
+   digits, and hyphens, at most 5 words). Get the timestamp (`<pm-setup skill>/references/rules.md`: Shared
    definitions). The filename is
    `<PM root>/inbox/<YYYY-MM-DD-HHMM>-<slug>.md`; if it exists, append
    `-2`, then `-3`, before `.md`. Write the file in the **Inbox file**

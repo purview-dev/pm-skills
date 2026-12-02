@@ -10,10 +10,12 @@ the discussion survives compaction and can be resumed in a later session.
 This skill decides **whether** and **what**; the design handoff skill
 decides **how**.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM
-root is its `PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+setting (default `planning/`).
 
 ## Guard
 
@@ -55,7 +57,7 @@ label).
    - it matches `Out of scope` or `Not doing`,
    - the code already does it, fully or partly,
    - it contradicts an accepted ADR. Read the accepted ADR titles in the
-     decisions folder (Shared definitions: **Read before deciding**); a
+     decisions folder (rules: **Read before deciding**); a
      missing folder means none.
 3. **Explore.** Ask the questions the brief still needs, using the question
    tool, one decision at a time (up to 4 independent ones in one prompt).
@@ -112,7 +114,7 @@ label).
    `pm-strategy` recommendation, flagged as `SCOPE CHANGE:`.
 9. **Apply the decision.**
    - **Add to Next / Add to Later:** create one roadmap item per slice with
-     new IDs (Shared definitions), `Status: ready`, and `Brief:` set to the
+     new IDs (`<pm-setup skill>/references/rules.md`: Shared definitions), `Status: ready`, and `Brief:` set to the
      brief path. If the brief has a date name, keep it; do not rename it.
      Next goes in dependency order; if Next would exceed its max, ask which
      item moves to the top of Later (the lowest is recommended). Delete the

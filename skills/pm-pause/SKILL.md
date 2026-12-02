@@ -12,11 +12,12 @@ hold: a PM operation in progress (`pm-shape` at its third question,
 workflow step. `pm-resume` reads the pause file first, continues from it,
 and deletes it.
 
-Follow the Non-interruption rules, Shared definitions, Persistence, Context
-budget, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its `PM state directory` setting (default
-`planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Persistence, Context budget,
+Asking the user, and Communication contract; follow the Non-interruption
+rules in the pm-skills section of the agent instructions file (`AGENTS.md`
+or `CLAUDE.md`), and `<pm-setup skill>/references/git.md` (Committing PM
+state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Guard
 
@@ -28,7 +29,7 @@ section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 - It never runs the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work resumes):
   saving the state comes first.
 - If `NOW.md` is active and its `Session` does not match the current
-  session (Shared definitions), the item belongs to another session: write
+  session (`<pm-setup skill>/references/rules.md`: Shared definitions), the item belongs to another session: write
   the pause file without the item, and add the Note `<ID> <title> belongs
   to <Session>; its checkpoint is not changed.`
 - If the **Pause file** exists with a different `Session`, show its
@@ -40,13 +41,13 @@ section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 
 ## Steps
 
-1. **Read the position.** Timestamp (Shared definitions), the current
+1. **Read the position.** Timestamp (`<pm-setup skill>/references/rules.md`: Shared definitions), the current
    branch (`git branch --show-current`), `NOW.md`, and
    `git status --porcelain` for changed files outside the PM root. From
    this session, name the skill or workflow in progress and its step, the
    question waiting for the user, and the PM files it uses (brief, spec,
    plan, research report, inbox file).
-2. **Write through first** (rules: Persistence). Every decision and answer
+2. **Write through first** (`<pm-setup skill>/references/rules.md`: Persistence). Every decision and answer
    from this session must already be in its file: the brief, the research
    report, `STRATEGY.md`, or an inbox file. Write any that is missing to
    that file now, under the heading its skill uses. The pause file points
@@ -80,7 +81,7 @@ section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 
    With an active item, `Next action` and `Start with` equal its new
    checkpoint. `Context` holds only what is not in the brief, spec, plan,
-   or checkpoint (rules: Context budget), never a transcript.
+   or checkpoint (`<pm-setup skill>/references/rules.md`: Context budget), never a transcript.
 5. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state) with
    `docs(pm): pause session on <branch>`. Files outside the PM root are
    listed in the pause file and the `Note`; never stage or commit them.

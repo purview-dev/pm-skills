@@ -10,13 +10,14 @@ principle in `<PM root>/ENGINEERING.md`. The file records what is in use
 and what work must follow; the reason beyond one line lives in the ADR an
 entry's `Decision` names.
 
-Follow the Non-interruption rules, Shared definitions (Principle IDs,
-Decision split), Challenge protocol, Persistence, Asking the user, and
-Communication contract in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`), and
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions (Principle IDs, Decision
+split), Challenge protocol, Persistence, Asking the user, and Communication
+contract; follow the Non-interruption rules in the pm-skills section of the
+agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (Engineering file, ADR) and
-`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its `PM state directory` setting (default
-`planning/`).
+`<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Modes
 
@@ -104,7 +105,7 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
    sentences), `Applies to` (globs from the repository layout, or `all`),
    `Check` (a backticked command that fails when the rule is broken, or
    `review` when it needs judgment), and `Decision`. Title at most 8
-   words. Give it a new ID (Shared definitions: Principle IDs), run step 1,
+   words. Give it a new ID (`<pm-setup skill>/references/rules.md`: Principle IDs), run step 1,
    and append the block at the end of `## Principles`.
 4. **change:** show one change line, for example `EP-002 Applies to: all
    -> src/**` or `Bun Version: 1.2 -> 1.3`, and ask one choice question:
@@ -191,7 +192,7 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
       it.` Every entry here whose `Decision` names a reused ADR to
       supersede gets its `Decision` changed to the new ID in step 8, so
       `ENGINEERING.md` stays in sync with its ADRs (`engineering/decision-current`).
-   6. **Build the ID map.** New ADR IDs (Shared definitions: ADR IDs) in
+   6. **Build the ID map.** New ADR IDs (`<pm-setup skill>/references/rules.md`: ADR IDs) in
       the source's numeric order, and new EP IDs (Principle IDs) in the
       source's order. A skipped principle matched by its `Source` maps to
       that local EP ID. Every other ID a copied text names, including

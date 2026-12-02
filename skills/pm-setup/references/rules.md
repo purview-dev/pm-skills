@@ -184,7 +184,8 @@ Every `pm-*` skill uses these definitions. The skills do not redefine them.
   - **Background:** when the agent can start a subagent or background task
     that does not block the turn (in Claude Code, the `Agent` tool), hand
     it the words verbatim, the mode, `Source`, and the active item ID and
-    stage. Reply with the skill's background line and continue the step at
+    stage, and tell it to read only `## Shared definitions` of this file
+    and the skill's capture steps. Reply with the skill's background line and continue the step at
     once; the task writes on the fast path and reports back only a
     failure, which the agent prints as `Not saved: <reason>. <the words>`.
     A subagent that blocks the turn is no faster, so without a non-blocking

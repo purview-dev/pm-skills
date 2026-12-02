@@ -11,10 +11,12 @@ prevent real mistakes here. Recommending nothing is a valid and common
 result. Small projects benefit too: several Purview projects are one
 package or one file and remove boilerplate from the first day.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in the pm-skills
-section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM
-root is its `PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+setting (default `planning/`).
 
 Catalogue: `references/catalogue.md` in this skill's folder, a dated
 snapshot of `https://purview.dev/llms.txt`.
@@ -119,7 +121,7 @@ snapshot of `https://purview.dev/llms.txt`.
    the item closes and finds it in a manifest (ADR-014). Park the ones the
    user wants to think about as inbox files with `Discuss: yes`.
    - **Record each accepted one as an ADR.** Read the accepted ADR titles
-     in the decisions folder (Shared definitions: **Read before
+     in the decisions folder (rules: **Read before
      deciding**). When one covers the same decision, apply `pm-adr
      supersede <ADR-NNN>`; otherwise apply `pm-adr new`. Either way the new
      ADR has `Status: proposed` and `Item: <the new roadmap item's ID>`,

@@ -9,10 +9,14 @@ Explain the `pm-*` skills and recommend which one to run now, based on
 what is installed and what the PM state shows. Read-only: this skill never
 writes files and never runs the skill it recommends without asking.
 
-Follow the Non-interruption rules, Shared definitions, Asking the user, and
-Communication contract in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`), if that section exists. PM root is its
-`PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Asking the user, and
+Communication contract; follow the Non-interruption rules in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), if
+that section exists. PM root is its `PM state directory` setting (default
+`planning/`).
+In `explain` mode, read only the `rules.md` section the question is about,
+unless this session has already read the whole file.
 
 ## Modes
 
@@ -106,7 +110,7 @@ push/pop to suspend).
    | 8 | `NOW.md` is not malformed (fields as in `pm-resume`) | `NOW.md` malformed | Fix by hand, or `git restore` it |
    | 9 | If an item is active: its last checkpoint is under 7 days old | `Active item idle for <n> days` | `pm-resume`, then `pm-checkpoint` |
    | 10 | Next has a claimable item, or an item is active | Nothing claimable | `pm-review`, or the blocking user task |
-   | 11 | Review due is false (Shared definitions) | Review due | `pm-review` |
+   | 11 | Review due is false (`<pm-setup skill>/references/rules.md`: Shared definitions) | Review due | `pm-review` |
    | 12 | No inbox file has `Discuss: yes` and no brief has `Status: shaping` | `<n> ideas waiting for discussion` | `pm-shape` |
    | 13 | No `Owner: user` item blocks an agent item | `Your task <ID> <title> blocks <ID> <title>` | Do it, then `pm-item done <ID>` |
    | 14 | If the repository has `.csproj`, `.slnx`, or `.sln` files: a `research/*purview-fit.md` report exists | Purview fit not assessed | `pm-purview` |

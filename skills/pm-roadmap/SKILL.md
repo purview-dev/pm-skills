@@ -8,11 +8,12 @@ description: Use when the user asks for the full roadmap, milestones, the plan, 
 Show the full roadmap, and apply one move, add, or insert on it. A view
 writes nothing; an edit writes `ROADMAP.md`.
 
-Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, Challenge protocol, Asking the user, and Communication contract in
-the pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
-`planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Roadmap order and edits,
+Challenge protocol, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+setting (default `planning/`).
 
 ## Modes
 
