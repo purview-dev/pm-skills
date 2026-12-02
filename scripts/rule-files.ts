@@ -105,7 +105,10 @@ function paragraphHits(lines: string[], terms: [string, string][]): Hit[] {
       continue;
     }
     const first = n;
-    while (n < lines.length && lines[n]!.trim()) n++;
+    // A table row is its own paragraph: a row never wraps, and joining rows
+    // would read one row's terms as a sentence ending in the next row's.
+    if (/^\s*\|/.test(lines[n]!)) n++;
+    else while (n < lines.length && lines[n]!.trim() && !/^\s*\|/.test(lines[n]!)) n++;
     const starts: number[] = [];
     let offset = 0;
     for (let i = first; i < n; i++) {
@@ -145,7 +148,10 @@ export function ruleFileErrors(section: string, files: RuleFileInput[], existing
       }
     });
     const seen = new Set<string>();
+    // A pm-setup reference file citing a term it holds cites itself, not the old place.
+    const own = inSetup ? /references\/([\w.-]+\.md)$/.exec(path.replace(/\\/g, "/"))?.[1] : undefined;
     paragraphHits(lines, terms)
+      .filter((h) => h.file !== own)
       .sort((a, b) => a.line - b.line || a.col - b.col)
       .forEach((h) => {
         const key = `${h.line}:${h.term}`;

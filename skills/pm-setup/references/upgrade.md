@@ -29,7 +29,7 @@ it.
 else. `pm-help` reports it as a diagnosis. `pm-setup` never runs it,
 because it is the fix.
 
-1. **Read the state** (Shared definitions): the **Rules version** from
+1. **Read the state** (this file's Shared definitions): the **Rules version** from
    `<PM root>/config.md`, the **Skills version** from the installed
    `pm-setup` reference, and whether any agent instructions file still
    contains `<!-- pm-skills:start`. In bash,
