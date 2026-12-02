@@ -11,25 +11,22 @@ Brief: optional; the item's brief, if it has one
 Milestone: optional; the item's milestone while it is active
 -->
 
-- Status: active
-- Item: R-047 Core rules file and a 15 KB managed section
-- Session: feat/r-047-core-rules-file-and-a-15-kb-managed-section
-- Stage: execute
-- Brief: planning/briefs/2026-11-22-agent-context-tidy.md
-- Milestone: M6
-- Serves: V2
-- Owner: agent
-- Size: M
-- Depends on: R-046
+- Status: idle
+- Item:
+- Session:
+- Stage:
+- Brief:
+- Milestone:
+- Serves:
+- Owner:
+- Size:
+- Depends on:
 - Revisits:
-- Note: Slice 3 of 5 from pm-shape 2026-11-24. A rules change. From the 2026-12-01 strategy (bug, inbox 2026-11-27-1631, severity minor, from R-016 execute): Non-interruption rule 4 says to ask `<skill> is at <step>. When should pm-shape run?` when the user names `pm-shape` mid-workflow, while the `pm-shape` Guard and rule 5 say to park the idea with `pm-park` and reply in one line; make rule 4 name the `pm-shape` exception (rule 5 wins), or change the Guard to ask the rule-4 question. Reproduction: start a plan with `executing-plans`, then type `/pm-shape more pies`; every run. Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b.
-- Spec: docs/superpowers/specs/2026-12-02-r-047-core-rules-file-design.md
-- Plan: docs/superpowers/plans/2026-12-02-r-047-core-rules-file.md
-- Started: 2026-12-01
+- Spec:
+- Plan:
+- Started:
 
 ## Done when
-
-- the managed section is 15,000 characters or less and holds the skill table, the Non-interruption rules, Read before deciding, and a pointer index; `skills/pm-setup/references/rules.md` holds the remaining shared rules and each PM skill reads it once per session; `just validate` fails above 15,000 characters; `pm-help` diagnose reports a missing reference file.
 
 ## Checkpoint
 
