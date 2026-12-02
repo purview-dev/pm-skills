@@ -159,3 +159,32 @@ describe("rule files citations", () => {
     ]);
   });
 });
+
+describe("rule files: Shared definitions moved to rules.md", () => {
+  const coreIndex = index.replace(
+    "| `rules.md` | Quick capture, Reference legend |",
+    "| `rules.md` | Shared definitions, Challenge protocol, Quick capture, Reference legend |",
+  );
+  const core = `# Section\n\n${coreIndex}\n## Read before deciding (mandatory)\n`;
+  const checkCore = (...lines: string[]) => ruleFileErrors(core, skill(...lines), all);
+
+  it("flags a (Shared definitions: <Term>) citation of a term the index does not list", () => {
+    expect(checkCore("(Shared definitions: Claimable)")).toEqual([moved(1, "Shared definitions", "rules.md")]);
+  });
+
+  it("flags a bare (Shared definitions) citation", () => {
+    expect(checkCore("a claim (Shared definitions)")).toEqual([moved(1, "Shared definitions", "rules.md")]);
+  });
+
+  it("accepts the rules.md citation form", () => {
+    expect(checkCore("(<pm-setup skill>/references/rules.md: Claimable)")).toEqual([]);
+  });
+
+  it("flags a moved section heading left in the section", () => {
+    const left = `${core}\n## Challenge protocol (mandatory)\n`;
+    const line = left.split("\n").indexOf("## Challenge protocol (mandatory)") + 1;
+    expect(ruleFileErrors(left, [], all)).toEqual([
+      `AGENTS-section.md:${line}: ## Challenge protocol (mandatory) belongs in references/rules.md`,
+    ]);
+  });
+});

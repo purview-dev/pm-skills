@@ -55,6 +55,12 @@ function oldCitations(line: string, n: number, terms: [string, string][]): Hit[]
         new RegExp(`^\\s*see\\s+(?:\\*\\*)?${pat(term)}(?:\\*\\*)?\\s*$`).test(body);
       if (cited) hits.push({ line: n, col: group.index!, term, file });
     }
+    // Once Shared definitions itself moves (ADR-022), every `(Shared definitions: ...)`
+    // and bare `(Shared definitions)` citation points at the old place.
+    const shared = terms.find(([term]) => term === "Shared definitions");
+    if (shared && /^\s*Shared\s+definitions\b/.test(body) && !body.includes(`references/${shared[1]}`)) {
+      hits.push({ line: n, col: group.index!, term: shared[0], file: shared[1] });
+    }
   }
   // A moved term earlier in the sentence that points at Shared definitions:
   // `**Inbox file** format from Shared definitions`, `a brief (Shared definitions)`.
