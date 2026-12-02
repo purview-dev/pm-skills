@@ -9,7 +9,7 @@ Explain the `pm-*` skills and recommend which one to run now, based on
 what is installed and what the PM state shows. Read-only: this skill never
 writes files and never runs the skill it recommends without asking.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Asking the user, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), if

@@ -280,3 +280,13 @@ before deciding and the Non-interruption rules moved into `rules.md`, which
 every PM skill already reads once per session, and
 `scripts/section-budget.ts` now requires `## Rule files` and
 `## Performance`. No setting is added.
+
+Version 21 also splits the rule files by when they are read (ADR-025):
+`rules.md` holds the shared definitions, `workflow.md` the non-interruption,
+persistence, context, asking, and communication rules, and `edits.md` the
+roadmap and challenge rules. Every skill reads `rules.md` and `workflow.md`
+once per session and `edits.md` only from a step that cites it. The same
+version moves the product decisions log out of `STRATEGY.md` into
+`PRODUCT-DECISIONS.md` (ADR-024); `pm-export` still writes
+`strategy.decisions`, and an install without the file falls back to
+`STRATEGY.md`. No setting is added.

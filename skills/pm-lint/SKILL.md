@@ -10,7 +10,7 @@ the Markdown formatting, each file's fields, sections, and values, the
 references between files, and the export's schema. The rules are in
 `references/rules.md` in this skill's folder; `scripts/lint.ts` runs them.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Asking the user, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and

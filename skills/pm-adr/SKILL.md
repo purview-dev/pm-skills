@@ -10,7 +10,7 @@ ADR, supersede, accept, or deprecate one, show or check them, or import an
 existing ADR folder into `<PM root>/decisions/`. Recording never interrupts
 a workflow.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions (Named reference) and
 `<pm-setup skill>/references/definitions.md` (Decisions folder, ADR IDs),
 Challenge protocol, Persistence, Asking the user, and

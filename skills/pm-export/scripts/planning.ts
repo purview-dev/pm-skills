@@ -420,7 +420,11 @@ export function build(options: BuildOptions): BuildResult {
     const { head, values } = markers(text, ["Why", "Revisit"]);
     return { thing: head.replace(/\.$/, ""), why: values["why"] ?? null, revisit: values["revisit"] ?? null };
   });
-  const decisions = listOf(/^Decisions/i).map((text) => {
+  // PRODUCT-DECISIONS.md holds the product decision log; an older install keeps it in STRATEGY.md.
+  const productDecisions = read("PRODUCT-DECISIONS.md");
+  const decisionSections = productDecisions ? sections(productDecisions, 2) : strategy;
+  const decisionList = bullets(find(decisionSections, /^Decisions/i)?.body ?? "").filter((text) => value(text) !== null);
+  const decisions = decisionList.map((text) => {
     const date = /^(\d{4}-\d{2}-\d{2})\s+/.exec(text);
     const { head, values } = markers(date ? text.slice(date[0].length) : text, ["Why", "Rejected"]);
     return { date: date?.[1] ?? null, decision: head, why: values["why"] ?? null, rejected: values["rejected"] ?? null };

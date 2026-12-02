@@ -10,9 +10,9 @@ the discussion survives compaction and can be resumed in a later session.
 This skill decides **whether** and **what**; the design handoff skill
 decides **how**.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow its Non-interruption rules too. PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 ## Guard
@@ -133,7 +133,7 @@ label).
 10. Write the decision, date, and reason under `## Decision`, and set
     `Updated`. When the user chose `Keep it; design supersedes ADR-NNN`,
     the line ends `Supersedes ADR-NNN <title> in design.` If the decision rejected an earlier strategy line, append
-    to `## Decisions` in `STRATEGY.md`.
+    to `## Decisions` in `PRODUCT-DECISIONS.md`.
 11. **Commit** the PM state (`<pm-setup skill>/references/git.md`: Committing PM state), with the message
     `docs(pm): shape <slug>`.
 

@@ -116,7 +116,7 @@ header, a stack entry, the pause file, and the `config.md` sections.
 
 | Rule | Severity | Fix | Requirement |
 | --- | --- | --- | --- |
-| `strategy/sections` | error | no | `STRATEGY.md` has Current focus, Milestones, Bets, Assumptions and risks, Not doing, and Decisions, in that order. |
+| `strategy/sections` | error | no | `STRATEGY.md` has Current focus, Milestones, Bets, Assumptions and risks, and Not doing, in that order. |
 | `strategy/focus` | error | no | Current focus has `Milestone` and `Why now`, and the milestone is one in `## Milestones` (`M2` or `M2 <Name>`). |
 | `strategy/milestone` | error | no | A milestone is `### M<n> <Name>` with Serves, Exit criteria, Target, and Status; its ID is used once. |
 | `strategy/milestone-status` | error | no | A milestone's Status is active, planned, or `done (YYYY-MM-DD)`; Target is none or YYYY-MM-DD. |
@@ -124,8 +124,9 @@ header, a stack entry, the pause file, and the `config.md` sections.
 | `strategy/bet` | error | no | A bet is `B<n>: <statement>` with Evidence, We will know when, and Status (open, won, or lost). |
 | `strategy/assumption` | error | no | An assumption is `A<n>: <statement>` with Test and Status (untested, holds, or broken). |
 | `strategy/not-doing` | warning | no | A Not doing line has `Why:` and `Revisit:`. |
-| `strategy/decision` | error | no | A decision is `<YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.` |
-| `strategy/decision-order` | error | yes | Decisions are newest first. |
+| `product-decisions/sections` | error | no | `PRODUCT-DECISIONS.md` has a `## Decisions` section. |
+| `product-decisions/decision` | error | no | A decision is `<YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.` |
+| `product-decisions/order` | error | yes | Decisions are newest first. |
 
 ### now
 

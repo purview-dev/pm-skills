@@ -12,9 +12,9 @@ hold: a PM operation in progress (`pm-shape` at its third question,
 workflow step. `pm-resume` reads the pause file first, continues from it,
 and deletes it.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Context budget,
-Asking the user, and Communication contract; follow its Non-interruption rules too, and `<pm-setup skill>/references/git.md` (Committing PM
+Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and `<pm-setup skill>/references/git.md` (Committing PM
 state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Guard

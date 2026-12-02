@@ -8,7 +8,7 @@ description: Use when the user asks what is next, what is up next, what to work 
 Show the ordered queue and the one next action. This skill never claims an
 item: starting one is `pm-next`.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits, and
 Communication contract; follow the Non-interruption rules in the pm-skills
 section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM

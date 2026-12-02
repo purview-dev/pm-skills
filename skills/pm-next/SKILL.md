@@ -8,9 +8,9 @@ description: Use only when the user asks to start or claim a roadmap item, names
 Claim the next roadmap item on its own feature branch and start its
 design. Writes only `NOW.md` and `ROADMAP.md`.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow its Non-interruption rules too, and `<pm-setup skill>/references/git.md`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`, and `<pm-setup skill>/references/git.md`
 (Feature branches, Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
 

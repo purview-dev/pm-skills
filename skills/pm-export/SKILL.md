@@ -9,9 +9,9 @@ Write the whole PM state as one JSON document, the same shape on every run,
 and keep it valid against the schema that ships with this skill. Other tools
 read it; the Markdown files stay the source of truth.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow its Non-interruption rules too. PM root is its `PM state directory` setting (default
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too. PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Modes
@@ -129,7 +129,7 @@ Top-level keys, in order:
 | `project` | `config.md` | `pmRoot`, `defaultBranch`, `branchPattern` |
 | `source` | git | `branch` (`git branch --show-current`, `null` when detached), `head` (`git rev-parse HEAD`) |
 | `vision` | `VISION.md` | `problem`, `customer`, `outcomes[]` as `{id: "V1", text}`, `outOfScope[]`, `constraints{timeAvailable, budget, stack}` |
-| `strategy` | `STRATEGY.md` | `focus{milestone, whyNow}` and the five lists below |
+| `strategy` | `STRATEGY.md`, `PRODUCT-DECISIONS.md` | `focus{milestone, whyNow}` and the five lists below; `decisions[]` comes from `PRODUCT-DECISIONS.md` |
 | `now` | `NOW.md` | `status`, `item{id, title, serves, owner, size, dependsOn, revisits}`, `stage`, `session`, `brief`, `milestone`, `spec`, `plan`, `started`, `doneWhen[]`, `checkpoint` |
 | `plan` | the plan at `now.plan` | `path`, `checked`, `total`, `tasks[]` as `{number, title, checked, total, steps[]}`, each step `{text, checked}`: one task per `### Task N` heading, one step per `- [ ]`/`- [x]` line with its text copied. `null` when `NOW.md` has no plan |
 | `roadmap` | `ROADMAP.md` | `next[]` and `later[]`, each an item object |
@@ -247,7 +247,7 @@ Remaining objects:
 1. **Run the script** in the commit worktree (the main worktree, or the
    one that holds a Completion record):
    `bun <skill>/scripts/export.ts write --root "<worktree>"`. It reads
-   `config.md`, `VISION.md`, `STRATEGY.md`, `NOW.md`, `ROADMAP.md`,
+   `config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`,
    `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, and the plan that `NOW.md`
    names (never `STACK.md` or `PAUSE.md`), treats a missing optional file
    as empty (`<pm-setup skill>/references/rules.md`: Optional files), and builds the document

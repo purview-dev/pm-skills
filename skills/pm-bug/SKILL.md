@@ -9,9 +9,9 @@ Capture one bug with the facts needed to fix it, then route it. A bug is an
 inbox file with `Kind: bug`: the same parking lot as every other idea, with
 the fields a fix needs.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow its Non-interruption rules too. PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 ## Modes

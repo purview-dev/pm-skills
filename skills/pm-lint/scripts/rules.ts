@@ -49,7 +49,7 @@ export const RULES: Rule[] = [
   rule("vision/constraints", "warning", false, "Constraints has Time available, Budget, and Stack."),
 
   // STRATEGY.md
-  rule("strategy/sections", "error", false, "`STRATEGY.md` has Current focus, Milestones, Bets, Assumptions and risks, Not doing, and Decisions, in that order."),
+  rule("strategy/sections", "error", false, "`STRATEGY.md` has Current focus, Milestones, Bets, Assumptions and risks, and Not doing, in that order."),
   rule("strategy/focus", "error", false, "Current focus has `Milestone` and `Why now`, and the milestone is one in `## Milestones` (`M2` or `M2 <Name>`)."),
   rule("strategy/milestone", "error", false, "A milestone is `### M<n> <Name>` with Serves, Exit criteria, Target, and Status; its ID is used once."),
   rule("strategy/milestone-status", "error", false, "A milestone's Status is active, planned, or `done (YYYY-MM-DD)`; Target is none or YYYY-MM-DD."),
@@ -57,9 +57,9 @@ export const RULES: Rule[] = [
   rule("strategy/bet", "error", false, "A bet is `B<n>: <statement>` with Evidence, We will know when, and Status (open, won, or lost)."),
   rule("strategy/assumption", "error", false, "An assumption is `A<n>: <statement>` with Test and Status (untested, holds, or broken)."),
   rule("strategy/not-doing", "warning", false, "A Not doing line has `Why:` and `Revisit:`."),
-  rule("strategy/decision", "error", false, "A decision is `<YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.`"),
-  rule("strategy/decision-order", "error", true, "Decisions are newest first."),
-
+  rule("product-decisions/sections", "error", false, "`PRODUCT-DECISIONS.md` has a `## Decisions` section."),
+  rule("product-decisions/decision", "error", false, "A decision is `<YYYY-MM-DD> <decision>. Why: <reason>. Rejected: <alternatives>.`"),
+  rule("product-decisions/order", "error", true, "Decisions are newest first."),
   // NOW.md
   rule("now/fields", "error", false, "`NOW.md` lists Status, Item, Session, Stage, Brief, Milestone, Spec, Plan, and Started, in that order, optionally with Serves, Owner, Size, Depends on, and Revisits after Milestone, and then an optional Note."),
   rule("now/sections", "error", false, "`NOW.md` has `## Done when` then `## Checkpoint`."),

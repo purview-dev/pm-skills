@@ -10,7 +10,7 @@ principle in `<PM root>/ENGINEERING.md`. The file records what is in use
 and what work must follow; the reason beyond one line lives in the ADR an
 entry's `Decision` names.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions and
 `<pm-setup skill>/references/definitions.md` (Principle IDs, Decision
 split), Challenge protocol, Persistence, Asking the user, and Communication

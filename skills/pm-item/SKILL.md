@@ -7,7 +7,7 @@ description: Use when the user asks to add, edit, drop, block, unblock, move, in
 
 Change one roadmap item that is not active.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits,
 Challenge protocol, Persistence, Asking the user, and Communication
 contract; follow the Non-interruption rules in the pm-skills section of the

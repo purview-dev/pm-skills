@@ -10,9 +10,9 @@ with no memory of the conversation. Writes only inside the PM root: the
 main worktree, or the worktree that holds the item's branch in `done` mode
 (`<pm-setup skill>/references/git.md`: Completion rides the branch).
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow its Non-interruption rules too, and `<pm-setup skill>/references/git.md` (Feature branches,
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and `<pm-setup skill>/references/git.md` (Feature branches,
 Committing PM state). PM root is its `PM state directory` setting (default
 `planning/`).
 During an active workflow, in `stage`, `push`, and `pop`, read only its `## Shared definitions` and

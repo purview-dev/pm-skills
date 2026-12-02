@@ -11,9 +11,9 @@ prevent real mistakes here. Recommending nothing is a valid and common
 result. Small projects benefit too: several Purview projects are one
 package or one file and remove boilerplate from the first day.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow its Non-interruption rules too. PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
 setting (default `planning/`).
 
 Catalogue: `references/catalogue.md` in this skill's folder, a dated

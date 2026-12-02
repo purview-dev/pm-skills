@@ -14,7 +14,7 @@ of them; and the optional modules. The site is four files (`package.json`,
 package. The site only reads the export. Changing the plan still goes
 through the other `pm-*` skills, and a stale page is fixed with `pm-export`.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Roadmap order and edits,
 Challenge protocol, Persistence, Asking the user, and Communication
 contract; follow the Non-interruption rules in the pm-skills section of the

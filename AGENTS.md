@@ -96,7 +96,9 @@ run `pm-setup`.
 | `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
 | `formats.md` | Inbox file, Brief, Stack file, Pause file, Bug, Risk register, ADR, Engineering file |
 | `git.md` | Committing PM state, Completion rides the branch, Feature branches, Main worktree, PM branch, Remote, Item branch, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Uncommitted PM state, Merged-unclosed, Drift, PM git commands |
-| `rules.md` | Shared definitions, Read before deciding, Roadmap order and edits, Non-interruption rules, Bounded operations, Challenge protocol, Persistence, Context budget, Asking the user, Communication contract, Mid-workflow detail, Quick capture, Reference legend |
+| `rules.md` | Shared definitions, Read before deciding, Reference legend, Quick capture |
+| `workflow.md` | Non-interruption rules, Bounded operations, Persistence, Context budget, Asking the user, Communication contract, Mid-workflow detail |
+| `edits.md` | Roadmap order and edits, Challenge protocol |
 | `definitions.md` | Risk IDs, RAG, Decisions folder, ADR IDs, Decision split, Principle IDs, Revision, Unmerged completion, Export file, Export schema, Docs site |
 
 ## Performance (mandatory)

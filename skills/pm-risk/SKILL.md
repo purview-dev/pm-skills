@@ -9,7 +9,7 @@ The risk register. Capture one risk in one line at any time, or add,
 update, re-rate, review, close, remove, or mitigate one risk in
 `<PM root>/RISKS.md`. Capture never interrupts a workflow.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions and
 `<pm-setup skill>/references/definitions.md` (Risk IDs, RAG), Roadmap
 order and edits, Challenge protocol, Persistence, Asking the user, and

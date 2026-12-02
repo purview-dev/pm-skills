@@ -9,9 +9,9 @@ Put a session back inside the lifecycle. Read the evidence, say where the
 work actually is, and rejoin at that stage. `locate` writes nothing;
 `repair` writes `NOW.md`, the roadmap item it claims, and one PM commit.
 
-Read `<pm-setup skill>/references/rules.md` once per session, before the
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow its Non-interruption rules too. PM root is its `PM state directory` setting (default
+user, and Communication contract; the Non-interruption rules are in `workflow.md` too. PM root is its `PM state directory` setting (default
 `planning/`).
 
 ## Modes
