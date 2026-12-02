@@ -108,8 +108,9 @@ might apply"). That rule does **not** apply to `pm-*` skills, except
    the user asks; none adds, moves, closes, or reorders anything. The other
    PM writes are rule 2's stage update and `done`, rules 8 and 10, and
    `pm-pause` when the user asks to pause. Detail: `<pm-setup skill>/references/rules.md`: Mid-workflow detail.
-4. **If the user names another PM skill mid-workflow**, other than one
-   rule 2 or 3 allows, do not run it. `pm-shape` parks the idea instead
+4. **If the user names another PM skill mid-workflow**, other than a
+   capture, ADR record, view, stage update, `done`, pause, `push`, or `pop`
+   that rules 2, 3, and 10 allow, do not run it. `pm-shape` parks the idea instead
    (rule 5). For any other skill, ask one choice question: `<skill> is at
    <step>. When should <pm-skill> run?` with the options `After <skill>
    finishes (recommended)` and `Pause now and run it`. If the user picks

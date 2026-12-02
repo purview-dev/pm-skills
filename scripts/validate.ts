@@ -126,7 +126,19 @@ if (starts.length !== 1) fail("AGENTS-section.md: need exactly one start marker 
 if (ends.length !== 1) fail("AGENTS-section.md: need exactly one end marker");
 // The section loads in every session: 15,000 characters at most, keeping the rules every session needs (ADR-022).
 for (const message of sectionBudgetErrors(section)) fail(message);
-// pm-help diagnose reports a reference file the Rule files index names but the install lacks (R-047).
+// R-047 final review: the diagnose stop gate covers the renumbered pm-init check; rule 4's
+// exception does not swallow every named skill; quick reads apply only during a workflow;
+// the background capture handoff names its file.
+if (!help.includes("among 1 to 5")) fail("skills/pm-help/SKILL.md: the diagnose stop gate does not cover check 5");
+if (/other than one\s+rule 2 or 3 allows/.test(section)) fail("AGENTS-section.md: rule 4's exception names every skill rule 2 allows");
+for (const name of ["pm-adr", "pm-checkpoint"]) {
+  if (!read("skills", name, "SKILL.md").includes("During an active workflow, in")) {
+    fail(`skills/${name}/SKILL.md: the named-sections read is not limited to an active workflow`);
+  }
+}
+if (!/read only `## Shared definitions` of\s+`<pm-setup skill>\/references\/rules\.md`/.test(read("skills", "pm-setup", "references", "rules.md"))) {
+  fail("rules.md: the background capture handoff does not name rules.md");
+}// pm-help diagnose reports a reference file the Rule files index names but the install lacks (R-047).
 if (!help.includes("Reference file missing: <file>")) fail("skills/pm-help/SKILL.md: diagnose has no missing reference file check");
 
 // The template records the skills version, so keep it equal to the reference.

@@ -17,7 +17,7 @@ pm-skills section of the agent instructions file (`AGENTS.md` or
 `CLAUDE.md`), and `<pm-setup skill>/references/git.md` (Feature branches,
 Committing PM state). PM root is its `PM state directory` setting (default
 `planning/`).
-In `stage`, `push`, and `pop`, read only its `## Shared definitions` and
+During an active workflow, in `stage`, `push`, and `pop`, read only its `## Shared definitions` and
 `## Context budget`, unless this session has already read the whole file.
 
 ## Modes

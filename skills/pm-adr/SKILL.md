@@ -18,7 +18,7 @@ section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (ADR) and
 `<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
-In `new`, `supersede`, and `accept`, read only its `## Shared definitions`,
+During an active workflow, in `new`, `supersede`, and `accept`, read only its `## Shared definitions`,
 unless this session has already read the whole file.
 
 ## Modes

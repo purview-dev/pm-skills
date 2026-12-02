@@ -133,7 +133,7 @@ push/pop to suspend).
    | 30 | If `<PM root>/planning.json` exists: `git check-attr merge -- <PM root>/planning.json` prints `pm-export`, `git config merge.pm-export.driver` is set, and the PM branch has not diverged from `<remote>/<PM branch>` (against the remote refs already fetched) | `planning.json merge driver not registered`, or `<PM branch> diverged from <remote>/<PM branch> (<a> ahead, <b> behind)` | `pm-setup`, or `bun <pm-next skill>/scripts/sync.ts pull` |
    | 31 | If Bun is installed: `bun <pm-help skill>/scripts/context.ts --root . --format json` lists no `tidy` entry | `<file> is <n> characters (limit <m>); tidy it` | `pm-park` the tidy work |
 
-   Stop at the first failing check among 1 to 4; later checks depend on
+   Stop at the first failing check among 1 to 5; later checks depend on
    them.
 2. **Recommend.** The recommendation is the fix for the first failing
    check. If nothing fails, it is the next action from `pm-resume`'s
