@@ -6,6 +6,7 @@ import { formatErrors, validate as validateSchema } from "../skills/pm-export/sc
 import { agentsTopErrors } from "./agents-top.ts";
 import { versionDrift } from "./package-docs.ts";
 import { ruleFileErrors } from "./rule-files.ts";
+import { sectionBudgetErrors } from "./section-budget.ts";
 import { compare as compareVersions, parse as parseVersion } from "./semver.ts";
 import { skillCountDrift } from "./skill-counts.ts";
 
@@ -75,8 +76,8 @@ for (const name of ["pm-next", "pm-checkpoint", "pm-revise", "pm-rejoin", "pm-re
     fail(`skills/${name}/SKILL.md: a plan re-entry does not cite **Every plan handoff**`);
   }
 }
-if (!section.includes("- **Every plan handoff**")) {
-  fail("AGENTS-section.md: missing **Every plan handoff**");
+if (!read("skills", "pm-setup", "references", "rules.md").includes("- **Every plan handoff**")) {
+  fail("rules.md: missing **Every plan handoff**");
 }
 
 // done checks the item's changed files against the principles before writing the completion record (R-036).
@@ -123,6 +124,8 @@ const starts = section.match(/<!-- pm-skills:start version=\d+ -->/g) ?? [];
 const ends = section.match(/<!-- pm-skills:end -->/g) ?? [];
 if (starts.length !== 1) fail("AGENTS-section.md: need exactly one start marker with version=N");
 if (ends.length !== 1) fail("AGENTS-section.md: need exactly one end marker");
+// The section loads in every session: 15,000 characters at most, keeping the rules every session needs (ADR-022).
+for (const message of sectionBudgetErrors(section)) fail(message);
 
 // The template records the skills version, so keep it equal to the reference.
 const sectionVersion = /<!-- pm-skills:start version=(\d+) -->/.exec(section)?.[1];

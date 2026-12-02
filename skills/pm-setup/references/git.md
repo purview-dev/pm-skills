@@ -82,6 +82,17 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
   the session waits on it (`<pm-setup skill>/references/git.md`: Feature branches). `pm-rejoin` locates
   drift and repairs it.
 
+## PM git commands (mandatory)
+
+Non-interruption rule 6 in the managed section limits what PM state skills
+do with git. The only state-changing git commands a skill runs are the `add` and
+`commit` of one PM commit (Committing PM state), and the
+`fetch`, `pull --ff-only`, `switch`, and `switch -c` of a branch move
+(Feature branches). **PM sync** may also run `merge --ff-only`,
+`branch -f`, `reset --keep`, `reset --soft`, `commit-tree`, and
+`hash-object -w` on the PM branch, and `config` for its merge driver;
+nothing else runs them.
+
 ## Feature branches (mandatory)
 
 Item work happens on named feature branches, not on the PM branch, unless
