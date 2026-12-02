@@ -126,6 +126,8 @@ if (starts.length !== 1) fail("AGENTS-section.md: need exactly one start marker 
 if (ends.length !== 1) fail("AGENTS-section.md: need exactly one end marker");
 // The section loads in every session: 15,000 characters at most, keeping the rules every session needs (ADR-022).
 for (const message of sectionBudgetErrors(section)) fail(message);
+// pm-help diagnose reports a reference file the Rule files index names but the install lacks (R-047).
+if (!help.includes("Reference file missing: <file>")) fail("skills/pm-help/SKILL.md: diagnose has no missing reference file check");
 
 // The template records the skills version, so keep it equal to the reference.
 const sectionVersion = /<!-- pm-skills:start version=(\d+) -->/.exec(section)?.[1];
