@@ -12,9 +12,7 @@ decides **how**.
 
 Read `<pm-setup skill>/references/rules.md` once per session, before the
 first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; follow the
-Non-interruption rules in the pm-skills section of the agent instructions
-file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+Persistence, Asking the user, and Communication contract; follow its Non-interruption rules too. PM root is its `PM state directory`
 setting (default `planning/`).
 
 ## Guard
@@ -57,7 +55,7 @@ label).
    - it matches `Out of scope` or `Not doing`,
    - the code already does it, fully or partly,
    - it contradicts an accepted ADR. Read the accepted ADR titles in the
-     decisions folder (rules: **Read before deciding**); a
+     decisions folder (`<pm-setup skill>/references/rules.md`: **Read before deciding**); a
      missing folder means none.
 3. **Explore.** Ask the questions the brief still needs, using the question
    tool, one decision at a time (up to 4 independent ones in one prompt).

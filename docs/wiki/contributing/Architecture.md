@@ -55,15 +55,17 @@ needs setup, a diagnosis check.
 ## Shared rules and handoffs
 
 The managed section holds only what every session needs: the skill table,
-the `## Rule files` index, Read before deciding, and the Non-interruption
-rules (ADR-022). Shared definitions (IDs, item fields, owners, limits,
-session matching, timestamps, Quick capture, Reference legend), the
-Roadmap order and edits rules, the Challenge protocol, Persistence,
-Context budget, Asking the user, the Communication contract, and the
-Non-interruption detail live in `skills/pm-setup/references/rules.md`,
-which every PM skill reads once per session (a quick write reads only the
-sections it cites). The file formats, the git and commit rules, and the
-upgrade rules live beside it in `formats.md`, `git.md`, and `upgrade.md`.
+the `## Rule files` index, and the performance budgets (ADR-023).
+Everything else lives in `skills/pm-setup/references/rules.md`: Shared
+definitions (IDs, item fields, owners, limits, session matching, timestamps,
+Quick capture, Reference legend), Read before deciding, the Non-interruption
+rules, Roadmap order and edits, the Challenge protocol, Persistence, Context
+budget, Asking the user, the Communication contract, and the
+Non-interruption detail. Every PM skill reads that file once per session (a
+quick write reads only the sections it cites). The definitions only some
+skills need live in `definitions.md`; the file formats, the git and commit
+rules, and the upgrade rules live beside it in `formats.md`, `git.md`, and
+`upgrade.md`.
 Skills cite them as `<pm-setup skill>/references/<file>: <Term>` and must
 not redefine them; `just validate` fails on a missing file, an old-form
 citation, or a section over 15,000 characters.
@@ -151,7 +153,7 @@ its four files, and when a copied Astro Components Kit file in
 a schema change ships with the package change that reads it. The skill is
 the one exception to the PM-root-only boundary: its build modes write the
 site, as a step of the site item's `execute` stage (Non-interruption rule 9
-in the managed section), and never commit.
+in `rules.md`), and never commit.
 
 `docs-site/` is this repository's package site: its dependency is
 `"@purview-dev/pm-docs-site": "file:../packages/pm-docs-site"`, and its

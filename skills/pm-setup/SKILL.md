@@ -215,7 +215,7 @@ Rules for this step:
    - Repair: when the section heading exists without a start marker, wrap
      the existing section instead of appending. Insert the start marker
      before the heading `## Project management layer` and the end marker
-     after the last line of the section's final heading, `## Core rules`,
+     after the last line of the section's final heading, `## Performance (mandatory)`,
      which runs to the next level-two heading (`##`) that is not one of the
      section's own headings, or to the end of the file. Then replace the
      text between the markers with the reference. Never leave two copies of

@@ -12,9 +12,7 @@ main worktree, or the worktree that holds the item's branch in `done` mode
 
 Read `<pm-setup skill>/references/rules.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
-user, and Communication contract; follow the Non-interruption rules in the
-pm-skills section of the agent instructions file (`AGENTS.md` or
-`CLAUDE.md`), and `<pm-setup skill>/references/git.md` (Feature branches,
+user, and Communication contract; follow its Non-interruption rules too, and `<pm-setup skill>/references/git.md` (Feature branches,
 Committing PM state). PM root is its `PM state directory` setting (default
 `planning/`).
 During an active workflow, in `stage`, `push`, and `pop`, read only its `## Shared definitions` and

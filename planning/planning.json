@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-02T09:08:04+00:00",
+  "generatedAt": "2026-12-02T19:56:07+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-047-core-rules-file-and-a-15-kb-managed-section",
-    "head": "3714c47e8076470586665a122af968cbde793d58"
+    "branch": "perf",
+    "head": "9d23f5f09aa8d8f427abe8d0b5063fea9a2abe88"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -3403,8 +3403,8 @@
       "id": "ADR-022",
       "path": "planning/decisions/ADR-022-pm-skills-read-a-core-rules-file-once-per-session.md",
       "title": "PM skills read a core rules file once per session",
-      "status": "accepted",
-      "supersededBy": null,
+      "status": "superseded",
+      "supersededBy": "ADR-023",
       "date": "2026-12-02",
       "category": "architecture",
       "supersedes": null,
@@ -3414,6 +3414,22 @@
       "decision": "- Every shared rule except the skill table, the Non-interruption rules, and Read before deciding moves to `skills/pm-setup/references/rules.md`. Every PM skill reads it once per session, before its first step.\n- Quick writes (`pm-park` and `pm-risk` capture, `pm-adr` `new`, `supersede`, `accept`, `pm-checkpoint` `stage`, `push`, `pop`) and `pm-help` explain mode read only the `rules.md` sections they cite, by heading.\n- The Non-interruption rules keep each rule's number and core sentence in the section; detail that one skill or mechanism needs moves to `rules.md` (`Mid-workflow detail`) or `git.md` (`PM git commands`).\n- `scripts/validate.ts` fails when the section is over 15,000 characters.",
       "alternatives": "- One file per topic: smaller reads, but most skills cite four or five topics, so a PM session reads more files.\n- Drop the skill table's `When it may run` column instead of trimming the Non-interruption rules: loses the at-a-glance gate for each skill.\n- Move verbatim with no trim: about 250 characters of headroom, so the next rules change fails validate.",
       "consequences": "- Sessions with no PM work save about 6,300 more tokens than after ADR-020.\n- A PM session reads about 26,000 characters of `rules.md` once; its total cost is about the same as before.\n- Captures stay fast because they read only the sections they cite.\n- Workflow skills no longer see the Challenge protocol, Asking the user, or the Communication contract unless a PM skill ran first; those never applied to them."
+    },
+    {
+      "id": "ADR-023",
+      "path": "planning/decisions/ADR-023-the-managed-section-keeps-only-the-skill-table-and-budgets.md",
+      "title": "The managed section keeps only the skill table, the rule index, and the budgets",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-12-02",
+      "category": "architecture",
+      "supersedes": "ADR-022",
+      "item": null,
+      "source": null,
+      "context": "ADR-022 kept Read before deciding and the Non-interruption rules inline in\nthe managed section and capped it at 15,000 characters. That loaded about\n3,740 estimated tokens in every session, including sessions with no PM work,\nand left the section at 14,973 characters: no headroom for the performance\nbudgets the layer now enforces. The rules are read by a PM skill before its\nfirst step anyway, so keeping a second copy inline pays for them twice.",
+      "decision": "- The managed section holds only the skill table, the `## Rule files` index,\n  and `## Performance`. Read before deciding and the Non-interruption rules\n  move to `skills/pm-setup/references/rules.md`, beside the rules they belong\n  to.\n- Every PM skill reads `rules.md` once per session, before its first step;\n  every other rule file is read when a step cites it.\n- `scripts/section-budget.ts` keeps the 15,000-character cap and requires\n  `## Rule files` and `## Performance`, not the two moved headings.\n- `scripts/performance.test.ts` enforces the lower context budgets this\n  makes possible, measured in this repository and in an installed consumer.",
+      "alternatives": "- Keep ADR-022 and raise the 15,000-character cap: every session keeps\n  paying about 1,800 more tokens for rules most sessions never use.\n- Move only the Non-interruption rules and keep Read before deciding inline:\n  saves most of the cost but leaves a rule that is cited only by three skills\n  in the always-loaded set.\n- One rule file per topic: smaller reads, but most skills cite several topics,\n  so a PM session reads more files.",
+      "consequences": "- The installed `always` session drops from about 3,740 to about 1,600\n  estimated tokens; this repository's from about 4,300 to about 2,100.\n- A PM session reads `rules.md` once, as ADR-022 already required, so its\n  total cost does not grow.\n- Workflow skills that never run a PM skill no longer see the\n  Non-interruption rules; the managed section still names them and every\n  `pm-*` skill reads them first.\n- The section has room for the performance budgets and for future rules, so\n  a rules change no longer fails `validate` on size alone."
     }
   ],
   "counts": {
@@ -3438,6 +3454,6 @@
       "R-062",
       "R-049"
     ],
-    "drift": true
+    "drift": false
   }
 }

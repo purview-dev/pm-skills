@@ -7,7 +7,7 @@ export const SECTION_LIMIT = 15_000;
 const SECTION = "AGENTS-section.md";
 const START = "<!-- pm-skills:start";
 const END = "<!-- pm-skills:end -->";
-const KEPT = ["## Rule files", "## Read before deciding (mandatory)", "## Non-interruption rules (mandatory)"];
+const KEPT = ["## Rule files", "## Performance (mandatory)"];
 
 /** Errors when the section is over the limit or lacks a heading it must keep. */
 export function sectionBudgetErrors(section: string): string[] {

@@ -14,9 +14,7 @@ and deletes it.
 
 Read `<pm-setup skill>/references/rules.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Context budget,
-Asking the user, and Communication contract; follow the Non-interruption
-rules in the pm-skills section of the agent instructions file (`AGENTS.md`
-or `CLAUDE.md`), and `<pm-setup skill>/references/git.md` (Committing PM
+Asking the user, and Communication contract; follow its Non-interruption rules too, and `<pm-setup skill>/references/git.md` (Committing PM
 state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Guard

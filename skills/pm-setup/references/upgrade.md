@@ -266,8 +266,15 @@ setting is added.
 
 Version 21 also states the performance budgets the layer must keep, measured
 in both this repository and an installed consumer (`npx skills add`, then
-`pm-init`): the `always` session at 4,400 estimated tokens here and 3,800 installed, every other
+`pm-init`): the `always` session at 2,600 estimated tokens here and 2,100 installed, every other
 installed session at 24,000, `just verify` at 30 seconds, a hook step at 2
 seconds, and a file a skill reads at one step at 5,000 estimated tokens.
 `scripts/performance.test.ts` builds an installed fixture and enforces the
 context budgets. No setting is added.
+
+Version 21 also supersedes ADR-022 (ADR-023): the managed section keeps only
+the skill table, the `## Rule files` index, and the performance budgets. Read
+before deciding and the Non-interruption rules moved into `rules.md`, which
+every PM skill already reads once per session, and
+`scripts/section-budget.ts` now requires `## Rule files` and
+`## Performance`. No setting is added.

@@ -93,7 +93,7 @@ the user).
      the decision. A section with nothing to say holds `None recorded.`
 
    Outside a workflow, first read the titles of the accepted ADRs
-   (`<pm-setup skill>/references/formats.md`: ADR; rules: Read before deciding). When one covers the
+   (`<pm-setup skill>/references/formats.md`: ADR; `<pm-setup skill>/references/rules.md`: Read before deciding). When one covers the
    same decision, ask one choice question: `ADR-NNN <title> (accepted)
    covers this. Supersede it, or record a new ADR?` with `Supersede
    ADR-NNN (recommended)` and `Record a new ADR`. Then apply the Challenge

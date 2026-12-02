@@ -1,6 +1,6 @@
 # ADR-022 PM skills read a core rules file once per session
 
-- Status: accepted
+- Status: superseded by ADR-023
 - Date: 2026-12-02
 - Category: architecture
 - Supersedes: none
