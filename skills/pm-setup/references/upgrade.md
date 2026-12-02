@@ -30,7 +30,7 @@ it.
 else. `pm-help` reports it as a diagnosis. `pm-setup` never runs it,
 because it is the fix.
 
-1. **Read the state** (Shared definitions): the **Rules version** from
+1. **Read the state** (this file's Shared definitions): the **Rules version** from
    `<PM root>/config.md`, the **Skills version** from the installed
    `pm-setup`'s `version.txt`, and whether any agent instructions file still
    contains `<!-- pm-skills:start`. In bash,
@@ -241,22 +241,16 @@ branch after its push (`Push <branch>`), in the commit's `Note` and in
 branch that is not checked out, from a scratch copy (ADR-019). No setting
 is added.
 
-Version 21 also moves every shared rule except the two handoff formats out
-of the managed section and into `references/rules.md`, so the section that
-loads in every session is about a quarter of its former size. Skills cite
-the file; nothing changes in what they do. The same version lets a size
-`S` item be claimed in the same session straight after a `done`, without
-the new-session reset that a size `M` or `L` item still needs. No setting
-is added.
-
-Version 21 also states the performance budgets the layer must keep, measured
-in both this repository and an installed consumer (`npx skills add`, then
-`pm-init`), because the installed case is the one that represents use: the
-`always` session at 3,000 estimated tokens here and 2,600 installed, every
-other installed session at 23,000, `just verify` at 30 seconds, a hook step
-at 2 seconds, and a file a skill reads at one step at 5,000 estimated
-tokens. `scripts/performance.test.ts` builds an installed fixture and
-enforces the context budgets. No setting is added.
+Version 21 also moves every shared rule except the skill table, the
+`## Rule files` index, Read before deciding, and the Non-interruption rules
+out of the managed section into `references/rules.md` (ADR-022). Every PM
+skill reads `rules.md` once per session; a quick write (`pm-park` and
+`pm-risk` capture, `pm-adr` `new`, `supersede`, and `accept`, and
+`pm-checkpoint` `stage`, `push`, and `pop`) reads only the sections it
+cites. The section is capped at 15,000 characters, and Non-interruption
+rule 4 now parks `/pm-shape` typed during a workflow (rule 5) instead of
+asking when to run it. `pm-help` diagnose reports a reference file the
+install lacks. No setting is added.
 
 Version 21 also moves the upgrade check onto `version.txt` in the `pm-setup`
 skill folder: a resume, claim, or rejoin compares two numbers instead of
@@ -266,7 +260,14 @@ rules. `pm-setup` and `release` keep the file equal to the start marker, and
 
 Version 21 also moves the definitions only some skills need (risk IDs and
 RAG, the decisions folder and ADR IDs, the decision split, principle IDs,
-read-before-deciding, the export file and schema, the docs site, revisions)
-out of `rules.md` into `references/definitions.md`, which only the skills that
-use them cite. A resume, claim, or checkpoint no longer counts them. No
+the export file and schema, the docs site, revisions) out of `rules.md` into
+`references/definitions.md`, which only the skills that use them cite. No
 setting is added.
+
+Version 21 also states the performance budgets the layer must keep, measured
+in both this repository and an installed consumer (`npx skills add`, then
+`pm-init`): the `always` session at 4,400 estimated tokens here and 3,800 installed, every other
+installed session at 24,000, `just verify` at 30 seconds, a hook step at 2
+seconds, and a file a skill reads at one step at 5,000 estimated tokens.
+`scripts/performance.test.ts` builds an installed fixture and enforces the
+context budgets. No setting is added.

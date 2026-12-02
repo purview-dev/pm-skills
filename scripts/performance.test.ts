@@ -16,9 +16,9 @@ const root = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 const SECTION_MAX_CHARS = 15_000;
-const REPO_ALWAYS_MAX_TOKENS = 3_000;
-const INSTALLED_ALWAYS_MAX_TOKENS = 2_600;
-const INSTALLED_SESSION_MAX_TOKENS = 23_000;
+const REPO_ALWAYS_MAX_TOKENS = 4_400;
+const INSTALLED_ALWAYS_MAX_TOKENS = 3_800;
+const INSTALLED_SESSION_MAX_TOKENS = 24_000;
 
 interface Session {
   id: string;

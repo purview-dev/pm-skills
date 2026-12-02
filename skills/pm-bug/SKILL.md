@@ -9,11 +9,12 @@ Capture one bug with the facts needed to fix it, then route it. A bug is an
 inbox file with `Kind: bug`: the same parking lot as every other idea, with
 the fields a fix needs.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in
-`<pm-setup skill>/references/rules.md`, and the managed section of the agent
-instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
-`PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`). PM root is its `PM state directory`
+setting (default `planning/`).
 
 ## Modes
 

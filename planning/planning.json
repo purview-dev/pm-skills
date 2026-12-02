@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-01T19:57:47+00:00",
+  "generatedAt": "2026-12-02T09:08:04+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 21,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-048-repository-agents-md-top-part-into-dedicated-files",
-    "head": "e9a6b8d37a374afad2f50261b3db1a2afe9acc25"
+    "branch": "feat/r-047-core-rules-file-and-a-15-kb-managed-section",
+    "head": "3714c47e8076470586665a122af968cbde793d58"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -511,37 +511,11 @@
   "roadmap": {
     "next": [
       {
-        "id": "R-047",
-        "title": "Core rules file and a 15 KB managed section",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V2"
-        ],
-        "milestone": "M6",
-        "owner": "agent",
-        "doneWhen": "the managed section is 15,000 characters or less and holds the skill table, the Non-interruption rules, Read before deciding, and a pointer index; `skills/pm-setup/references/rules.md` holds the remaining shared rules and each PM skill reads it once per session; `just validate` fails above 15,000 characters; `pm-help` diagnose reports a missing reference file.",
-        "size": "M",
-        "dependsOn": [
-          "R-046"
-        ],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
-        "note": "Slice 3 of 5 from pm-shape 2026-11-24. A rules change. From the 2026-12-01 strategy (bug, inbox 2026-11-27-1631, severity minor, from R-016 execute): Non-interruption rule 4 says to ask `<skill> is at <step>. When should pm-shape run?` when the user names `pm-shape` mid-workflow, while the `pm-shape` Guard and rule 5 say to park the idea with `pm-park` and reply in one line; make rule 4 name the `pm-shape` exception (rule 5 wins), or change the Guard to ask the rule-4 question. Reproduction: start a plan with `executing-plans`, then type `/pm-shape more pies`; every run. Evidence: `planning/research/2026-11-27-m3-rehearsal.md`, Probe V3b.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-062",
         "title": "Re-rehearse the guards after the context cut",
         "section": "next",
-        "position": 2,
-        "label": "waiting",
+        "position": 1,
+        "label": "next",
         "serves": [
           "V2",
           "V3"
@@ -561,14 +535,14 @@
         "brief": null,
         "note": "From the 2026-12-01 strategy: tests bet B4 and assumption A7 (an agent follows a rule read from a `pm-setup` reference file as it follows the managed section). Carries M6's rehearsal exit criterion.",
         "revisits": null,
-        "claimable": false
+        "claimable": true
       },
       {
         "id": "R-049",
         "title": "Trim the largest SKILL.md files",
         "section": "next",
-        "position": 3,
-        "label": "waiting",
+        "position": 2,
+        "label": "next",
         "serves": [
           "V2"
         ],
@@ -587,7 +561,7 @@
         "brief": "planning/briefs/2026-11-22-agent-context-tidy.md",
         "note": "Slice 5 of 5 from pm-shape 2026-11-24. A rules change. Conflicts with R-041 and R-032 edits to the same skills.",
         "revisits": null,
-        "claimable": false
+        "claimable": true
       }
     ],
     "later": [
@@ -769,31 +743,32 @@
       "now": [],
       "next": [
         {
-          "id": "R-047",
-          "title": "Core rules file and a 15 KB managed section",
-          "owner": "agent",
-          "size": "M",
-          "detail": "ready"
-        }
-      ],
-      "foryou": [],
-      "waiting": [
-        {
           "id": "R-062",
           "title": "Re-rehearse the guards after the context cut",
           "owner": "both",
           "size": "S",
-          "detail": "needs R-047 Core rules file and a 15 KB managed section"
+          "detail": "ready"
         },
         {
           "id": "R-049",
           "title": "Trim the largest SKILL.md files",
           "owner": "agent",
           "size": "M",
-          "detail": "needs R-047 Core rules file and a 15 KB managed section"
+          "detail": "ready"
         }
       ],
+      "foryou": [],
+      "waiting": [],
       "done": [
+        {
+          "date": "2026-12-02",
+          "id": "R-047",
+          "title": "Core rules file and a 15 KB managed section",
+          "milestone": "M6",
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-12-02-r-047-core-rules-file.md",
+          "result": "branch feat/r-047-core-rules-file-and-a-15-kb-managed-section"
+        },
         {
           "date": "2026-12-01",
           "id": "R-048",
@@ -1180,46 +1155,19 @@
           "owner": "user",
           "plan": null,
           "result": "`Done when` restated in the brief (trusted publishing replaced the `NPM_TOKEN` secret); the `@purview-dev` scope exists, `npm view @purview-dev/pm-docs-site@0.1.0-pre.1 version` returns `0.1.0-pre.1`, tag `pm-docs-site-v0.1.0-pre.1` exists, and the trusted publisher for `publish-pm-docs-site.yml` has publish, stage publish, and manageDistTags"
-        },
-        {
-          "date": "2026-11-17",
-          "id": "R-004",
-          "title": "Verify the aspire module against a real AppHost",
-          "milestone": "M1",
-          "owner": "both",
-          "plan": null,
-          "result": "branch feat/r-004-verify-the-aspire-module"
-        },
-        {
-          "date": "2026-11-17",
-          "id": "R-009",
-          "title": "Docs-site package: backlinks everywhere",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-17-docs-site-package-backlinks.md",
-          "result": "branch feat/r-009-docs-site-package-backlinks"
-        },
-        {
-          "date": "2026-11-17",
-          "id": "R-008",
-          "title": "Docs-site package: skeleton at parity",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-17-docs-site-package-skeleton.md",
-          "result": "branch feat/r-008-docs-site-package-skeleton"
-        },
-        {
-          "date": "2026-11-17",
-          "id": "R-001",
-          "title": "Set milestones and focus",
-          "milestone": null,
-          "owner": "both",
-          "plan": null,
-          "result": "branch feat/r-001-set-milestones-and-focus"
         }
       ]
     },
     "activity": [
+      {
+        "date": "2026-12-02",
+        "kind": "done",
+        "id": "R-047",
+        "title": "Core rules file and a 15 KB managed section",
+        "milestone": "M6",
+        "owner": "agent",
+        "result": "branch feat/r-047-core-rules-file-and-a-15-kb-managed-section"
+      },
       {
         "date": "2026-12-01",
         "kind": "done",
@@ -1827,6 +1775,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-12-02",
+        "id": "R-047",
+        "title": "Core rules file and a 15 KB managed section",
+        "milestone": "M6",
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-12-02-r-047-core-rules-file.md",
+        "result": "branch feat/r-047-core-rules-file-and-a-15-kb-managed-section"
+      },
       {
         "date": "2026-12-01",
         "id": "R-048",
@@ -2573,6 +2530,29 @@
           "markdown": "Run `just docs-preview` and open `/project/readme/`: the Installation link goes to the raw href `docs/wiki/guide/Installation.md` and returns 404. This happens on every build; the evidence is the existing build output in `docs-site/dist/`."
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-12-02-0907-core-rules-file-review-minors.md",
+      "title": "Core rules file review minors",
+      "captured": "2026-12-02 09:07",
+      "source": "agent (R-047 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "R-047",
+      "context": "R-047 execute (final review)",
+      "discuss": "no",
+      "related": [
+        "2026-12-01-2000-agents-top-guard-review-minors.md"
+      ],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "Minor findings from the R-047 final review, deferred:\n\n- Unqualified \"Shared definitions\" citations that `scripts/rule-files.ts` does not catch, now ambiguous because `rules.md`, `formats.md`, `git.md`, and `upgrade.md` each have that heading: `(**RAG**, Shared definitions)` in `skills/pm-lint/references/rules.md:176` and the user-facing message in `skills/pm-lint/scripts/rules.ts:102`; `Timestamp: Shared definitions.` in `skills/pm-checkpoint/SKILL.md` step 1; `(Shared definitions)` in `skills/pm-init/templates/NOW.md:13`, which is copied into every consumer's `NOW.md`. Extend the catch-all to `(..., Shared definitions)` and scan `templates/`.\n- `skills/pm-setup/SKILL.md` Repair step anchors the end marker after the last line of `## Communication contract`, which a rules-21 section no longer has; a section that lost its markers has no anchor.\n- `scripts/rule-files.test.ts` lacks a final newline and blank lines between the new `describe` blocks.\n- ADR-022 PM skills read a core rules file once per session: its Consequences say captures stay fast, but a capture reads all of `## Shared definitions` (about 10,000 characters), because Quick capture is an entry there; record that in a superseding note or the next ADR.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "Minor findings from the R-047 final review, deferred:\n\n- Unqualified \"Shared definitions\" citations that `scripts/rule-files.ts` does not catch, now ambiguous because `rules.md`, `formats.md`, `git.md`, and `upgrade.md` each have that heading: `(**RAG**, Shared definitions)` in `skills/pm-lint/references/rules.md:176` and the user-facing message in `skills/pm-lint/scripts/rules.ts:102`; `Timestamp: Shared definitions.` in `skills/pm-checkpoint/SKILL.md` step 1; `(Shared definitions)` in `skills/pm-init/templates/NOW.md:13`, which is copied into every consumer's `NOW.md`. Extend the catch-all to `(..., Shared definitions)` and scan `templates/`.\n- `skills/pm-setup/SKILL.md` Repair step anchors the end marker after the last line of `## Communication contract`, which a rules-21 section no longer has; a section that lost its markers has no anchor.\n- `scripts/rule-files.test.ts` lacks a final newline and blank lines between the new `describe` blocks.\n- ADR-022 PM skills read a core rules file once per session: its Consequences say captures stay fast, but a capture reads all of `## Shared definitions` (about 10,000 characters), because Quick capture is an entry there; record that in a superseding note or the next ADR."
+        }
+      ]
     }
   ],
   "briefs": [
@@ -2770,9 +2750,9 @@
     },
     {
       "path": "planning/briefs/2026-11-22-agent-context-tidy.md",
-      "id": "R-047",
+      "id": "R-049",
       "title": "Agent context analysis and planning tidy skill",
-      "status": "on roadmap (R-047, R-049)",
+      "status": "on roadmap (R-049)",
       "origin": "planning/inbox/2026-11-22-1232-agent-context-tidy-skill.md",
       "updated": "2026-11-24",
       "decision": "2026-11-22 Added to Later as R-043 Per-session context report and upgrade notes move (Unassigned, M). Why: preventive work with no observed symptom, serving no milestone, while Next is full of M1 and M4 work.",
@@ -3418,16 +3398,32 @@
       "decision": "- The repository's instructions live in `docs/wiki/contributing/`: `Architecture.md`, `Development.md`, `Versions-and-Releases.md`, `Conventions.md`, and `Repository-Layout.md`. They are the one source; the wiki and the docs site render them.\n- The top part of `AGENTS.md` is 3,000 characters or less: a repository paragraph, the rules an agent breaks without reading further, and an index table of those files with when to read each.\n- `scripts/validate.ts` fails when the top part is over 3,000 characters or a file its index links to is missing.",
       "alternatives": "- A new agent-only folder (`docs/agents/`): the smallest diff, but the wiki and the agent copy stay duplicated and drift.\n- Nested `AGENTS.md` files per folder: loaded only by agents that support nested files, so some agents miss them.",
       "consequences": "- Every session saves about 3,900 tokens (ADR-008 Context cost is estimated as characters / 4); the context report does not follow wiki links, so the `always` line drops by the full amount.\n- An agent reads a wiki page when the index says it applies, as it reads a `pm-setup` reference file (ADR-020 Managed section points to pm-setup reference files).\n- The wiki pages are written for agents as well as people, so they are denser."
+    },
+    {
+      "id": "ADR-022",
+      "path": "planning/decisions/ADR-022-pm-skills-read-a-core-rules-file-once-per-session.md",
+      "title": "PM skills read a core rules file once per session",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-12-02",
+      "category": "architecture",
+      "supersedes": null,
+      "item": "R-047",
+      "source": null,
+      "context": "After ADR-020 the managed section is 38,188 characters and loads in every agent session. M6 Lean agent context targets 15,000 characters. The parts every session needs (the skill table, the Non-interruption rules, Read before deciding, and the `## Rule files` index) already fill about 14,750. Spec: `docs/superpowers/specs/2026-12-02-r-047-core-rules-file-design.md`.",
+      "decision": "- Every shared rule except the skill table, the Non-interruption rules, and Read before deciding moves to `skills/pm-setup/references/rules.md`. Every PM skill reads it once per session, before its first step.\n- Quick writes (`pm-park` and `pm-risk` capture, `pm-adr` `new`, `supersede`, `accept`, `pm-checkpoint` `stage`, `push`, `pop`) and `pm-help` explain mode read only the `rules.md` sections they cite, by heading.\n- The Non-interruption rules keep each rule's number and core sentence in the section; detail that one skill or mechanism needs moves to `rules.md` (`Mid-workflow detail`) or `git.md` (`PM git commands`).\n- `scripts/validate.ts` fails when the section is over 15,000 characters.",
+      "alternatives": "- One file per topic: smaller reads, but most skills cite four or five topics, so a PM session reads more files.\n- Drop the skill table's `When it may run` column instead of trimming the Non-interruption rules: loses the at-a-glance gate for each skill.\n- Move verbatim with no trim: about 250 characters of headroom, so the next rules change fails validate.",
+      "consequences": "- Sessions with no PM work save about 6,300 more tokens than after ADR-020.\n- A PM session reads about 26,000 characters of `rules.md` once; its total cost is about the same as before.\n- Captures stay fast because they read only the sections they cite.\n- Workflow skills no longer see the Challenge protocol, Asking the user, or the Communication contract unless a PM skill ran first; those never applied to them."
     }
   ],
   "counts": {
-    "next": 3,
+    "next": 2,
     "later": 7,
     "nextMax": 5,
-    "openInbox": 9,
+    "openInbox": 10,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 47,
+    "done": 48,
     "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
@@ -3436,10 +3432,11 @@
     "greenRisks": 0
   },
   "checks": {
-    "reviewDue": false,
+    "reviewDue": true,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-047"
+      "R-062",
+      "R-049"
     ],
     "drift": true
   }

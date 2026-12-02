@@ -8,10 +8,11 @@ description: Use only when the user explicitly asks to set up project management
 Create the configured PM root, write its `VISION.md` with the user, and
 seed the roadmap. This runs once per repository.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in
-`<pm-setup skill>/references/rules.md`, and the managed section of the agent
-instructions (`AGENTS.md` or `CLAUDE.md`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`).
 
 ## Guard
 
@@ -59,10 +60,10 @@ instructions (`AGENTS.md` or `CLAUDE.md`).
    to the repository's default branch: run
    `git symbolic-ref --short refs/remotes/origin/HEAD`, strip any `origin/`
    prefix, and fall back to `main`, then `master`, then the current branch.
-   Set `Rules version` to the number in `<pm-setup skill>/version.txt` when
-   that file is present; for an older install without it, use a legacy
-   `version=N` in the start marker, then the template value. When no agent
-   file has the
+   Set `Rules version` to the `version=N` in the pm-skills start marker when
+   that marker still carries one (a legacy install); keep the template value
+   when the marker is present without a version, because the template ships
+   with the skills that `pm-setup` merged; and when no agent file has the
    marker, leave the value empty and add the Note `Rules not installed. Run
    pm-setup.`
    Then ask one choice question: `When a skill writes planning files, how

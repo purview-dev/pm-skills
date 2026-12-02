@@ -10,14 +10,17 @@ ADR, supersede, accept, or deprecate one, show or check them, or import an
 existing ADR folder into `<PM root>/decisions/`. Recording never interrupts
 a workflow.
 
-Follow the Non-interruption rules, Shared definitions (Named reference in
-`<pm-setup skill>/references/rules.md`; Decisions folder and ADR IDs in
-`<pm-setup skill>/references/definitions.md`), Challenge protocol, Persistence, Asking the user, and
-Communication contract in `<pm-setup skill>/references/rules.md`, and the
-managed section of the agent instructions (`AGENTS.md` or `CLAUDE.md`), and
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions (Named reference) and
+`<pm-setup skill>/references/definitions.md` (Decisions folder, ADR IDs),
+Challenge protocol, Persistence, Asking the user, and
+Communication contract; follow the Non-interruption rules in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (ADR) and
 `<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
+During an active workflow, in `new`, `supersede`, and `accept`, read only its `## Shared definitions`,
+unless this session has already read the whole file.
 
 ## Modes
 
@@ -90,7 +93,7 @@ the user).
      the decision. A section with nothing to say holds `None recorded.`
 
    Outside a workflow, first read the titles of the accepted ADRs
-   (`<pm-setup skill>/references/formats.md`: ADR; `<pm-setup skill>/references/definitions.md`: Read before deciding). When one covers the
+   (`<pm-setup skill>/references/formats.md`: ADR; rules: Read before deciding). When one covers the
    same decision, ask one choice question: `ADR-NNN <title> (accepted)
    covers this. Supersede it, or record a new ADR?` with `Supersede
    ADR-NNN (recommended)` and `Record a new ADR`. Then apply the Challenge

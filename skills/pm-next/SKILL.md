@@ -8,12 +8,13 @@ description: Use only when the user asks to start or claim a roadmap item, names
 Claim the next roadmap item on its own feature branch and start its
 design. Writes only `NOW.md` and `ROADMAP.md`.
 
-Follow the Non-interruption rules, Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract in
-`<pm-setup skill>/references/rules.md`, and the managed section of the agent
-instructions (`AGENTS.md` or `CLAUDE.md`), and
-`<pm-setup skill>/references/git.md` (Feature branches, Committing PM
-state). PM root is its `PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Challenge protocol,
+Persistence, Asking the user, and Communication contract; follow the
+Non-interruption rules in the pm-skills section of the agent instructions
+file (`AGENTS.md` or `CLAUDE.md`), and `<pm-setup skill>/references/git.md`
+(Feature branches, Committing PM state). PM root is its
+`PM state directory` setting (default `planning/`).
 
 ## Guard
 
@@ -146,20 +147,19 @@ written to the branch the session is leaving.
     ask those again. Tell it the work happens on `<Item branch>`, which is
     checked out, so it does not create another branch. Start that stage
     from the item, its brief, and this output only; never carry an earlier
-    item's conversation into it (rules: Context budget). List the accepted
+    item's conversation into it (`<pm-setup skill>/references/rules.md`: Context budget). List the accepted
     and proposed ADRs (named references) from the decisions folder, or say
     there are none. Tell the design skill to read the ones its decision
     touches before proposing approaches, to record each architecture
     decision the spec makes with `pm-adr new` (or `supersede`), and to name
-    the ADR IDs in the spec (Shared definitions: **Every design handoff**).
+    the ADR IDs in the spec (`<pm-setup skill>/references/rules.md`: **Every design handoff**).
 
 If the item has a `Paused checkpoint`, copy it under `## Checkpoint` and set
 `Stage`, `Spec`, and `Plan` to the values recorded there (`pm-checkpoint`
 `switch` starts it with them; an older one without them: `Stage` from its
 `Next action`, and `Spec` and `Plan` from the paths it names). Then invoke that stage's skill instead
 of design. When that stage is `design`, pass step 10's ADR instruction with
-it. When it is `plan`, pass the principles and ADRs instead (Shared
-definitions: **Every plan handoff**).
+it. When it is `plan`, pass the principles and ADRs instead (`<pm-setup skill>/references/rules.md`: **Every plan handoff**).
 
 ## Output
 

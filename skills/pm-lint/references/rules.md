@@ -7,8 +7,8 @@ its tests keep this list and the code in step. A skill that writes a PM
 file writes it to these rules, and a PM commit runs `pm-lint` before it
 commits (`<pm-setup skill>/references/git.md`: Committing PM state).
 
-The file formats themselves are defined in the pm-skills section of the
-agent instructions (Shared definitions), in `<pm-setup skill>/references/formats.md`, and the `pm-init` templates. These
+The file formats themselves are defined in the Shared definitions of
+`<pm-setup skill>/references/rules.md`, in `<pm-setup skill>/references/formats.md`, and the `pm-init` templates. These
 rules restate them as checks; they never add a field or a state.
 
 ## Scope
@@ -19,7 +19,7 @@ rules restate them as checks; they never add a field or a state.
 | `VISION.md` | The `pm-init` template | format, fields, vision |
 | `STRATEGY.md` | The `pm-init` template | format, fields, strategy |
 | `NOW.md` | The `pm-init` template, and the checkpoint `pm-checkpoint` writes | format, fields, now |
-| `ROADMAP.md` | **Item fields** (Shared definitions) | format, fields, roadmap |
+| `ROADMAP.md` | **Item fields** (`<pm-setup skill>/references/rules.md`: Shared definitions) | format, fields, roadmap |
 | `LOG.md` | The `pm-init` template's line formats | format, log |
 | `RISKS.md` | **Risk register** (`<pm-setup skill>/references/formats.md`) | format, fields, risks |
 | `ENGINEERING.md` | **Engineering file** (`<pm-setup skill>/references/formats.md`) | format, fields, engineering |

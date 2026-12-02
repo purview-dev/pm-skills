@@ -9,11 +9,12 @@ Write the whole PM state as one JSON document, the same shape on every run,
 and keep it valid against the schema that ships with this skill. Other tools
 read it; the Markdown files stay the source of truth.
 
-Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in
-`<pm-setup skill>/references/rules.md`, and the managed section of the agent
-instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
-`PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Persistence, Asking the
+user, and Communication contract; follow the Non-interruption rules in the
+pm-skills section of the agent instructions file (`AGENTS.md` or
+`CLAUDE.md`). PM root is its `PM state directory` setting (default
+`planning/`).
 
 ## Modes
 
@@ -69,7 +70,7 @@ pm-skills repository).
   Stop.
 - Write in the main worktree, never in a feature worktree, except the
   refresh for a Completion record, which writes in the commit worktree.
-- The **Export file** is derived (`<pm-setup skill>/references/definitions.md`): never hand-edit it,
+- The **Export file** is derived (`<pm-setup skill>/references/definitions.md`: Export file): never hand-edit it,
   never read it as PM state, and never resolve a disagreement in its favour.
   When the JSON and the Markdown differ, the Markdown is correct and the
   export is stale.
@@ -251,7 +252,7 @@ Remaining objects:
    `config.md`, `VISION.md`, `STRATEGY.md`, `NOW.md`, `ROADMAP.md`,
    `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, and the plan that `NOW.md`
    names (never `STACK.md` or `PAUSE.md`), treats a missing optional file
-   as empty (Shared definitions: Optional files), and builds the document
+   as empty (`<pm-setup skill>/references/rules.md`: Optional files), and builds the document
    in the field-map order with the format rules.
 2. **Read its result.** It validates the document against the schema
    before it writes. On exit 1 it has written nothing: show the first

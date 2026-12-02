@@ -10,10 +10,12 @@ principle in `<PM root>/ENGINEERING.md`. The file records what is in use
 and what work must follow; the reason beyond one line lives in the ADR an
 entry's `Decision` names.
 
-Follow the Non-interruption rules, Shared definitions (Principle IDs and
-Decision split in `<pm-setup skill>/references/definitions.md`), Challenge protocol, Persistence, Asking the user, and
-Communication contract in `<pm-setup skill>/references/rules.md`, and the
-managed section of the agent instructions (`AGENTS.md` or `CLAUDE.md`), and
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions and
+`<pm-setup skill>/references/definitions.md` (Principle IDs, Decision
+split), Challenge protocol, Persistence, Asking the user, and Communication
+contract; follow the Non-interruption rules in the pm-skills section of the
+agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 `<pm-setup skill>/references/formats.md` (Engineering file, ADR) and
 `<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).

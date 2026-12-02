@@ -7,11 +7,11 @@ description: Use when the user asks for project status, a one-screen summary, or
 
 Show the project summary or the user's own queue. Read-only.
 
-Follow the Non-interruption rules, Shared definitions, Roadmap order and
-edits, and Communication contract in `<pm-setup skill>/references/rules.md`,
-and the managed section of the agent instructions (`AGENTS.md` or
-`CLAUDE.md`). PM root is its `PM state directory` setting (default
-`planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Roadmap order and edits, and
+Communication contract; follow the Non-interruption rules in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM
+root is its `PM state directory` setting (default `planning/`).
 
 ## Views
 
@@ -37,10 +37,10 @@ For the ordered queue without starting anything, run `pm-up-next`.
 
 1. Read `NOW.md`, `ROADMAP.md`, `LOG.md`, `STRATEGY.md`, and `config.md`;
    read `STACK.md` when it exists and count its entries. Count the open
-   inbox and the `Discuss: yes` files (Shared definitions). If `NOW.md` has
+   inbox and the `Discuss: yes` files (`<pm-setup skill>/references/rules.md`: Shared definitions). If `NOW.md` has
    a plan, count its checkboxes. When `<PM root>/decisions/` exists, count
    the `ADR-*.md` files by their `Status` line.
-2. Evaluate **Review due** (Shared definitions) and which Next items are
+2. Evaluate **Review due** (`<pm-setup skill>/references/rules.md`: Shared definitions) and which Next items are
    claimable.
 3. Render the requested view with the matching template below.
 

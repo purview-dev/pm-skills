@@ -55,6 +55,12 @@ function oldCitations(line: string, n: number, terms: [string, string][]): Hit[]
         new RegExp(`^\\s*see\\s+(?:\\*\\*)?${pat(term)}(?:\\*\\*)?\\s*$`).test(body);
       if (cited) hits.push({ line: n, col: group.index!, term, file });
     }
+    // Once Shared definitions itself moves (ADR-022), every `(Shared definitions: ...)`
+    // and bare `(Shared definitions)` citation points at the old place.
+    const shared = terms.find(([term]) => term === "Shared definitions");
+    if (shared && /^\s*Shared\s+definitions\b/.test(body) && !body.includes(`references/${shared[1]}`)) {
+      hits.push({ line: n, col: group.index!, term: shared[0], file: shared[1] });
+    }
   }
   // A moved term earlier in the sentence that points at Shared definitions:
   // `**Inbox file** format from Shared definitions`, `a brief (Shared definitions)`.
@@ -99,7 +105,10 @@ function paragraphHits(lines: string[], terms: [string, string][]): Hit[] {
       continue;
     }
     const first = n;
-    while (n < lines.length && lines[n]!.trim()) n++;
+    // A table row is its own paragraph: a row never wraps, and joining rows
+    // would read one row's terms as a sentence ending in the next row's.
+    if (/^\s*\|/.test(lines[n]!)) n++;
+    else while (n < lines.length && lines[n]!.trim() && !/^\s*\|/.test(lines[n]!)) n++;
     const starts: number[] = [];
     let offset = 0;
     for (let i = first; i < n; i++) {
@@ -139,7 +148,10 @@ export function ruleFileErrors(section: string, files: RuleFileInput[], existing
       }
     });
     const seen = new Set<string>();
+    // A pm-setup reference file citing a term it holds cites itself, not the old place.
+    const own = inSetup ? /references\/([\w.-]+\.md)$/.exec(path.replace(/\\/g, "/"))?.[1] : undefined;
     paragraphHits(lines, terms)
+      .filter((h) => h.file !== own)
       .sort((a, b) => a.line - b.line || a.col - b.col)
       .forEach((h) => {
         const key = `${h.line}:${h.term}`;

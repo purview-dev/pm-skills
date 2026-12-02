@@ -9,11 +9,12 @@ Put a session back inside the lifecycle. Read the evidence, say where the
 work actually is, and rejoin at that stage. `locate` writes nothing;
 `repair` writes `NOW.md`, the roadmap item it claims, and one PM commit.
 
-Follow the Non-interruption rules, Shared definitions, Persistence, Asking
-the user, and Communication contract in
-`<pm-setup skill>/references/rules.md`, and the managed section of the agent
-instructions (`AGENTS.md` or `CLAUDE.md`). PM root is its
-`PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions, Persistence, Asking the
+user, and Communication contract; follow the Non-interruption rules in the
+pm-skills section of the agent instructions file (`AGENTS.md` or
+`CLAUDE.md`). PM root is its `PM state directory` setting (default
+`planning/`).
 
 ## Modes
 
@@ -161,9 +162,8 @@ ambiguous, ask which one is true.
 7. **Hand off.** Invoke the skill for `Stage` from the Handoffs table in
    `config.md`, passing the item title, `Serves`, `Done when`, the brief
    path, and the checkpoint's `Next action`. When `Stage` is `design`, also
-   pass the ADR instruction (Shared definitions: **Every design handoff**);
-   when it is `plan`, pass the principles and ADRs instead (Shared
-   definitions: **Every plan handoff**).
+   pass the ADR instruction (`<pm-setup skill>/references/rules.md`: **Every design handoff**);
+   when it is `plan`, pass the principles and ADRs instead (`<pm-setup skill>/references/rules.md`: **Every plan handoff**).
    If that stage has no skill in
    the table, say so and ask the user to edit `config.md`; never name a
    development skill that is not in that table.

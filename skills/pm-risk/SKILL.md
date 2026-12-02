@@ -9,14 +9,17 @@ The risk register. Capture one risk in one line at any time, or add,
 update, re-rate, review, close, remove, or mitigate one risk in
 `<PM root>/RISKS.md`. Capture never interrupts a workflow.
 
-Follow the Non-interruption rules, Shared definitions (Risk IDs and RAG in
-`<pm-setup skill>/references/definitions.md`),
-Roadmap order and edits, Challenge protocol, Persistence, Asking the user,
-and Communication contract in `<pm-setup skill>/references/rules.md`, and
-the managed section of the agent instructions (`AGENTS.md` or `CLAUDE.md`),
-and `<pm-setup skill>/references/formats.md` (Risk register) and
+Read `<pm-setup skill>/references/rules.md` once per session, before the
+first step, and follow its Shared definitions and
+`<pm-setup skill>/references/definitions.md` (Risk IDs, RAG), Roadmap
+order and edits, Challenge protocol, Persistence, Asking the user, and
+Communication contract; follow the Non-interruption rules in the pm-skills
+section of the agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
+`<pm-setup skill>/references/formats.md` (Risk register) and
 `<pm-setup skill>/references/git.md` (Committing PM state). PM root is its
 `PM state directory` setting (default `planning/`).
+In `capture` mode, read only its `## Shared definitions` (Quick capture,
+Risk IDs, RAG), unless this session has already read the whole file.
 
 ## Modes
 
