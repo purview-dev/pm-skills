@@ -24,9 +24,10 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 
 A PM commit also runs write steps 1 to 5, without the commit or the
 output, when `Export on commit` in `config.md` asks for it
-(`<pm-setup skill>/references/commit.md`: Committing PM state, step 6). That refresh is part of the skill that
-commits, so it may run during a workflow and in the worktree that holds a
-Completion record.
+(`<pm-setup skill>/references/commit.md`: Committing PM state, step 6); with
+`targeted`, it passes `--changed` and the files the run wrote. That refresh is
+part of the skill that commits, so it may run during a workflow and in the
+worktree that holds a Completion record.
 
 ## Script
 
@@ -43,6 +44,7 @@ when Bun is available. It needs Bun (`bun --version`).
 | `bun <skill>/scripts/export.ts write --dry-run` | Print the document instead of writing it |
 | `bun <skill>/scripts/export.ts write --frozen` | Rewrite the export as of its own `generatedAt` and `source`, for a synthetic plan whose dates must not move |
 | `bun <skill>/scripts/export.ts write --branch <name> --head <sha>` | Record that branch and commit as the export's `source`, for a root that is not a checkout (PM sync's scratch copy, ADR-019) |
+| `bun <skill>/scripts/export.ts write --changed <pm paths>` | Targeted refresh: writes only the keys those files feed (a plan file feeds `plan`), prints `unchanged:` and writes nothing when they match, and exits 1 naming the keys when the change reaches beyond them, so an automatic refresh never sweeps in unrelated drift |
 | `bun <skill>/scripts/export.ts check [--root <worktree>]` | Read-only. Validate the export and its schema copy, rebuild from the Markdown as of the export's `generatedAt` and branch, and print `current` or the first difference; exit 1 on a difference |
 | `bun <skill>/scripts/export.ts validate [<file>] [--schema <file>]` | Read-only. Validate one file (default: the export) and print `valid:` or one `invalid: <path>: <reason>` line per error |
 | `bun <skill>/scripts/export.ts get [<path>] [--fresh]` | Read-only. Print the value at a path (`counts`, `roadmap.next[0].title`, `checks.claimable`) |
@@ -221,7 +223,10 @@ Remaining objects:
 
 1. **Run the script** in the commit worktree (the main worktree, or the
    one that holds a Completion record):
-   `bun <skill>/scripts/export.ts write --root "<worktree>"`. It reads
+   `bun <skill>/scripts/export.ts write --root "<worktree>"`. For an
+   automatic refresh of one change, add `--changed` with the PM files this
+   run wrote (a PM commit does that when `Export on commit` is `targeted`).
+   It reads
    `config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`,
    `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, and the plan that `NOW.md`
    names (never `STACK.md` or `PAUSE.md`), treats a missing optional file

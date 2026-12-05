@@ -69,8 +69,9 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
    should they be committed?` with the options `Commit automatically
    (recommended)`, `Ask me each time`, and `Never commit`; set `PM state
    commit` to `always`, `ask`, or `never` to match. Keep the template's
-   `Export on commit: if present`: no export exists yet, and once
-   `pm-export` creates one, every PM commit refreshes it.
+   `Export on commit: targeted`: no export exists yet, and once `pm-export`
+   creates one, every PM commit refreshes only the keys the files it changed
+   feed.
 
 3. Read the repository for context before the vision questions: `README*`,
    package or project manifests, top-level folders, and the last 20 lines

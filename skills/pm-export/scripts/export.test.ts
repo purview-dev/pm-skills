@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { at, findId, firstDifference, main } from "./export.ts";
-import { type Adr, build, bullets, parseAdr, recordSections, SCHEMA_PATH, serialise, sortAdrs, stripComments, stripCommentsOutsideCode, value } from "./planning.ts";
+import { type Adr, build, bullets, keysForPaths, parseAdr, recordSections, SCHEMA_PATH, serialise, sortAdrs, stripComments, stripCommentsOutsideCode, value } from "./planning.ts";
 import { validate } from "./schema.ts";
 
 // A synthetic repository, never this project's own PM state: the tests must not change when the plan does.
@@ -439,6 +439,78 @@ describe("export.ts", () => {
     expect(run("check")).toBe(1);
     expect(printed()).toBe("roadmap.next[0].title is Invoice emails from the Markdown and Invoice email in planning/planning.json.");
   });
+
+describe("write --changed", () => {
+  let root: string;
+  let out: ReturnType<typeof spyOn>;
+  let err: ReturnType<typeof spyOn>;
+  const run = (...args: string[]) => main([...args, "--root", root, "--pm-root", "planning/"]);
+  const printed = () => out.mock.calls.map((call: unknown[]) => String(call[0])).join("\n");
+  const failed = () => err.mock.calls.map((call: unknown[]) => String(call[0])).join("\n");
+  const exportText = () => readFileSync(join(root, "planning", "planning.json"), "utf8");
+  const read = () => JSON.parse(exportText());
+  const edit = (file: string, from: string, to: string) => {
+    const path = join(root, "planning", file);
+    writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
+  };
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "pm-export-changed-"));
+    cpSync(FIXTURE, root, { recursive: true });
+    out = spyOn(console, "log").mockImplementation(() => {});
+    err = spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+    out.mockRestore();
+    err.mockRestore();
+  });
+
+  it("maps changed PM paths to the export keys they feed", () => {
+    expect(keysForPaths(["planning/ROADMAP.md"]).keys).toEqual(["board", "checks", "counts", "roadmap"]);
+    expect(keysForPaths(["planning/inbox/2026-11-14-0930-board-csv.md"]).keys).toEqual(["checks", "counts", "inbox"]);
+    expect(keysForPaths(["planning/briefs/2026-11-09-invoice-export.md"]).keys).toEqual(["briefs", "checks", "counts"]);
+    expect(keysForPaths(["docs/superpowers/plans/2026-11-09-x.md"]).keys).toEqual(["plan"]);
+    expect(keysForPaths(["planning/ENGINEERING.md"]).keys).toEqual([]);
+    expect(keysForPaths(["README.md"])).toEqual({ keys: [], unknown: ["README.md"] });
+  });
+
+  it("writes nothing, and keeps the stamp, when the targets are unchanged", () => {
+    expect(run("write")).toBe(0);
+    const before = read();
+    out.mockClear();
+    expect(run("write", "--changed", "planning/ROADMAP.md")).toBe(0);
+    expect(printed()).toContain("unchanged: planning/planning.json");
+    expect(read().generatedAt).toBe(before.generatedAt);
+  });
+
+  it("writes only the keys a changed file feeds", () => {
+    expect(run("write")).toBe(0);
+    edit("ROADMAP.md", "### R-008 Invoice email", "### R-008 Invoice emails");
+    out.mockClear();
+    expect(run("write", "--changed", "planning/ROADMAP.md")).toBe(0);
+    expect(printed()).toContain("updated: planning/planning.json (");
+    expect(read().roadmap.next[0].title).toBe("Invoice emails");
+  });
+
+  it("refuses a change that reaches outside the targets, and writes nothing", () => {
+    expect(run("write")).toBe(0);
+    const before = exportText();
+    edit("ROADMAP.md", "### R-008 Invoice email", "### R-008 Invoice emails");
+    edit("VISION.md", "Small teams cannot see what they owe without asking us.", "Small teams cannot see what they owe.");
+    err.mockClear();
+    expect(run("write", "--changed", "planning/ROADMAP.md")).toBe(1);
+    expect(failed()).toContain("vision");
+    expect(failed()).toContain("Run write without --changed");
+    expect(exportText()).toBe(before);
+  });
+
+  it("refuses a path the export does not read", () => {
+    expect(run("write")).toBe(0);
+    expect(run("write", "--changed", "README.md")).toBe(1);
+    expect(failed()).toContain("README.md is not a PM path the export reads");
+  });
+});
 
   it("write records --branch and --head", () => {
     const head = "0123456789abcdef0123456789abcdef01234567";

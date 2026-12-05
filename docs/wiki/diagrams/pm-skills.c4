@@ -738,8 +738,11 @@ views {
     }
     item -> export 'PM commit: refresh the export' {
       notes '
-        Runs when `Export on commit` is always, or `if present` and
-        planning.json exists, and a PM file other than the export changed.
+        Runs when `Export on commit` is `always`, `targeted`, or `if present`
+        and planning.json exists, and a PM file other than the export changed.
+        `targeted` passes the files the run wrote: only the keys they feed are
+        written, nothing moves when they are unchanged, and a change beyond
+        them stops the refresh.
       '
     }
     export -> pmRoot.roadmap 'reads every PM file except STACK.md and PAUSE.md'

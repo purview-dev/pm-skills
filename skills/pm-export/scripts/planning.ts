@@ -867,3 +867,62 @@ function drift(input: {
 
 /** The export as pm-export writes it: two-space indent, LF, one trailing newline. */
 export const serialise = (document: unknown) => JSON.stringify(document, null, 2) + "\n";
+
+/**
+ * The export keys each PM file feeds. `write --changed` uses it to keep an
+ * automatic refresh to the change that caused it, instead of writing a whole
+ * document from files the run never touched.
+ */
+const PM_FILE_KEYS: Record<string, readonly string[]> = {
+  "config.md": ["project", "checks"],
+  "VISION.md": ["vision", "checks"],
+  "STRATEGY.md": ["strategy", "counts", "checks"],
+  "PRODUCT-DECISIONS.md": ["strategy", "counts", "checks"],
+  "NOW.md": ["now", "plan", "board", "counts", "checks"],
+  "ROADMAP.md": ["roadmap", "board", "counts", "checks"],
+  "LOG.md": ["log", "board", "counts", "checks"],
+  "RISKS.md": ["risks", "counts", "checks"],
+  // Recorded in the PM root, never exported.
+  "ENGINEERING.md": [],
+};
+
+/** Folders whose every file feeds one key. */
+const PM_FOLDER_KEYS: Record<string, readonly string[]> = {
+  inbox: ["inbox", "counts", "checks"],
+  briefs: ["briefs", "counts", "checks"],
+  decisions: ["adrs", "counts", "checks"],
+  research: [],
+};
+
+/** The keys a targeted refresh may write, and the paths it cannot map. */
+export interface TargetKeys {
+  keys: string[];
+  unknown: string[];
+}
+
+/**
+ * Which export keys a set of changed paths feeds. A plan file (a path under a
+ * `plans/` folder) feeds `plan` only; anything else is unknown, so the caller
+ * falls back to a full write rather than guessing.
+ */
+export function keysForPaths(paths: readonly string[]): TargetKeys {
+  const keys = new Set<string>();
+  const unknown: string[] = [];
+
+  for (const raw of paths) {
+    const path = raw.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+    const segments = path.split("/");
+    const base = segments.pop() ?? path;
+    // The PM root is usually the first segment, so match a folder anywhere above the file.
+    const folder = segments.find((segment) => segment in PM_FOLDER_KEYS);
+    const file = PM_FILE_KEYS[base];
+    const inFolder = folder ? PM_FOLDER_KEYS[folder] : undefined;
+
+    if (file) for (const key of file) keys.add(key);
+    else if (inFolder) for (const key of inFolder) keys.add(key);
+    else if (segments.includes("plans")) keys.add("plan");
+    else unknown.push(raw);
+  }
+
+  return { keys: [...keys].sort(), unknown };
+}

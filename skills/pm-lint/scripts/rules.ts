@@ -40,7 +40,7 @@ export const RULES: Rule[] = [
   rule("config/optional-sections", "warning", false, "`config.md` has `## Handoffs`, `## Commits`, and `## Last review` (older installs use defaults; `pm-setup` adds them)."),
   rule("config/rules-version", "error", false, "`Rules version` is a whole number."),
   rule("config/limits", "error", false, "Each limit starts with a number, and `Branch name pattern` is a backticked pattern with `<id>`."),
-  rule("config/commits", "error", false, "`PM state commit` is always, ask, or never; `Export on commit` is always, if present, or never; `PM branch` is set."),
+  rule("config/commits", "error", false, "`PM state commit` is always, ask, or never; `Export on commit` is always, if present, targeted, or never; `PM branch` is set."),
   rule("config/last-review", "error", false, "`Last review` `Date` is never or YYYY-MM-DD."),
 
   // VISION.md

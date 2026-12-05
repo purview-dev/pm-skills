@@ -51,10 +51,15 @@ is a **PM commit**.
      for its owner. When a pre-commit hook runs `pm-lint` and the commit
      fails, step 4 applies. Without Bun or `pm-lint`, add `PM files not
      linted: <Bun | pm-lint> is not installed.`
-   - **Refresh the export** when `Export on commit` is `always`, or `if
-     present` and `planning.json` exists in the worktree, and a changed path
-     is a PM file other than the **Export file** and **Export schema**. Run
-     `pm-export` (`write`) steps 1 to 5 there, without its commit or output;
+   - **Refresh the export** when `Export on commit` is `always`,
+     `targeted`, or `if present` and `planning.json` exists in the worktree,
+     and a changed path is a PM file other than the **Export file** and
+     **Export schema**. With `targeted`, run `pm-export` (`write`) with
+     `--changed <those changed PM paths>`: it writes only the keys they feed,
+     writes nothing when they are unchanged, and refuses a change that
+     reaches beyond them. On a refusal the run touched more PM files than it
+     reported: rerun `write` without `--changed` and name the extra paths in
+     the `Note`. Otherwise run its steps 1 to 5, without its commit or output;
      reading every PM file is its scope. If its verify fails, leave the
      **Export file** as it was, add `Export not refreshed: <first failure>`
      to the `Note`, and commit the rest.

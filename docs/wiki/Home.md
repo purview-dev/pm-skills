@@ -72,7 +72,8 @@ literal, predictable, low-friction output: one next action, an explicit
   commits them, on the branch you plan on; a completion record is committed
   on the item's branch so it rides the item's pull request. The default is
   automatic, set in `config.md` (`ask` or `never` instead), and the same
-  commit refreshes `planning.json` when it exists.
+  commit refreshes `planning.json`, touching only the keys the changed files
+  feed (`Export on commit: targeted`).
 - **Questions use the agent's question UI:** choices with a recommended
   option and free text. You are never asked to type `yes` or `a`/`b`/`c`.
 

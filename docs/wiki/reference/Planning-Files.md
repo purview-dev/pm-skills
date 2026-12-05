@@ -97,8 +97,11 @@ flowchart LR
 `planning/planning.json` and `planning/planning.schema.json` are written by
 `pm-export` on first use. They are derived from the files above: never
 hand-edit them, and never treat them as the state. Once they exist, every
-PM commit refreshes them first (`Export on commit` in `config.md`:
-`if present` by default, or `always` or `never`).
+PM commit refreshes them first (`Export on commit` in `config.md`: `targeted`
+by default, `if present`, `always`, or `never`). `targeted` runs
+`pm-export write --changed <the files the run wrote>`, so the refresh touches
+only the export keys those files feed, writes nothing when they are unchanged,
+and stops rather than sweep in a change from a file the run did not report.
 
 <!-- purview:likec4 file="../diagrams/pm-skills.c4" view="exportFlow" title="From a Markdown edit to the docs site" description="Every PM commit refreshes the export, so the site never lags the Markdown" height="600" -->
 ```mermaid

@@ -248,8 +248,9 @@ Rules for this step:
      repository's default branch (found as in `pm-init` step 2) marked
      `(recommended)`, and the current branch when it differs.
    - `Export on commit`: `Should a PM commit refresh planning.json?` with
-     `Refresh it when it exists (recommended)`, `Always write it`, and
-     `Never refresh it`, written as `if present`, `always`, or `never`.
+     `Refresh only what changed (recommended)`, `Refresh it all`, `Refresh
+     it when it exists`, and `Never refresh it`, written as `targeted`,
+     `always`, `if present`, or `never`.
 
    These questions do not count against the one question in Step 4. Do not
    edit anything else in the file.
@@ -272,7 +273,7 @@ Rules for this step:
    empty. Show the five values written. `pm-setup` does not commit this:
    the next PM commit carries `NOW.md`, like the `Rules version` line.
 6. **Merge driver (version 21).** If `<PM state directory>/planning.json`
-   exists, or `Export on commit` is `always`, register the merge driver
+   exists, or `Export on commit` is `always` or `targeted`, register the merge driver
    that keeps the derived export from conflicting in local merges
    (`<pm-setup skill>/references/sync.md`: PM sync): run `bun <pm-next skill>/scripts/sync.ts driver --root .
    --pm-root <PM state directory>`, which appends

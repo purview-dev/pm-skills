@@ -327,22 +327,22 @@ package answer for itself:
   `--help`; `check` prints its version, export path, schema, and docs source
   count.
 - `pm-docs-site`'s steps move into `plan.md`, `build.md`, `aspire.md`, and
-  `outputs.md` in its `references/` folder, so no file it reads is above the
-  5,000-token budget; its `Minimum package version` is `0.1.0-pre.10`. Its
-  `check` and `upgrade` ask `pm-docs-site version` (falling back to
-  `package.json` on an older package), report a pinned dependency, retry with
-  `@prerelease` when `latest` is behind, and confirm the four files after a
-  migrate; a Windows build across drives has a reply.
+  `outputs.md`, so no file it reads is above the 5,000-token budget; its
+  `Minimum package version` is `0.1.0-pre.10`. Its `check` and `upgrade` ask
+  `pm-docs-site version` (falling back to `package.json` on an older package),
+  report a pinned dependency, retry with `@prerelease` when `latest` is
+  behind, and confirm the four files after a migrate.
+- `Export on commit: targeted` (default) refreshes the export with
+  `pm-export write --changed <files>`: only the keys those files feed, nothing
+  if unchanged, and it refuses a change beyond them.
 - A docs site depends on the package at `latest`, never a version: an install
   takes the newest release, `bun.lock` records what a checkout built, and
   `bun update` moves it. Scaffold and migrate write the tag, and `check` warns
   when a site is pinned.
 - `scripts/performance.test.ts` enforces that budget, so `pm-export`'s
   format rules moved into `references/` too.
-- `just`'s `docs`, `docs-preview`, `docs-check`, `demo`, and `demo-check`
-  build the package once (`docs-build`) and install with `--force`: Bun
-  hardlinks a `file:` dependency, so a rebuilt package file would otherwise
-  never reach the site.
+- `just`'s docs recipes build the package once (`docs-build`) and install with
+  `--force` (Bun hardlinks a `file:` dependency).
 
 Run `pm-setup`, then `pm-docs-site check` for an installed site. No setting is
 added.

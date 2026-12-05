@@ -389,7 +389,7 @@ function checkConfig(doc: Doc, add: Add) {
     const policy = map.get("pm state commit");
     if (policy && !/^(always|ask|never)$/.test(policy.value)) add(policy.n, "config/commits", `PM state commit "${policy.value}" is not always, ask, or never.`);
     const exportPolicy = map.get("export on commit");
-    if (exportPolicy && !/^(always|if present|never)$/.test(exportPolicy.value)) add(exportPolicy.n, "config/commits", `Export on commit "${exportPolicy.value}" is not always, if present, or never.`);
+    if (exportPolicy && !/^(always|if present|targeted|never)$/.test(exportPolicy.value)) add(exportPolicy.n, "config/commits", `Export on commit "${exportPolicy.value}" is not always, if present, targeted, or never.`);
     const branch = map.get("pm branch");
     if (branch && branch.value === "") add(branch.n, "config/commits", "PM branch is empty.");
   }
