@@ -43,6 +43,11 @@ work. `pm-export` writes the derived
 `pm-purview` matches .NET projects to Purview tools using the dated
 snapshot in `skills/pm-purview/references/catalogue.md`; refresh that
 snapshot from `https://purview.dev/llms.txt` when Purview releases change.
+`pm-adr` records, supersedes, accepts, or imports the architecture decision
+records in the decisions folder, and `pm-engineering` records the technologies
+and principles (`EP-NNN`) in `ENGINEERING.md`; every design and plan handoff
+cites them. `pm-docs-site` plans, builds, extends, and checks the local site
+described in [The docs site](#the-docs-site).
 
 `pm-item` edits single roadmap items; `pm-board` and `pm-roadmap` are the
 task-board and full-roadmap views with move, add, and insert operations;
@@ -77,16 +82,19 @@ the skills.
 
 ## The managed section
 
-The shared rules merged by `pm-setup` are maintained in
+The section `pm-setup` merges is maintained in
 `skills/pm-setup/references/AGENTS-section.md`. Its start/end markers bound
 the section that setup replaces, and the version in that marker is the
-skills version. Installed copies keep the same markers without a version,
+rules version. Installed copies keep the same markers without a version,
 because the version of record is `Rules version` in the consumer's
 `config.md`: an agent file can be merged, rewritten, or stripped without
-losing the record. Keep changes to the managed rules in this reference, not
-in generated copies, and bump its marker version when the section changes;
-`scripts/validate.ts` keeps `skills/pm-init/templates/config.md` equal to
-it, and keeps the copy installed at the end of `AGENTS.md` equal to it (run
+losing the record. The section is an index (ADR-023): the rules themselves
+live in the rule files beside it, which every skill reads by name (ADR-020).
+Keep rule changes in those files, not in generated copies, and raise the
+marker on any change under `skills/` (`just bump major`, or `premajor` on an
+unreleased line); `scripts/validate.ts` keeps
+`skills/pm-init/templates/config.md` equal to it, and keeps the copy
+installed at the end of `AGENTS.md` equal to it (run
 `pm-setup`, or replace the section between the markers with the reference
 minus the marker's `version=`). The rules and the skills carry the same
 version, and `pm-resume`, `pm-rejoin`, and `pm-next` gate work on it: a

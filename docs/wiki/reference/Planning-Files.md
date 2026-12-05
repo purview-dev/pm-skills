@@ -10,16 +10,19 @@ directory selected during `pm-setup`.
 | --- | --- |
 | `planning/config.md` | Handoffs to workflow skills, limits, commit policy, rules version, last review date |
 | `planning/VISION.md` | v1 outcomes, out of scope, constraints |
-| `planning/STRATEGY.md` | Focus, milestones, bets, assumptions, not doing, decisions |
+| `planning/STRATEGY.md` | Focus, milestones, bets, assumptions, not doing |
+| `planning/PRODUCT-DECISIONS.md` | The product decisions log: date, decision, why, and what was rejected |
 | `planning/NOW.md` | The one active item, its checkpoint, decisions, and context |
 | `planning/ROADMAP.md` | Next (ordered, maximum 5) and Later, with owner and dependencies |
 | `planning/LOG.md` | Done, Dropped, Reviews |
 | `planning/STACK.md` | Suspended operations, newest first, with their checkpoints |
 | `planning/PAUSE.md` | The paused session's position, written by `pm-pause`; deleted once `pm-resume` continues it |
 | `planning/RISKS.md` | The risk register: open, closed, and removed risks with likelihood, impact, and RAG |
+| `planning/ENGINEERING.md` | The technologies and principles (`EP-NNN`) every plan cites, with the ADRs behind them |
 | `planning/inbox/` | The parking lot: one file per idea |
 | `planning/briefs/` | One shaped idea per file: challenges, ramifications, decision |
 | `planning/research/` | One `pm-discover` report per run |
+| `planning/decisions/` | The ADRs, one `ADR-NNN-<slug>.md` per file (new projects only) |
 
 Projects initialised before version 4 keep working. The new files are
 created on first use; run `pm-strategy` to create `STRATEGY.md`.
@@ -33,15 +36,18 @@ flowchart LR
     config[config.md]
     vision[VISION.md]
     strategyFile[STRATEGY.md]
+    productDecisions[PRODUCT-DECISIONS.md]
     now[NOW.md]
     roadmap[ROADMAP.md]
     log[LOG.md]
     stack[STACK.md]
     pauseFile[PAUSE.md]
     risks[RISKS.md]
+    engineering[ENGINEERING.md]
     inbox[inbox/]
     briefs[briefs/]
     research[research/]
+    decisions[decisions/]
     json[planning.json + schema]
   end
   resume[pm-resume] -- reads --> now
@@ -64,7 +70,10 @@ flowchart LR
   shapeSkill -- adds one item per slice --> roadmap
   strategy[pm-strategy] -- revises --> vision
   strategy -- writes each approved section --> strategyFile
+  strategy -- appends a decision --> productDecisions
   strategy -- re-plans --> roadmap
+  adr[pm-adr] -- writes one ADR --> decisions
+  engineeringSkill[pm-engineering] -- adds a technology or principle --> engineering
   item[pm-item] -- edits one item --> roadmap
   board[pm-board] -- renders and edits --> roadmap
   revise[pm-revise] -- writes Revisions --> briefs
@@ -77,7 +86,7 @@ flowchart LR
   setup[pm-setup] -- records Rules version --> config
   export[pm-export] -- writes --> json
   astro[Docs site] -- reads --> json
-  docsSite[pm-docs-site] -- builds and checks --> astro
+  docsSite[pm-docs-site] -- four files, then check --> astro
 ```
 
 [LikeC4 model](../diagrams/pm-skills.c4)
@@ -110,9 +119,9 @@ sequenceDiagram
   IT->>M: docs(pm): add R-NNN board CSV export
   U->>DS: just docs
   DS->>J: reads planning.json
-  DS->>U: Board, Roadmap, Milestones, Features, Log, and Risks pages
+  DS->>U: Board, Roadmap, Milestones, Features, Log, Risks, and the plan views
   U->>PD: is the site current?
-  PD->>DS: check: templates, schema version, build
+  PD->>DS: check: the export, its schemaVersion, and the docs sources
 ```
 
 [LikeC4 model](../diagrams/pm-skills.c4)

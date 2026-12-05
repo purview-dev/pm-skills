@@ -8,9 +8,10 @@ skills/
   pm-setup/
     SKILL.md
     version.txt                    the skills version the upgrade check reads
-    references/AGENTS-section.md   the managed section (skill table, rule index, handoffs)
+    references/AGENTS-section.md   the managed section (skill table, rule index, performance budgets)
     references/rules.md            the shared rules: definitions, order, challenge, persistence
-    references/upgrade.md, formats.md, git.md   rule files the section and skills cite
+    references/workflow.md, edits.md   non-interruption, persistence, asking; roadmap order and edits
+    references/upgrade.md, formats.md, git.md, commit.md, branch.md, sync.md, definitions.md   the rest
   pm-init/
     SKILL.md
     templates/

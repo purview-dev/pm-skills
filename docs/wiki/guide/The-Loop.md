@@ -232,5 +232,6 @@ sequenceDiagram
 
 ## Data
 
-`pm-export` writes `planning/planning.json` from all of the above, and the `pm-docs-site` site renders
-it: see [Planning files](../reference/Planning-Files.md#the-export).
+`pm-export` writes `planning/planning.json` from all of the above, and `pm-docs-site` renders it in a local
+site that is four files on `@purview-dev/pm-docs-site`: see
+[Planning files](../reference/Planning-Files.md#the-export).
