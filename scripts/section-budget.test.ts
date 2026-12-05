@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import { SECTION_LIMIT, sectionBudgetErrors } from "./section-budget.ts";
 
-const START = "<!-- pm-skills:start version=21 -->\n";
+const START = "<!-- pm-skills:start version=22 -->\n";
 const END = "<!-- pm-skills:end -->";
 const KEPT = ["## Rule files", "## Performance (mandatory)"];
 

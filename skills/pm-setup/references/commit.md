@@ -122,11 +122,18 @@ The commit worktree:
 
 - Start from the **PM base** (`<pm-setup skill>/references/sync.md`), so fetch
   first. When the item's branch is the PM branch, write in place. Otherwise
-  read `LOG.md`, `NOW.md`, `ROADMAP.md`, `STRATEGY.md`, `ENGINEERING.md`, and
-  the brief from the **PM base** (`git show <PM base>:<PM root>/<file>`),
-  apply the record, then write and commit in the worktree holding the item's
-  branch. This keeps the commit from reverting PM state gained after the
-  branch was cut.
+  compare the branch with the **PM base** (`git log --oneline <PM base>..HEAD`).
+  When the branch is ahead of the PM base only by its own PM commits (the
+  claim, captures, ADRs, export refresh, and checkpoints this item wrote),
+  apply the record to the item branch's current contents and write and commit
+  in the worktree holding it. When the PM base holds PM commits the branch
+  lacks, read `LOG.md`, `NOW.md`, `ROADMAP.md`, `STRATEGY.md`,
+  `ENGINEERING.md`, and the brief from the **PM base** (`git show <PM
+  base>:<PM root>/<file>`), reapply the branch's own changes to those files,
+  then apply the record. The PM-base read exists to avoid reverting PM state
+  gained after the branch was cut; never replace a branch file wholesale with
+  the PM base version, which drops the item's ADRs, captures, and export
+  refresh.
 - Stop when the PM branch and its remote have diverged, or when either
   worktree has an uncommitted PM path other than a capture: the record must
   start from committed state. A capture (an uncommitted inbox file,

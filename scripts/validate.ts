@@ -81,7 +81,9 @@ if (!read("skills", "pm-setup", "references", "rules.md").includes("- **Every pl
 }
 
 // done checks the item's changed files against the principles before writing the completion record (R-036).
-const checkpoint = read("skills", "pm-checkpoint", "SKILL.md");
+// The close detail lives in the skill's done reference, under the single-file
+// read budget, so both files are the contract.
+const checkpoint = `${read("skills", "pm-checkpoint", "SKILL.md")}\n${read("skills", "pm-checkpoint", "references", "done.md")}`;
 if (!checkpoint.includes("**Principles check**") || !checkpoint.includes("--diff-filter=d")) {
   fail("skills/pm-checkpoint/SKILL.md: done has no **Principles check**");
 }
