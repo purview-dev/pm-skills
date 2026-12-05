@@ -224,7 +224,7 @@ is done when:
 2. The site folder holds only `package.json`, `astro.config.ts`,
    `bun.lock`, and `.gitignore` (besides `node_modules/`, `dist/`, and
    `.astro/`), and `package.json` pins `@purview-dev/pm-docs-site` at or
-   above the minimum.
+   above the minimum, as an exact version with no range.
 3. `just docs` serves Home, Board, Roadmap, Log, Risks, and every view that
    is on (one item page and one milestone page at least) with HTTP 200,
    each showing the export stamp.
@@ -235,6 +235,8 @@ is done when:
    the model's `views/`.
 7. With an AppHost and the user's yes: the `docs` resource is running with
    a working endpoint, and, when the tests were added, both pass.
+8. After an upgrade or a migration, `bun run check` exits 0, and a migrated
+   site holds none of the template paths in `references/template-files.md`.
 
 ## 8. Not doing
 

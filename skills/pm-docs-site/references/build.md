@@ -29,11 +29,14 @@ files the user says yes to, and they never stage or commit.
    --options '<the options as JSON>'`.
 5. **Install** in the site root: `bun add @purview-dev/pm-docs-site
    --exact`. This writes `bun.lock`. Read the installed version with
-   `bunx pm-docs-site version <site root>` (its `site <site root>:` line,
-   which follows a `file:` path). When it is below `Minimum package
+   `bunx pm-docs-site version <site root>` when it prints (`0.1.0-pre.10`
+   and later; its `site <site root>:` line follows a `file:` path), else from
+   the dependency in `package.json`. When it is below `Minimum package
    version`, retry with the tag, `bun add @purview-dev/pm-docs-site@prerelease
    --exact`, and re-read it; still below, stop with
-   `@purview-dev/pm-docs-site <version> is below the minimum <minimum>.`
+   `@purview-dev/pm-docs-site <version> is below the minimum <minimum>.` A
+   `bun add` that fails (offline, or a registry that does not serve the scope)
+   changes nothing: report its first line and stop.
 6. **Modules.** With `architecture` in the `Note`, run the `extend`
    architecture steps.
 7. **Commands.** When a `justfile` exists, add the `Docs` group from spec
@@ -94,16 +97,17 @@ files the user says yes to, and they never stage or commit.
 1. Confirm the build-mode guard.
 2. **A package site** (no `pm-docs-site.json`): in the site root, record the
    version the site installs (`bunx pm-docs-site version <site root>`'s
-   `site <site root>:` line), then run `bun add
+   `site <site root>:` line, or the dependency in `package.json` when the
+   installed package predates the command), then run `bun add
    @purview-dev/pm-docs-site@latest --exact`. A `file:` dependency keeps
    its path: run `bun install` instead. Compare the installed version after
    the add with `Minimum package version` and with the version recorded
-   before it, in SemVer order. Below either, restore `package.json` and
-   `bun.lock` to their state before the add and stop with `package below
-   minimum (<installed> < <minimum>)` or `latest is older than the
-   installed version (<installed> < <previous>)`. When `latest` is behind
-   (the publish workflow warns when it cannot move the tag), retry with
-   `bun add @purview-dev/pm-docs-site@prerelease --exact`, then compare
+   before it, in SemVer order. Below either, restore both files with `git
+   checkout -- package.json bun.lock` (they are committed) and stop with
+   `package below minimum (<installed> < <minimum>)` or `latest is older
+   than the installed version (<installed> < <previous>)`. When `latest` is
+   behind (the publish workflow warns when it cannot move the tag), retry
+   with `bun add @purview-dev/pm-docs-site@prerelease --exact`, then compare
    again. With the `architecture` option set, run the command `bunx
    pm-docs-site peers architecture` prints. Go to step 9.
 3. **A template site** without a manifest (a `src/lib/planning.ts` with
@@ -127,15 +131,19 @@ files the user says yes to, and they never stage or commit.
    `integrations` beside `pmDocsSite(...)`, and top-level options (`site`,
    `base`) in `defineConfig`. A Starlight option the template did not set
    cannot be carried, because the package configures Starlight: name it in
-   the `Note`.
+   the `Note`. Then confirm the site root holds exactly `package.json`,
+   `astro.config.ts`, `bun.lock`, and `.gitignore` (besides `node_modules/`,
+   `dist/`, and `.astro/`). A path still listed is a bug in
+   `references/template-files.md`: stop and report it rather than deleting it
+   by hand.
 7. **Install** in the site root: record the installed
    `@purview-dev/pm-docs-site` version from `package.json`, when the
    template left one (otherwise there is none to compare), then run
    `bun add @purview-dev/pm-docs-site --exact`. Compare the installed
    version after the add with `Minimum package version` and, when one was
    recorded, with the version recorded before it, in SemVer order. Below
-   either, restore `package.json` and `bun.lock` to their state before the
-   add and stop with `package below minimum (<installed> < <minimum>)` or
+   either, restore both with `git checkout -- package.json bun.lock` and stop
+   with `package below minimum (<installed> < <minimum>)` or
    `latest is older than the installed version (<installed> < <previous>)`;
    when `latest` is behind, retry with `@prerelease --exact` first. When
    `architectureDir` is set, run the command `bunx pm-docs-site peers

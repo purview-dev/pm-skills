@@ -70,19 +70,33 @@ function packageVersion(): string {
 	return (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 }
 
-/** The `@purview-dev/pm-docs-site` spec a site's manifest installs, if it installs one. */
-function installedSpec(siteDir: string): string | undefined {
-	const manifest = join(siteDir, 'package.json');
+/** A site's manifest: parsed, missing, or not JSON, so a broken site is named rather than guessed at. */
+type SiteManifest = { ok: true; pkg: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> } } | { ok: false; reason: 'missing' | 'invalid' };
 
-	if (!existsSync(manifest)) return undefined;
+function siteManifest(siteDir: string): SiteManifest {
+	const path = join(siteDir, 'package.json');
+
+	if (!existsSync(path)) return { ok: false, reason: 'missing' };
 
 	try {
-		const pkg = JSON.parse(readFileSync(manifest, 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
-
-		return pkg.dependencies?.['@purview-dev/pm-docs-site'] ?? pkg.devDependencies?.['@purview-dev/pm-docs-site'];
+		return { ok: true, pkg: JSON.parse(readFileSync(path, 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> } };
 	} catch {
-		return undefined;
+		return { ok: false, reason: 'invalid' };
 	}
+}
+
+/** The `@purview-dev/pm-docs-site` spec a site's manifest installs, if it installs one. */
+function dependency(manifest: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }): string | undefined {
+	return manifest.dependencies?.['@purview-dev/pm-docs-site'] ?? manifest.devDependencies?.['@purview-dev/pm-docs-site'];
+}
+
+/**
+ * Whether a spec pins one version: an exact SemVer, or a local `file:`/`link:`
+ * folder. A range (`^0.1.0-pre.9`, `~0.1`, `latest`) drifts, so two installs of
+ * the same commit build different sites.
+ */
+function isPinned(spec: string): boolean {
+	return spec.startsWith('file:') || spec.startsWith('link:') || /^\d+\.\d+\.\d+/.test(spec);
 }
 
 /** A `file:`/`link:` spec's version: the folder's own package.json, which bun links, not a registry range. */
@@ -108,7 +122,14 @@ function version(siteDir: string | undefined): number {
 
 	if (siteDir === undefined) return 0;
 
-	const spec = installedSpec(siteDir);
+	const manifest = siteManifest(siteDir);
+
+	if (!manifest.ok) {
+		console.log(`site ${siteDir}: ${manifest.reason === 'missing' ? 'no package.json' : 'package.json is not valid JSON'}`);
+		return 0;
+	}
+
+	const spec = dependency(manifest.pkg);
 
 	if (spec === undefined) {
 		console.log(`site ${siteDir}: @purview-dev/pm-docs-site is not a dependency`);
@@ -197,6 +218,16 @@ async function main(): Promise<number | null> {
 		const found = problems(resolved);
 
 		for (const line of found) console.error(`pm-docs-site: ${line}`);
+
+		// A range drifts between installs, so it is a warning, never a failure:
+		// check still proves the export and the docs sources.
+		const manifest = siteManifest(siteDir);
+		const spec = manifest.ok ? dependency(manifest.pkg) : undefined;
+
+		if (spec !== undefined && !isPinned(spec)) {
+			console.error(`pm-docs-site: warn: @purview-dev/pm-docs-site is not pinned (${spec}); run bun add @purview-dev/pm-docs-site --exact`);
+		}
+
 		if (found.length) return 1;
 
 		const { schemaVersion } = JSON.parse(readFileSync(resolved.planning, 'utf8'));

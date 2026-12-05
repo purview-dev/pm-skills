@@ -34,7 +34,7 @@ Astro at the package's pages.
     "check": "pm-docs-site check",
     "preview": "astro preview"
   },
-  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.10" }
+  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.11" }
 }
 ```
 
@@ -131,7 +131,7 @@ The CLI runs under Node 24 or later.
 | --- | --- |
 | `pm-docs-site dev [site-dir]` | Serves the site with Astro's dev server |
 | `pm-docs-site build [site-dir]` | Builds the static site and its search index into `dist/` |
-| `pm-docs-site check [site-dir]` | Builds nothing: checks the export's `schemaVersion` and that every docs source folder exists, then prints the package version, the export path, the schema it reads, and the number of docs sources |
+| `pm-docs-site check [site-dir]` | Builds nothing: checks the export's `schemaVersion` and that every docs source folder exists, warns when the site does not pin the dependency, then prints the package version, the export path, the schema it reads, and the number of docs sources |
 | `pm-docs-site version [site-dir]` | Prints this package's version and the export `schemaVersion`s it reads, then the version a site folder installs (a `file:` path is followed to that folder) |
 | `pm-docs-site peers architecture` | Prints the `architecture` option's install command (see [Architecture diagrams](#architecture-diagrams)) |
 | `pm-docs-site --help` | Prints the commands, the options, and where the docs live, and exits 0 |
@@ -166,6 +166,34 @@ site serves on the port Aspire assigns it.
 The package reads `pm-export` `schemaVersion` 6. An export in any other format fails `build` and
 `check` with a message that says to run `pm-export`, so a site never renders a plan it cannot read.
 `pm-docs-site version` prints the list, so a consumer never has to read the package's source.
+
+## Updating and migrating
+
+Two moves get a site onto the newest package, and both end with the four files
+and a passing check:
+
+- **Updating a package site.** `bun add @purview-dev/pm-docs-site@latest --exact`
+  in the site root, then `bun run check`. The dependency is pinned exactly, so a
+  site only moves when you run that. `latest` and `prerelease` both point at the
+  newest prerelease until a stable version exists, and
+  `bun add @purview-dev/pm-docs-site@prerelease --exact` is the fallback when
+  `latest` has not caught up. A dependency with a range (`^0.1.0-pre.9`) is
+  reported as unpinned, because two installs of the same commit would then
+  differ.
+- **Migrating a site the templates built.** Its folder holds about 40 files and
+  a `pm-docs-site.json` (or a `src/lib/planning.ts` that throws
+  `PlanningExportError`). The `pm-docs-site` skill's `upgrade` mode runs
+  `scripts/consumer.ts migrate`, which deletes only the paths frozen in its
+  `template-files.md`, keeps `package.json`, `bun.lock`, and `.gitignore`,
+  writes `astro.config.ts` from the manifest, and leaves any file that is not a
+  template file alone unless you say otherwise. `inspect` runs first, so the
+  files it would delete and any config the template added are printed before
+  anything is removed.
+
+`pm-docs-site version [site-dir]` shows the version a site installs; on a
+package older than `0.1.0-pre.10` it prints the usage instead, and the version
+is read from `package.json`. After either move, `pm-docs-site check` exits 0 and
+`just docs-check` proves the build.
 
 ## Versions
 

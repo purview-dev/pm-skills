@@ -61,29 +61,34 @@ holds their steps, in order.
    site. Run pm-docs-site plan.` Stop. A template site (a
    `pm-docs-site.json`, or a `src/lib/planning.ts` without one) reports
    `template site (run upgrade)`; go to step 5.
-2. **Package version.** With `<site root>/node_modules/` present, run
-   `bunx pm-docs-site version <site root>` in the site root. It prints
-   `pm-docs-site <version>` for the installed package, `schemaVersions
-   <list>`, and `site <site root>: @purview-dev/pm-docs-site <version>` for
-   the version the folder installs (a `file:` path is followed to that
-   folder). Without `node_modules/`, read the
-   `@purview-dev/pm-docs-site` dependency in `<site root>/package.json`: for
-   a version, compare it with `Minimum package version` in SemVer order; for
-   a `file:` path, read the `version` in that folder's `package.json`. A
-   site with no such dependency: reply `@purview-dev/pm-docs-site is not
-   installed in <site root>. Run bun install there.` Stop.
+2. **Package version.** With `<site root>/node_modules/` present and `bun
+   --version` succeeding, run `bunx pm-docs-site version <site root>` in the
+   site root. It prints `pm-docs-site <version>` for the installed package,
+   `schemaVersions <list>`, and `site <site root>: @purview-dev/pm-docs-site
+   <version>` for the version the folder installs (a `file:` path is
+   followed to that folder). A package older than `0.1.0-pre.10` has no
+   `version` command and answers with `usage:` and exit 2: read
+   `<site root>/package.json` instead. From either, in SemVer order: compare
+   a version with `Minimum package version`, read the `version` in a `file:`
+   folder's `package.json`, and treat any dependency that is not an exact
+   version (`^0.1.0-pre.9`, `~0.1`, `latest`) as unpinned. A site with no
+   such dependency: reply `@purview-dev/pm-docs-site is not installed in
+   <site root>. Run bun install there.` Stop.
 3. **Schema.** Read the `schemaVersion` of `<PM root>/planning.json` (if it
-   exists) and the `schemaVersions <list>` line from step 2 (without
-   `node_modules/`, `SUPPORTED_SCHEMA_VERSIONS` in the installed package's
-   `lib/schema-version.ts`). When `<site root>/node_modules/` exists, run
-   `bun run check` in the site root: `pm-docs-site check` reads the export
-   and the docs sources, builds nothing, and prints the package version, the
-   export path, the schema it reads, and the docs source count. Never run
-   `bun install` or the build here.
+   exists) and the `schemaVersions <list>` line from step 2; without the
+   command, read `SUPPORTED_SCHEMA_VERSIONS` in the installed package's
+   `lib/schema-version.ts`. When `<site root>/node_modules/` exists and `bun
+   --version` succeeds, run `bun run check` in the site root: `pm-docs-site
+   check` reads the export and the docs sources, builds nothing, and prints
+   the package version, the export path, the schema it reads, and the docs
+   source count. Never run `bun install` or the build here.
 4. **Report** the first finding in one line, in this order of precedence:
    - `template site (run upgrade)`
    - `not installed (run bun install)` (step 2)
    - `package below minimum (<installed> < <minimum>)`
+   - `dependency not pinned (<spec>)` (step 2): `bun add
+     @purview-dev/pm-docs-site --exact` pins it, so two installs of the same
+     commit build the same site (spec rule 8)
    - `schema unsupported` (`The package reads schemaVersion <list>; the
      export is <k>.` An export older than the list: run `pm-export`.)
    - The first line `pm-docs-site check` printed, when it exited 1.
@@ -97,5 +102,6 @@ holds their steps, in order.
 7. **Recovery.** An install below the minimum because `latest` has not caught
    up (the publish workflow warns when it cannot move the tag) is fixed with
    the tag: `bun add @purview-dev/pm-docs-site@prerelease --exact`, then
-   re-read the version. Never edit `package.json` by hand to satisfy the
-   comparison.
+   re-read the version. A `bun add` that fails (offline, or a registry that
+   does not serve the scope) changes nothing: report its first line and stop.
+   Never edit `package.json` by hand to satisfy the comparison.

@@ -32,7 +32,7 @@ so a package linked from another drive fails the build.
     "build": "pm-docs-site build",
     "check": "pm-docs-site check"
   },
-  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.10" }
+  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.11" }
 }
 ```
 
@@ -69,6 +69,15 @@ hardlinks a `file:` dependency into `node_modules/`, so a package file that is
 replaced (an atomic save, a `git checkout`, a build writing `dist/`) leaves the
 site on the old content while `bun install --frozen-lockfile` reports no
 changes: run `bun install --force` in the site after editing the package.
+
+## Updating
+
+`bun add @purview-dev/pm-docs-site@latest --exact` in the site folder moves it,
+then `pm-docs-site check`. The dependency stays pinned exactly, so nothing moves
+until you run that; a range (`^0.1.0-pre.9`) is reported as unpinned. A site the
+old templates built is migrated once by the `pm-docs-site` skill's `upgrade`
+mode, which deletes only the frozen template paths and keeps `package.json`,
+`bun.lock`, and `.gitignore`.
 
 ## Options
 
@@ -295,7 +304,9 @@ The CLI runs under Node 24 or later.
 - `pm-docs-site check [site-dir]` builds nothing. It reads the export, checks
   its `schemaVersion`, and checks every docs source folder exists, then exits
   0 with one line (the package version, the export path, the `schemaVersion` it
-  reads, and the number of docs sources), or 1 with one line per problem.
+  reads, and the number of docs sources), or 1 with one line per problem. It
+  also warns, without failing, when the site's dependency is a range rather
+  than a pinned version.
 - `--port <n>` and `--host <host>` set `dev` and `build`'s Astro server
   config; they may appear before or after the site-dir positional, in either
   order (`pm-docs-site dev docs-site --port 4399` and

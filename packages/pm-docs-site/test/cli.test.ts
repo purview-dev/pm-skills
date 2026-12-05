@@ -224,6 +224,20 @@ describe('pm-docs-site check', () => {
 		expect(result.stderr).toContain('astro.config.ts sets the options.');
 	}, CHECK);
 
+	it('warns, without failing, when the site does not pin the package', () => {
+		const dir = scratchFixture('pin-');
+		writeFileSync(join(dir, 'site', 'astro.config.ts'), siteConfig(`{ title: 'Pin', planning: '../planning.json' }`));
+		writeFileSync(
+			join(dir, 'site', 'package.json'),
+			JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '^0.1.0-pre.9' } }),
+		);
+
+		const result = runCli(['check', join(dir, 'site')]);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stderr).toContain('is not pinned (^0.1.0-pre.9)');
+	}, CHECK);
+
 	it('fails with the pm-export hint when planning.json holds null', () => {
 		const dir = scratchFixture('null-');
 		writeFileSync(join(dir, 'planning.json'), 'null');
@@ -344,6 +358,28 @@ describe('pm-docs-site usage', () => {
 
 		expect(result.code, result.stderr).toBe(0);
 		expect(result.stdout).toContain(`@purview-dev/pm-docs-site ${version} (${spec})`);
+	}, CHECK);
+
+	it('version prints a range spec as written, so an unpinned site is visible', () => {
+		const dir = scratchFixture('version-range-');
+		const siteRoot = join(dir, 'site');
+
+		writeFileSync(join(siteRoot, 'package.json'), JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '^0.1.0-pre.9' } }));
+
+		const result = runCli(['version', siteRoot]);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stdout).toContain('@purview-dev/pm-docs-site ^0.1.0-pre.9');
+	}, CHECK);
+
+	it('version names a package.json that is not valid JSON', () => {
+		const dir = scratchFixture('version-bad-');
+		writeFileSync(join(dir, 'site', 'package.json'), '{ "name": ');
+
+		const result = runCli(['version', join(dir, 'site')]);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stdout).toContain('package.json is not valid JSON');
 	}, CHECK);
 
 	it('version says a site installs nothing when the dependency is absent', () => {

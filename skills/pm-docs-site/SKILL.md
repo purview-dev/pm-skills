@@ -45,12 +45,15 @@ bun add @purview-dev/pm-docs-site --exact
 Ask the CLI, never the package's source: `bunx pm-docs-site version [site
 root]` prints `pm-docs-site <version>` (the package that answers),
 `schemaVersions <list>` (the exports it reads), and, for a site folder, the
-version that folder installs, following a `file:` path to its folder.
-`bunx pm-docs-site --help` prints every command. A site whose installed
-version is below the minimum, whose dependency is missing, or whose package
-does not read the export's `schemaVersion` is upgraded (`upgrade`); when
-`latest` is behind (the publish workflow warns when it cannot move the tag),
-install the tag: `bun add @purview-dev/pm-docs-site@prerelease --exact`.
+version that folder installs, following a `file:` path to its folder. A
+package older than the minimum has no `version` command (it prints the usage
+and exits 2): read the site's `package.json` instead. `bunx pm-docs-site
+--help` prints every command. A site whose installed version is below the
+minimum, whose dependency is missing or unpinned, or whose package does not
+read the export's `schemaVersion` is upgraded (`upgrade`); when `latest` is
+behind (the publish workflow warns when it cannot move the tag), install the
+tag: `bun add @purview-dev/pm-docs-site@prerelease --exact`. An upgrade or a
+migration ends with the site root holding exactly the four files.
 
 `scripts/consumer.ts` in this skill's folder writes a package site, and
 migrates a site the old templates rendered (it has `pm-docs-site.json`):

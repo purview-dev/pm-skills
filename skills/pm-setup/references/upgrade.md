@@ -331,10 +331,11 @@ package answer for itself:
 - `pm-docs-site`'s steps move into `plan.md`, `build.md`, `aspire.md`, and
   `outputs.md` in its `references/` folder, so no file it reads is above the
   5,000-token budget; its `Minimum package version` is `0.1.0-pre.10`. Its
-  `check` and `upgrade` ask `pm-docs-site version` instead of reading the
-  package's source, retry with `@prerelease` when `latest` is behind, and
-  report a site with no dependency; a Windows build across drives has a
-  reply.
+  `check` and `upgrade` ask `pm-docs-site version` (falling back to
+  `package.json` on an older package) instead of reading the package's source,
+  report an unpinned dependency, retry with `@prerelease` when `latest` is
+  behind, and confirm the four files after a migrate; a Windows build across
+  drives has a reply.
 - `scripts/performance.test.ts` enforces that budget, so `pm-export`'s
   format rules moved into its `references/` folder too.
 - `just`'s `docs`, `docs-preview`, `docs-check`, `demo`, and `demo-check`
