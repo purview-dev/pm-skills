@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
 
@@ -184,9 +184,11 @@ describe('pm-docs-site build', () => {
 
 describe('pm-docs-site check', () => {
 	it('passes on the fixture', () => {
+		const { version } = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8')) as { version: string };
 		const result = runCli(['check', FIXTURE_SITE]);
 
 		expect(result.code, result.stderr).toBe(0);
+		expect(result.stdout).toContain(`pm-docs-site: ok (${version}, `);
 		expect(result.stdout).toContain('schemaVersion 6');
 	}, CHECK);
 
@@ -302,14 +304,54 @@ describe('pm-docs-site usage', () => {
 		expect(result.stderr).toContain('usage: pm-docs-site <dev | build | check> [site-dir]');
 	}, CHECK);
 
-	it('exits 2 with the problem and usage for --help or an unknown option', () => {
-		for (const args of [['--help'], ['build', '--verbose']]) {
+	it('exits 0 and prints the commands for --help, -h, or help', () => {
+		for (const args of [['--help'], ['-h'], ['help'], ['build', '--help']]) {
 			const result = runCli(args);
 
-			expect(result.code).toBe(2);
-			expect(result.stderr).toContain(`pm-docs-site: unknown option ${args.at(-1)}`);
-			expect(result.stderr).toContain('usage: pm-docs-site <dev | build | check> [site-dir]');
+			expect(result.code, result.stderr).toBe(0);
+			expect(result.stdout).toContain('Commands');
+			expect(result.stdout).toContain('version [site-dir]');
+			expect(result.stdout).not.toContain('unknown option');
 		}
+	}, CHECK);
+
+	it('exits 2 with the problem and usage for an unknown option', () => {
+		const result = runCli(['build', '--verbose']);
+
+		expect(result.code).toBe(2);
+		expect(result.stderr).toContain('pm-docs-site: unknown option --verbose');
+		expect(result.stderr).toContain('usage: pm-docs-site <dev | build | check> [site-dir]');
+	}, CHECK);
+
+	it('version prints the package version and the export schemaVersions it reads', () => {
+		const { version } = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8')) as { version: string };
+		const result = runCli(['version']);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stdout).toContain(`pm-docs-site ${version}`);
+		expect(result.stdout).toContain('schemaVersions 6');
+	}, CHECK);
+
+	it('version follows a file: dependency to the folder it links, for the version a site installs', () => {
+		const dir = scratchFixture('version-');
+		const siteRoot = join(dir, 'site');
+		const spec = `file:${relative(siteRoot, PACKAGE).split('\\').join('/')}`;
+		const { version } = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8')) as { version: string };
+
+		writeFileSync(join(siteRoot, 'package.json'), JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': spec } }));
+
+		const result = runCli(['version', siteRoot]);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stdout).toContain(`@purview-dev/pm-docs-site ${version} (${spec})`);
+	}, CHECK);
+
+	it('version says a site installs nothing when the dependency is absent', () => {
+		const dir = scratchFixture('version-none-');
+		const result = runCli(['version', join(dir, 'site')]);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stdout).toContain('@purview-dev/pm-docs-site is not a dependency');
 	}, CHECK);
 });
 

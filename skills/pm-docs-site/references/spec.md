@@ -191,8 +191,7 @@ if (builder.ExecutionContext.IsRunMode)
 ### 6.3 TypeScript AppHost
 
 In `apphost.mts` (or `apphost.ts`), guarded by run mode, with the API
-names confirmed against the AppHost's Aspire version (`SKILL.md`, Aspire
-step):
+names confirmed against the AppHost's Aspire version (`references/aspire.md`):
 
 ```ts
 const executionContext = await builder.executionContext.get();

@@ -287,6 +287,10 @@ function checkDocsSite(schemaVersion: number, required: string, schema: Record<s
   if (!read("skills", "pm-docs-site", "SKILL.md").includes(`This skill reads schemaVersion ${schemaVersion}.`)) {
     fail(`skills/pm-docs-site/SKILL.md: does not document schemaVersion ${schemaVersion}`);
   }
+  // The package's views and the export schema are stated in more than one place
+  // (Conventions: a package surface change changes every place that states it),
+  // so each statement is checked against the package itself.
+  checkDocsSiteStatements(supported);
   let fixture: any = null;
   try {
     fixture = JSON.parse(read(pkg, "test", "fixtures", "planning.json"));
@@ -299,6 +303,38 @@ function checkDocsSite(schemaVersion: number, required: string, schema: Record<s
     if (present !== required) fail(`pm-docs-site fixture: top-level keys do not match the schema required list`);
     // The package's tests read this fixture as an export, so it must be one pm-export could write.
     for (const line of formatErrors(validateSchema(fixture, schema))) fail(`pm-docs-site fixture: ${line}`);
+  }
+}
+
+// The package's views are stated by the package, the skill, its spec, and the
+// consumer guide; the export schema it reads is stated by the guide and the
+// package README. Every statement is checked against the package, so a view or
+// schema change cannot leave a stale page behind (Conventions).
+function checkDocsSiteStatements(supported: number[]) {
+  const options = read("packages", "pm-docs-site", "lib", "options.ts");
+  const list = /export const VIEW_NAMES[^=]*=\s*\[([^\]]*)\]/.exec(options)?.[1];
+  const names = (list ?? "")
+    .split(",")
+    .map((name) => name.trim().replace(/^['"]|['"]$/g, ""))
+    .filter(Boolean);
+
+  if (names.length === 0) fail("pm-docs-site package: VIEW_NAMES not found in lib/options.ts");
+  else {
+    const stated = names.map((name) => `\`${name}\``).join(", ");
+    for (const file of [
+      "skills/pm-docs-site/SKILL.md",
+      "skills/pm-docs-site/references/spec.md",
+      "docs/wiki/guide/Docs-Site-Package.md",
+    ]) {
+      const text = read(...file.split("/")).replace(/\s+/g, " ");
+      if (!text.includes(stated)) fail(`${file}: the views list does not match VIEW_NAMES (${names.join(", ")})`);
+    }
+  }
+
+  for (const file of ["packages/pm-docs-site/README.md", "docs/wiki/guide/Docs-Site-Package.md"]) {
+    if (!read(...file.split("/")).includes(`\`schemaVersion\` ${supported.join(", ")}`)) {
+      fail(`${file}: does not state \`schemaVersion\` ${supported.join(", ")} (what the package reads)`);
+    }
   }
 }
 

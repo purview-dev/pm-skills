@@ -319,3 +319,28 @@ bookkeeping at the edges:
 
 Run `pm-setup` to install the rules and `pm-export` once. No setting is
 added.
+
+Version 23 keeps every docs site on the published package and lets the
+package answer for itself:
+
+- `@purview-dev/pm-docs-site` gains `pm-docs-site version [site-dir]` (its
+  version, the export `schemaVersion`s it reads, and the version a site
+  installs) and `pm-docs-site --help` (exit 0). `check` also prints the
+  package version, the export path, the schema it reads, and the docs source
+  count.
+- `pm-docs-site`'s steps move into `plan.md`, `build.md`, `aspire.md`, and
+  `outputs.md` in its `references/` folder, so no file it reads is above the
+  5,000-token budget; its `Minimum package version` is `0.1.0-pre.10`. Its
+  `check` and `upgrade` ask `pm-docs-site version` instead of reading the
+  package's source, retry with `@prerelease` when `latest` is behind, and
+  report a site with no dependency; a Windows build across drives has a
+  reply.
+- `scripts/performance.test.ts` enforces that budget, so `pm-export`'s
+  format rules moved into its `references/` folder too.
+- `just`'s `docs`, `docs-preview`, `docs-check`, `demo`, and `demo-check`
+  build the package once (`docs-build`) and install with `--force`: Bun
+  hardlinks a `file:` dependency, so a rebuilt package file would otherwise
+  never reach the site.
+
+Run `pm-setup`, then `pm-docs-site check` for an installed site (it offers
+the upgrade item). No setting is added.

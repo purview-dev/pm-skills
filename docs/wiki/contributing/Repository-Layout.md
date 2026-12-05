@@ -39,12 +39,17 @@ skills/
   pm-status/SKILL.md
   pm-export/
     SKILL.md
+    references/format-rules.md  the nine rules every export run follows
     references/planning.schema.json
     references/planning.example.json
     scripts/                 planning.ts, schema.ts, export.ts
     scripts/__fixtures__/repo/  the synthetic repository the exporter tests run on
   pm-docs-site/
-    SKILL.md
+    SKILL.md                 the package rules, modes, and guard
+    references/plan.md       steps: plan and check
+    references/build.md      steps: scaffold, extend, upgrade
+    references/aspire.md     step: the AppHost resource
+    references/outputs.md    the fixed reply for each mode
     references/spec.md       the four-file site on the @purview-dev/pm-docs-site package
     references/template-files.md  the frozen list of files the old templates rendered
     scripts/consumer.ts      writes a package site, or migrates a template site onto it

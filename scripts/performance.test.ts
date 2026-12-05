@@ -1,6 +1,6 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { describe, expect, it } from "bun:test";
 
@@ -19,6 +19,7 @@ const SECTION_MAX_CHARS = 15_000;
 const REPO_ALWAYS_MAX_TOKENS = 2_600;
 const INSTALLED_ALWAYS_MAX_TOKENS = 2_100;
 const INSTALLED_SESSION_MAX_TOKENS = 24_000;
+const SKILL_FILE_MAX_TOKENS = 5_000;
 
 interface Session {
   id: string;
@@ -73,6 +74,34 @@ function installConsumer(): string {
 describe("the performance budgets", () => {
   it("keeps the managed section at 15,000 characters or less", () => {
     expect(read("skills/pm-setup/references/AGENTS-section.md").length).toBeLessThanOrEqual(SECTION_MAX_CHARS);
+  });
+
+  // A file a skill reads at one step is 5,000 estimated tokens or less: a skill
+  // that grows past it splits its steps into references/ (the pm-docs-site skill
+  // did, and pm-export's format rules moved out).
+  it("keeps every file a skill reads at one step at 5,000 estimated tokens or less", () => {
+    const files: string[] = [];
+    for (const name of readdirSync(join(root, "skills"))) {
+      const dir = join(root, "skills", name);
+      files.push(join(dir, "SKILL.md"));
+      for (const sub of ["references", "templates"]) {
+        const at = join(dir, sub);
+        if (!existsSync(at)) continue;
+        for (const file of readdirSync(at, { recursive: true }) as string[]) {
+          if (file.endsWith(".md")) files.push(join(at, file));
+        }
+      }
+    }
+
+    const over = files
+      .filter((file) => existsSync(file))
+      .map((file) => ({
+        file: relative(root, file).split("\\").join("/"),
+        tokens: Math.ceil(readFileSync(file, "utf8").length / 4),
+      }))
+      .filter((entry) => entry.tokens > SKILL_FILE_MAX_TOKENS);
+
+    expect(over).toEqual([]);
   });
 
   it("keeps this repository's always session at 3,000 estimated tokens or less", () => {

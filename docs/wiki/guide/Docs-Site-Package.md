@@ -1,18 +1,21 @@
 # The docs-site package
 
 `@purview-dev/pm-docs-site` renders the project site from `planning.json` as an npm package, so a
-site is four files instead of a copy of the templates.
+site is four files instead of a copy of about 40 templates.
 
-The `pm-docs-site` skill builds a local, searchable Astro and Starlight site from the plan. Today it
-copies about 40 template files into each repository, and every template change reaches a consumer
-only through a rules upgrade. The package moves the pages, the components, and the pinned Astro and
+The `pm-docs-site` skill builds a local, searchable Astro and Starlight site from the plan. It used
+to copy about 40 template files into each repository, so a template change reached a consumer only
+through a rules upgrade. The package moves the pages, the components, and the pinned Astro and
 Starlight versions into one versioned dependency, so two sites built from the same `planning.json`
-and lockfile render the same pages.
+and lockfile render the same pages. The templates and `site.ts` were deleted when the package
+shipped ([ADR-005](https://github.com/purview-dev/pm-skills/blob/main/planning/decisions/ADR-005-docs-sites-consume-the-pm-docs-site-package.md)).
 
 ## Status
 
-The package is in prerelease on npm under the `prerelease` dist-tag, so install it
-with `bun add @purview-dev/pm-docs-site@prerelease`.
+The package is in prerelease on npm. `latest` and `prerelease` both point at the newest prerelease
+until a stable release exists, so `bun add @purview-dev/pm-docs-site --exact` installs it. If
+`latest` is behind, install the tag instead:
+`bun add @purview-dev/pm-docs-site@prerelease --exact`.
 
 ## A site in four files
 
@@ -28,9 +31,10 @@ Astro at the package's pages.
   "scripts": {
     "dev": "pm-docs-site dev",
     "build": "pm-docs-site build",
-    "check": "pm-docs-site check"
+    "check": "pm-docs-site check",
+    "preview": "astro preview"
   },
-  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.9" }
+  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.10" }
 }
 ```
 
@@ -59,7 +63,14 @@ dist/
 ```
 
 `bun.lock` is never hand-written: `bun add @purview-dev/pm-docs-site --exact` writes it alongside
-the three files above it.
+the files above it.
+
+A repository that develops the package itself depends on it with a `file:` path instead of a
+version; this repository's `docs-site/` and `examples/demo/` do. Bun hardlinks a `file:` dependency
+into `node_modules/`, so a package file that is replaced (an editor's atomic save, a
+`git checkout`, a build writing `dist/`) leaves the site on the old content while
+`bun install --frozen-lockfile` reports no changes. Run `bun install --force` in the site after
+editing the package: that is what `just docs`, `just docs-check`, and `just demo-check` do.
 
 Write `planning.json` with `pm-export` first; the site reads the export only, never the Markdown
 planning files.
@@ -120,8 +131,10 @@ The CLI runs under Node 24 or later.
 | --- | --- |
 | `pm-docs-site dev [site-dir]` | Serves the site with Astro's dev server |
 | `pm-docs-site build [site-dir]` | Builds the static site and its search index into `dist/` |
-| `pm-docs-site check [site-dir]` | Builds nothing: checks the export's `schemaVersion` and that every docs source folder exists |
+| `pm-docs-site check [site-dir]` | Builds nothing: checks the export's `schemaVersion` and that every docs source folder exists, then prints the package version, the export path, the schema it reads, and the number of docs sources |
+| `pm-docs-site version [site-dir]` | Prints this package's version and the export `schemaVersion`s it reads, then the version a site folder installs (a `file:` path is followed to that folder) |
 | `pm-docs-site peers architecture` | Prints the `architecture` option's install command (see [Architecture diagrams](#architecture-diagrams)) |
+| `pm-docs-site --help` | Prints the commands, the options, and where the docs live, and exits 0 |
 
 A site folder without `astro.config.*` builds from `--title <title>` and `--planning <path>`.
 `--port <n>` and `--host <host>` set `dev` and `build`'s Astro server config, and may appear before
@@ -150,12 +163,16 @@ site serves on the port Aspire assigns it.
 
 ## Supported exports
 
-The package reads `pm-export` `schemaVersion` 5. An export in any other format fails `build` and
+The package reads `pm-export` `schemaVersion` 6. An export in any other format fails `build` and
 `check` with a message that says to run `pm-export`, so a site never renders a plan it cannot read.
+`pm-docs-site version` prints the list, so a consumer never has to read the package's source.
 
 ## Versions
 
 The package is versioned on its own, by `version` in `packages/pm-docs-site/package.json`, and is
 not tied to the rules version. A prerelease is published under the `prerelease` dist-tag and a
-stable version under `latest`. How a version is checked, published, and tagged is in
+stable version under `latest`; `latest` follows the newest prerelease until a stable release
+exists. The `pm-docs-site` skill states a **minimum** version, never the current one, and
+`pm-docs-site check` compares the version a site installs with it. How a version is checked,
+published, and tagged is in
 [Development](../contributing/Development.md#the-docs-site-package).

@@ -146,19 +146,27 @@ snippets).
 `SUPPORTED_SCHEMA_VERSIONS` (`packages/pm-docs-site/lib/schema-version.ts`)
 lacks the export schema's `schemaVersion`, when the SKILL.md sentence names
 another version, when the SKILL.md minimum is above the package's version
-(SemVer order), when `packages/pm-docs-site/test/fixtures/planning.json`
-does not validate against the schema, when `docs-site/` holds anything but
-its four files, and when a copied Astro Components Kit file in
-`packages/pm-docs-site/src/components/lib/` loses its MIT attribution, so
-a schema change ships with the package change that reads it. The skill is
-the one exception to the PM-root-only boundary: its build modes write the
-site, as a step of the site item's `execute` stage (Non-interruption rule 9
-in `rules.md`), and never commit.
+(SemVer order), when the view list `SKILL.md` states differs from
+`VIEW_NAMES` in `packages/pm-docs-site/lib/options.ts`, when the guide or the
+package's README names another `schemaVersion` than the package reads, when
+`packages/pm-docs-site/test/fixtures/planning.json` does not validate against
+the schema, when `docs-site/` holds anything but its four files, and when a
+copied Astro Components Kit file in
+`packages/pm-docs-site/src/components/lib/` loses its MIT attribution, so a
+schema or view change ships with the package change that reads it. The skill
+asks the CLI, never the package's source: `pm-docs-site version` prints the
+package version and the export `schemaVersion`s it reads, and
+`pm-docs-site --help` prints the commands. The skill is the one exception to
+the PM-root-only boundary: its build modes write the site, as a step of the
+site item's `execute` stage (Non-interruption rule 9 in `rules.md`), and
+never commit.
 
 `docs-site/` is this repository's package site: its dependency is
 `"@purview-dev/pm-docs-site": "file:../packages/pm-docs-site"`, and its
-options are in `astro.config.ts`. `just docs-check` builds the package
-first, then installs the site, and runs `bun run check` and
-`bun run build` there. A package change is verified by `just package-test`
+options are in `astro.config.ts`. `just docs-check` builds the package first
+(`docs-build`), then installs the site with `--force`, and runs
+`bun run check` and `bun run build` there; `--force` matters because Bun
+hardlinks a `file:` dependency, so a rebuilt package file would otherwise
+never reach the site. A package change is verified by `just package-test`
 (the package's tests, its browser tests, and the demo site) and
 `just docs-check`.
