@@ -51,13 +51,13 @@ literal, predictable, low-friction output: one next action, an explicit
 - **The plan as a site:** `pm-docs-site` plans a local Astro and Starlight
   site that renders `planning.json` as Home, Board, Roadmap, Log, and Risks pages,
   with Milestones and Features (one page per milestone and per item), Now,
-  Inbox, Briefs, and Strategy by default, and site search over all of them,
-  then builds it from shipped templates inside that item's workflow.
+  Graph, Inbox, Briefs, Strategy, and Decisions by default, and site search over
+  all of them, then builds it inside that item's workflow.
   Optional modules add the repository's `docs/` pages, LikeC4 architecture
-  views, and an Aspire AppHost resource. It reads the export only. The
-  same site is becoming an npm package, `@purview-dev/pm-docs-site`, so a
-  site is three files and one pinned dependency instead of a copy of the
-  templates (in prerelease on npm; see
+  views, and an Aspire AppHost resource. It reads the export only. Every site,
+  this repository's included, is four files on the `@purview-dev/pm-docs-site`
+  package -- `package.json`, `astro.config.ts`, `bun.lock`, and `.gitignore` --
+  instead of a copy of the old templates (see
   [The docs-site package](guide/Docs-Site-Package.md)).
 - **Purview fit:** for .NET projects, `pm-purview` recommends
   [Purview](https://purview.dev/) tools only where they remove real work.
@@ -72,7 +72,8 @@ literal, predictable, low-friction output: one next action, an explicit
   commits them, on the branch you plan on; a completion record is committed
   on the item's branch so it rides the item's pull request. The default is
   automatic, set in `config.md` (`ask` or `never` instead), and the same
-  commit refreshes `planning.json` when it exists.
+  commit refreshes `planning.json`, touching only the keys the changed files
+  feed (`Export on commit: targeted`).
 - **Questions use the agent's question UI:** choices with a recommended
   option and free text. You are never asked to type `yes` or `a`/`b`/`c`.
 

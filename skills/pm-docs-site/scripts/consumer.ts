@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 // Write a site that consumes @purview-dev/pm-docs-site, or migrate a site the
 // templates rendered into one. A package site is four files: package.json,
-// astro.config.ts, bun.lock (written by `bun add`), and .gitignore.
+// astro.config.ts, bun.lock (written by `bun install`), and .gitignore.
 //
 //   bun <skill>/scripts/consumer.ts inspect <site>                       # read-only JSON
 //   bun <skill>/scripts/consumer.ts migrate <site> [--include-unlisted]
@@ -13,8 +13,8 @@ import { pathToFileURL } from "node:url";
 //
 // migrate deletes only the paths in references/template-files.md, and stops
 // before deleting anything when the site holds a file that list does not name.
-// Both write modes drop package.json's dependencies: the caller adds the
-// package next (`bun add @purview-dev/pm-docs-site --exact`).
+// Both write modes drop the template's dependencies and depend on the package
+// at the `latest` tag, so a site follows new releases instead of pinning one.
 
 /** One folder of repository Markdown, shown as one sidebar group (a copy of the package's type). */
 export interface DocsSource {
@@ -219,7 +219,14 @@ export function renderAstroConfig(options: ConsumerOptions, extra?: string): str
 
 const SCRIPTS = { dev: "pm-docs-site dev", build: "pm-docs-site build", preview: "astro preview", check: "pm-docs-site check" };
 
-/** Rewrite (or create) package.json for a package site: no dependencies, the CLI's scripts, every other field kept. */
+/** The package's `latest` tag: what every site depends on, so an install follows new releases. */
+const PACKAGE = "@purview-dev/pm-docs-site";
+
+/**
+ * Rewrite (or create) package.json for a package site: the package at the
+ * `latest` tag as its only dependency, the CLI's scripts, every other field
+ * kept. The template's dependencies and devDependencies are dropped.
+ */
 function writePackage(siteDir: string): void {
   const path = join(siteDir, "package.json");
   const text = existsSync(path) ? readFileSync(path, "utf8") : null;
@@ -230,6 +237,7 @@ function writePackage(siteDir: string): void {
     pkg[key] = key === "scripts" ? SCRIPTS : value;
   }
   pkg.scripts ??= SCRIPTS;
+  pkg.dependencies = { [PACKAGE]: "latest" };
   const indent = text && !/^\t/m.test(text) ? 2 : "\t";
   writeFileSync(path, `${JSON.stringify(pkg, null, indent)}\n`);
 }

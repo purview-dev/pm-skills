@@ -159,8 +159,18 @@ model {
   }
   docsSite = skill 'pm-docs-site' {
     technology 'pm skill'
-    description 'Plans the site as a roadmap item, builds it from templates in that item execute stage, and checks it'
+    description 'Plans the site as a roadmap item, writes it as four files on @purview-dev/pm-docs-site in that item execute stage, and checks it'
     link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-docs-site/SKILL.md
+  }
+  adr = skill 'pm-adr' {
+    technology 'pm skill'
+    description 'Records, supersedes, accepts, deprecates, views, checks, or imports architecture decision records'
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-adr/SKILL.md
+  }
+  engineeringSkill = skill 'pm-engineering' {
+    technology 'pm skill'
+    description 'Adds, changes, or removes one technology or principle in ENGINEERING.md, with the ADRs behind it'
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-engineering/SKILL.md
   }
 
   // Workflow stages, from the Handoffs table in planning/config.md
@@ -194,7 +204,10 @@ model {
       description 'v1 outcomes, out of scope, constraints'
     }
     strategyFile = files 'STRATEGY.md' {
-      description 'Focus, milestones with exit criteria, bets, assumptions, Not doing, decisions'
+      description 'Focus, milestones with exit criteria, bets, assumptions, Not doing'
+    }
+    productDecisions = files 'PRODUCT-DECISIONS.md' {
+      description 'The product decisions log: date, decision, why, and what was rejected'
     }
     now = files 'NOW.md' {
       description 'The one active item, its checkpoint, decisions, and context'
@@ -222,6 +235,12 @@ model {
     }
     research = files 'research/' {
       description 'One pm-discover report per run'
+    }
+    engineering = files 'ENGINEERING.md' {
+      description 'The technologies and principles (EP-NNN) every plan cites, each with the ADRs behind it'
+    }
+    decisions = files 'decisions/' {
+      description 'The ADRs, one ADR-NNN-<slug>.md per file; optional, created for a new project'
     }
     json = derived 'planning.json + schema' {
       technology 'JSON Schema'
@@ -260,8 +279,8 @@ model {
     description 'main: the merge carries the code and the completion record together'
   }
   astro = site 'Docs site' {
-    technology 'Astro + Starlight'
-    description 'Home, Board, Roadmap, Log, and Risks pages, rendered from planning.json only'
+    technology '@purview-dev/pm-docs-site (Astro + Starlight)'
+    description 'Four files that configure the package: Home, Board, Roadmap, Log, Risks, and the plan views, rendered from planning.json only'
   }
 
   // The loop
@@ -309,7 +328,10 @@ model {
   shapeSkill -> pmRoot.roadmap 'adds one item per slice'
   strategy -> pmRoot.vision 'revises'
   strategy -> pmRoot.strategyFile 'writes each approved section'
+  strategy -> pmRoot.productDecisions 'appends a decision'
   strategy -> pmRoot.roadmap 're-plans'
+  adr -> pmRoot.decisions 'writes one ADR'
+  engineeringSkill -> pmRoot.engineering 'adds a technology or principle'
   item -> pmRoot.roadmap 'edits one item'
   board -> pmRoot.roadmap 'renders and edits'
 
@@ -333,7 +355,7 @@ model {
   user -> cli 'npx skills update'
   cli -> reference 'installs'
   export -> pmRoot.json 'writes'
-  docsSite -> astro 'builds and checks'
+  docsSite -> astro 'writes four files and checks the site'
   astro -> pmRoot.json 'reads'
 }
 
@@ -716,8 +738,11 @@ views {
     }
     item -> export 'PM commit: refresh the export' {
       notes '
-        Runs when `Export on commit` is always, or `if present` and
-        planning.json exists, and a PM file other than the export changed.
+        Runs when `Export on commit` is `always`, `targeted`, or `if present`
+        and planning.json exists, and a PM file other than the export changed.
+        `targeted` passes the files the run wrote: only the keys they feed are
+        written, nothing moves when they are unchanged, and a change beyond
+        them stops the refresh.
       '
     }
     export -> pmRoot.roadmap 'reads every PM file except STACK.md and PAUSE.md'
@@ -733,12 +758,12 @@ views {
     }
     user -> astro 'just docs'
     astro -> pmRoot.json 'reads planning.json' {
-      notes 'A site whose SCHEMA_VERSION is older than the export schemaVersion fails its build until pm-docs-site upgrade runs.'
+      notes 'The package reads only the schemaVersions it lists; any other export fails check and the build until pm-docs-site upgrade runs.'
     }
-    astro -> user 'Board, Roadmap, Log, and Risks pages'
+    astro -> user 'Board, Roadmap, Log, Risks, and the plan views'
     user -> docsSite 'is the site current?'
-    docsSite -> astro 'check: templates, schema version, build' {
-      notes 'Read-only. scaffold, extend, and upgrade run only in the execute stage of the site item (Non-interruption rule 9).'
+    docsSite -> astro 'check: the export, its schemaVersion, and the docs sources' {
+      notes 'Read-only, and prints the package version, the export path, the schema it reads, and the docs source count. pm-docs-site version answers what a site installs. scaffold, extend, and upgrade run only in the execute stage of the site item (Non-interruption rule 9).'
     }
   }
 

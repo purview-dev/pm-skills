@@ -58,29 +58,29 @@ bump part *args:
 version-check base="":
     bun scripts/check-version.ts {{base}}
 
-# Serve the project site (plan, README, every skill) at http://localhost:4321. Builds the pm-docs-site package first. Needs Node 24 or later.
+# Build the pm-docs-site package that docs-site/ and examples/demo/ link by `file:`. Needs Node 24 or later.
 [group('Docs')]
-docs:
+docs-build:
     cd packages/pm-docs-site && bun install --frozen-lockfile
     cd packages/pm-docs-site && node scripts/build.ts
-    cd docs-site && bun install --frozen-lockfile
+
+# Serve the project site (plan, README, every skill) at http://localhost:4321. Needs Node 24 or later.
+[group('Docs')]
+docs: docs-build
+    cd docs-site && bun install --frozen-lockfile --force
     cd docs-site && bun run dev
 
-# Build the project site with its search index, then serve the build at http://localhost:4321. Builds the pm-docs-site package first. Needs Node 24 or later.
+# Build the project site with its search index, then serve the build at http://localhost:4321. Needs Node 24 or later.
 [group('Docs')]
-docs-preview:
-    cd packages/pm-docs-site && bun install --frozen-lockfile
-    cd packages/pm-docs-site && node scripts/build.ts
-    cd docs-site && bun install --frozen-lockfile
+docs-preview: docs-build
+    cd docs-site && bun install --frozen-lockfile --force
     cd docs-site && bun run build
     cd docs-site && bun run preview
 
-# Build the pm-docs-site package, then type-check and build the project site.
+# Build the pm-docs-site package, then type-check and build the project site. The install is forced: bun hardlinks the `file:` dependency, so a rebuilt package file would otherwise never reach the site.
 [group('Docs')]
-docs-check:
-    cd packages/pm-docs-site && bun install --frozen-lockfile
-    cd packages/pm-docs-site && node scripts/build.ts
-    cd docs-site && bun install --frozen-lockfile
+docs-check: docs-build
+    cd docs-site && bun install --frozen-lockfile --force
     cd docs-site && bun run check
     cd docs-site && bun run build
 
@@ -97,22 +97,18 @@ package-test: && demo-check
 
 # Build the package and the demo site (examples/demo, an invented plan that fills every view), then serve the build at http://localhost:4321. Needs Node 24 or later.
 [group('Docs')]
-demo:
-    cd packages/pm-docs-site && bun install --frozen-lockfile
-    cd packages/pm-docs-site && node scripts/build.ts
-    cd examples/demo && bun install --frozen-lockfile
+demo: docs-build
+    cd examples/demo && bun install --frozen-lockfile --force
     cd examples/demo && bun run build
     cd examples/demo && bun run preview
 
 # Check the demo site: its export is current and valid, its PM files lint clean, every page builds with content, and two builds give byte-identical HTML (part of package-test).
 [group('Docs')]
-demo-check:
+demo-check: docs-build
     bun skills/pm-export/scripts/export.ts check --root examples/demo --pm-root planning/
     bun skills/pm-export/scripts/export.ts validate examples/demo/planning/planning.json
     bun skills/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/
-    cd packages/pm-docs-site && bun install --frozen-lockfile
-    cd packages/pm-docs-site && node scripts/build.ts
-    cd examples/demo && bun install --frozen-lockfile
+    cd examples/demo && bun install --frozen-lockfile --force
     cd examples/demo && bun run build
     bun scripts/check-demo.ts
     cd packages/pm-docs-site && node scripts/check-reproducible.ts ../../examples/demo

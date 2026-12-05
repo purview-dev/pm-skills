@@ -24,9 +24,10 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 
 A PM commit also runs write steps 1 to 5, without the commit or the
 output, when `Export on commit` in `config.md` asks for it
-(`<pm-setup skill>/references/commit.md`: Committing PM state, step 6). That refresh is part of the skill that
-commits, so it may run during a workflow and in the worktree that holds a
-Completion record.
+(`<pm-setup skill>/references/commit.md`: Committing PM state, step 6); with
+`targeted`, it passes `--changed` and the files the run wrote. That refresh is
+part of the skill that commits, so it may run during a workflow and in the
+worktree that holds a Completion record.
 
 ## Script
 
@@ -43,6 +44,7 @@ when Bun is available. It needs Bun (`bun --version`).
 | `bun <skill>/scripts/export.ts write --dry-run` | Print the document instead of writing it |
 | `bun <skill>/scripts/export.ts write --frozen` | Rewrite the export as of its own `generatedAt` and `source`, for a synthetic plan whose dates must not move |
 | `bun <skill>/scripts/export.ts write --branch <name> --head <sha>` | Record that branch and commit as the export's `source`, for a root that is not a checkout (PM sync's scratch copy, ADR-019) |
+| `bun <skill>/scripts/export.ts write --changed <pm paths>` | Targeted refresh: writes only the keys those files feed (a plan file feeds `plan`), prints `unchanged:` and writes nothing when they match, and exits 1 naming the keys when the change reaches beyond them, so an automatic refresh never sweeps in unrelated drift |
 | `bun <skill>/scripts/export.ts check [--root <worktree>]` | Read-only. Validate the export and its schema copy, rebuild from the Markdown as of the export's `generatedAt` and branch, and print `current` or the first difference; exit 1 on a difference |
 | `bun <skill>/scripts/export.ts validate [<file>] [--schema <file>]` | Read-only. Validate one file (default: the export) and print `valid:` or one `invalid: <path>: <reason>` line per error |
 | `bun <skill>/scripts/export.ts get [<path>] [--fresh]` | Read-only. Print the value at a path (`counts`, `roadmap.next[0].title`, `checks.claimable`) |
@@ -86,35 +88,10 @@ pm-skills repository).
   read-only). `query` without `--fresh` reads the export, which may be
   stale; an agent deciding PM matters uses `--fresh` or the Markdown.
 
-## Format rules (identical on every run)
+## Format rules
 
-1. Key order is the order in the field map below, which matches
-   `references/planning.schema.json`. Never sort, never add a key.
-2. Every key is present. Empty is `null`; an empty collection is `[]`.
-3. Arrays are ordered: `roadmap.next` by position, `roadmap.later` by
-   milestone order from `STRATEGY.md` with `Unassigned` last and then by
-   position, `inbox` by file name, `briefs` by path, `adrs` by ID number, `risks.open` in
-   register order (red, amber, green, then ID), and `log.done`,
-   `log.dropped`, `log.reviews`, `board.activity`, `risks.closed`, and
-   `risks.removed` newest first.
-4. Values are copied, not summarised: no prose, no percentages, no
-   judgements. Totals live in `counts` only.
-5. Only `generatedAt`, `source.branch`, and `source.head` may differ between
-   two runs over unchanged PM state. Everything else is a bug.
-6. UTF-8, LF line endings, two-space indent, one trailing newline. `$schema`
-   is the first key, with the value `"./planning.schema.json"`.
-7. `position` is 1-based inside its roadmap section, the order of the
-   item's block in `ROADMAP.md`. `schemaVersion`, the versions, and the
-   counts are integers.
-8. Text inside HTML comments is never read: the templates keep their
-   examples there. A template placeholder (`[M1]`, `<path>`) or an empty
-   value is `null`, and so is `none` in an optional field (`Milestone`,
-   `Brief`, `Note`, `Target`, a risk's `Affects`, `Trigger`, `Mitigation`,
-   `RAG override`, an inbox file's `Affects`, `Context`, `Brief`). A
-   multi-line field joins its lines with one space.
-9. In a `LOG.md` line, a full stop and a space separate the fields, so a
-   field's final `.` is dropped (`Result: PR #41.` is `"PR #41"`). Strategy lines keep their
-   words, including the final `.`, except `notDoing[].thing`.
+The nine rules every run follows are in `references/format-rules.md`: read
+them before writing the export.
 
 ## Field map
 
@@ -123,7 +100,7 @@ Top-level keys, in order:
 | Key | Read from | Contents |
 | --- | --- | --- |
 | `$schema` | constant | `"./planning.schema.json"` |
-| `schemaVersion` | constant | `6`; bump it with the schema when the shape changes, together with `pm-docs-site`'s templates |
+| `schemaVersion` | constant | `6`; bump it with the schema when the shape changes, together with `SUPPORTED_SCHEMA_VERSIONS` in `packages/pm-docs-site/lib/schema-version.ts` and the package's pages that read the new shape |
 | `generatedAt` | clock | local ISO 8601 with offset: bash `date +%Y-%m-%dT%H:%M:%S%:z`, PowerShell `Get-Date -Format "yyyy-MM-ddTHH:mm:sszzz"` |
 | `generator` | this skill | `skill: "pm-export"`, `skillsVersion` from the marker in `pm-setup`'s reference, `rulesVersion` from `config.md` |
 | `project` | `config.md` | `pmRoot`, `defaultBranch`, `branchPattern` |
@@ -246,12 +223,15 @@ Remaining objects:
 
 1. **Run the script** in the commit worktree (the main worktree, or the
    one that holds a Completion record):
-   `bun <skill>/scripts/export.ts write --root "<worktree>"`. It reads
+   `bun <skill>/scripts/export.ts write --root "<worktree>"`. For an
+   automatic refresh of one change, add `--changed` with the PM files this
+   run wrote (a PM commit does that when `Export on commit` is `targeted`).
+   It reads
    `config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`,
    `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, and the plan that `NOW.md`
    names (never `STACK.md` or `PAUSE.md`), treats a missing optional file
    as empty (`<pm-setup skill>/references/rules.md`: Optional files), and builds the document
-   in the field-map order with the format rules.
+   in the field-map order with `references/format-rules.md`.
 2. **Read its result.** It validates the document against the schema
    before it writes. On exit 1 it has written nothing: show the first
    `invalid:` line and stop without committing. The fix is in the Markdown
@@ -267,7 +247,7 @@ Remaining objects:
    it prints `current`.
 
    **Without Bun** (`bun --version` fails): build the document by hand
-   from the field map and the format rules, where a value not written in
+   from the field map and `references/format-rules.md`, where a value not written in
    the file is `null`, never a guess, then confirm it parses, its top-level
    keys equal the schema's `required` list in order, `schemaVersion` equals
    the schema's const, and `counts` recompute from the files. Add

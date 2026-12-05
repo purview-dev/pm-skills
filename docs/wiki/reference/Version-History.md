@@ -3,9 +3,8 @@
 What each rules version changed for an installed project, from version 5 to version 13.
 
 > [!NOTE]
-> The upgrade notes for every version, including 14 and later, are kept in the managed rules:
-> [`skills/pm-setup/references/AGENTS-section.md`](../../../skills/pm-setup/references/AGENTS-section.md),
-> under *Upgrading before work resumes*.
+> The upgrade notes for every version, including 14 and later, are in
+> [`skills/pm-setup/references/upgrade.md`](../../../skills/pm-setup/references/upgrade.md).
 
 ## Version 5
 

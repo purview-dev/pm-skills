@@ -1,6 +1,6 @@
 // pm-export's script: write, check, validate, and query <PM root>/planning.json.
 //
-//   bun <skill>/scripts/export.ts write    [--root <dir>] [--pm-root <dir>] [--dry-run] [--frozen] [--branch <name>] [--head <sha>]
+//   bun <skill>/scripts/export.ts write    [--root <dir>] [--pm-root <dir>] [--dry-run] [--frozen] [--changed <pm paths>] [--branch <name>] [--head <sha>]
 //   bun <skill>/scripts/export.ts check    [--root <dir>] [--pm-root <dir>]
 //   bun <skill>/scripts/export.ts validate [<file>] [--schema <file>]
 //   bun <skill>/scripts/export.ts get      [<path>] [--fresh] [--root <dir>] [--pm-root <dir>]
@@ -14,7 +14,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { build, detectPmRoot, normalisePmRoot, SCHEMA_PATH, serialise } from "./planning.ts";
+import { build, detectPmRoot, keysForPaths, normalisePmRoot, SCHEMA_PATH, serialise } from "./planning.ts";
 import { formatErrors, validate } from "./schema.ts";
 
 const USAGE = `usage: bun export.ts <write | check | validate | get | find | summary> [options]
@@ -22,6 +22,9 @@ const USAGE = `usage: bun export.ts <write | check | validate | get | find | sum
   write     Build planning.json from the Markdown PM state, validate it, and write it with its schema.
             --dry-run prints the document instead of writing it. --frozen keeps the existing
             export's generatedAt and source (for a synthetic plan such as the demo).
+            --changed <pm paths> refreshes only the keys those PM files feed (comma-separated):
+            it writes nothing when they are unchanged, and refuses when the change reaches
+            outside them, so an automatic refresh cannot sweep in unrelated drift.
             --branch <name> and --head <sha> set the source (for a root that is not a checkout).
   check     Read-only. Validate the export against the schema, then compare it with the Markdown.
   validate  Read-only. Validate one file (default: the export) against the schema.
@@ -47,7 +50,7 @@ function parseArgs(argv: string[]): Args {
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith("--")) positional.push(arg);
-    else if (["--root", "--pm-root", "--schema", "--branch", "--head"].includes(arg)) flags.set(arg, rest[++i] ?? "");
+    else if (["--root", "--pm-root", "--schema", "--branch", "--head", "--changed"].includes(arg)) flags.set(arg, rest[++i] ?? "");
     else flags.set(arg, true);
   }
   return { command, positional, flags };
@@ -175,12 +178,43 @@ function write(args: Args): number {
     process.stdout.write(text);
     return 0;
   }
+  // --changed keeps an automatic refresh to the change that caused it: the keys
+  // those PM files feed are compared with the existing export, nothing is
+  // written when they match, and a change outside them is refused rather than
+  // swept in (the callers pass the files the run wrote).
+  const changedFlag = value("--changed");
+  let targeted: string[] | null = null;
+  if (changedFlag) {
+    const { keys, unknown } = keysForPaths(changedFlag.split(",").map((path) => path.trim()).filter(Boolean));
+    if (unknown.length) throw new Failure(`${unknown.join(", ")} is not a PM path the export reads; run write without --changed.`);
+    if (existsSync(exportPath)) {
+      const before = readJson(exportPath, `${pmRoot}planning.json`);
+      const contentKeys = Object.keys(schema().properties).filter((key) => !["$schema", "schemaVersion", "generatedAt", "generator", "source"].includes(key));
+      const differs = (key: string) => JSON.stringify(before[key]) !== JSON.stringify((document as Record<string, unknown>)[key]);
+      const outside = contentKeys.filter((key) => !keys.includes(key) && differs(key));
+      if (outside.length) {
+        throw new Failure(
+          `Not written: the change reaches ${outside.join(", ")}, outside ${keys.join(", ") || "nothing"}. Run write without --changed.`,
+        );
+      }
+      const changed = keys.filter(differs);
+      if (!changed.length) {
+        console.log(`unchanged: ${pmRoot}planning.json (${keys.join(", ")})`);
+        return 0;
+      }
+      targeted = changed;
+    }
+  }
   const reference = readFileSync(SCHEMA_PATH, "utf8").replace(/\r\n/g, "\n");
   const schemaState = !existsSync(schemaPath) ? "written" : readFileSync(schemaPath, "utf8").replace(/\r\n/g, "\n") === reference ? "unchanged" : "refreshed";
   if (schemaState !== "unchanged") writeFileSync(schemaPath, reference);
   writeFileSync(exportPath, text);
   const items = document.roadmap.next.length + document.roadmap.later.length;
-  console.log(`wrote: ${pmRoot}planning.json (${items} items, ${document.inbox.length} inbox, ${document.briefs.length} briefs, ${document.risks.open.length + document.risks.closed.length} risks)`);
+  console.log(
+    targeted
+      ? `updated: ${pmRoot}planning.json (${targeted.join(", ")})`
+      : `wrote: ${pmRoot}planning.json (${items} items, ${document.inbox.length} inbox, ${document.briefs.length} briefs, ${document.risks.open.length + document.risks.closed.length} risks)`,
+  );
   console.log(`schema: ${pmRoot}planning.schema.json ${schemaState}`);
   for (const line of assumptions) console.log(`assumption: ${line}`);
   return 0;

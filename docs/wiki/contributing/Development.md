@@ -32,7 +32,16 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   README, these docs, and every skill): `just docs`
   (<http://localhost:4321>). Search works only on a build:
   `just docs-preview`. Build the package, then type-check and build the
-  site: `just docs-check`.
+  site: `just docs-check`. Each recipe builds the package first
+  (`docs-build`) and installs the site with
+  `bun install --frozen-lockfile --force`: the site depends on the package
+  by `file:`, which Bun hardlinks, so a package file replaced by an atomic
+  save, a `git checkout`, or a build would otherwise leave the site on
+  stale code. `just demo-check` installs the demo the same way.
+- Ask an installed package what it is: `bunx pm-docs-site version
+  [<site root>]` prints its version, the export `schemaVersion`s it reads,
+  and the version a site installs (a `file:` path is followed to its
+  folder); `bunx pm-docs-site --help` lists the commands.
 - Install, test, and type-check the `@purview-dev/pm-docs-site` package in
   `packages/pm-docs-site/`, then run its browser tests in Chromium (Node 24
   or later) and check the demo site: `just package-test`.
@@ -53,8 +62,8 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 - Fast checks for a push: `just verify` (runs `just validate`, `just test`,
   `just pm-lint`, and Markdown lint). It is the pre-push path and stays
   under 30 seconds; the performance budgets live in the managed section's
-  `## Performance` rules and `scripts/performance.test.ts` enforces the
-  context ones.
+  `## Performance` rules, and `scripts/performance.test.ts` enforces the
+  context and skill-read ones.
 - Report the estimated tokens each session type loads, against those
   budgets: `just perf`. The budgets are measured twice, because this
   repository is not representative: here, with its grown PM state, and in
@@ -82,7 +91,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   package version against the package's, the Astro Components Kit MIT
   attribution, the section installed in `AGENTS.md`, the size and index of
   the part above it, `docs-site/` holding only its four files, and the
-  package's licence copy and pinned versions in its docs): `just validate`
+  package's licence copy and the `latest` dependency its docs show): `just validate`
 - Lint one file: `bunx markdownlint-cli2 skills/pm-next/SKILL.md`
 
 ## Git hooks

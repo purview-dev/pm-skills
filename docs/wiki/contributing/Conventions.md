@@ -19,8 +19,17 @@ site, bounded PM actions, and Markdown.
   surfaces it: a view, a page, a list with grouping, filters, and search, a
   field on an existing view, or nothing, with the reason. Build the surface in
   the same item, or add a roadmap item for it before the item closes. New
-  views go in `packages/pm-docs-site` (Not doing in `planning/STRATEGY.md`
-  freezes the templates), as rich interactive React islands.
+  views go in `packages/pm-docs-site` (a new page is a package release, not
+  a site edit), as rich interactive React islands.
+- A change to the docs-site package's surface changes every place that
+  states it, in the same commit: the page, option, or command in
+  `packages/pm-docs-site/` with its `README.md`,
+  `docs/wiki/guide/Docs-Site-Package.md`, `pm-docs-site`'s `SKILL.md` (the
+  modes table, the views list, `Minimum package version`) and
+  `references/spec.md`, and `docs/wiki/Home.md` when a whole view or module
+  moves. `scripts/validate.ts` enforces the schema sentence, the view list,
+  and the version pins, so a stale statement fails `just validate` rather
+  than reaching a reader.
 - Keep PM workflow actions bounded: PM skills operate on PM state in the
   main worktree, except a completion record on the item's branch, and commit
   only that PM root, as defined by *Committing PM state* in

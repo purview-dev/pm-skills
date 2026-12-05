@@ -8,9 +8,10 @@ skills/
   pm-setup/
     SKILL.md
     version.txt                    the skills version the upgrade check reads
-    references/AGENTS-section.md   the managed section (skill table, rule index, handoffs)
+    references/AGENTS-section.md   the managed section (skill table, rule index, performance budgets)
     references/rules.md            the shared rules: definitions, order, challenge, persistence
-    references/upgrade.md, formats.md, git.md   rule files the section and skills cite
+    references/workflow.md, edits.md   non-interruption, persistence, asking; roadmap order and edits
+    references/upgrade.md, formats.md, git.md, commit.md, branch.md, sync.md, definitions.md   the rest
   pm-init/
     SKILL.md
     templates/
@@ -39,12 +40,17 @@ skills/
   pm-status/SKILL.md
   pm-export/
     SKILL.md
+    references/format-rules.md  the nine rules every export run follows
     references/planning.schema.json
     references/planning.example.json
     scripts/                 planning.ts, schema.ts, export.ts
     scripts/__fixtures__/repo/  the synthetic repository the exporter tests run on
   pm-docs-site/
-    SKILL.md
+    SKILL.md                 the package rules, modes, and guard
+    references/plan.md       steps: plan and check
+    references/build.md      steps: scaffold, extend, upgrade
+    references/aspire.md     step: the AppHost resource
+    references/outputs.md    the fixed reply for each mode
     references/spec.md       the four-file site on the @purview-dev/pm-docs-site package
     references/template-files.md  the frozen list of files the old templates rendered
     scripts/consumer.ts      writes a package site, or migrates a template site onto it
@@ -83,7 +89,7 @@ scripts/                   each with its .test.ts where it has one
   agents-top.ts            the AGENTS.md top part limit and index
   rule-files.ts            rule-file citations (ADR-020)
   skill-counts.ts          pm-setup's skill counts
-  package-docs.ts          the package's pinned versions in its docs
+  package-docs.ts          the `latest` dependency the package's docs show
   setup-skills.ts          just setup-skills
   bump-version.ts          just bump
   semver.ts                SemVer helpers

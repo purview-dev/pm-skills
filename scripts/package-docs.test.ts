@@ -1,33 +1,35 @@
 import { describe, expect, it } from "bun:test";
 
-import { pinnedVersions, versionDrift } from "./package-docs.ts";
+import { dependencySpecs, specDrift } from "./package-docs.ts";
 
 const snippet = [
   "```json",
   "{",
-  '  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.2" }',
+  '  "dependencies": { "@purview-dev/pm-docs-site": "latest" }',
   "}",
   "```",
 ].join("\n");
 
-describe("package docs version", () => {
-  it("finds the pinned version in a dependency line", () => {
-    expect(pinnedVersions(snippet)).toEqual(["0.1.0-pre.2"]);
+describe("package docs dependency", () => {
+  it("finds the spec in a dependency line", () => {
+    expect(dependencySpecs(snippet)).toEqual(["latest"]);
   });
 
-  it("reports nothing when the pin equals package.json", () => {
-    expect(versionDrift("README.md", snippet, "0.1.0-pre.2")).toEqual([]);
+  it("reports nothing when every example depends on latest", () => {
+    expect(specDrift("README.md", snippet)).toEqual([]);
   });
 
-  it("names both versions when the pin differs", () => {
-    expect(versionDrift("README.md", snippet, "0.1.0-pre.3")).toEqual([
-      "README.md: pins @purview-dev/pm-docs-site 0.1.0-pre.2, package.json is 0.1.0-pre.3",
+  it("reports a pinned version and names the policy", () => {
+    const pinned = snippet.replace('"latest"', '"0.1.0-pre.11"');
+
+    expect(specDrift("README.md", pinned)).toEqual([
+      'README.md: depends on @purview-dev/pm-docs-site "0.1.0-pre.11"; the policy is "latest"',
     ]);
   });
 
-  it("reports a file with no pinned example", () => {
-    expect(versionDrift("README.md", "no example here", "0.1.0-pre.2")).toEqual([
-      "README.md: no pinned @purview-dev/pm-docs-site example",
+  it("reports a file with no example", () => {
+    expect(specDrift("README.md", "no example here")).toEqual([
+      'README.md: no "@purview-dev/pm-docs-site": "latest" example',
     ]);
   });
 });

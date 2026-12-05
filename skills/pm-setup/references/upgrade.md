@@ -319,3 +319,30 @@ bookkeeping at the edges:
 
 Run `pm-setup` to install the rules and `pm-export` once. No setting is
 added.
+
+Version 23 keeps every docs site on the published package and lets the
+package answer for itself:
+
+- `@purview-dev/pm-docs-site` gains `pm-docs-site version [site-dir]` and
+  `--help`; `check` prints its version, export path, schema, and docs source
+  count.
+- `pm-docs-site`'s steps move into `plan.md`, `build.md`, `aspire.md`, and
+  `outputs.md`, so no file it reads is above the 5,000-token budget; its
+  `Minimum package version` is `0.1.0-pre.10`. Its `check` and `upgrade` ask
+  `pm-docs-site version` (falling back to `package.json` on an older package),
+  report a pinned dependency, retry with `@prerelease` when `latest` is
+  behind, and confirm the four files after a migrate.
+- `Export on commit: targeted` (default) refreshes the export with
+  `pm-export write --changed <files>`: only the keys those files feed, nothing
+  if unchanged, and it refuses a change beyond them.
+- A docs site depends on the package at `latest`, never a version: an install
+  takes the newest release, `bun.lock` records what a checkout built, and
+  `bun update` moves it. Scaffold and migrate write the tag, and `check` warns
+  when a site is pinned.
+- `scripts/performance.test.ts` enforces that budget, so `pm-export`'s
+  format rules moved into `references/` too.
+- `just`'s docs recipes build the package once (`docs-build`) and install with
+  `--force` (Bun hardlinks a `file:` dependency).
+
+Run `pm-setup`, then `pm-docs-site check` for an installed site. No setting is
+added.

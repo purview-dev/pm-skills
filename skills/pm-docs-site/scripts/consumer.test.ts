@@ -173,6 +173,7 @@ describe("migrate", () => {
       type: "module",
       description: DESCRIPTION,
       scripts: { dev: "pm-docs-site dev", build: "pm-docs-site build", preview: "astro preview", check: "pm-docs-site check" },
+      dependencies: { "@purview-dev/pm-docs-site": "latest" },
     });
     expect(readFileSync(join(site, "package.json"), "utf8")).toStartWith('{\n\t"name"');
     expect(result.out).toContain("git show HEAD:");
@@ -233,7 +234,7 @@ describe("write", () => {
     expect(pkg.private).toBe(true);
     expect(pkg.type).toBe("module");
     expect(pkg.scripts.dev).toBe("pm-docs-site dev");
-    expect(pkg.dependencies).toBeUndefined();
+    expect(pkg.dependencies).toEqual({ "@purview-dev/pm-docs-site": "latest" });
   });
 
   it("creates a site folder that does not exist", () => {

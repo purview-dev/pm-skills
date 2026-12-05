@@ -1,21 +1,21 @@
-// Keeps the consumer docs' pinned @purview-dev/pm-docs-site example equal to
-// the package's own version, so the docs never name a stale release. Used by
-// scripts/validate.ts.
+// Keeps the consumer docs' @purview-dev/pm-docs-site dependency on the `latest`
+// tag, so a copied example follows new releases instead of naming a version
+// that ages. Used by scripts/validate.ts.
 
-const PIN = /"@purview-dev\/pm-docs-site":\s*"([^"]+)"/g;
+const SPEC = /"@purview-dev\/pm-docs-site":\s*"([^"]+)"/g;
 
-/** Every version in a `"@purview-dev/pm-docs-site": "<v>"` dependency line. */
-export function pinnedVersions(markdown: string): string[] {
-  return [...markdown.matchAll(PIN)].map((match) => match[1]!);
+/** Every `"@purview-dev/pm-docs-site": "<spec>"` value in `markdown`. */
+export function dependencySpecs(markdown: string): string[] {
+  return [...markdown.matchAll(SPEC)].map((match) => match[1]!);
 }
 
-/** One message per pin in `markdown` that differs from `version`, or one when there is no pin. */
-export function versionDrift(file: string, markdown: string, version: string): string[] {
-  const pins = pinnedVersions(markdown);
+/** One message per spec in `markdown` that is not `latest`, or one when there is none. */
+export function specDrift(file: string, markdown: string): string[] {
+  const specs = dependencySpecs(markdown);
 
-  if (pins.length === 0) return [`${file}: no pinned @purview-dev/pm-docs-site example`];
+  if (specs.length === 0) return [`${file}: no "@purview-dev/pm-docs-site": "latest" example`];
 
-  return pins
-    .filter((pin) => pin !== version)
-    .map((pin) => `${file}: pins @purview-dev/pm-docs-site ${pin}, package.json is ${version}`);
+  return specs
+    .filter((spec) => spec !== "latest")
+    .map((spec) => `${file}: depends on @purview-dev/pm-docs-site "${spec}"; the policy is "latest"`);
 }

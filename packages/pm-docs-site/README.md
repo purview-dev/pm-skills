@@ -8,13 +8,14 @@ optionally, the repository's Markdown, rendered by Astro and Starlight.
 on purview.dev (the *Docs-site package* guide page), part of the
 [PM Skills](https://purview.dev/projects/pm-skills/) project.
 
-Prerelease: builds are on npm under the `prerelease` dist-tag
-(`bun add @purview-dev/pm-docs-site@prerelease`).
+Prerelease: builds are on npm, where `latest` and `prerelease` both point at the newest prerelease
+until a stable release exists (`bun install`). If `latest` is behind, install
+`bun add @purview-dev/pm-docs-site@prerelease`.
 
 ## A consumer site
 
 Four files: `package.json`, `astro.config.ts`, `.gitignore`, and the `bun.lock`
-that `bun add @purview-dev/pm-docs-site --exact` writes. No `src/` folder: the
+that `bun install` writes. No `src/` folder: the
 integration points Astro's `srcDir` at the package.
 
 On Windows, keep the site and the installed package on the same drive: Astro
@@ -29,9 +30,10 @@ so a package linked from another drive fails the build.
   "scripts": {
     "dev": "pm-docs-site dev",
     "build": "pm-docs-site build",
-    "check": "pm-docs-site check"
+    "check": "pm-docs-site check",
+    "preview": "astro preview"
   },
-  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.9" }
+  "dependencies": { "@purview-dev/pm-docs-site": "latest" }
 }
 ```
 
@@ -59,9 +61,24 @@ dist/
 .astro/
 ```
 
-`bun.lock` is never hand-written: `bun add @purview-dev/pm-docs-site --exact`
-(or `bun install` once it is in `package.json`) writes it alongside the three
-files above.
+`bun.lock` is never hand-written: `bun install` writes it alongside the files
+above.
+
+A repository that develops this package depends on it with a `file:` path. Bun
+hardlinks a `file:` dependency into `node_modules/`, so a package file that is
+replaced (an atomic save, a `git checkout`, a build writing `dist/`) leaves the
+site on the old content while `bun install --frozen-lockfile` reports no
+changes: run `bun install --force` in the site after editing the package.
+
+## Updating
+
+The dependency is the `latest` tag, so a fresh `bun install` takes the newest
+release and `bun update @purview-dev/pm-docs-site` moves an existing checkout;
+nothing pins a version. `bun.lock` records what this checkout built, so
+`bun install --frozen-lockfile` stays repeatable until you update. A site the
+old templates built is migrated once by the `pm-docs-site` skill's `upgrade`
+mode, which deletes only the frozen template paths, keeps `package.json`,
+`bun.lock`, and `.gitignore`, and writes the `latest` dependency.
 
 ## Options
 
@@ -287,7 +304,10 @@ The CLI runs under Node 24 or later.
   dev server while it starts. Set the variable yourself to keep the check.
 - `pm-docs-site check [site-dir]` builds nothing. It reads the export, checks
   its `schemaVersion`, and checks every docs source folder exists, then exits
-  0, or 1 with one line per problem.
+  0 with one line (the package version, the export path, the `schemaVersion` it
+  reads, and the number of docs sources), or 1 with one line per problem. It
+  also warns, without failing, when the site's dependency pins a version
+  instead of following `latest`.
 - `--port <n>` and `--host <host>` set `dev` and `build`'s Astro server
   config; they may appear before or after the site-dir positional, in either
   order (`pm-docs-site dev docs-site --port 4399` and
@@ -298,9 +318,14 @@ The CLI runs under Node 24 or later.
   `dev` environment `PORT` that is not a port number is ignored with a
   warning on stderr, instead of failing the command.
 - Each option takes `--name value` or `--name=value`. An unknown option
-  (such as `--help`) and an option with an empty or missing value
-  (`--title ''`, `--title=`) are usage errors: the CLI names the argument,
-  prints the usage, and exits 2.
+  (`--verbose`) and an option with an empty or missing value (`--title ''`,
+  `--title=`) are usage errors: the CLI names the argument, prints the usage,
+  and exits 2. `--help` (`-h`) is not an error: it prints the commands, the
+  options, and where the documentation lives, and exits 0.
+- `pm-docs-site version [site-dir]` prints this package's version and the
+  export `schemaVersion`s it reads, then the version a site folder installs (a
+  `file:` path is followed to that folder's `package.json`). The `pm-docs-site`
+  skill reads these lines, so it never reads the package's own source.
 - `pm-docs-site peers architecture` prints the `architecture` option's
   install command (see [Architecture](#architecture)), so a consumer, the
   skill, and this README never have to state astroc4's exact version.

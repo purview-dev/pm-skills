@@ -147,7 +147,7 @@ jobs:
 
       - name: Install the demo
         working-directory: ${{ github.workspace }}/examples/demo
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --force
 
       - name: Build the demo
         working-directory: ${{ github.workspace }}/examples/demo

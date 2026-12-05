@@ -122,7 +122,9 @@ describe("the CI workflow", () => {
 
   it("runs every just demo-check step, as the justfile does", () => {
     const justfile = readFileSync(join(root, "justfile"), "utf8");
-    const recipe = /^demo-check:\r?\n((?:[ \t]+\S.*\r?\n?)+)/m.exec(justfile);
+    // The recipe may name a prerequisite before its steps (`demo-check: docs-build`);
+    // CI mirrors that too, as its own "Build the package" step.
+    const recipe = /^demo-check:(?:[ \t]+[^\r\n]*)?\r?\n((?:[ \t]+\S.*\r?\n?)+)/m.exec(justfile);
     expect(recipe).not.toBeNull();
     const steps = recipe![1]!
       .split(/\r?\n/)
