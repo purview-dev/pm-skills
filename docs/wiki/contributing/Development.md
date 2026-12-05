@@ -91,7 +91,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   package version against the package's, the Astro Components Kit MIT
   attribution, the section installed in `AGENTS.md`, the size and index of
   the part above it, `docs-site/` holding only its four files, and the
-  package's licence copy and pinned versions in its docs): `just validate`
+  package's licence copy and the `latest` dependency its docs show): `just validate`
 - Lint one file: `bunx markdownlint-cli2 skills/pm-next/SKILL.md`
 
 ## Git hooks

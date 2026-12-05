@@ -35,12 +35,16 @@ Minimum package version: `0.1.0-pre.10`
 This skill reads schemaVersion 6.
 
 The package's README (`node_modules/@purview-dev/pm-docs-site/README.md` in
-the site root) documents every option and the CLI. The skill installs the
-newest release and pins it exactly, so a build stays reproducible:
+the site root) documents every option and the CLI. A site depends on the
+`latest` tag, never a version, so an install takes the newest release and the
+skill never pins one:
 
 ```bash
-bun add @purview-dev/pm-docs-site --exact
+bun install
 ```
+
+`bun.lock` records what a checkout built; `bun update
+@purview-dev/pm-docs-site` moves the site to the newest release.
 
 Ask the CLI, never the package's source: `bunx pm-docs-site version [site
 root]` prints `pm-docs-site <version>` (the package that answers),
@@ -49,11 +53,12 @@ version that folder installs, following a `file:` path to its folder. A
 package older than the minimum has no `version` command (it prints the usage
 and exits 2): read the site's `package.json` instead. `bunx pm-docs-site
 --help` prints every command. A site whose installed version is below the
-minimum, whose dependency is missing or unpinned, or whose package does not
-read the export's `schemaVersion` is upgraded (`upgrade`); when `latest` is
-behind (the publish workflow warns when it cannot move the tag), install the
-tag: `bun add @purview-dev/pm-docs-site@prerelease --exact`. An upgrade or a
-migration ends with the site root holding exactly the four files.
+minimum, whose dependency is missing or pinned to a version, or whose package
+does not read the export's `schemaVersion` is upgraded (`upgrade`); when
+`latest` is behind (the publish workflow warns when it cannot move the tag),
+`bun add @purview-dev/pm-docs-site@prerelease` installs the newest
+prerelease, and the dependency goes back to `latest` afterwards. An upgrade
+or a migration ends with the site root holding exactly the four files.
 
 `scripts/consumer.ts` in this skill's folder writes a package site, and
 migrates a site the old templates rendered (it has `pm-docs-site.json`):

@@ -37,9 +37,11 @@ site root `docs-site`.
 7. **Local only.** The site is a local reading aid. It is not deployed, has
    no authentication, and is not part of CI unless the repository's CI has
    Bun.
-8. **Reproducible.** The package is pinned exactly in `package.json` and
-   `bun.lock`, and every install after the first uses `--frozen-lockfile`,
-   so two builds from the same export give the same HTML.
+8. **Always the newest release.** The site depends on
+   `@purview-dev/pm-docs-site` at the `latest` tag, never a version, so an
+   install takes the newest release and the skill never pins one. `bun.lock`
+   records what a checkout built, and `bun update` moves it; two checkouts of
+   the same commit build the same site only if their locks agree.
 
 ## 2. Stack
 
@@ -58,7 +60,7 @@ The site lives in its own folder beside the application source (default
 
 ```text
 <site root>/
-  package.json      private, "type": "module"; the package as its only dependency, pinned exactly
+  package.json      private, "type": "module"; the package at the `latest` tag as its only dependency
   astro.config.ts   defineConfig({ integrations: [pmDocsSite({ ... })] })
   bun.lock          written by bun add; committed
   .gitignore        node_modules/, dist/, .astro/
@@ -223,8 +225,9 @@ is done when:
    completes.
 2. The site folder holds only `package.json`, `astro.config.ts`,
    `bun.lock`, and `.gitignore` (besides `node_modules/`, `dist/`, and
-   `.astro/`), and `package.json` pins `@purview-dev/pm-docs-site` at or
-   above the minimum, as an exact version with no range.
+   `.astro/`), and `package.json` depends on `@purview-dev/pm-docs-site` at
+   `latest` (or a `file:`/`link:` path in a repository that develops it), with
+   the installed version at or above the minimum.
 3. `just docs` serves Home, Board, Roadmap, Log, Risks, and every view that
    is on (one item page and one milestone page at least) with HTTP 200,
    each showing the export stamp.

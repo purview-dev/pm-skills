@@ -13,14 +13,13 @@ shipped ([ADR-005](https://github.com/purview-dev/pm-skills/blob/main/planning/d
 ## Status
 
 The package is in prerelease on npm. `latest` and `prerelease` both point at the newest prerelease
-until a stable release exists, so `bun add @purview-dev/pm-docs-site --exact` installs it. If
-`latest` is behind, install the tag instead:
-`bun add @purview-dev/pm-docs-site@prerelease --exact`.
+until a stable release exists, so `bun install` takes it. If `latest` is behind, install the tag
+instead: `bun add @purview-dev/pm-docs-site@prerelease`.
 
 ## A site in four files
 
 A consumer site holds `package.json`, `astro.config.ts`, `.gitignore`, and the `bun.lock` that
-`bun add @purview-dev/pm-docs-site --exact` writes. It has no `src/` folder: the integration points
+`bun install` writes. It has no `src/` folder: the integration points
 Astro at the package's pages.
 
 ```json
@@ -34,7 +33,7 @@ Astro at the package's pages.
     "check": "pm-docs-site check",
     "preview": "astro preview"
   },
-  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.11" }
+  "dependencies": { "@purview-dev/pm-docs-site": "latest" }
 }
 ```
 
@@ -62,8 +61,7 @@ dist/
 .astro/
 ```
 
-`bun.lock` is never hand-written: `bun add @purview-dev/pm-docs-site --exact` writes it alongside
-the files above it.
+`bun.lock` is never hand-written: `bun install` writes it alongside the files above it.
 
 A repository that develops the package itself depends on it with a `file:` path instead of a
 version; this repository's `docs-site/` and `examples/demo/` do. Bun hardlinks a `file:` dependency
@@ -169,26 +167,27 @@ The package reads `pm-export` `schemaVersion` 6. An export in any other format f
 
 ## Updating and migrating
 
-Two moves get a site onto the newest package, and both end with the four files
-and a passing check:
+The dependency is the `latest` tag, never a version, so a site follows new
+releases; `bun.lock` records what a checkout built. Two moves bring a site up to
+date, and both end with the four files and a passing check:
 
-- **Updating a package site.** `bun add @purview-dev/pm-docs-site@latest --exact`
-  in the site root, then `bun run check`. The dependency is pinned exactly, so a
-  site only moves when you run that. `latest` and `prerelease` both point at the
+- **Updating a package site.** `bun update @purview-dev/pm-docs-site` in the site
+  root (or `bun install` in a fresh clone), then `bun run check`. Nothing pins a
+  version, so `bun install --frozen-lockfile` stays repeatable until you update.
+  `pm-docs-site check` warns when a site is pinned instead, and the fix is to set
+  the dependency back to `latest`. `latest` and `prerelease` both point at the
   newest prerelease until a stable version exists, and
-  `bun add @purview-dev/pm-docs-site@prerelease --exact` is the fallback when
-  `latest` has not caught up. A dependency with a range (`^0.1.0-pre.9`) is
-  reported as unpinned, because two installs of the same commit would then
-  differ.
+  `bun add @purview-dev/pm-docs-site@prerelease` is the fallback when `latest`
+  has not caught up.
 - **Migrating a site the templates built.** Its folder holds about 40 files and
   a `pm-docs-site.json` (or a `src/lib/planning.ts` that throws
   `PlanningExportError`). The `pm-docs-site` skill's `upgrade` mode runs
   `scripts/consumer.ts migrate`, which deletes only the paths frozen in its
   `template-files.md`, keeps `package.json`, `bun.lock`, and `.gitignore`,
-  writes `astro.config.ts` from the manifest, and leaves any file that is not a
-  template file alone unless you say otherwise. `inspect` runs first, so the
-  files it would delete and any config the template added are printed before
-  anything is removed.
+  writes `astro.config.ts` from the manifest and the `latest` dependency, and
+  leaves any file that is not a template file alone unless you say otherwise.
+  `inspect` runs first, so the files it would delete and any config the template
+  added are printed before anything is removed.
 
 `pm-docs-site version [site-dir]` shows the version a site installs; on a
 package older than `0.1.0-pre.10` it prints the usage instead, and the version

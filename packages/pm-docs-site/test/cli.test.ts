@@ -224,18 +224,32 @@ describe('pm-docs-site check', () => {
 		expect(result.stderr).toContain('astro.config.ts sets the options.');
 	}, CHECK);
 
-	it('warns, without failing, when the site does not pin the package', () => {
+	it('warns, without failing, when the site is pinned instead of following latest', () => {
 		const dir = scratchFixture('pin-');
 		writeFileSync(join(dir, 'site', 'astro.config.ts'), siteConfig(`{ title: 'Pin', planning: '../planning.json' }`));
 		writeFileSync(
 			join(dir, 'site', 'package.json'),
-			JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '^0.1.0-pre.9' } }),
+			JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '0.1.0-pre.11' } }),
 		);
 
 		const result = runCli(['check', join(dir, 'site')]);
 
 		expect(result.code, result.stderr).toBe(0);
-		expect(result.stderr).toContain('is not pinned (^0.1.0-pre.9)');
+		expect(result.stderr).toContain('is pinned (0.1.0-pre.11); set it to "latest"');
+	}, CHECK);
+
+	it('does not warn when the site depends on latest', () => {
+		const dir = scratchFixture('latest-');
+		writeFileSync(join(dir, 'site', 'astro.config.ts'), siteConfig(`{ title: 'Latest', planning: '../planning.json' }`));
+		writeFileSync(
+			join(dir, 'site', 'package.json'),
+			JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': 'latest' } }),
+		);
+
+		const result = runCli(['check', join(dir, 'site')]);
+
+		expect(result.code, result.stderr).toBe(0);
+		expect(result.stderr).not.toContain('is pinned');
 	}, CHECK);
 
 	it('fails with the pm-export hint when planning.json holds null', () => {

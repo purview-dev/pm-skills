@@ -9,13 +9,13 @@ on purview.dev (the *Docs-site package* guide page), part of the
 [PM Skills](https://purview.dev/projects/pm-skills/) project.
 
 Prerelease: builds are on npm, where `latest` and `prerelease` both point at the newest prerelease
-until a stable release exists (`bun add @purview-dev/pm-docs-site --exact`). If `latest` is behind,
-install `bun add @purview-dev/pm-docs-site@prerelease --exact`.
+until a stable release exists (`bun install`). If `latest` is behind, install
+`bun add @purview-dev/pm-docs-site@prerelease`.
 
 ## A consumer site
 
 Four files: `package.json`, `astro.config.ts`, `.gitignore`, and the `bun.lock`
-that `bun add @purview-dev/pm-docs-site --exact` writes. No `src/` folder: the
+that `bun install` writes. No `src/` folder: the
 integration points Astro's `srcDir` at the package.
 
 On Windows, keep the site and the installed package on the same drive: Astro
@@ -30,9 +30,10 @@ so a package linked from another drive fails the build.
   "scripts": {
     "dev": "pm-docs-site dev",
     "build": "pm-docs-site build",
-    "check": "pm-docs-site check"
+    "check": "pm-docs-site check",
+    "preview": "astro preview"
   },
-  "dependencies": { "@purview-dev/pm-docs-site": "0.1.0-pre.11" }
+  "dependencies": { "@purview-dev/pm-docs-site": "latest" }
 }
 ```
 
@@ -60,8 +61,7 @@ dist/
 .astro/
 ```
 
-`bun.lock` is never hand-written: `bun add @purview-dev/pm-docs-site --exact`
-(or `bun install` once it is in `package.json`) writes it alongside the files
+`bun.lock` is never hand-written: `bun install` writes it alongside the files
 above.
 
 A repository that develops this package depends on it with a `file:` path. Bun
@@ -72,12 +72,13 @@ changes: run `bun install --force` in the site after editing the package.
 
 ## Updating
 
-`bun add @purview-dev/pm-docs-site@latest --exact` in the site folder moves it,
-then `pm-docs-site check`. The dependency stays pinned exactly, so nothing moves
-until you run that; a range (`^0.1.0-pre.9`) is reported as unpinned. A site the
+The dependency is the `latest` tag, so a fresh `bun install` takes the newest
+release and `bun update @purview-dev/pm-docs-site` moves an existing checkout;
+nothing pins a version. `bun.lock` records what this checkout built, so
+`bun install --frozen-lockfile` stays repeatable until you update. A site the
 old templates built is migrated once by the `pm-docs-site` skill's `upgrade`
-mode, which deletes only the frozen template paths and keeps `package.json`,
-`bun.lock`, and `.gitignore`.
+mode, which deletes only the frozen template paths, keeps `package.json`,
+`bun.lock`, and `.gitignore`, and writes the `latest` dependency.
 
 ## Options
 
@@ -305,8 +306,8 @@ The CLI runs under Node 24 or later.
   its `schemaVersion`, and checks every docs source folder exists, then exits
   0 with one line (the package version, the export path, the `schemaVersion` it
   reads, and the number of docs sources), or 1 with one line per problem. It
-  also warns, without failing, when the site's dependency is a range rather
-  than a pinned version.
+  also warns, without failing, when the site's dependency pins a version
+  instead of following `latest`.
 - `--port <n>` and `--host <host>` set `dev` and `build`'s Astro server
   config; they may appear before or after the site-dir positional, in either
   order (`pm-docs-site dev docs-site --port 4399` and

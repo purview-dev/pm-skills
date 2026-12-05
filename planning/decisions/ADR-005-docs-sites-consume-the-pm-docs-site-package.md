@@ -1,6 +1,6 @@
 # ADR-005 Docs sites consume the pm-docs-site package
 
-- Status: accepted
+- Status: superseded by ADR-026
 - Date: 2026-11-23
 - Category: architecture
 - Supersedes: none

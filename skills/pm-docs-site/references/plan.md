@@ -70,8 +70,8 @@ holds their steps, in order.
    `version` command and answers with `usage:` and exit 2: read
    `<site root>/package.json` instead. From either, in SemVer order: compare
    a version with `Minimum package version`, read the `version` in a `file:`
-   folder's `package.json`, and treat any dependency that is not an exact
-   version (`^0.1.0-pre.9`, `~0.1`, `latest`) as unpinned. A site with no
+   folder's `package.json`, and treat any dependency that is not `latest`
+   (`0.1.0-pre.11`, `^0.1.0-pre.9`, `~0.1`) as pinned. A site with no
    such dependency: reply `@purview-dev/pm-docs-site is not installed in
    <site root>. Run bun install there.` Stop.
 3. **Schema.** Read the `schemaVersion` of `<PM root>/planning.json` (if it
@@ -86,9 +86,8 @@ holds their steps, in order.
    - `template site (run upgrade)`
    - `not installed (run bun install)` (step 2)
    - `package below minimum (<installed> < <minimum>)`
-   - `dependency not pinned (<spec>)` (step 2): `bun add
-     @purview-dev/pm-docs-site --exact` pins it, so two installs of the same
-     commit build the same site (spec rule 8)
+   - `dependency pinned (<spec>)` (step 2): set the dependency to `latest` in
+     `package.json`, so installs follow new releases (spec rule 8)
    - `schema unsupported` (`The package reads schemaVersion <list>; the
      export is <k>.` An export older than the list: run `pm-export`.)
    - The first line `pm-docs-site check` printed, when it exited 1.
@@ -101,7 +100,8 @@ holds their steps, in order.
    the `Show the roadmap` escape option.
 7. **Recovery.** An install below the minimum because `latest` has not caught
    up (the publish workflow warns when it cannot move the tag) is fixed with
-   the tag: `bun add @purview-dev/pm-docs-site@prerelease --exact`, then
-   re-read the version. A `bun add` that fails (offline, or a registry that
-   does not serve the scope) changes nothing: report its first line and stop.
-   Never edit `package.json` by hand to satisfy the comparison.
+   `bun add @purview-dev/pm-docs-site@prerelease`, then set the dependency
+   back to `latest` and re-read the version. A `bun install` or `bun add` that
+   fails (offline, or a registry that does not serve the scope) changes
+   nothing: report its first line and stop. Never edit the version in
+   `package.json` by hand to satisfy the comparison.

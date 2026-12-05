@@ -89,7 +89,7 @@ scripts/                   each with its .test.ts where it has one
   agents-top.ts            the AGENTS.md top part limit and index
   rule-files.ts            rule-file citations (ADR-020)
   skill-counts.ts          pm-setup's skill counts
-  package-docs.ts          the package's pinned versions in its docs
+  package-docs.ts          the `latest` dependency the package's docs show
   setup-skills.ts          just setup-skills
   bump-version.ts          just bump
   semver.ts                SemVer helpers

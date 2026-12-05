@@ -323,25 +323,26 @@ added.
 Version 23 keeps every docs site on the published package and lets the
 package answer for itself:
 
-- `@purview-dev/pm-docs-site` gains `pm-docs-site version [site-dir]` (its
-  version, the export `schemaVersion`s it reads, and the version a site
-  installs) and `pm-docs-site --help` (exit 0). `check` also prints the
-  package version, the export path, the schema it reads, and the docs source
+- `@purview-dev/pm-docs-site` gains `pm-docs-site version [site-dir]` and
+  `--help`; `check` prints its version, export path, schema, and docs source
   count.
 - `pm-docs-site`'s steps move into `plan.md`, `build.md`, `aspire.md`, and
   `outputs.md` in its `references/` folder, so no file it reads is above the
   5,000-token budget; its `Minimum package version` is `0.1.0-pre.10`. Its
   `check` and `upgrade` ask `pm-docs-site version` (falling back to
-  `package.json` on an older package) instead of reading the package's source,
-  report an unpinned dependency, retry with `@prerelease` when `latest` is
-  behind, and confirm the four files after a migrate; a Windows build across
-  drives has a reply.
+  `package.json` on an older package), report a pinned dependency, retry with
+  `@prerelease` when `latest` is behind, and confirm the four files after a
+  migrate; a Windows build across drives has a reply.
+- A docs site depends on the package at `latest`, never a version: an install
+  takes the newest release, `bun.lock` records what a checkout built, and
+  `bun update` moves it. Scaffold and migrate write the tag, and `check` warns
+  when a site is pinned.
 - `scripts/performance.test.ts` enforces that budget, so `pm-export`'s
-  format rules moved into its `references/` folder too.
+  format rules moved into `references/` too.
 - `just`'s `docs`, `docs-preview`, `docs-check`, `demo`, and `demo-check`
   build the package once (`docs-build`) and install with `--force`: Bun
   hardlinks a `file:` dependency, so a rebuilt package file would otherwise
   never reach the site.
 
-Run `pm-setup`, then `pm-docs-site check` for an installed site (it offers
-the upgrade item). No setting is added.
+Run `pm-setup`, then `pm-docs-site check` for an installed site. No setting is
+added.

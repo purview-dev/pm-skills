@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { SCHEMA_VERSION as EXPORTER_SCHEMA_VERSION } from "../skills/pm-export/scripts/planning.ts";
 import { formatErrors, validate as validateSchema } from "../skills/pm-export/scripts/schema.ts";
 import { agentsTopErrors } from "./agents-top.ts";
-import { versionDrift } from "./package-docs.ts";
+import { specDrift } from "./package-docs.ts";
 import { ruleFileErrors } from "./rule-files.ts";
 import { sectionBudgetErrors } from "./section-budget.ts";
 import { compare as compareVersions, parse as parseVersion } from "./semver.ts";
@@ -407,10 +407,10 @@ if (existsSync(join(root, "packages", "pm-docs-site", "package.json"))) {
   if (!existsSync(join(root, packageLicence))) fail(`${packageLicence}: missing (copy LICENSE.md)`);
   else if (read(packageLicence) !== read("LICENSE.md")) fail(`${packageLicence}: differs from LICENSE.md (copy it again)`);
 
-  // The consumer docs pin the package's own version, so they never name a stale release.
-  const packageVersion = JSON.parse(read("packages", "pm-docs-site", "package.json")).version as string;
+  // The consumer docs depend on `latest`, never a pinned version, so a copied
+  // example follows new releases instead of naming a release that ages.
   for (const doc of ["packages/pm-docs-site/README.md", "docs/wiki/guide/Docs-Site-Package.md"]) {
-    for (const message of versionDrift(doc, read(doc), packageVersion)) fail(message);
+    for (const message of specDrift(doc, read(doc))) fail(message);
   }
 }
 

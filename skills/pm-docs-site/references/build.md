@@ -27,15 +27,17 @@ files the user says yes to, and they never stage or commit.
    correct them.
 4. **Write** with `bun <skill>/scripts/consumer.ts write <site root>
    --options '<the options as JSON>'`.
-5. **Install** in the site root: `bun add @purview-dev/pm-docs-site
-   --exact`. This writes `bun.lock`. Read the installed version with
-   `bunx pm-docs-site version <site root>` when it prints (`0.1.0-pre.10`
-   and later; its `site <site root>:` line follows a `file:` path), else from
-   the dependency in `package.json`. When it is below `Minimum package
-   version`, retry with the tag, `bun add @purview-dev/pm-docs-site@prerelease
-   --exact`, and re-read it; still below, stop with
-   `@purview-dev/pm-docs-site <version> is below the minimum <minimum>.` A
-   `bun add` that fails (offline, or a registry that does not serve the scope)
+5. **Install** in the site root: `bun install`. The `package.json`
+   `consumer.ts` wrote depends on the `latest` tag, so this resolves the
+   newest release and writes `bun.lock`, which records what this checkout
+   built. Read the installed version with `bunx pm-docs-site version <site
+   root>` when it prints (`0.1.0-pre.10` and later; its `site <site root>:`
+   line follows a `file:` path), else from the dependency in `package.json`.
+   When it is below `Minimum package version`, `latest` has not caught up:
+   run `bun add @purview-dev/pm-docs-site@prerelease`, set the dependency
+   back to `latest`, and re-read it; still below, stop with
+   `@purview-dev/pm-docs-site <version> is below the minimum <minimum>.` An
+   install that fails (offline, or a registry that does not serve the scope)
    changes nothing: report its first line and stop.
 6. **Modules.** With `architecture` in the `Note`, run the `extend`
    architecture steps.
@@ -98,18 +100,19 @@ files the user says yes to, and they never stage or commit.
 2. **A package site** (no `pm-docs-site.json`): in the site root, record the
    version the site installs (`bunx pm-docs-site version <site root>`'s
    `site <site root>:` line, or the dependency in `package.json` when the
-   installed package predates the command), then run `bun add
-   @purview-dev/pm-docs-site@latest --exact`. A `file:` dependency keeps
-   its path: run `bun install` instead. Compare the installed version after
-   the add with `Minimum package version` and with the version recorded
-   before it, in SemVer order. Below either, restore both files with `git
-   checkout -- package.json bun.lock` (they are committed) and stop with
-   `package below minimum (<installed> < <minimum>)` or `latest is older
-   than the installed version (<installed> < <previous>)`. When `latest` is
-   behind (the publish workflow warns when it cannot move the tag), retry
-   with `bun add @purview-dev/pm-docs-site@prerelease --exact`, then compare
-   again. With the `architecture` option set, run the command `bunx
-   pm-docs-site peers architecture` prints. Go to step 9.
+   installed package predates the command). Set the dependency to `latest`
+   when it names a version or a range -- the policy is to follow releases,
+   never to pin one -- then run `bun update @purview-dev/pm-docs-site` (with
+   a `file:` dependency, keep its path and run `bun install`). Compare the
+   installed version after the update with `Minimum package version` and with
+   the version recorded before it, in SemVer order. Below either, restore
+   both files with `git checkout -- package.json bun.lock` (they are
+   committed) and stop with `package below minimum (<installed> < <minimum>)`
+   or `latest is older than the installed version (<installed> <
+   <previous>)`. When `latest` is behind, run `bun add
+   @purview-dev/pm-docs-site@prerelease`, set the dependency back to `latest`,
+   then compare again. With the `architecture` option set, run the command
+   `bunx pm-docs-site peers architecture` prints. Go to step 9.
 3. **A template site** without a manifest (a `src/lib/planning.ts` with
    `PlanningExportError`): write `pm-docs-site.json` first, with its
    `modules` and `values` (`SITE_TITLE`, `SITE_DESCRIPTION`,
@@ -139,15 +142,17 @@ files the user says yes to, and they never stage or commit.
 7. **Install** in the site root: record the installed
    `@purview-dev/pm-docs-site` version from `package.json`, when the
    template left one (otherwise there is none to compare), then run
-   `bun add @purview-dev/pm-docs-site --exact`. Compare the installed
-   version after the add with `Minimum package version` and, when one was
-   recorded, with the version recorded before it, in SemVer order. Below
-   either, restore both with `git checkout -- package.json bun.lock` and stop
-   with `package below minimum (<installed> < <minimum>)` or
+   `bun install`: the rewritten `package.json` depends on `latest`, so this
+   resolves the newest release. Compare the installed version after the
+   install with `Minimum package version` and, when one was recorded, with
+   the version recorded before it, in SemVer order. Below either, restore
+   both with `git checkout -- package.json bun.lock` and stop with
+   `package below minimum (<installed> < <minimum>)` or
    `latest is older than the installed version (<installed> < <previous>)`;
-   when `latest` is behind, retry with `@prerelease --exact` first. When
-   `architectureDir` is set, run the command `bunx pm-docs-site peers
-   architecture` prints.
+   when `latest` is behind, run `bun add
+   @purview-dev/pm-docs-site@prerelease` and set the dependency back to
+   `latest` first. When `architectureDir` is set, run the command `bunx
+   pm-docs-site peers architecture` prints.
 8. **Views and Aspire.** When the manifest listed `views`, the mapped list
    is kept; when it lacks `graph` or `decisions`, add the `Note` line
    `Views graph and decisions are off: the site's views list predates

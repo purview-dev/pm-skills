@@ -91,12 +91,12 @@ function dependency(manifest: { dependencies?: Record<string, string>; devDepend
 }
 
 /**
- * Whether a spec pins one version: an exact SemVer, or a local `file:`/`link:`
- * folder. A range (`^0.1.0-pre.9`, `~0.1`, `latest`) drifts, so two installs of
- * the same commit build different sites.
+ * Whether a spec follows new releases: the `latest` tag, or a local
+ * `file:`/`link:` folder (a repository developing the package). A version or a
+ * range (`^0.1.0-pre.11`) never moves past what it names.
  */
-function isPinned(spec: string): boolean {
-	return spec.startsWith('file:') || spec.startsWith('link:') || /^\d+\.\d+\.\d+/.test(spec);
+function followsLatest(spec: string): boolean {
+	return spec === 'latest' || spec.startsWith('file:') || spec.startsWith('link:');
 }
 
 /** A `file:`/`link:` spec's version: the folder's own package.json, which bun links, not a registry range. */
@@ -219,13 +219,13 @@ async function main(): Promise<number | null> {
 
 		for (const line of found) console.error(`pm-docs-site: ${line}`);
 
-		// A range drifts between installs, so it is a warning, never a failure:
-		// check still proves the export and the docs sources.
+		// A pinned or ranged spec stops following new releases, so it is a
+		// warning, never a failure: check still proves the export and the sources.
 		const manifest = siteManifest(siteDir);
 		const spec = manifest.ok ? dependency(manifest.pkg) : undefined;
 
-		if (spec !== undefined && !isPinned(spec)) {
-			console.error(`pm-docs-site: warn: @purview-dev/pm-docs-site is not pinned (${spec}); run bun add @purview-dev/pm-docs-site --exact`);
+		if (spec !== undefined && !followsLatest(spec)) {
+			console.error(`pm-docs-site: warn: @purview-dev/pm-docs-site is pinned (${spec}); set it to "latest" so the site follows new releases`);
 		}
 
 		if (found.length) return 1;

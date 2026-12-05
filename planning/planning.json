@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-05T12:24:05+00:00",
+  "generatedAt": "2026-12-05T13:30:48+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 23,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "main",
-    "head": "72899e59450ce146ab6c71b09a7eed7b04893b78"
+    "branch": "feat/docs-site-package-dx",
+    "head": "87f53064ecc4b047e3785345265e2a33343e8111"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -3005,8 +3005,8 @@
       "id": "ADR-005",
       "path": "planning/decisions/ADR-005-docs-sites-consume-the-pm-docs-site-package.md",
       "title": "Docs sites consume the pm-docs-site package",
-      "status": "accepted",
-      "supersededBy": null,
+      "status": "superseded",
+      "supersededBy": "ADR-026",
       "date": "2026-11-23",
       "category": "architecture",
       "supersedes": null,
@@ -3336,6 +3336,22 @@
       "decision": "- `rules.md` holds the shared definitions, Read before deciding, Reference\n  legend, and Quick capture.\n- `workflow.md` holds the Non-interruption rules, Bounded operations,\n  Persistence, Context budget, Asking the user, Communication contract, and\n  Mid-workflow detail.\n- `edits.md` holds Roadmap order and edits and the Challenge protocol.\n- Every skill reads `rules.md` and `workflow.md` once per session; a skill\n  reads `edits.md` only from a step that cites it.\n- The `## Rule files` index in the managed section lists all three, so the\n  validator checks a citation of a moved rule against its file.",
       "alternatives": "- Keep one file and read only sections: the report still counts the whole\n  file, and a step's line range still crosses the unused parts.\n- One file per section: too many reads for an edit, which cites several.\n- Split `definitions.md` further: every session uses most definitions, so the\n  saving is small.",
       "consequences": "- A resume or checkpoint session drops about 4,800 estimated tokens; a claim\n  or review session about 3,600.\n- A rule now has one obvious home, and `just validate` fails a citation of a\n  moved rule that does not name its file.\n- Three files to maintain instead of one; the section's index is the map."
+    },
+    {
+      "id": "ADR-026",
+      "path": "planning/decisions/ADR-026-docs-sites-follow-the-latest-tag.md",
+      "title": "Docs sites follow the latest tag",
+      "status": "accepted",
+      "supersededBy": null,
+      "date": "2026-12-05",
+      "category": "architecture",
+      "supersedes": "ADR-005",
+      "item": null,
+      "source": null,
+      "context": "ADR-005 moved every docs site onto `@purview-dev/pm-docs-site` and pinned the\ninstalled release exactly in `package.json`, so two builds of the same commit\nmatched. The package is still pre-1.0 and ships fixes and pages often: a pinned\nsite only moves when someone remembers to run an update, and a caret range\nwritten by `bun add pkg@latest` silently stops matching at the next prerelease\nline or major. The maintainer wants sites to follow releases without a version\nto chase (brief `planning/briefs/2026-11-17-docs-site-package.md`, rules 23).",
+      "decision": "Every docs site is a four-file consumer of `@purview-dev/pm-docs-site`, as\nADR-005 decided, and its dependency is the `latest` dist-tag, never a version\nor a range:\n\n- `\"dependencies\": { \"@purview-dev/pm-docs-site\": \"latest\" }` in the site's\n  `package.json`, written by the skill's `consumer.ts` (`write`, `migrate`).\n- `bun install` resolves the tag and writes `bun.lock`, which records what a\n  checkout built, so `bun install --frozen-lockfile` stays repeatable until the\n  site updates; `bun update @purview-dev/pm-docs-site` follows the tag.\n- A repository that develops the package, this one included, keeps a `file:`\n  path, which the same rule allows.\n- `pm-docs-site check` warns, without failing, when a site pins a version, and\n  the skill reports `dependency pinned (<spec>)`.\n- The consumer docs and the package README show `\"latest\"`; `scripts/validate.ts`\n  fails when either states a version.",
+      "alternatives": "- Keep pinning exactly: reproducible per commit, but a site ages until someone\n  updates it, and this package changes often.\n- Write a caret range: what `bun add pkg@latest` does, but a range stops\n  matching at the next minor line once a stable release exists, so the site\n  would silently stop following releases.\n- Compare against npm on every `check`: needs network access in a build tool\n  that is otherwise offline and reads only local files.",
+      "consequences": "- A site takes the newest release on install and on `bun update`; a bug in a\n  release reaches every site that updates without a version change.\n- Builds are repeatable from a lock, not from `package.json`: two checkouts\n  agree only when their `bun.lock` files agree.\n- The skill, the check, the docs, and the scaffold agree on one rule, and\n  `scripts/validate.ts` plus `pm-docs-site check` keep them there."
     }
   ],
   "counts": {
