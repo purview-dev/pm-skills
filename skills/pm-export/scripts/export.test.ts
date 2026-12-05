@@ -225,6 +225,57 @@ describe("build", () => {
     expect(build({ root: FIXTURE, ...fixed, branch: "feat/r-007-other-session" }).document.checks.drift).toBe(true);
   });
 
+  it("does not report drift for a pending pull request whose Done line is written", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pm-export-drift-"));
+    const remote = mkdtempSync(join(tmpdir(), "pm-export-drift-remote-"));
+    const branch = "feat/r-007-tenant-billing";
+    const done = "- 2026-12-05 R-007 Tenant billing. Milestone: M1. Owner: agent. Plan: none. Result: branch feat/r-007-tenant-billing.";
+    const git = (...args: string[]) =>
+      Bun.spawnSync(["git", "-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], {
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+    const logPath = join(dir, "planning", "LOG.md");
+    const originalLog = readFileSync(join(FIXTURE, "planning", "LOG.md"), "utf8");
+    try {
+      cpSync(FIXTURE, dir, { recursive: true });
+      writeFileSync(
+        join(dir, "planning", "NOW.md"),
+        "# Now\n\n- Status: idle\n- Item:\n- Session:\n- Stage:\n- Brief:\n- Milestone:\n- Serves:\n- Owner:\n- Size:\n- Depends on:\n- Revisits:\n- Spec:\n- Plan:\n- Started:\n\n## Done when\n\n## Checkpoint\n",
+      );
+      writeFileSync(logPath, originalLog.replace("## Done\n", `## Done\n\n${done}\n`));
+      expect(git("init", "-q").exitCode).toBe(0);
+      git("add", "-A");
+      git("commit", "-q", "-m", "init");
+      git("branch", "-M", "main");
+      Bun.spawnSync(["git", "-C", remote, "init", "-q", "--bare"]);
+      git("remote", "add", "origin", remote);
+      git("push", "-q", "-u", "origin", "main");
+      git("switch", "-q", "-c", branch);
+      writeFileSync(join(dir, "branch-only.txt"), "x");
+      git("add", "-A");
+      git("commit", "-q", "-m", "completion");
+      git("push", "-q", "-u", "origin", branch);
+
+      const options = { root: dir, ...fixed, branch };
+      expect(build(options).document.checks.drift).toBe(false);
+
+      git("branch", "--unset-upstream", branch);
+      expect(build(options).document.checks.drift).toBe(true);
+      git("branch", `--set-upstream-to=origin/${branch}`, branch);
+
+      writeFileSync(logPath, originalLog);
+      expect(build(options).document.checks.drift).toBe(true);
+      writeFileSync(logPath, originalLog.replace("## Done\n", `## Done\n\n${done}\n`));
+
+      git("branch", "-f", "main", branch);
+      expect(build(options).document.checks.drift).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(remote, { recursive: true, force: true });
+    }
+  });
+
   it("build: an ADR keeps a comment in code, and a mismatched heading exports under its file name", () => {
     const dir = mkdtempSync(join(tmpdir(), "pm-export-adr-"));
     cpSync(FIXTURE, dir, { recursive: true });

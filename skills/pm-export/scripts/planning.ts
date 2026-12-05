@@ -453,6 +453,12 @@ export function build(options: BuildOptions): BuildResult {
   });
   const reviews = logLines(/^Reviews/i).map(([, date, rest]) => ({ date: date!, summary: value(rest) }));
   const doneIds = new Set(done.map((line) => line.id).filter(Boolean));
+  // The branch a Completion record names in its `Result: branch <branch>` field.
+  const doneBranches = new Set(
+    done
+      .map((line) => /^branch\s+(\S+)$/i.exec(line.result ?? "")?.[1])
+      .filter((branch): branch is string => !!branch),
+  );
 
   // NOW.md
   const nowSections = sections(read("NOW.md"), 2);
@@ -788,7 +794,7 @@ export function build(options: BuildOptions): BuildResult {
     reviewDue,
     lastReview,
     claimable: next.filter((item) => item.claimable).map((item) => item.id),
-    drift: drift({ root, branch, branchPattern, defaultBranch, active, session: nowDoc.session, itemId: nowDoc.item?.id ?? null }),
+    drift: drift({ root, branch, branchPattern, defaultBranch, active, session: nowDoc.session, itemId: nowDoc.item?.id ?? null, doneBranches }),
   };
 
   const document = {
@@ -832,8 +838,9 @@ function drift(input: {
   active: boolean;
   session: string | null;
   itemId: string | null;
+  doneBranches: Set<string>;
 }): boolean {
-  const { root, branch, branchPattern, defaultBranch, active, session, itemId } = input;
+  const { root, branch, branchPattern, defaultBranch, active, session, itemId, doneBranches } = input;
   if (!branch || !branchPattern) return false;
   const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pattern = (id: string) =>
@@ -841,7 +848,14 @@ function drift(input: {
   const onItemBranch = pattern("r-\\d{3,}").test(branch);
   const sessionBranch = session?.split(/\s+/)[0] ?? null;
 
-  if (!active) return onItemBranch;
+  if (!active) {
+    if (!onItemBranch) return false;
+    // A Pending pull request whose `## Done` line is written is not drift: the
+    // session waits on it (references/sync.md: Drift).
+    const hasUpstream = branch !== defaultBranch && git(root, "rev-parse", "--abbrev-ref", `${branch}@{upstream}`) !== null;
+    const notMerged = branch !== defaultBranch && (git(root, "rev-list", "--count", `${defaultBranch}..${branch}`) ?? "0") !== "0";
+    return !(doneBranches.has(branch) && hasUpstream && notMerged);
+  }
   if (itemId && pattern(escape(itemId)).test(branch) && sessionBranch !== branch) return true;
   // Merged-unclosed: the session branch has no commit the PM branch lacks. The claim rides the
   // branch as a commit, so a branch still in progress is always ahead.

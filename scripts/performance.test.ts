@@ -118,7 +118,9 @@ describe("the performance budgets", () => {
     const test = /^test:\r?\n((?:[ \t]+\S.*\r?\n?)+)/m.exec(justfile)?.[1] ?? "";
     expect(test).toContain("--path-ignore-patterns");
     expect(test).toContain("pm-next/scripts/sync.test.ts");
-    expect(test).not.toContain("pm-next/ ");
+    // pm-next's fast contract test may run, but only before the ignore flag:
+    // its slow sync test is the one `test-pm-sync` runs.
+    expect(test.slice(0, test.indexOf("--path-ignore-patterns"))).toContain("skills/pm-next/");
     expect(justfile).toMatch(/^test-pm-sync:\r?\n[ \t]+bun test skills\/pm-next\//m);
   });
 

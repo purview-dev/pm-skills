@@ -14,13 +14,18 @@ Committing PM state, step 3).
 
 1. **Every item gets its own branch.** `pm-next` fetches, creates the
    **Item branch** from the **PM base** with
-   `git switch -c <Item branch> <PM base>`, and claims the item on it. When
-   the **Item branch** already exists, it switches to it and runs **Pull
-   latest** instead. The claim, the checkpoints, and the Completion record
-   all ride that branch. After the cut, **PM sync** (`release`) moves the
-   PM branch back to its remote, so the PM branch never keeps commits the
-   item branch carries, and the pull after the merge is a fast-forward
-   whatever the merge method.
+   `git switch -c <Item branch> --no-track <PM base>`, and claims the item
+   on it. An item branch never tracks the PM branch. When the **Item
+   branch** already exists, it switches to it and runs **Pull latest**
+   instead; before that pull, an upstream that is the PM branch (an older
+   `pm-next` created it from a remote ref without `--no-track`) is removed
+   with `git branch --unset-upstream <Item branch>`. Without that, `git pull
+   --ff-only` carries the PM branch into the item, and `git rev-list --count
+   @{upstream}..HEAD` measures the wrong branch. The claim, the checkpoints,
+   and the Completion record all ride that branch. After the cut, **PM
+   sync** (`release`) moves the PM branch back to its remote, so the PM
+   branch never keeps commits the item branch carries, and the pull after
+   the merge is a fast-forward whatever the merge method.
 2. **Stay when the user says so.** When the user asks to stay on the
    current branch, no skill moves the session for the rest of that
    operation. `Session` records the current branch, and the output `Note`
@@ -32,7 +37,10 @@ Committing PM state, step 3).
    on the same branch, and `pop` restores it there.
 4. **Pull latest before every move.** Run **Pull latest** before creating
    a branch, after switching to an existing branch, and before a Completion
-   record is built. A move needs a clean worktree outside the PM root: when
+   record is built. When a branch's upstream is the PM branch, run
+   `git branch --unset-upstream <branch>` before the pull, so it never pulls
+   the PM branch into an item. A move needs a clean worktree outside the PM
+   root: when
    another path is changed, ask one choice question: `<n> uncommitted files
    on <branch>. How should <operation> continue?` with the options `Stop so
    I can commit them (recommended)` and `Stay on <branch>`. Never stash,

@@ -89,23 +89,33 @@ export function staged(root: string, pmRoot: string): Map<string, string> {
   return out;
 }
 
-/** A path given on the command line, as PM-root-relative, or null when it is outside the PM root. */
+/** A path given on the command line, as PM-root-relative (`.` for the PM root itself), or null when it is outside the PM root. */
 export function toPmRelative(root: string, pmRoot: string, path: string): string | null {
   const absolute = isAbsolute(path) ? path : resolve(root, path);
   const rel = toPosix(relative(join(root, pmRoot), absolute));
-  return rel.startsWith("..") || rel === "" ? null : rel;
+  if (rel.startsWith("..")) return null;
+  return rel === "" ? "." : rel;
 }
 
-/** PM-root-relative paths, with any that name a directory inside the PM root expanded to the `.md` files under it. */
+/** The PM files under a PM-root-relative directory: Markdown and the export, recursively. */
+function filesUnder(root: string, pmRoot: string, rel: string): string[] {
+  const absolute = rel === "." ? join(root, pmRoot) : join(root, pmRoot, rel);
+  const out: string[] = [];
+  for (const entry of readdirSync(absolute, { withFileTypes: true })) {
+    const child = rel === "." ? entry.name : `${rel}/${entry.name}`;
+    if (entry.isDirectory()) out.push(...filesUnder(root, pmRoot, child));
+    else if (entry.isFile() && (entry.name.endsWith(".md") || entry.name === "planning.json")) out.push(child);
+  }
+  return out;
+}
+
+/** PM-root-relative paths, with any that name a directory inside the PM root expanded to the PM files under it. */
 export function expandTargets(root: string, pmRoot: string, rels: string[]): string[] {
   const out: string[] = [];
   for (const rel of rels) {
-    const absolute = join(root, pmRoot, rel);
-    if (existsSync(absolute) && statSync(absolute).isDirectory()) {
-      for (const file of readdirSync(absolute)) if (file.endsWith(".md")) out.push(`${rel}/${file}`);
-    } else {
-      out.push(rel);
-    }
+    const absolute = rel === "." ? join(root, pmRoot) : join(root, pmRoot, rel);
+    if (existsSync(absolute) && statSync(absolute).isDirectory()) out.push(...filesUnder(root, pmRoot, rel));
+    else out.push(rel);
   }
   return out;
 }

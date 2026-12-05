@@ -1,11 +1,11 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-02T20:04:36+00:00",
+  "generatedAt": "2026-12-05T10:47:11+00:00",
   "generator": {
     "skill": "pm-export",
-    "skillsVersion": 21,
-    "rulesVersion": 21
+    "skillsVersion": 22,
+    "rulesVersion": 22
   },
   "project": {
     "pmRoot": "planning/",
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "perf",
-    "head": "e53a5e985a93d0fcf19d93d7c670d8252f001a19"
+    "branch": "main",
+    "head": "8a72e3be21523e37a83dfeb4a5bf76b66cccadf7"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -1029,132 +1029,6 @@
           "owner": "agent",
           "plan": "docs/superpowers/plans/2026-11-21-docs-site-review-follow-ups.md",
           "result": "branch feat/r-031-docs-site-package-review-follow-ups"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-028",
-          "title": "Docs-site package: accessible board, popup, and timeline",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-20-docs-site-accessible-board-popup-timeline.md",
-          "result": "branch feat/r-028-docs-site-package-accessible-board-popup-and-timeline"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-026",
-          "title": "pm-checkpoint keeps every item field through switch, push, and pop",
-          "milestone": null,
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-20-checkpoint-keeps-item-fields.md",
-          "result": "branch feat/r-026-checkpoint-keeps-item-fields"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-027",
-          "title": "Docs-site package: build hardening",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-20-docs-site-package-build-hardening.md",
-          "result": "branch feat/r-027-docs-site-package-build-hardening"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-019",
-          "title": "Docs-site package: consumer-ready for 1.0.0",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-20-docs-site-consumer-ready.md",
-          "result": "branch feat/r-019-docs-site-package-consumer-ready-for-1-0-0"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-020",
-          "title": "Docs-site package: rich demo planning fixture",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-20-docs-site-demo.md",
-          "result": "branch feat/r-020-docs-site-demo-fixture"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-023",
-          "title": "Docs-site package: stable browser tests",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-20-docs-site-package-stable-browser-tests.md",
-          "result": "branch feat/r-023-docs-site-package-stable-browser-tests"
-        },
-        {
-          "date": "2026-11-20",
-          "id": "R-022",
-          "title": "Docs-site package: timeline hydrates in dev",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-19-docs-site-package-timeline-dev-hydration.md",
-          "result": "branch feat/r-022-docs-site-package-timeline-hydrates-in-dev"
-        },
-        {
-          "date": "2026-11-19",
-          "id": "R-018",
-          "title": "Export the Now card's owner and size",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-19-now-item-owner-size-links.md",
-          "result": "branch feat/r-018-export-the-now-cards-owner-and-size"
-        },
-        {
-          "date": "2026-11-19",
-          "id": "R-012",
-          "title": "Docs-site package: dependency graph",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-19-docs-site-package-dependency-graph.md",
-          "result": "branch feat/r-012-docs-site-package-dependency-graph"
-        },
-        {
-          "date": "2026-11-18",
-          "id": "R-017",
-          "title": "Docs-site package: in-repo dev hydrates",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-18-docs-site-package-in-repo-dev.md",
-          "result": "branch feat/r-017-docs-site-package-in-repo-dev-hydrates"
-        },
-        {
-          "date": "2026-11-18",
-          "id": "R-021",
-          "title": "Docs-site package: TypeScript source with a build step",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-18-docs-site-package-typescript.md",
-          "result": "branch feat/r-021-docs-site-package-typescript-source-with-a-build-step"
-        },
-        {
-          "date": "2026-11-18",
-          "id": "R-011",
-          "title": "Docs-site package: milestone timeline",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-18-docs-site-package-milestone-timeline.md",
-          "result": "branch feat/r-011-docs-site-package-milestone-timeline"
-        },
-        {
-          "date": "2026-11-18",
-          "id": "R-010",
-          "title": "Docs-site package: board filters and swimlanes",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-18-docs-site-package-board-filters.md",
-          "result": "branch feat/r-010-docs-site-package-board-filters-and-swimlanes"
-        },
-        {
-          "date": "2026-11-18",
-          "id": "R-014",
-          "title": "Create the npm @purview-dev scope and token",
-          "milestone": "M1",
-          "owner": "user",
-          "plan": null,
-          "result": "`Done when` restated in the brief (trusted publishing replaced the `NPM_TOKEN` secret); the `@purview-dev` scope exists, `npm view @purview-dev/pm-docs-site@0.1.0-pre.1 version` returns `0.1.0-pre.1`, tag `pm-docs-site-v0.1.0-pre.1` exists, and the trusted publisher for `publish-pm-docs-site.yml` has publish, stage publish, and manageDistTags"
         }
       ]
     },

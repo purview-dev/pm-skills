@@ -34,7 +34,8 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
   Reply `Branch <branch> has an unmerged completion for <ID> <title>. Run
   the finish step, then pm-next.` A completion rides its branch, and a new
   item waits until it has. When it is pushed, it is a **Pending pull
-  request**: continue from this branch, without switching to the PM branch
+  request**: continue, but do not switch to the PM branch. Step 6 cuts the
+  new item's branch from the **PM base**, leaving this one to its review
   (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 - If a workflow is active, apply Non-interruption rule 4 and stop.
 - If `Status: active`, stop. Ask: `<ID> <title> is active. What should
@@ -100,11 +101,14 @@ written to the branch the session is leaving.
      latest** on it, and add the Note `Stayed on <branch> at the user's
      request.` When that branch is the PM branch, the claim and the item's
      work land on it directly.
-   - When the current branch is already the **Item branch**, run **Pull
-     latest** on it.
+   - When the current branch is already the **Item branch**, run
+     `git branch --unset-upstream <Item branch>` when its upstream is the PM
+     branch, then **Pull latest** on it.
    - When the **Item branch** exists, locally or on the remote, run
-     `git switch <Item branch>`, then **Pull latest**.
-   - Otherwise run `git switch -c <Item branch> <PM base>`. When the PM
+     `git switch <Item branch>`; when its upstream is the PM branch, run
+     `git branch --unset-upstream <Item branch>` first, then **Pull latest**.
+   - Otherwise run `git switch -c <Item branch> --no-track <PM base>`, so
+     the item branch never tracks the PM branch. When the PM
      base was the local PM branch ahead of its remote, then run **PM sync**
      (`bun <this skill>/scripts/sync.ts release --root .`) from the item branch's worktree: the
      item branch carries those commits now, so the PM branch moves back to

@@ -294,3 +294,28 @@ version moves the product decisions log out of `STRATEGY.md` into
 `strategy.decisions`, and an install without the file falls back to
 `STRATEGY.md`. An existing install keeps its decisions in `STRATEGY.md` until
 `pm-strategy` next writes; nothing needs moving by hand. No setting is added.
+
+Version 22 keeps a branch review's deferred findings and fixes branch
+bookkeeping at the edges:
+
+- `pm-checkpoint` (`done`) parks each review's minor, cosmetic, or deferred
+  findings with `pm-park` before it writes the Completion record, then
+  deletes the executor's scratch workspace. The output `Note` lists every
+  capture path, and captures in the item's worktree ride the record's
+  commit.
+- `pm-next` creates an item branch with `--no-track`, and `pm-next` and
+  `pm-checkpoint` (`pop`) unset an item branch's upstream when it points at
+  the PM branch, so a pull on an item branch never pulls the PM branch. The
+  Pending pull request guard now says the next item branch is cut from the
+  PM base.
+- `pm-checkpoint` (`done`) applies the Completion record to the item
+  branch's current PM state when the branch is ahead of the PM base only by
+  its own PM commits, instead of replacing it with the PM base's files, so
+  branch-only ADRs, captures, and export refreshes survive the close.
+- `pm-export` no longer reports drift for a Pending pull request whose
+  `## Done` line is written, and `pm-lint` expands a directory argument
+  (including the PM root) to the PM files beneath it instead of printing
+  `pm-lint: no PM files given` and exiting 0.
+
+Run `pm-setup` to install the rules and `pm-export` once. No setting is
+added.

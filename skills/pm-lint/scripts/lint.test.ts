@@ -502,6 +502,29 @@ describe("the command line and hooks", () => {
     }
   });
 
+  it("expands the PM root itself, not just a folder under it", async () => {
+    const root = repo({ "decisions/ADR-009-bad.md": adr("ADR-009", "Bad", { Status: "maybe" }) });
+    const restore = quiet();
+    try {
+      expect(await main(["check", "planning", "--root", root, "--no-export"])).toBe(1);
+      expect(await main(["check", "planning/inbox", "--root", root, "--no-export"])).toBe(0);
+    } finally {
+      restore();
+    }
+  });
+
+  it("fixes the PM files under a directory argument", async () => {
+    const root = repo({ "ROADMAP.md": (text) => text.replace("- Done when: A tenant receives", "- done when: A tenant receives") });
+    const restore = quiet();
+    try {
+      expect(await main(["fix", "planning", "--root", root, "--no-export"])).toBe(0);
+      expect(await main(["check", "planning", "--root", root, "--no-export"])).toBe(0);
+      expect(readFileSync(join(root, "planning", "ROADMAP.md"), "utf8")).toContain("- Done when: A tenant receives");
+    } finally {
+      restore();
+    }
+  });
+
   it("prints hook configuration for lefthook, husky, and plain git", () => {
     for (const kind of ["lefthook", "husky", "git"]) expect(hookSnippet(kind, SKILLS)).toContain("check --staged");
     expect(hookSnippet("lefthook", join(SKILLS, ".."))).toContain("bun skills/pm-lint/scripts/lint.ts check --staged");
