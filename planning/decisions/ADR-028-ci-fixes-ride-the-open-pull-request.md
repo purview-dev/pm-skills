@@ -1,6 +1,6 @@
 # ADR-028 CI fixes ride the open pull request
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 - Category: operations
 - Supersedes: none

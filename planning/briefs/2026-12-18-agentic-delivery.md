@@ -1,6 +1,6 @@
 # Agentic delivery: lanes, landing, and an opt-in autopilot
 
-- Status: on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075), active
+- Status: on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075)
 - Origin: user request
 - Updated: 2026-12-18
 

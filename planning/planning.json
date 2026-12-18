@@ -1,11 +1,11 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-18T13:08:59+00:00",
+  "generatedAt": "2026-12-18T14:07:22+00:00",
   "generator": {
     "skill": "pm-export",
-    "skillsVersion": 23,
-    "rulesVersion": 23
+    "skillsVersion": 24,
+    "rulesVersion": 24
   },
   "project": {
     "pmRoot": "planning/",
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
-    "head": "311a3c339b8e375268308e44d9721841f19fb7e6"
+    "head": "69f4a2b7d9526af0ab3a3b078031b67676172757"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -577,237 +577,19 @@
     ]
   },
   "now": {
-    "status": "active",
-    "item": {
-      "id": "R-066",
-      "title": "Landing: pm-ship land on GitHub and Azure DevOps",
-      "serves": [
-        "V6"
-      ],
-      "owner": "agent",
-      "size": "M",
-      "dependsOn": [],
-      "revisits": null
-    },
-    "stage": "execute",
-    "session": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
-    "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
-    "milestone": "M7",
-    "spec": "docs/superpowers/specs/2026-12-18-pm-ship-land-design.md",
-    "plan": "docs/superpowers/plans/2026-12-18-pm-ship-land.md",
-    "started": "2026-12-18",
-    "doneWhen": [
-      "`skills/pm-ship/` has a `land` mode and `scripts/host.ts`; `bun test skills/pm-ship/` passes, with fake `gh` and `az` commands, for auto-merge (GitHub) or auto-complete (Azure DevOps) set when branch policy allows, checks watched then merged when it does not, a stop at `awaiting review` on a required review, a failed check fixed up to `Fix attempts` then paused, and, after a merge, `sync.ts pull` run and the local branch deleted; the finish row of the Handoffs table in the `pm-init` config template names `pm-ship`; `workflow.md` rule 6 names pm-ship's git and host commands; the README, managed section, `pm-setup` inventory, and `pm-help` tables list it; the installed `always` line is within budget or the budget is raised with the measured number in a `Version N` note; `just verify` passes."
-    ],
+    "status": "idle",
+    "item": null,
+    "stage": null,
+    "session": null,
+    "brief": null,
+    "milestone": null,
+    "spec": null,
+    "plan": null,
+    "started": null,
+    "doneWhen": [],
     "checkpoint": null
   },
-  "plan": {
-    "path": "docs/superpowers/plans/2026-12-18-pm-ship-land.md",
-    "checked": 0,
-    "total": 38,
-    "tasks": [
-      {
-        "number": 1,
-        "title": "Landing config, host detection, and the merge gate",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests**",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run the tests to verify they fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Implement `landing.ts`** with the Interfaces above. `detectHost`: match `github.com`; `dev.azure.com`, `ssh.dev.azure.com`, or a `*.visualstudio.com` host; else `null`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run the tests to verify they pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 2,
-        "title": "GitHub adapter",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** (`github.test.ts`), one per contract line, each asserting the exact argv in `calls` and the mapped result:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run them to verify they fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Implement `githubAdapter` and `fakeRunner`.** Write the body file with `mkdtempSync` and remove it in `finally`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run them to verify they pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 3,
-        "title": "Azure DevOps adapter",
-        "checked": 0,
-        "total": 5,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** (`azure.test.ts`), asserting argv and results:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run them to verify they fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Implement `azureAdapter`.**",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run them to verify they pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 4,
-        "title": "`land`, cleanup, and the CLI",
-        "checked": 0,
-        "total": 6,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests** (`host.test.ts`). Each builds a temp repo: a bare `origin`, a clone with `planning/config.md` (`## Commits` `PM branch: main`, `## Landing` with `Host: github` or `azure-devops`), an item branch `feat/r-001-x` with a code commit `feat(x): add x` and a close commit adding `- 2026-12-18 R-001 X. Milestone: none. Owner: agent. Result: branch feat/r-001-x.` under `## Done` in `planning/LOG.md`. The fake runner's merge entry pushes the branch to `origin main` (`then`) to stand in for the host merge. `sleep` is a no-op and `intervalSeconds` 0. For each host:",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run them to verify they fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Implement `land` and the CLI in `host.ts`.** Git runs through `spawnSync(\"git\", …)`; host CLIs only through `run`. Catch `HostError` and `LandingError` into `error <message>`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Run them to verify they pass, fast**",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Add `skills/pm-ship/` to the `test` recipe in `justfile` and the `Test scripts` step in `.github/workflows/ci.yml`**, then run `bun test scripts/workflows.test.ts`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 5,
-        "title": "`pm-ship` SKILL.md, rules, config template, and lint rule",
-        "checked": 0,
-        "total": 8,
-        "steps": [
-          {
-            "text": "**Step 1: Write the failing tests**",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Run them to verify they fail**",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Write `skills/pm-ship/SKILL.md`** from the spec's `SKILL.md (land)` steps 1 to 5, with a Guard (rules 2 and 11: runs only as the finish stage, after `pm-checkpoint` `done`, in the owning session), an Output template (`## Landed` with Status, PR, Host, Fixes; `## Do this next`; `## Note`), and `auto` named as reserved for R-074. Keep it under 5,000 estimated tokens.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Rules text** (ADR-027, ADR-028, ADR-025: rule text goes in the file by when it is read):",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Config template**: finish row `| finish | \\`pm-ship\\` (\\`land\\`) | Pull request merged and \\`main\\` synced, with the completion record |`; the paragraph under the table:`The finish step includes the Completion record: run \\`pm-checkpoint\\` (\\`done\\`) at the end of \\`execute\\`, then \\`pm-ship\\` pushes the branch and opens the pull request. When the execute skill offers its own finish (for example \\`superpowers:finishing-a-development-branch\\`), run those two instead.`; add`## Landing` with the five defaults after `## Commits`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Lint rule** `config/landing` (error): \"When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`.\" in `rules.ts`, `references/rules.md`, and `checkConfig`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7: Run the tests to verify they pass**",
-            "checked": false
-          },
-          {
-            "text": "**Step 8: Commit**",
-            "checked": false
-          }
-        ]
-      },
-      {
-        "number": 6,
-        "title": "Tables, rules bump, install here, budgets, and verify",
-        "checked": 0,
-        "total": 9,
-        "steps": [
-          {
-            "text": "**Step 1: Add the four table entries.** AGENTS-section row: `| \\`pm-ship\\` | Push, open, monitor, and merge the item's pull request, then sync \\`main\\` | The finish stage (Handoffs), after \\`pm-checkpoint\\` \\`done\\` |`. Run`just validate`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 2: Bump the rules.** Run `just bump premajor`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 3: Write the `Version 24` note** in `upgrade.md`: pm-ship and its `land` mode; rule 11; ADR-028's change to Completion rides the branch step 4; `## Landing` (optional, defaults, `Merge: manual`); \"to use it, set the Handoffs `finish` row to `pm-ship` (`land`) and sign in to `gh` or `az`\"; the budget numbers if Step 6 raises them.",
-            "checked": false
-          },
-          {
-            "text": "**Step 4: Install here.** Run `just setup-skills`, then run the `pm-setup` skill (upgrade to 24). Then edit `planning/config.md`: the finish row as in the template, and `## Landing` with `Host: auto`, `Merge: auto`, `Merge method: squash`, `Fix attempts: 2`, `Check timeout: 30 minutes`; commit it as a PM commit `docs(pm): land R-066 and later items with pm-ship` (lint and export per commit.md).",
-            "checked": false
-          },
-          {
-            "text": "**Step 5: Measure.** Run `just perf` and `bun test scripts/performance.test.ts`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 6: Only if Step 5 fails a budget:** first shorten other managed-section rows without losing meaning; if still over, raise the failing cap in `scripts/performance.test.ts` and `## Performance` to the measured number and record it with the reason in the `Version 24` note. Re-run Step 5.",
-            "checked": false
-          },
-          {
-            "text": "**Step 7: Verify everything fast.** Run `just verify`.",
-            "checked": false
-          },
-          {
-            "text": "**Step 8: Commit**",
-            "checked": false
-          },
-          {
-            "text": "**Step 9: Check every `Done when` line in `planning/NOW.md` against the evidence above** (test output, file paths, `just verify`), then run `pm-checkpoint` (`done`).",
-            "checked": false
-          }
-        ]
-      }
-    ]
-  },
+  "plan": null,
   "roadmap": {
     "next": [
       {
@@ -966,7 +748,7 @@
         "title": "pm-setup detects the host and asks the autonomy level",
         "section": "later",
         "position": 3,
-        "label": "waiting",
+        "label": "later",
         "serves": [
           "V6"
         ],
@@ -1269,15 +1051,7 @@
   },
   "board": {
     "columns": {
-      "now": [
-        {
-          "id": "R-066",
-          "title": "Landing: pm-ship land on GitHub and Azure DevOps",
-          "owner": "agent",
-          "size": "M",
-          "detail": "execute, 0/38 plan steps"
-        }
-      ],
+      "now": [],
       "next": [
         {
           "id": "R-069",
@@ -1310,9 +1084,28 @@
       ],
       "foryou": [],
       "waiting": [],
-      "done": []
+      "done": [
+        {
+          "date": "2026-12-18",
+          "id": "R-066",
+          "title": "Landing: pm-ship land on GitHub and Azure DevOps",
+          "milestone": "M7",
+          "owner": "agent",
+          "plan": "docs/superpowers/plans/2026-12-18-pm-ship-land.md",
+          "result": "branch feat/r-066-landing-pm-ship-land-on-github-and-azure-devops"
+        }
+      ]
     },
     "activity": [
+      {
+        "date": "2026-12-18",
+        "kind": "done",
+        "id": "R-066",
+        "title": "Landing: pm-ship land on GitHub and Azure DevOps",
+        "milestone": "M7",
+        "owner": "agent",
+        "result": "branch feat/r-066-landing-pm-ship-land-on-github-and-azure-devops"
+      },
       {
         "date": "2026-12-02",
         "kind": "done",
@@ -1929,6 +1722,15 @@
   },
   "log": {
     "done": [
+      {
+        "date": "2026-12-18",
+        "id": "R-066",
+        "title": "Landing: pm-ship land on GitHub and Azure DevOps",
+        "milestone": "M7",
+        "owner": "agent",
+        "plan": "docs/superpowers/plans/2026-12-18-pm-ship-land.md",
+        "result": "branch feat/r-066-landing-pm-ship-land-on-github-and-azure-devops"
+      },
       {
         "date": "2026-12-02",
         "id": "R-047",
@@ -2713,6 +2515,80 @@
           "markdown": "In this repository, `git branch -a --no-merged origin/main` lists feat/r-015, feat/r-035, feat/r-047, feat/r-053, and feat/r-054; R-047 merged as #72 with a squash. Every run."
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-12-18-1406-pm-ship-land-review-minors.md",
+      "title": "pm-ship land review minors",
+      "captured": "2026-12-18 14:06",
+      "source": "agent (R-066 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "skills/pm-ship/scripts/host.ts, skills/pm-ship/scripts/github.ts",
+      "context": "R-066 execute (final review)",
+      "discuss": "no",
+      "related": [
+        "R-066",
+        "R-074"
+      ],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "Minor findings from the R-066 final review, deferred:\n\n- `skills/pm-ship/scripts/host.ts:62` a rejected push (for example after the host's \"Update branch\") reports `error git push: To <url>`, because with `-q` git's first stderr line is `To ...`; report the `! [rejected]` or `error:` line instead.\n- `skills/pm-ship/scripts/github.ts:56` `gh auth status` exits 1 when any configured host (a stale GitHub Enterprise login) has a bad token, so a good github.com login reads as signed out; use `gh auth status --hostname <host from the remote>`.\n- `skills/pm-ship/scripts/host.ts:134` when the PM branch is checked out in a linked worktree and the main worktree holds the item branch, `git switch` fails after the merge and every rerun repeats it; fall back to the linked-worktree path (sync where the PM branch is checked out, keep the branch, add a Note).\n- `skills/pm-ship/scripts/host.ts:90` the PR title, which becomes the squash subject on the PM branch, is the first code commit's subject, often one task's rather than the item's; the spec reads as `<type>(<scope>)` from the commit plus the item title. Decide which.\n- `skills/pm-ship/scripts/azure.ts` `--title` and `--description` rely on az's `@file` expansion, not yet run against a real `az`; confirm on the first Azure DevOps landing.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "Minor findings from the R-066 final review, deferred:\n\n- `skills/pm-ship/scripts/host.ts:62` a rejected push (for example after the host's \"Update branch\") reports `error git push: To <url>`, because with `-q` git's first stderr line is `To ...`; report the `! [rejected]` or `error:` line instead.\n- `skills/pm-ship/scripts/github.ts:56` `gh auth status` exits 1 when any configured host (a stale GitHub Enterprise login) has a bad token, so a good github.com login reads as signed out; use `gh auth status --hostname <host from the remote>`.\n- `skills/pm-ship/scripts/host.ts:134` when the PM branch is checked out in a linked worktree and the main worktree holds the item branch, `git switch` fails after the merge and every rerun repeats it; fall back to the linked-worktree path (sync where the PM branch is checked out, keep the branch, add a Note).\n- `skills/pm-ship/scripts/host.ts:90` the PR title, which becomes the squash subject on the PM branch, is the first code commit's subject, often one task's rather than the item's; the spec reads as `<type>(<scope>)` from the commit plus the item title. Decide which.\n- `skills/pm-ship/scripts/azure.ts` `--title` and `--description` rely on az's `@file` expansion, not yet run against a real `az`; confirm on the first Azure DevOps landing."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-12-18-1407-setup-skills-wipes-local-skills.md",
+      "title": "just setup-skills deletes local non-pm skills",
+      "captured": "2026-12-18 14:07",
+      "source": "agent (R-066 execute)",
+      "kind": "bug",
+      "severity": "major",
+      "affects": "scripts/setup-skills.ts",
+      "context": "R-066 execute",
+      "discuss": "no",
+      "related": [
+        "R-066"
+      ],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "`just setup-skills` clears every entry in `.claude/skills/` and `.agents/skills/` before linking this repository's skills, so untracked local skills there (the project-local Superpowers skills `executing-plans`, `brainstorming`, and others) are deleted with no warning. Remove only the entries it links (`pm-*` and the repo-local skills), or move the others aside and say so.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "`just setup-skills` clears every entry in `.claude/skills/` and `.agents/skills/` before linking this repository's skills, so untracked local skills there (the project-local Superpowers skills `executing-plans`, `brainstorming`, and others) are deleted with no warning. Remove only the entries it links (`pm-*` and the repo-local skills), or move the others aside and say so."
+        },
+        {
+          "heading": "Reproduction",
+          "markdown": "With a non-pm skill folder in `.claude/skills/` (for example `executing-plans`), run `just setup-skills`: the folder is gone. Happened during R-066 Task 6 on 2026-12-18; every run."
+        }
+      ]
+    },
+    {
+      "file": "planning/inbox/2026-12-18-1408-just-verify-over-budget-on-windows.md",
+      "title": "just verify takes about 55 s on Windows",
+      "captured": "2026-12-18 14:08",
+      "source": "agent (R-066 done)",
+      "kind": "tech-debt",
+      "severity": null,
+      "affects": "justfile, scripts/performance.test.ts",
+      "context": "R-066 done",
+      "discuss": "no",
+      "related": [
+        "R-066"
+      ],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "On this Windows host `just verify` took 53 to 59 s at the end of R-066 (28.5 s earlier the same day), against the 30 s push budget. Git costs 0.3 to 0.6 s a call here, and the fast suite still holds real-git tests (pm-export's drift test, pm-lint's `--staged` test, now with 30 s timeouts). Measure on an unloaded run, then move the real-git cases out of `just test` like `sync.test.ts` and `land.test.ts`, or record the measured number in a `Version N` note.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "On this Windows host `just verify` took 53 to 59 s at the end of R-066 (28.5 s earlier the same day), against the 30 s push budget. Git costs 0.3 to 0.6 s a call here, and the fast suite still holds real-git tests (pm-export's drift test, pm-lint's `--staged` test, now with 30 s timeouts). Measure on an unloaded run, then move the real-git cases out of `just test` like `sync.test.ts` and `land.test.ts`, or record the measured number in a `Version N` note."
+        }
+      ]
     }
   ],
   "briefs": [
@@ -3153,7 +3029,7 @@
       "path": "planning/briefs/2026-12-18-agentic-delivery.md",
       "id": "R-066",
       "title": "Agentic delivery: lanes, landing, and an opt-in autopilot",
-      "status": "on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075), active",
+      "status": "on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075)",
       "origin": "user request",
       "updated": "2026-12-18",
       "decision": "2026-12-18 Added to Later as R-066 to R-075, then `pm-strategy` adds a `V` line for agentic delivery and a milestone. Why: the user decided the scope in this conversation (all five causes and all five proposals, hosts GitHub and Azure DevOps); no current `V` line covers it, so the strategy change goes through `pm-strategy`. Merged inbox `2026-11-30-1630-always-push-and-create-pr.md` into R-066.",
@@ -3701,7 +3577,7 @@
       "id": "ADR-027",
       "path": "planning/decisions/ADR-027-pm-ship-lands-item-branches-through-the-host-cli.md",
       "title": "pm-ship lands item branches through the host CLI",
-      "status": "proposed",
+      "status": "accepted",
       "supersededBy": null,
       "date": "2026-12-18",
       "category": "tooling",
@@ -3717,7 +3593,7 @@
       "id": "ADR-028",
       "path": "planning/decisions/ADR-028-ci-fixes-ride-the-open-pull-request.md",
       "title": "CI fixes ride the open pull request",
-      "status": "proposed",
+      "status": "accepted",
       "supersededBy": null,
       "date": "2026-12-18",
       "category": "operations",
@@ -3734,10 +3610,10 @@
     "next": 4,
     "later": 14,
     "nextMax": 5,
-    "openInbox": 10,
+    "openInbox": 13,
     "discuss": 5,
     "shapingBriefs": 0,
-    "done": 48,
+    "done": 49,
     "dropped": 13,
     "blockers": 0,
     "openRisks": 0,
@@ -3754,6 +3630,6 @@
       "R-067",
       "R-068"
     ],
-    "drift": false
+    "drift": true
   }
 }

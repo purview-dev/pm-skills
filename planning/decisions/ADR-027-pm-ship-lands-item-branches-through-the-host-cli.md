@@ -1,6 +1,6 @@
 # ADR-027 pm-ship lands item branches through the host CLI
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 - Category: tooling
 - Supersedes: none
