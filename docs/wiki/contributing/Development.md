@@ -57,6 +57,9 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   `just verify`).
 - Test `pm-next`'s PM branch sync against real git remotes:
   `just test-pm-sync` (slow, minutes; CI runs it, every push does not).
+- Test `pm-ship land` against real git (push, pull request title and
+  body, cleanup, a linked worktree, the guards): `just test-pm-ship-land`
+  (slow; CI runs it, every push does not).
 - Lint `planning/` against the PM file format: `just pm-lint` (fix the
   layout findings: `just pm-lint fix`; part of `just verify`).
 - Fast checks for a push: `just verify` (runs `just validate`, `just test`,
@@ -80,8 +83,8 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   of `subagent-driven-development` to save about 1,850 tokens per execute
   session; change the `execute` row in `planning/config.md`.
 - Lint all Markdown, validate skills, and test their scripts:
-  `just lint-check` (runs `just verify`, `just test-pm-sync`, and
-  `just package-test`; auto-fix Markdown: `just lint-fix`). It is the full
+  `just lint-check` (runs `just verify`, `just test-pm-sync`,
+  `just test-pm-ship-land`, and `just package-test`; auto-fix Markdown: `just lint-fix`). It is the full
   local run, matching CI, so run it on demand rather than on every push.
 - Validate only (`scripts/validate.ts`: frontmatter, README, managed-section
   and setup inventory, `pm-setup`'s skill counts against the shipped
@@ -101,7 +104,7 @@ Hooks are configured in `.config/lefthook.yml`: `pre-commit` runs
 `bunx commitlint --edit {1}` (rules in `commitlint.config.mts`), and
 `pre-push` runs `just verify` and `just version-check`. `just verify` is
 deliberately fast: the slow suites (`just test-pm-sync`, `just
-package-test`) run in CI and on demand through `just lint-check`, so a
+test-pm-ship-land`, `just package-test`) run in CI and on demand through `just lint-check`, so a
 push is not a full CI run.
 
 ## Adding a skill

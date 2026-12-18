@@ -81,7 +81,8 @@ export function azureAdapter(run: Runner, cwd: string): HostAdapter {
         "--source-branch", head,
         "--target-branch", base,
         "--title", title,
-        "--description", body,
+        // az makes each value a new line, so no newline passes through a .cmd shim's quoting.
+        "--description", ...body.split(/\r?\n/),
         "--delete-source-branch", "true",
         "--squash", squash(method),
       ]);

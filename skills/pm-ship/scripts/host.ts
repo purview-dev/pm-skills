@@ -1,0 +1,311 @@
+#!/usr/bin/env bun
+// pm-ship land: take a closed item's branch from push to merged and synced, on
+// GitHub or Azure DevOps (ADR-027). Each run moves the pull request as far as
+// it can and returns one status, so it is safe to run again:
+//
+//   land    push, find or open the PR, set auto-merge or auto-complete when
+//           something required is pending, poll, merge when every check on
+//           the head passed (required or not), then switch to the PM branch,
+//           run PM sync, and delete the item branch.
+//   status  read-only: the PR's status, with no push, create, auto, or merge.
+//
+// Host CLIs (`gh`, `az`) run only through the Runner, so tests script them.
+// Git runs directly. It never force-pushes, rebases, merges locally, bypasses
+// a policy, removes a worktree, or writes the PM root (Non-interruption rule 11).
+// Dependency-free: node: and bun: only.
+
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parseOptions, pull } from "../../pm-next/scripts/sync.ts";
+import { azureAdapter } from "./azure.ts";
+import { githubAdapter } from "./github.ts";
+import {
+  type Check,
+  detectHost,
+  EXIT,
+  gate,
+  type HostAdapter,
+  type HostName,
+  type Landing,
+  parseLanding,
+  parsePmBranch,
+  type PrRef,
+  type Runner,
+  type Status,
+} from "./landing.ts";
+
+export interface LandOptions {
+  root: string;
+  pmRoot: string;
+  waitMinutes?: number;
+  intervalSeconds?: number;
+  /** status mode: read only. */
+  noMerge?: boolean;
+}
+
+export interface LandResult {
+  status: Status;
+  url?: string;
+  reason?: string;
+  failures?: Array<Check & { log?: string }>;
+  notes: string[];
+}
+
+const TITLE_MAX = 120;
+
+function git(cwd: string, args: string[]): { status: number; out: string; err: string } {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  return { status: r.status ?? 1, out: (r.stdout ?? "").trim(), err: (r.stderr ?? "").trim() };
+}
+
+function gitOk(cwd: string, args: string[]): string {
+  const r = git(cwd, args);
+  if (r.status !== 0) throw new LandFailure(`git ${args[0]}: ${r.err.split(/\r?\n/)[0] || "failed"}`);
+  return r.out;
+}
+
+class LandFailure extends Error {}
+
+const defaultAdapter = (host: HostName, run: Runner, cwd: string): HostAdapter =>
+  host === "github" ? githubAdapter(run, cwd) : azureAdapter(run, cwd);
+
+const pmDir = (pmRoot: string) => pmRoot.replace(/[\\/]+$/, "");
+
+/** ID and title from the item's `## Done` line. */
+function parseDone(line: string): { id: string; title: string } {
+  const m = /^- \d{4}-\d{2}-\d{2} (R-\d+) (.+?)\. (?:Milestone|Owner|Plan|Result):/.exec(line);
+  if (m) return { id: m[1], title: m[2] };
+  const loose = /^- \d{4}-\d{2}-\d{2} (R-\d+) ([^.]+)/.exec(line);
+  return { id: loose?.[1] ?? "item", title: loose?.[2]?.trim() ?? "item" };
+}
+
+function cutAtWord(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max + 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > 0 ? cut.slice(0, space) : text.slice(0, max)).replace(/[\s,;:]+$/, "");
+}
+
+export function prTitle(subjects: string[], id: string, title: string): string {
+  const subject = subjects.find((s) => !/^docs\((pm|spec|plan)\)/.test(s));
+  const tag = ` (${id})`;
+  if (!subject) return `feat: ${cutAtWord(title, TITLE_MAX - tag.length - 6)}${tag}`;
+  const base = subject.replace(tag, "").trim();
+  return `${cutAtWord(base, TITLE_MAX - tag.length)}${tag}`;
+}
+
+function prBody(root: string, pm: string, branch: string, doneLine: string): string {
+  const lines = [doneLine];
+  const close = git(root, ["log", "-1", "--format=%H", `-SResult: branch ${branch}`, "--", `${pm}/LOG.md`]).out;
+  const now = close ? git(root, ["show", `${close}^:${pm}/NOW.md`]) : { status: 1, out: "" };
+  if (now.status === 0) {
+    const text = now.out.replace(/\r\n/g, "\n");
+    const doneWhen = /## Done when\n\n([\s\S]*?)(?:\n\n## |\n*$)/.exec(text)?.[1]?.split("\n").filter((l) => l.startsWith("- ")) ?? [];
+    if (doneWhen.length) lines.push("", "## Done when", "", ...doneWhen);
+    const spec = /^- Spec: *(\S.*)$/m.exec(text)?.[1];
+    const plan = /^- Plan: *(\S.*)$/m.exec(text)?.[1];
+    if (spec || plan) lines.push("");
+    if (spec) lines.push(`- Spec: ${spec}`);
+    if (plan) lines.push(`- Plan: ${plan}`);
+  }
+  return lines.join("\n");
+}
+
+const same = (a: string, b: string) => {
+  const norm = (p: string) => {
+    const real = realpathSync(resolve(p));
+    return process.platform === "win32" ? real.toLowerCase() : real;
+  };
+  return norm(a) === norm(b);
+};
+
+function cleanup(top: string, pmRoot: string, pmBranch: string, remote: string, branch: string, notes: string[]): void {
+  git(top, ["fetch", "-q", remote, "--prune"]);
+  const main = /^worktree (.+)$/m.exec(gitOk(top, ["worktree", "list", "--porcelain"]))?.[1] ?? top;
+  const sync = (root: string) => {
+    try {
+      const result = pull(parseOptions(["--root", root, "--pm-root", pmRoot]));
+      notes.push(result.message);
+    } catch (e) {
+      notes.push(`PM sync: ${(e as Error).message}`);
+    }
+  };
+  if (same(main, top)) {
+    gitOk(top, ["switch", "-q", pmBranch]);
+    sync(top);
+    const del = git(top, ["branch", "-D", branch]);
+    if (del.status !== 0) notes.push(`Branch ${branch} not deleted: ${del.err.split(/\r?\n/)[0]}`);
+  } else {
+    sync(main);
+    notes.push(`Remove ${top}: git worktree remove ${top}, then git branch -D ${branch}`);
+  }
+  if (git(top, ["ls-remote", "--heads", remote, branch]).out !== "") {
+    const del = git(top, ["push", "-q", remote, "--delete", branch]);
+    if (del.status !== 0) notes.push(`Remote branch ${branch} not deleted: ${del.err.split(/\r?\n/)[0]}`);
+  }
+}
+
+export function land(
+  opts: LandOptions,
+  run: Runner,
+  adapterFor: (host: HostName, run: Runner, cwd: string) => HostAdapter = defaultAdapter,
+  sleep: (ms: number) => void = (ms) => Bun.sleepSync(ms),
+): LandResult {
+  const notes: string[] = [];
+  const fail = (reason: string): LandResult => ({ status: "error", reason, notes });
+  try {
+    const top = gitOk(opts.root, ["rev-parse", "--show-toplevel"]);
+    const pm = pmDir(opts.pmRoot);
+    const configPath = join(top, pm, "config.md");
+    const config = existsSync(configPath) ? readFileSync(configPath, "utf8") : "";
+    const pmBranch = parsePmBranch(config);
+    const branch = gitOk(top, ["branch", "--show-current"]);
+    if (!branch) return fail("detached HEAD: check out the item branch.");
+    if (branch === pmBranch) return fail(`${branch} is the PM branch; pm-ship lands an item branch.`);
+    const logPath = join(top, pm, "LOG.md");
+    const log = existsSync(logPath) ? readFileSync(logPath, "utf8").replace(/\r\n/g, "\n") : "";
+    const doneLine = log.split("\n").find((l) => l.startsWith("- ") && l.includes(`Result: branch ${branch}`));
+    if (!doneLine) return fail(`no ## Done line for ${branch} in ${pm}/LOG.md: run pm-checkpoint done first.`);
+    if (gitOk(top, ["status", "--porcelain"]) !== "") return fail(`${branch} has uncommitted changes; commit them first.`);
+
+    let landing: Landing;
+    try {
+      landing = parseLanding(config);
+    } catch (e) {
+      return fail(`${pm}/config.md ## Landing: ${(e as Error).message}`);
+    }
+    const remote = parseOptions(["--root", top, "--pm-root", opts.pmRoot]).remote;
+    if (!remote) return fail("no remote: pm-ship needs the remote the PM branch tracks.");
+    const host = landing.host !== "auto" ? landing.host : detectHost(git(top, ["remote", "get-url", remote]).out);
+    if (!host) return fail(`cannot tell the host from ${remote}'s URL; set Host in ${pm}/config.md ## Landing.`);
+    const adapter = adapterFor(host, run, top);
+    const cliProblem = adapter.ensureCli();
+    if (cliProblem) return fail(cliProblem);
+
+    let found = adapter.findPr(branch);
+    if (found?.merged) {
+      if (opts.noMerge) return { status: "merged", url: found.url, notes: [...notes, "Run pm-ship land to sync."] };
+      cleanup(top, opts.pmRoot, pmBranch, remote, branch, notes);
+      return { status: "merged", url: found.url, notes: [...adapter.notes, ...notes] };
+    }
+    if (opts.noMerge && !found) return fail(`no pull request for ${branch}.`);
+
+    if (!opts.noMerge) {
+      const upstream = git(top, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"]);
+      const ahead = upstream.status === 0 ? Number(git(top, ["rev-list", "--count", "@{upstream}..HEAD"]).out) : 1;
+      if (upstream.status !== 0 || ahead > 0) gitOk(top, ["push", "-q", "-u", remote, branch]);
+    }
+
+    let pr: PrRef;
+    if (found) pr = { number: found.number, url: found.url };
+    else {
+      const { id, title } = parseDone(doneLine);
+      const subjects = git(top, ["log", "--reverse", "--format=%s", `${remote}/${pmBranch}..HEAD`]).out.split(/\r?\n/).filter(Boolean);
+      pr = adapter.createPr({
+        base: pmBranch,
+        head: branch,
+        title: prTitle(subjects, id, title),
+        body: prBody(top, pm, branch, doneLine),
+        method: landing.mergeMethod,
+      });
+    }
+    if (landing.merge === "manual" && !opts.noMerge) return { status: "opened", url: pr.url, notes: [...adapter.notes, ...notes] };
+
+    const driven = drive(adapter, pr, { landing, waitMinutes: opts.waitMinutes, intervalSeconds: opts.intervalSeconds, noMerge: opts.noMerge }, sleep);
+    if (driven.status === "merged") {
+      if (opts.noMerge) notes.push("Run pm-ship land to sync.");
+      else cleanup(top, opts.pmRoot, pmBranch, remote, branch, notes);
+    }
+    return { ...driven, notes: [...adapter.notes, ...notes] };
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+}
+
+export interface DriveOptions {
+  landing: Landing;
+  waitMinutes?: number;
+  intervalSeconds?: number;
+  /** status mode: read once; never set auto or merge. */
+  noMerge?: boolean;
+}
+
+export type DriveResult = Omit<LandResult, "notes">;
+
+/**
+ * The poll loop for one open pull request: set auto-merge or auto-complete
+ * only when something required is pending, merge with the head pinned when
+ * every check on the head passed, and return the first status that needs
+ * someone (or the wait running out). Host CLI failures return "error".
+ */
+export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (ms: number) => void): DriveResult {
+  const deadline = Date.now() + (o.waitMinutes ?? o.landing.checkTimeoutMinutes) * 60_000;
+  const interval = (o.intervalSeconds ?? 30) * 1000;
+  let autoRequested = false;
+  try {
+    for (;;) {
+      const s = adapter.state(pr);
+      const g = gate(s);
+      const done = (status: Status, extra: Partial<DriveResult> = {}): DriveResult => ({ status, url: s.url, ...extra });
+      if (g === "merged") return done("merged");
+      if (g === "checks-failed") {
+        if ((s.autoSet || autoRequested) && !o.noMerge) adapter.disableAuto(pr);
+        const failures = s.checks.filter((c) => c.state === "failed").map((c) => ({ ...c, log: adapter.failureLog(c) }));
+        return done("checks-failed", { failures });
+      }
+      if (g === "conflict" || g === "awaiting-review") return done(g);
+      if (g === "blocked") return done("blocked", { reason: s.draft ? "draft" : s.state === "closed" ? "closed" : "blocked by the host" });
+      if (o.noMerge) return done("pending");
+      if (g === "merge") {
+        const merged = adapter.merge(pr, o.landing.mergeMethod, s.headSha);
+        if (!merged.ok && !merged.headMoved) return done("blocked", { reason: merged.reason });
+        continue;
+      }
+      if (s.requiredPending && !s.autoSet && !autoRequested) {
+        adapter.enableAuto(pr, o.landing.mergeMethod);
+        autoRequested = true;
+      }
+      if (Date.now() >= deadline) return done(s.autoSet || autoRequested ? "auto-set" : "pending");
+      sleep(interval);
+    }
+  } catch (e) {
+    return { status: "error", url: pr.url, reason: (e as Error).message };
+  }
+}
+
+const spawnRunner: Runner = (cmd, args, cwd) => {
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8" });
+  if (r.error) return { status: 127, stdout: "", stderr: r.error.message };
+  return { status: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
+};
+
+function format(result: LandResult): string {
+  const head = [result.status, result.url, result.reason].filter(Boolean).join(" ");
+  const failures = (result.failures ?? []).map((f) => `failed: ${f.name}${f.link ? ` ${f.link}` : ""}${f.log ? `\n${f.log}` : ""}`);
+  return [head, ...failures, ...result.notes.map((n) => `note: ${n}`)].join("\n");
+}
+
+if (import.meta.main) {
+  const [command, ...rest] = process.argv.slice(2);
+  const flag = (name: string) => {
+    const index = rest.indexOf(`--${name}`);
+    return index >= 0 ? rest[index + 1] : undefined;
+  };
+  if (command !== "land" && command !== "status") {
+    console.error("usage: host.ts <land|status> [--root <dir>] [--pm-root planning/] [--wait <minutes>] [--interval <seconds>] [--json]");
+    process.exit(2);
+  }
+  const result = land(
+    {
+      root: flag("root") ?? ".",
+      pmRoot: flag("pm-root") ?? "planning/",
+      waitMinutes: flag("wait") !== undefined ? Number(flag("wait")) : undefined,
+      intervalSeconds: flag("interval") !== undefined ? Number(flag("interval")) : undefined,
+      noMerge: command === "status",
+    },
+    spawnRunner,
+  );
+  console.log(rest.includes("--json") ? JSON.stringify(result, null, 2) : format(result));
+  process.exit(EXIT[result.status]);
+}

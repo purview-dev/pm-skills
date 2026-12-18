@@ -151,6 +151,10 @@ describe("the performance budgets", () => {
     // its slow sync test is the one `test-pm-sync` runs.
     expect(test.slice(0, test.indexOf("--path-ignore-patterns"))).toContain("skills/pm-next/");
     expect(justfile).toMatch(/^test-pm-sync:\r?\n[ \t]+bun test skills\/pm-next\//m);
+    // pm-ship's poll-loop tests are fast; its git-backed land test is not.
+    expect(test).toContain("pm-ship/scripts/land.test.ts");
+    expect(justfile).toMatch(/^test-pm-ship-land:\r?\n[ \t]+bun test skills\/pm-ship\/scripts\/land\.test\.ts/m);
+    expect(justfile).toMatch(/^lint-check:.*test-pm-ship-land/m);
   });
 
   it("keeps the docs-site package suite out of the pre-push path", () => {
