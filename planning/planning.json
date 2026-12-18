@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-18T14:07:22+00:00",
+  "generatedAt": "2026-12-18T15:31:14+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 24,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
-    "head": "69f4a2b7d9526af0ab3a3b078031b67676172757"
+    "head": "9fabd2f6ec37a77ee4489bf05051c848ce1a056c"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -2523,7 +2523,7 @@
       "source": "agent (R-066 done)",
       "kind": "tech-debt",
       "severity": null,
-      "affects": "skills/pm-ship/scripts/host.ts, skills/pm-ship/scripts/github.ts",
+      "affects": "skills/pm-ship/scripts/azure.ts",
       "context": "R-066 execute (final review)",
       "discuss": "no",
       "related": [
@@ -2532,11 +2532,11 @@
       ],
       "brief": null,
       "reviewed": "never",
-      "idea": "Minor findings from the R-066 final review, deferred:\n\n- `skills/pm-ship/scripts/host.ts:62` a rejected push (for example after the host's \"Update branch\") reports `error git push: To <url>`, because with `-q` git's first stderr line is `To ...`; report the `! [rejected]` or `error:` line instead.\n- `skills/pm-ship/scripts/github.ts:56` `gh auth status` exits 1 when any configured host (a stale GitHub Enterprise login) has a bad token, so a good github.com login reads as signed out; use `gh auth status --hostname <host from the remote>`.\n- `skills/pm-ship/scripts/host.ts:134` when the PM branch is checked out in a linked worktree and the main worktree holds the item branch, `git switch` fails after the merge and every rerun repeats it; fall back to the linked-worktree path (sync where the PM branch is checked out, keep the branch, add a Note).\n- `skills/pm-ship/scripts/host.ts:90` the PR title, which becomes the squash subject on the PM branch, is the first code commit's subject, often one task's rather than the item's; the spec reads as `<type>(<scope>)` from the commit plus the item title. Decide which.\n- `skills/pm-ship/scripts/azure.ts` `--title` and `--description` rely on az's `@file` expansion, not yet run against a real `az`; confirm on the first Azure DevOps landing.",
+      "idea": "Minor findings from the R-066 final review. The four code findings (push rejection message, `gh auth status --hostname`, the PM branch in a linked worktree, the PR title from the item) were fixed on the R-066 branch on 2026-12-18. One check remains:\n\n- `skills/pm-ship/scripts/azure.ts` `--title` and `--description` rely on az's `@file` expansion, not yet run against a real `az`; confirm on the first Azure DevOps landing.",
       "sections": [
         {
           "heading": "Idea",
-          "markdown": "Minor findings from the R-066 final review, deferred:\n\n- `skills/pm-ship/scripts/host.ts:62` a rejected push (for example after the host's \"Update branch\") reports `error git push: To <url>`, because with `-q` git's first stderr line is `To ...`; report the `! [rejected]` or `error:` line instead.\n- `skills/pm-ship/scripts/github.ts:56` `gh auth status` exits 1 when any configured host (a stale GitHub Enterprise login) has a bad token, so a good github.com login reads as signed out; use `gh auth status --hostname <host from the remote>`.\n- `skills/pm-ship/scripts/host.ts:134` when the PM branch is checked out in a linked worktree and the main worktree holds the item branch, `git switch` fails after the merge and every rerun repeats it; fall back to the linked-worktree path (sync where the PM branch is checked out, keep the branch, add a Note).\n- `skills/pm-ship/scripts/host.ts:90` the PR title, which becomes the squash subject on the PM branch, is the first code commit's subject, often one task's rather than the item's; the spec reads as `<type>(<scope>)` from the commit plus the item title. Decide which.\n- `skills/pm-ship/scripts/azure.ts` `--title` and `--description` rely on az's `@file` expansion, not yet run against a real `az`; confirm on the first Azure DevOps landing."
+          "markdown": "Minor findings from the R-066 final review. The four code findings (push rejection message, `gh auth status --hostname`, the PM branch in a linked worktree, the PR title from the item) were fixed on the R-066 branch on 2026-12-18. One check remains:\n\n- `skills/pm-ship/scripts/azure.ts` `--title` and `--description` rely on az's `@file` expansion, not yet run against a real `az`; confirm on the first Azure DevOps landing."
         }
       ]
     },
@@ -3630,6 +3630,6 @@
       "R-067",
       "R-068"
     ],
-    "drift": true
+    "drift": false
   }
 }
