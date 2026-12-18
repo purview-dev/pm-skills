@@ -35,10 +35,12 @@
 ### Task 1: Landing config, host detection, and the merge gate
 
 **Files:**
+
 - Create: `skills/pm-ship/scripts/landing.ts`
 - Test: `skills/pm-ship/scripts/landing.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `type HostName = "github" | "azure-devops"`
   - `type Status = "merged" | "opened" | "auto-set" | "pending" | "awaiting-review" | "checks-failed" | "conflict" | "blocked" | "error"`
@@ -117,15 +119,18 @@ git commit -m "feat(pm-ship): landing config, host detection, and merge gate (R-
 ### Task 2: GitHub adapter
 
 **Files:**
+
 - Create: `skills/pm-ship/scripts/github.ts`
 - Test: `skills/pm-ship/scripts/github.test.ts`
 - Create: `skills/pm-ship/scripts/fake-runner.ts` (test helper, also used by Tasks 3 and 4)
 
 **Interfaces:**
+
 - Consumes: `HostAdapter`, `PrState`, `Check`, `Runner`, `HostError` from Task 1.
 - Produces: `githubAdapter(run: Runner, cwd: string): HostAdapter`; `fakeRunner(script: Array<{ match: (cmd: string, args: string[]) => boolean; out?: string; err?: string; status?: number; then?: () => void }>): Runner & { calls: string[][] }` — answers each call with the first unused matching entry and records `[cmd, ...args]`; an unmatched call returns status 127.
 
 Command contract (ADR-027):
+
 - `ensureCli`: `gh --version`, then `gh auth status`; returns `"gh is not installed"` or `"gh is not signed in"`, else `null`.
 - `findPr`: `gh pr list --head <branch> --state all --limit 5 --json number,url,state`; prefer `OPEN`, then `MERGED`.
 - `createPr`: `gh pr create --base <base> --head <head> --title <title> --body-file <tmp file>`; the number comes from the URL on stdout (`/pull/(\d+)`).
@@ -166,14 +171,17 @@ git commit -m "feat(pm-ship): GitHub adapter (R-066)"
 ### Task 3: Azure DevOps adapter
 
 **Files:**
+
 - Create: `skills/pm-ship/scripts/azure.ts`
 - Test: `skills/pm-ship/scripts/azure.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1 types; `fakeRunner` from Task 2.
 - Produces: `azureAdapter(run: Runner, cwd: string): HostAdapter`.
 
 Command contract (ADR-027); every call ends `-o json`:
+
 - `ensureCli`: `az --version`, `az extension show --name azure-devops`, `az account show`; messages `"az is not installed"`, `"the azure-devops extension is not installed (az extension add --name azure-devops)"`, `"az is not signed in (az login)"`.
 - `findPr`: `az repos pr list --source-branch <branch> --status all --top 5`; prefer `active`, then `completed`. URL: `<repository.webUrl>/pullrequest/<pullRequestId>`.
 - `createPr`: `az repos pr create --source-branch <head> --target-branch <base> --title <title> --description <body> --delete-source-branch true --squash <true|false>` (`squash` only for `squash`).
@@ -219,11 +227,13 @@ git commit -m "feat(pm-ship): Azure DevOps adapter (R-066)"
 ### Task 4: `land`, cleanup, and the CLI
 
 **Files:**
+
 - Create: `skills/pm-ship/scripts/host.ts`
 - Test: `skills/pm-ship/scripts/host.test.ts`
 - Modify: `justfile:24` and `.github/workflows/ci.yml:36` (add `skills/pm-ship/` to the fast test list)
 
 **Interfaces:**
+
 - Consumes: Tasks 1 to 3; `pull`, `SyncOptions` from `skills/pm-next/scripts/sync.ts` (import `../../pm-next/scripts/sync.ts`; installs keep skills side by side; ADR-004, ADR-019).
 - Produces:
   - `interface LandOptions { root: string; pmRoot: string; waitMinutes?: number; intervalSeconds?: number; noMerge?: boolean }`
@@ -233,7 +243,7 @@ git commit -m "feat(pm-ship): Azure DevOps adapter (R-066)"
 
 Steps of `land` (spec, Design, `host.ts`): guard (not the PM branch; a `LOG.md` `## Done` line with `Result: branch <branch>`; `git status --porcelain` empty), resolve host (`Landing.host`, else `detectHost` of the PM branch's remote URL), `ensureCli`, push (`git push -u <remote> <branch>` when no upstream or ahead), find or create the PR, `Merge: manual` → `opened`, auto (only when `requiredPending` and not `autoSet`), poll until a terminal gate or the wait runs out, merge on `merge` (keep polling on `headMoved`), cancel auto and return `checks-failed` when a check fails after auto was set, then cleanup.
 
-- PR title: the first subject in `git log --reverse --format=%s <remote>/<PM branch>..HEAD` that does not start with `docs(pm)`, `docs(spec)`, or `docs(plan)`, with ` (<ID>)` appended unless present; else `feat: <title> (<ID>)`; at most 120 characters (cut at a word, then append ` (<ID>)`).
+- PR title: the first subject in `git log --reverse --format=%s <remote>/<PM branch>..HEAD` that does not start with `docs(pm)`, `docs(spec)`, or `docs(plan)`, with `(<ID>)` appended unless present; else `feat: <title> (<ID>)`; at most 120 characters (cut at a word, then append `(<ID>)`).
 - PR body: the `## Done` line, the `Done when` bullets and `Spec`/`Plan` from `git show <close commit>^:<PM root>/NOW.md`, where the close commit is `git log -1 --format=%H -S"Result: branch <branch>" -- <PM root>/LOG.md`.
 - Cleanup (spec step 7): `git fetch <remote> --prune`; main worktree = first `worktree` line of `git worktree list --porcelain`. From the main worktree: `git switch <PM branch>`, `pull({ root, pmRoot, pmBranch, remote })`, `git branch -D <branch>`. From a linked worktree: `pull` with `root: <main worktree>`, no switch or delete, note `Remove <path>: git worktree remove <path>, then git branch -D <branch>`. Either way, when `git ls-remote --heads <remote> <branch>` is not empty, `git push <remote> --delete <branch>`. A re-run that finds a merged PR goes straight to cleanup.
 
@@ -278,12 +288,14 @@ git commit -m "feat(pm-ship): land, cleanup, and CLI (R-066)"
 ### Task 5: `pm-ship` SKILL.md, rules, config template, and lint rule
 
 **Files:**
+
 - Create: `skills/pm-ship/SKILL.md`, `skills/pm-ship/scripts/skill.test.ts`
 - Modify: `skills/pm-setup/references/workflow.md` (new rule 11; rule 6's state-changing list names it), `skills/pm-setup/references/commit.md` ("PM skills never push"; Completion rides the branch step 4), `skills/pm-setup/references/branch.md` (rule 5)
 - Modify: `skills/pm-init/templates/config.md` (finish row, the paragraph under it, `## Landing`)
 - Modify: `skills/pm-lint/scripts/rules.ts`, `skills/pm-lint/scripts/structure.ts` (`checkConfig`), `skills/pm-lint/references/rules.md`, `skills/pm-lint/scripts/lint.test.ts`
 
 **Interfaces:**
+
 - Consumes: the CLI from Task 4.
 - Produces: the `pm-ship` skill (frontmatter `name: pm-ship`, a description naming push, open, monitor, auto-merge or auto-complete, merge, and sync on GitHub and Azure DevOps, used as the finish stage); lint rule `config/landing`.
 
@@ -300,10 +312,10 @@ Expected: FAIL.
 
 - [ ] **Step 4: Rules text** (ADR-027, ADR-028, ADR-025: rule text goes in the file by when it is read):
   - `workflow.md`: add rule 11 with the spec's wording plus `git push <remote> --delete <item branch>` after the merge, and in rule 6's paragraph of state-changing commands add `` `pm-ship` runs the commands rule 11 grants. ``
-  - `commit.md`: `PM skills never push.` becomes `PM skills never push; `pm-ship` (rule 11) pushes the item branch.`; Completion rides the branch step 4 gets the spec's wording.
+  - `commit.md`: `PM skills never push.` becomes `PM skills never push;`pm-ship`(rule 11) pushes the item branch.`; Completion rides the branch step 4 gets the spec's wording.
   - `branch.md` rule 5: the spec's wording.
 
-- [ ] **Step 5: Config template**: finish row `| finish | \`pm-ship\` (\`land\`) | Pull request merged and \`main\` synced, with the completion record |`; the paragraph under the table: `The finish step includes the Completion record: run \`pm-checkpoint\` (\`done\`) at the end of \`execute\`, then \`pm-ship\` pushes the branch and opens the pull request. When the execute skill offers its own finish (for example \`superpowers:finishing-a-development-branch\`), run those two instead.`; add `## Landing` with the five defaults after `## Commits`.
+- [ ] **Step 5: Config template**: finish row `| finish | \`pm-ship\` (\`land\`) | Pull request merged and \`main\` synced, with the completion record |`; the paragraph under the table:`The finish step includes the Completion record: run \`pm-checkpoint\` (\`done\`) at the end of \`execute\`, then \`pm-ship\` pushes the branch and opens the pull request. When the execute skill offers its own finish (for example \`superpowers:finishing-a-development-branch\`), run those two instead.`; add`## Landing` with the five defaults after `## Commits`.
 
 - [ ] **Step 6: Lint rule** `config/landing` (error): "When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`." in `rules.ts`, `references/rules.md`, and `checkConfig`.
 
@@ -322,16 +334,18 @@ git commit -m "feat(pm-ship): land skill, rule 11, landing config and lint (R-06
 ### Task 6: Tables, rules bump, install here, budgets, and verify
 
 **Files:**
+
 - Modify: `README.md` (skills table row; the lifecycle sentence at line 66 names `pm-ship` for the finish), `skills/pm-setup/references/AGENTS-section.md` (row), `skills/pm-setup/SKILL.md` (inventory list at line 69 and the `- Skills: <n> of <N>` count lines), `skills/pm-help/SKILL.md` (skill guide row `| \`pm-ship\` | … |`)
 - Modify: `skills/pm-setup/references/upgrade.md` (`Version 24` note), `package.json` and markers (through `just bump premajor`)
 - Modify: `AGENTS.md`, `planning/config.md` (through `pm-setup`); `planning/config.md` finish row and `## Landing` with `Merge: auto` (spec, Files table)
 - Modify, only if over budget: `scripts/performance.test.ts` caps and the `## Performance` lines in `skills/pm-setup/references/AGENTS-section.md`, with the measured number in the `Version 24` note (ADR-008, ADR-023)
 
 **Interfaces:**
+
 - Consumes: Tasks 1 to 5.
 
-- [ ] **Step 1: Add the four table entries.** AGENTS-section row: `| \`pm-ship\` | Push, open, monitor, and merge the item's pull request, then sync \`main\` | The finish stage (Handoffs), after \`pm-checkpoint\` \`done\` |`. Run `just validate`.
-Expected: no `pm-ship` table errors (the version check fails until Step 2).
+- [ ] **Step 1: Add the four table entries.** AGENTS-section row: `| \`pm-ship\` | Push, open, monitor, and merge the item's pull request, then sync \`main\` | The finish stage (Handoffs), after \`pm-checkpoint\` \`done\` |`. Run`just validate`.
+Expected: no`pm-ship` table errors (the version check fails until Step 2).
 
 - [ ] **Step 2: Bump the rules.** Run `just bump premajor`.
 Expected: `package.json` `24.0.0-pre.1`; `version=24` in `AGENTS-section.md`; `Rules version: 24` in the `pm-init` template.
