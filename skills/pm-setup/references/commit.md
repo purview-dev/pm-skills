@@ -101,7 +101,8 @@ Rules:
   `PM state left uncommitted: <n> files`.
 - On a **Pending pull request**, add `Push <branch>: this PM commit is not in
   the pull request yet.` A pull request that merges without that push never
-  delivers it. PM skills never push.
+  delivers it. PM skills never push; `pm-ship` (rule 11) pushes the item
+  branch.
 
 ### Completion rides the branch
 
@@ -116,9 +117,11 @@ The finish order is fixed:
    close <ID> <slug>` on the item's session branch.
 3. The finish step pushes that branch and opens the pull request, so the
    record is in it from the first CI run.
-4. If CI fails, the completion is unmerged and reversible: `pm-revise`
-   (`fix-in-place`) removes the `## Done` line and restores `NOW.md`, the fix
-   lands, and steps 1 to 3 re-run on the same pull request. Never a new one.
+4. If CI fails, `pm-ship` fixes it on the same pull request, re-checks
+   `Done when`, and pushes; the record stays. Only when `Fix attempts` run
+   out, or `Done when` fails, does `pm-revise` (`fix-in-place`) remove the
+   `## Done` line and restore `NOW.md`; steps 1 to 3 then re-run on the
+   same pull request, never a new one (ADR-028).
 5. While the pull request is pending, the session stays on the item's branch
    (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 6. The merge carries the record to the PM branch.

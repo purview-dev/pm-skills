@@ -22,10 +22,12 @@ The skills invoke these by name. To swap frameworks, change this table only.
 | plan | `superpowers:writing-plans` | `docs/superpowers/plans/` |
 | execute | `superpowers:subagent-driven-development` | Checkboxes in the plan file |
 | execute-fallback | `superpowers:executing-plans` | Checkboxes in the plan file |
-| finish | `superpowers:finishing-a-development-branch` | Git branch, PR, or merge, with the completion record |
+| finish | `pm-ship` (`land`) | Pull request merged and `main` synced, with the completion record |
 
 The finish step includes the Completion record: run `pm-checkpoint` (`done`)
-at the end of `execute`, before the finish step opens the pull request.
+at the end of `execute`, then `pm-ship` pushes the branch and opens the pull
+request. When the execute skill offers its own finish (for example
+`superpowers:finishing-a-development-branch`), run those two instead.
 
 <!-- Verify the specs path against your installed brainstorming skill. -->
 
@@ -43,6 +45,14 @@ at the end of `execute`, before the finish step opens the pull request.
 - PM state commit: always
 - PM branch: main
 - Export on commit: targeted
+
+## Landing
+
+- Host: auto
+- Merge: manual
+- Merge method: squash
+- Fix attempts: 2
+- Check timeout: 30 minutes
 
 ## Last review
 

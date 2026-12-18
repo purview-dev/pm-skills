@@ -226,6 +226,26 @@ describe("structure rules", () => {
     const rules = await rulesOf(root);
     for (const rule of ["config/commits", "config/limits", "vision/outcome", "strategy/milestone-status", "strategy/focus", "product-decisions/decision"]) expect(rules).toContain(rule);
   });
+
+  it("checks each ## Landing value in config.md", async () => {
+    const landing = "## Landing\n\n- Host: gitlab\n- Merge: sometimes\n- Merge method: fast\n- Fix attempts: two\n- Check timeout: soon\n";
+    const root = repo({ "config.md": (text) => `${text.trimEnd()}\n\n${landing}` });
+    const findings = (await lint({ root, pmRoot: "planning/", noExport: true })).filter((f) => f.rule === "config/landing");
+    expect(findings.map((f) => f.message)).toEqual([
+      expect.stringContaining('Host "gitlab"'),
+      expect.stringContaining('Merge "sometimes"'),
+      expect.stringContaining('Merge method "fast"'),
+      expect.stringContaining('Fix attempts "two"'),
+      expect.stringContaining('Check timeout "soon"'),
+    ]);
+  });
+
+  it("accepts the default ## Landing and does not ask for a missing one", async () => {
+    const withDefaults = repo({ "config.md": (text) => `${text.trimEnd()}\n\n## Landing\n\n- Host: auto\n- Merge: manual\n- Merge method: squash\n- Fix attempts: 2\n- Check timeout: 30 minutes\n` });
+    expect(await rulesOf(withDefaults)).not.toContain("config/landing");
+    const without = (await lint({ root: repo(), pmRoot: "planning/", noExport: true })).filter((f) => f.rule.startsWith("config/"));
+    expect(without.map((f) => f.message).join("\n")).not.toContain("Landing");
+  });
 });
 
 const adr = (id: string, title: string, fields: Partial<Record<string, string>> = {}, sections = ["Context", "Decision", "Alternatives", "Consequences"]) =>

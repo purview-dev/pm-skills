@@ -41,6 +41,7 @@ export const RULES: Rule[] = [
   rule("config/rules-version", "error", false, "`Rules version` is a whole number."),
   rule("config/limits", "error", false, "Each limit starts with a number, and `Branch name pattern` is a backticked pattern with `<id>`."),
   rule("config/commits", "error", false, "`PM state commit` is always, ask, or never; `Export on commit` is always, if present, targeted, or never; `PM branch` is set."),
+  rule("config/landing", "error", false, "When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`."),
   rule("config/last-review", "error", false, "`Last review` `Date` is never or YYYY-MM-DD."),
 
   // VISION.md

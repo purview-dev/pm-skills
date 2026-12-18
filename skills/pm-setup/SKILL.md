@@ -88,10 +88,10 @@ Collect these facts. Write nothing yet.
    table in `pm-init`'s `templates/config.md`, plus the three skills that
    Non-interruption rule 1 names. With the default table that is
    `brainstorming`, `writing-plans`, `subagent-driven-development`,
-   `executing-plans`, `finishing-a-development-branch`,
-   `systematic-debugging`, `test-driven-development`, and
-   `verification-before-completion`. Strip any `superpowers:` prefix
-   before matching.
+   `executing-plans`, `systematic-debugging`, `test-driven-development`,
+   and `verification-before-completion`; the `finish` row's `pm-ship`
+   ships with these skills. Strip any `superpowers:` prefix before
+   matching.
    - Look in the output of `npx skills list` (or `bunx skills list`), the
      folders in step 4, and the Claude Code plugin folders in the user's
      home folder: `.claude/plugins/**/skills/<name>/SKILL.md`.
