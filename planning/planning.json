@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-05T13:30:48+00:00",
+  "generatedAt": "2026-12-18T11:21:14+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 23,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/docs-site-package-dx",
-    "head": "87f53064ecc4b047e3785345265e2a33343e8111"
+    "branch": "main",
+    "head": "9694a1e820f9e07443005d807e95f776f6ff3961"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -735,6 +735,269 @@
         "note": "From the 2026-12-01 strategy (inbox 2026-11-30-1342, R-061 final review): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`). A rules change.",
         "revisits": null,
         "claimable": false
+      },
+      {
+        "id": "R-066",
+        "title": "Landing: pm-ship land on GitHub and Azure DevOps",
+        "section": "later",
+        "position": 8,
+        "label": "later",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "`skills/pm-ship/` has a `land` mode and `scripts/host.ts`; `bun test skills/pm-ship/` passes, with fake `gh` and `az` commands, for auto-merge (GitHub) or auto-complete (Azure DevOps) set when branch policy allows, checks watched then merged when it does not, a stop at `awaiting review` on a required review, a failed check fixed up to `Fix attempts` then paused, and, after a merge, `sync.ts pull` run and the local branch deleted; the finish row of the Handoffs table in the `pm-init` config template names `pm-ship`; `workflow.md` rule 6 names pm-ship's git and host commands; the README, managed section, `pm-setup` inventory, and `pm-help` tables list it; the installed `always` line is within budget or the budget is raised with the measured number in a `Version N` note; `just verify` passes.",
+        "size": "M",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 1 of 10 from pm-shape 2026-12-18. Merges inbox 2026-11-30-1630 (user): config to always push the branch and create the PR instead of asking. Configured in a new `## Landing` section (host, merge `manual | after-checks`, merge method, wait `block | background | pipeline`, fix attempts). Without branch protection, `gh pr merge --auto` does not wait for CI, so watch checks on the client side then merge. Reuses PM sync (ADR-004, ADR-019). A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-067",
+        "title": "Review minors fixed in the same pull request",
+        "section": "later",
+        "position": 9,
+        "label": "later",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "`Review minors: fix | park` is in the `pm-init` config template with `fix` as the default and a `pm-lint` config rule checks it; with `fix`, `skills/pm-checkpoint/references/done.md` runs one fix pass on the branch before the Completion record and parks only findings outside the item's scope, in one inbox file per item; `bun test skills/pm-checkpoint/` covers both values; `just verify` passes.",
+        "size": "S",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 2 of 10 from pm-shape 2026-12-18. About 25% of PRs #46 to #75 were review follow-up items. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-068",
+        "title": "Stage moves ride the next PM commit",
+        "section": "later",
+        "position": 10,
+        "label": "later",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "`pm-checkpoint` `stage` writes `NOW.md` without a commit and the next PM commit on the item branch carries it; the checkpoint contract test shows an item claimed and closed with no pause has two PM commits (claim and close); `pause` and `switch` still commit; `just verify` passes.",
+        "size": "S",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 3 of 10 from pm-shape 2026-12-18. The written file survives compaction; the commit matters only before a branch move or session end. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-069",
+        "title": "Delivery lanes by kind and size",
+        "section": "later",
+        "position": 11,
+        "label": "later",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "the Handoffs table in the `pm-init` config template has lane rows for bug, S, and M (L opt-in); `pm-next` picks the lane from the item's kind and size; an S or bug item goes from claim to execute with no spec or plan file, its `Done when` as the spec and, for a bug, its reproduction as a failing test first; an M item executes with `executing-plans` and one final review unless the table says otherwise; `pm-lint` checks the lane rows; `just verify` passes.",
+        "size": "M",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 4 of 10 from pm-shape 2026-12-18. Routing around `superpowers:brainstorming` through the Handoffs table is how its HARD-GATE is avoided; never fork Superpowers. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-070",
+        "title": "Design once: brief Design section and agent shaping",
+        "section": "later",
+        "position": 12,
+        "label": "later",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "the Brief format and its `pm-lint` rule allow an optional `## Design` heading; `pm-shape` writes it on a build or roadmap decision; `pm-next` hands an item whose brief has `## Design` and no open questions straight to the plan stage; `pm-shape` `agent` mode shapes an item without questions, writing each choice as an `Assumption:` line and each architecture decision as a proposed ADR; `just verify` passes.",
+        "size": "M",
+        "dependsOn": [],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 5 of 10 from pm-shape 2026-12-18. Replaces the separate pm-design skill (user, 2026-12-18). A PM file format change (Brief) and a rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-071",
+        "title": "pm-setup detects the host and asks the autonomy level",
+        "section": "later",
+        "position": 13,
+        "label": "waiting",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "`pm-setup` names the host (GitHub or Azure DevOps) from the remote, checks `gh auth status` or `az account show`, reads whether the default branch requires checks or reviews, asks the autonomy level once, and writes `## Landing` (host, merge, merge method, wait, fix attempts, `Agent-shaped merge: review | auto`, default `review`) and `## Autonomy` into `config.md`; `pm-lint` checks both sections; a missing section keeps today's interactive behaviour; `just verify` passes.",
+        "size": "M",
+        "dependsOn": [
+          "R-066"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 6 of 10 from pm-shape 2026-12-18. `Agent-shaped merge` is the user's choice (2026-12-18). Also print the commands to pre-approve in the agent's permission settings when autonomy is on. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-072",
+        "title": "L items as one item and one pull request",
+        "section": "later",
+        "position": 14,
+        "label": "waiting",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "with `Allow L: yes` in `## Autonomy`, `pm-next` claims an L item without the split, its plan holds the tasks, and it ships as one pull request; with `Allow L: no` (the default), step 4 splits as today; `just verify` passes.",
+        "size": "S",
+        "dependsOn": [
+          "R-069"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 7 of 10 from pm-shape 2026-12-18. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-073",
+        "title": "Bundle related S items into one pull request",
+        "section": "later",
+        "position": 15,
+        "label": "waiting",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "when `## Autonomy` allows bundles, `pm-next` claims up to the configured number of related S items (same milestone or `Affects`) onto one branch; `NOW.md` and `planning.json` represent the bundle; `pm-checkpoint` `done` writes one `## Done` line per item; `pm-lint` and `pm-export` tests cover a bundle; `just verify` passes.",
+        "size": "M",
+        "dependsOn": [
+          "R-069"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 8 of 10 from pm-shape 2026-12-18. Changes the one-item-in-NOW.md invariant (Shared definitions: Limits), so it is a PM file format change and an export format change: schema, example, field map, and `planning.ts` together. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-074",
+        "title": "Agentic mode: pm-ship auto loop",
+        "section": "later",
+        "position": 16,
+        "label": "waiting",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "agent",
+        "doneWhen": "`pm-ship` `auto` runs the agent command from `## Autonomy` once per item in a fresh context until a stop condition (L not allowed, CI failing after the fix attempts, required review, milestone done, review due, user-owned item, nothing claimable), cutting the next item from the PM base while a pull request is pending; `done.md` omits the `/clear` action in agentic mode; agent-shaped items follow `Agent-shaped merge`; `bun test skills/pm-ship/` covers each stop with a fake agent command; `just verify` passes.",
+        "size": "M",
+        "dependsOn": [
+          "R-066",
+          "R-069",
+          "R-070",
+          "R-071"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 9 of 10 from pm-shape 2026-12-18. The agent command is configurable (for example `claude -p`), so the skill stays framework-neutral; the driver satisfies one item per context without a human. A rules change.",
+        "revisits": null,
+        "claimable": false
+      },
+      {
+        "id": "R-075",
+        "title": "Rehearse agentic delivery on GitHub and Azure DevOps",
+        "section": "later",
+        "position": 17,
+        "label": "waiting",
+        "serves": [
+          "V2",
+          "V3"
+        ],
+        "milestone": null,
+        "owner": "both",
+        "doneWhen": "a report in `planning/research/` shows, in a scratch GitHub repository and a scratch Azure DevOps repository with the skills installed (`npx skills add` and `pm-init`), two ready S items going from claim to a merged pull request, `main` synced, with no human action in agentic mode, and a required-review policy stopping at `awaiting review`, or names each step that failed.",
+        "size": "S",
+        "dependsOn": [
+          "R-074"
+        ],
+        "status": {
+          "value": "ready",
+          "reason": null,
+          "since": null
+        },
+        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+        "note": "Slice 10 of 10 from pm-shape 2026-12-18. Needs the user's Azure DevOps organisation and project for the scratch repository.",
+        "revisits": null,
+        "claimable": false
       }
     ]
   },
@@ -759,278 +1022,7 @@
       ],
       "foryou": [],
       "waiting": [],
-      "done": [
-        {
-          "date": "2026-12-02",
-          "id": "R-047",
-          "title": "Core rules file and a 15 KB managed section",
-          "milestone": "M6",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-12-02-r-047-core-rules-file.md",
-          "result": "branch feat/r-047-core-rules-file-and-a-15-kb-managed-section"
-        },
-        {
-          "date": "2026-12-01",
-          "id": "R-048",
-          "title": "Repository AGENTS.md top part into dedicated files",
-          "milestone": "M6",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-12-01-r-048-agents-md-top-part.md",
-          "result": "branch feat/r-048-repository-agents-md-top-part-into-dedicated-files"
-        },
-        {
-          "date": "2026-12-01",
-          "id": "R-046",
-          "title": "Upgrade, format, and git rules move to references",
-          "milestone": "M6",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-12-01-r-046-rules-move-to-references.md",
-          "result": "branch feat/r-046-upgrade-format-and-git-rules-move-to-references"
-        },
-        {
-          "date": "2026-12-01",
-          "id": "R-051",
-          "title": "PM sync review minors",
-          "milestone": null,
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-12-01-pm-sync-review-minors.md",
-          "result": "branch feat/r-051-pm-sync-review-minors"
-        },
-        {
-          "date": "2026-11-30",
-          "id": "R-060",
-          "title": "Docs-site package: review minors after R-042",
-          "milestone": "M5",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-30-r-060-docs-site-review-minors.md",
-          "result": "branch feat/r-060-docs-site-package-review-minors-after-r-042"
-        },
-        {
-          "date": "2026-11-30",
-          "id": "R-059",
-          "title": "pm-setup runs read-only checks on a current install",
-          "milestone": null,
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-30-r-059-pm-setup-read-only-checks.md",
-          "result": "branch feat/r-059-pm-setup-runs-read-only-checks-on-a-current-install"
-        },
-        {
-          "date": "2026-11-30",
-          "id": "R-061",
-          "title": "pm-engineering import from another pm-skills repo",
-          "milestone": null,
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-30-pm-engineering-import.md",
-          "result": "branch feat/r-061-pm-engineering-import-from-another-pm-skills-repo"
-        },
-        {
-          "date": "2026-11-27",
-          "id": "R-016",
-          "title": "Rehearse the lifecycle guards",
-          "milestone": "M3",
-          "owner": "both",
-          "plan": "docs/superpowers/plans/2026-11-27-lifecycle-guards-rehearsal.md",
-          "result": "branch feat/r-016-rehearse-the-lifecycle-guards"
-        },
-        {
-          "date": "2026-11-27",
-          "id": "R-042",
-          "title": "Docs-site package: deferred review minors",
-          "milestone": "M5",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-27-r-042-docs-site-deferred-review-minors.md",
-          "result": "branch feat/r-042-docs-site-package-deferred-review-minors"
-        },
-        {
-          "date": "2026-11-27",
-          "id": "R-056",
-          "title": "Package tests stable under full lint-check",
-          "milestone": "M5",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-26-package-tests-stable-under-load.md",
-          "result": "branch feat/r-056-package-tests-stable-under-full-lint-check"
-        },
-        {
-          "date": "2026-11-26",
-          "id": "R-052",
-          "title": "Docs-site package: brief and inbox pages",
-          "milestone": "M5",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-26-docs-site-brief-and-inbox-pages.md",
-          "result": "branch feat/r-052-docs-site-package-brief-and-inbox-pages"
-        },
-        {
-          "date": "2026-11-26",
-          "id": "R-006",
-          "title": "Check pm-setup's skill counts in validate",
-          "milestone": "M2",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-26-r-006-pm-setup-skill-counts.md",
-          "result": "branch feat/r-006-check-pm-setup-skill-counts"
-        },
-        {
-          "date": "2026-11-26",
-          "id": "R-058",
-          "title": "ADR pages: fix and release",
-          "milestone": "M5",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-26-adr-pages-fix-and-release.md",
-          "result": "branch feat/r-058-adr-pages-fix-and-release"
-        },
-        {
-          "date": "2026-11-26",
-          "id": "R-057",
-          "title": "pm-setup suggests ADR import before init",
-          "milestone": "M2",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-26-pm-setup-adr-import-before-init.md",
-          "result": "branch feat/r-057-pm-setup-suggests-adr-import-before-init"
-        },
-        {
-          "date": "2026-11-26",
-          "id": "R-036",
-          "title": "Plan citation and done check",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-26-plan-citation-and-done-check.md",
-          "result": "branch feat/r-036-plan-citation-and-done-check"
-        },
-        {
-          "date": "2026-11-25",
-          "id": "R-055",
-          "title": "Engineering lint and skill review minors",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-25-engineering-lint-review-minors.md",
-          "result": "branch feat/r-055-engineering-lint-and-skill-review-minors"
-        },
-        {
-          "date": "2026-11-25",
-          "id": "R-050",
-          "title": "ADR relative images render unresolved",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-25-adr-relative-images.md",
-          "result": "branch feat/r-050-adr-relative-images-render-unresolved"
-        },
-        {
-          "date": "2026-11-25",
-          "id": "R-040",
-          "title": "ADR link and export edge cases",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-25-adr-link-and-export-edge-cases.md",
-          "result": "branch feat/r-040-adr-link-export-edge-cases"
-        },
-        {
-          "date": "2026-11-25",
-          "id": "R-041",
-          "title": "ADR skill follow-ups",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-25-adr-skill-follow-ups.md",
-          "result": "branch feat/r-041-adr-skill-follow-ups"
-        },
-        {
-          "date": "2026-11-24",
-          "id": "R-034",
-          "title": "Engineering file and pm-engineering skill",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-24-engineering-file-and-pm-engineering-skill.md",
-          "result": "branch feat/r-034-engineering-file-and-pm-engineering-skill"
-        },
-        {
-          "date": "2026-11-24",
-          "id": "R-013",
-          "title": "Docs-site package: publish and migrate",
-          "milestone": "M1",
-          "owner": "both",
-          "plan": "docs/superpowers/plans/2026-11-24-docs-site-package-publish-and-migrate.md",
-          "result": "branch feat/r-013-docs-site-package"
-        },
-        {
-          "date": "2026-11-24",
-          "id": "R-043",
-          "title": "Per-session context report",
-          "milestone": null,
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-24-per-session-context-report.md",
-          "result": "branch feat/r-043-per-session-context-report"
-        },
-        {
-          "date": "2026-11-24",
-          "id": "R-045",
-          "title": "Docs-site package: architecture view",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-23-docs-site-package-architecture-view.md",
-          "result": "branch feat/r-013-docs-site-package"
-        },
-        {
-          "date": "2026-11-22",
-          "id": "R-044",
-          "title": "Merge-proof PM sync",
-          "milestone": null,
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-22-merge-proof-pm-sync.md",
-          "result": "branch feat/r-044-merge-proof-pm-sync"
-        },
-        {
-          "date": "2026-11-22",
-          "id": "R-025",
-          "title": "Docs-site package: feature pages list revisions",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-22-feature-pages-list-revisions.md",
-          "result": "branch feat/r-025-docs-site-package-feature-pages-list-revisions"
-        },
-        {
-          "date": "2026-11-22",
-          "id": "R-039",
-          "title": "ADRs across the PM skills",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-22-adrs-across-the-pm-skills.md",
-          "result": "branch feat/r-039-adrs-across-the-pm-skills"
-        },
-        {
-          "date": "2026-11-22",
-          "id": "R-038",
-          "title": "ADR export and Decisions view",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-22-adr-export-and-decisions-view.md",
-          "result": "branch feat/r-038-adr-export-and-decisions-view"
-        },
-        {
-          "date": "2026-11-22",
-          "id": "R-033",
-          "title": "ADR record, pm-adr, and design handoff",
-          "milestone": "M4",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-22-adr-record.md",
-          "result": "branch feat/r-033-adr-directory-setting-and-design-handoff"
-        },
-        {
-          "date": "2026-11-22",
-          "id": "R-029",
-          "title": "Docs-site package: dev browser webserver starts reliably",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-22-dev-browser-webserver.md",
-          "result": "branch feat/r-029-dev-browser-webserver"
-        },
-        {
-          "date": "2026-11-21",
-          "id": "R-031",
-          "title": "Docs-site package: review follow-ups",
-          "milestone": "M1",
-          "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-11-21-docs-site-review-follow-ups.md",
-          "result": "branch feat/r-031-docs-site-package-review-follow-ups"
-        }
-      ]
+      "done": []
     },
     "activity": [
       {
@@ -2316,27 +2308,6 @@
       ]
     },
     {
-      "file": "planning/inbox/2026-11-30-1630-always-push-and-create-pr.md",
-      "title": "Config to always push and create PR",
-      "captured": "2026-11-30 16:30",
-      "source": "user",
-      "kind": "feature",
-      "severity": null,
-      "affects": null,
-      "context": "R-060 execute",
-      "discuss": "no",
-      "related": [],
-      "brief": null,
-      "reviewed": "never",
-      "idea": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time",
-      "sections": [
-        {
-          "heading": "Idea",
-          "markdown": "config for ALWAYS PUSH BRRANCH and ALWAYS CREATE PR when required instead of asking the user to do it all the time"
-        }
-      ]
-    },
-    {
       "file": "planning/inbox/2026-12-01-1642-scoped-validation-with-full-threshold.md",
       "title": "Scoped validation with a full-suite threshold",
       "captured": "2026-12-01 16:42",
@@ -2864,6 +2835,64 @@
       ]
     },
     {
+      "path": "planning/briefs/2026-12-18-agentic-delivery.md",
+      "id": "R-066",
+      "title": "Agentic delivery: lanes, landing, and an opt-in autopilot",
+      "status": "on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075)",
+      "origin": "user request",
+      "updated": "2026-12-18",
+      "decision": "2026-12-18 Added to Later as R-066 to R-075, then `pm-strategy` adds a `V` line for agentic delivery and a milestone. Why: the user decided the scope in this conversation (all five causes and all five proposals, hosts GitHub and Azure DevOps); no current `V` line covers it, so the strategy change goes through `pm-strategy`. Merged inbox `2026-11-30-1630-always-push-and-create-pr.md` into R-066.",
+      "problem": "In a consuming repository, the pm-* lifecycle delivers much more slowly than SpecKit or similar: every item pays a large fixed cost, and a human must act at every stage boundary (answer 2026-12-18).",
+      "doneWhen": "R-075 Rehearse agentic delivery on GitHub and Azure DevOps writes its report in `planning/research/`, showing two ready S items going from claim to a merged pull request with `main` synced and no human action in agentic mode, on both hosts, or naming each step that failed.",
+      "revisions": [],
+      "sections": [
+        {
+          "heading": "Problem",
+          "markdown": "- In a consuming repository, the pm-* lifecycle delivers much more slowly than SpecKit or similar: every item pays a large fixed cost, and a human must act at every stage boundary (answer 2026-12-18).\n- Who has it: a solo developer, or a very small team, building with AI coding agents in a repository that installs these skills (the `VISION.md` customer). Hosts in use: GitHub and Azure DevOps (answer 2026-12-18).\n- Outcome that shows it worked: with the opt-in agentic mode on, a ready item goes from claim to a merged pull request, `main` synced, and the next item claimed, with no human action unless a stop condition applies; an S item carries about 4 commits instead of about 14."
+        },
+        {
+          "heading": "Who and evidence",
+          "markdown": "- This repository's history is the only usage record, and it runs the shipped lifecycle on itself. PRs #46 to #75 (measured 2026-12-18 with `gh pr view`): 14 commits per PR on average, about 9 of them process commits (claim, stage moves, spec, plan, plan lint, ticks, bump, close); hands-on work median about 1.5 hours; close to PR opened 0.3 to 0.7 hours (the finish step waits for a human choice); PR opened to merged median about 5 minutes (CI 2 to 3 minutes); merge to next claim 0 to 65 hours (a human must clear the session and run `pm-next`).\n- Repository-only overhead, excluded from the consumer analysis: the rules-version bump, `pm-setup`, and upgrade note for every `skills/` change; Markdown lint commits for plans; this repository's Playwright CI.\n- Shipped gates: `skills/pm-checkpoint/references/done.md` ends with \"Start a new session (/new or /clear) before pm-next\"; `skills/pm-setup/references/context.md` says one item per context; `pm-next` runs \"only when the user asks\"; `skills/pm-setup/references/commit.md` says \"PM skills never push\"; `skills/pm-setup/references/workflow.md` rule 6 forbids push and merge; `skills/pm-setup/references/branch.md` rule 5 keeps the session on a pending pull request; the default finish skill, `superpowers:finishing-a-development-branch`, offers four options and stops at the PR.\n- Design is asked twice: `pm-shape` writes the brief, then `superpowers:brainstorming` interviews again and its `HARD-GATE` (`.agents/skills/brainstorming/SKILL.md:269`) requires human approval of a design doc; a handoff instruction cannot lift it. Its own exception (lines 38 to 40, 276) lifts the gate when the user opted out of the questions, which depends on wording that changes between Superpowers versions.\n- One process for every size: 46 specs (average 8 KB) and 45 plans (average 15 KB) for 300 to 800 line changes; `subagent-driven-development` runs a task review per task and a final review; L items must be split, and each part pays the full cost.\n- Review minors become new items: `done.md` \"Deferred review findings\" parks them; about 25% of PRs #46 to #75 were review follow-ups (R-042, R-051, R-055, R-060, #74).\n- Parts already in place: `pm-next` cuts a new item branch from the **PM base** while a pull request is pending (pipelining); `skills/pm-next/scripts/sync.ts pull` syncs the PM branch after a merge commit, squash, or rebase (ADR-004, ADR-019).\n- Repository settings here allow auto-merge but `main` has no branch protection, so `gh pr merge --auto` alone would not wait for CI; consumers' protection is unknown.\n- Context budget: `bun skills/pm-help/scripts/context.ts --root .` (2026-12-18) gives `always` 2,600 (budget 2,600 here, 2,100 installed), with the managed section 2,100; the installed section is 7,941 characters (cap 15,000). Each new skill row adds about 100 tokens to every session, so a new shipped skill breaks the 2,100 installed budget unless rows are trimmed or the budget is raised with a measured number in a `Version N` note. `claim` is 43,600 before design starts here.\n- Overlap: inbox `planning/inbox/2026-11-30-1630-always-push-and-create-pr.md` (user, 2026-11-30) asks for a config to always push and create the PR. Related but separate: `planning/inbox/2026-12-01-1642-scoped-validation-with-full-threshold.md`.\n- Fit: no `V` line in `VISION.md` covers delivery speed or autonomous delivery; the closest are V2 (resume from `planning/` alone) and V3 (Non-interruption rules). Current focus is M6 Lean agent context. Not in `LOG.md` `## Dropped` (the dropped GitHub issue and Project sync brief is about capture, not delivery), `Out of scope`, or `Not doing`.\n- ADRs touched: ADR-004 The PM branch never keeps delivered commits and ADR-019 PM sync refreshes the export from a scratch copy (landing reuses PM sync); ADR-022, ADR-023, ADR-025 (rules files and the managed section, which new rows grow). None contradicted."
+        },
+        {
+          "heading": "Original idea",
+          "markdown": "This set of skills seems to iterate much slower - i.e. deliver something at the end - than say SpecKit or similar.\n\nAnalyse the entire process, repository, and skills. Understand how to ensure we can iterate on features faster, and automate the PR, wait for success, merge, pull, switch to main/ other branch, and continue to enable a fully agentic flow"
+        },
+        {
+          "heading": "Proposal",
+          "markdown": "- **Landing (finish step):** push, open the pull request, monitor it, set auto-complete (Azure DevOps) or auto-merge (GitHub) where branch policy allows, otherwise wait for checks and merge; on a failed check, fix in place up to a set number of attempts, then pause; after the merge, run PM sync, delete the local branch, and continue. Configured in a `## Landing` section of `config.md`.\n- **Lanes by kind and size:** bug (the reproduction is the spec, a failing test first), S (no design or plan), M (short spec, plan, inline execution with one final review), L as one item and one pull request (opt-in), and related S items bundled into one pull request. Lanes are rows in the Handoffs table.\n- **Design once:** `pm-shape` writes a `## Design` section the human approves at shaping time, and an item with a complete brief skips the design stage; in agentic mode an item without a brief is shaped by the agent, with each choice recorded as an assumption and a proposed ADR.\n- **Opt-in agentic mode:** a driver runs the agent once per item in a fresh context (no `/new` or `/clear`), until a stop condition: L when not allowed, CI still failing after the fix attempts, required human review, milestone complete, review due, or a user-owned item. One new shipped skill, `pm-ship`, holds both landing (`land`) and the loop (`auto`); there is no separate design skill (answer 2026-12-18).\n- **Less ceremony:** stage moves ride the next commit; `Review minors: fix | park`, default `fix` in the same pull request, only out-of-scope findings parked and batched; `pm-setup` detects the host, CLI sign-in, and branch protection, asks the autonomy level once, and writes `## Landing` and `## Autonomy`, including whether agent-shaped items may merge without review (`Agent-shaped merge: review | auto`, the user's choice, default `review`)."
+        },
+        {
+          "heading": "Alternatives considered",
+          "markdown": "| Option | Effort | Main benefit | Main cost |\n| --- | --- | --- | --- |\n| A. Do nothing | none | No rules change | Every item keeps about 9 process commits and 4 to 5 human gates in every consumer |\n| B. Smallest: landing step only (push, PR, monitor, auto-merge or auto-complete, sync) | M | Removes the close-to-PR and PR-to-merge waits on GitHub and Azure DevOps | The design gate, the `/clear` gate, and the per-size cost stay |\n| C. Full idea as proposed: landing, lanes, design once, agentic mode, less ceremony (**recommended**) | L, sliced | A ready item reaches a merged PR unattended; S items lose design and plan | Several rules bumps; new config sections; context budget pressure from new skill rows |\n| D. Fork or edit Superpowers to remove its gates | M | Keeps the current Handoffs table | Breaks framework neutrality; every Superpowers upgrade overwrites it |\n| E. Rely on brainstorming's own opt-out exception | S | No new design skill | Depends on wording that changes between Superpowers versions; not reliable unattended |\n\nStrongest argument against C: unattended merges move the human check from design approval to PR review, and an agent-shaped item can merge a design nobody approved when auto-merge is on."
+        },
+        {
+          "heading": "Challenges and answers",
+          "markdown": "- 2026-12-18 Gate bypass. The Superpowers `HARD-GATE` binds only inside `brainstorming`; route around it through the Handoffs table (lanes, shaped items skip design, agent shaping in agentic mode) rather than its opt-out or a fork. Answer: user asked whether it can be bypassed; recommended routing around it (options D and E rejected).\n- 2026-12-18 Fit. No `V` line covers agentic delivery, and the focus is M6 Lean agent context. Answer: add the items to Later now, serving V2 and V3, then run `pm-strategy` to add a `V` line for agentic delivery and a milestone. SCOPE CHANGE: a new `V` line and milestone go through `pm-strategy`.\n- 2026-12-18 Skill count. Three new skills (`pm-ship`, `pm-autopilot`, `pm-design`) add about 300 tokens to every session past the 2,100 installed budget. Answer: one skill, `pm-ship`, with `land` and `auto` modes; agent shaping in `pm-shape` writes the brief's `## Design`, so no `pm-design`. Reason: about 100 tokens instead of 300, and agent shaping already covers unshaped items.\n- 2026-12-18 Agent-shaped merges. An agent-shaped item's design has no human approval, so auto-merge can land it unreviewed. Answer: a config option, the user's choice (`Agent-shaped merge: review | auto` in `## Landing`), default `review`."
+        },
+        {
+          "heading": "Ramifications",
+          "markdown": "| Area | Effect | Mitigation |\n| --- | --- | --- |\n| Data and migrations | New `## Landing` and `## Autonomy` sections and per-lane Handoffs rows in `config.md`; briefs gain a `## Design` heading | `pm-setup` adds them on upgrade with interactive defaults; `pm-lint` rules and the `pm-init` template change in the same commits; missing sections mean today's behaviour |\n| Security and privacy | The agent pushes and merges to the default branch; `gh` and `az` use the user's credentials | Opt-in; respects branch protection and required reviews; `Merge: manual` default; never bypasses policies |\n| Performance | Each new skill row adds about 100 tokens to every session against the 2,100 installed budget | Fewest new skills; measure with `context.ts` and `scripts/performance.test.ts`; raise only with a measured `Version N` note |\n| User experience | Fewer questions and no `/clear` in agentic mode; interactive mode unchanged | Autonomy level asked once in `pm-setup`; every stop names its reason and one next action |\n| Operations and cost | Needs `gh` or `az` signed in; long consumer CI | `pm-setup` checks sign-in; wait in the background or pipeline the next item; GBP 0 |\n| Maintenance | Two hosts to support; more rule text | Host commands isolated in one script with tests for each host |\n| Dependencies | Reuses PM sync (ADR-004, ADR-019); edits `workflow.md` rule 6, `commit.md`, `branch.md`, `done.md`, `pm-next`, `pm-shape`, `pm-setup`; conflicts with R-049 Trim the largest SKILL.md files and R-063 PM sync and setup review minors on the same files | Order after R-049, or rebase |\n| Reversibility | Reversible: `Autonomy: interactive` restores today's flow; config sections can be removed | |"
+        },
+        {
+          "heading": "Done when",
+          "markdown": "- R-075 Rehearse agentic delivery on GitHub and Azure DevOps writes its report in `planning/research/`, showing two ready S items going from claim to a merged pull request with `main` synced and no human action in agentic mode, on both hosts, or naming each step that failed.\n- `just lint-check` passes, and the installed `always` line is within its budget or the budget is raised with the measured number in a `Version N` note."
+        },
+        {
+          "heading": "Size and slicing",
+          "markdown": "L, sliced into 10 parts in dependency order. Serves V2 and V3 until `pm-strategy` adds a `V` line; no milestone yet. Owner `agent` except the rehearsal (`both`).\n\n1. **R-066 Landing: pm-ship land on GitHub and Azure DevOps** (M, none). Push, open the PR, auto-merge or auto-complete where policy allows, else watch checks and merge; fix loop; PM sync and local branch delete after the merge.\n2. **R-067 Review minors fixed in the same pull request** (S, none).\n3. **R-068 Stage moves ride the next PM commit** (S, none).\n4. **R-069 Delivery lanes by kind and size** (M, none).\n5. **R-070 Design once: brief Design section and agent shaping** (M, none).\n6. **R-071 pm-setup detects the host and asks the autonomy level** (M, R-066).\n7. **R-072 L items as one item and one pull request** (S, R-069).\n8. **R-073 Bundle related S items into one pull request** (M, R-069).\n9. **R-074 Agentic mode: pm-ship auto loop** (M, R-066, R-069, R-070, R-071).\n10. **R-075 Rehearse agentic delivery on GitHub and Azure DevOps** (S, both, R-074)."
+        },
+        {
+          "heading": "Open questions",
+          "markdown": ""
+        },
+        {
+          "heading": "Decision",
+          "markdown": "- 2026-12-18 Added to Later as R-066 to R-075, then `pm-strategy` adds a `V` line for agentic delivery and a milestone. Why: the user decided the scope in this conversation (all five causes and all five proposals, hosts GitHub and Azure DevOps); no current `V` line covers it, so the strategy change goes through `pm-strategy`. Merged inbox `2026-11-30-1630-always-push-and-create-pr.md` into R-066."
+        }
+      ]
+    },
+    {
       "path": "planning/briefs/R-020-docs-site-demo-fixture.md",
       "id": "R-020",
       "title": "Docs-site package: rich demo planning fixture",
@@ -3356,9 +3385,9 @@
   ],
   "counts": {
     "next": 2,
-    "later": 7,
+    "later": 17,
     "nextMax": 5,
-    "openInbox": 10,
+    "openInbox": 9,
     "discuss": 5,
     "shapingBriefs": 0,
     "done": 48,

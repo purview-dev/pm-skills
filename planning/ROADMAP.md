@@ -113,3 +113,113 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 - Depends on: none
 - Status: ready
 - Note: From the 2026-12-01 strategy (inbox 2026-11-30-1342, R-061 final review): (1) the entry multi-selects drop the `Explain <ID>` escape, which departs from Asking the user, and fit-question `Explain` should read the source `ENGINEERING.md`; (2) the base for resolving paths is not stated (local `Source` against the main worktree root, `<path>` against the cwd), and the `Source`-based skip in 7.3 does not resolve paths; (3) a dangling `ADR-NNN` mention in entry text with no source file has no defined handling (stop, or map to `<repo> ADR-NNN`); (4) import skips `add`'s ADR-contradiction search and Challenge checks 1, 2, and 5; (5) singular wording (`Import 1 entries`, `Write 1 entries`). A rules change.
+
+### R-066 Landing: pm-ship land on GitHub and Azure DevOps
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: `skills/pm-ship/` has a `land` mode and `scripts/host.ts`; `bun test skills/pm-ship/` passes, with fake `gh` and `az` commands, for auto-merge (GitHub) or auto-complete (Azure DevOps) set when branch policy allows, checks watched then merged when it does not, a stop at `awaiting review` on a required review, a failed check fixed up to `Fix attempts` then paused, and, after a merge, `sync.ts pull` run and the local branch deleted; the finish row of the Handoffs table in the `pm-init` config template names `pm-ship`; `workflow.md` rule 6 names pm-ship's git and host commands; the README, managed section, `pm-setup` inventory, and `pm-help` tables list it; the installed `always` line is within budget or the budget is raised with the measured number in a `Version N` note; `just verify` passes.
+- Size: M
+- Depends on: none
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 1 of 10 from pm-shape 2026-12-18. Merges inbox 2026-11-30-1630 (user): config to always push the branch and create the PR instead of asking. Configured in a new `## Landing` section (host, merge `manual | after-checks`, merge method, wait `block | background | pipeline`, fix attempts). Without branch protection, `gh pr merge --auto` does not wait for CI, so watch checks on the client side then merge. Reuses PM sync (ADR-004, ADR-019). A rules change.
+
+### R-067 Review minors fixed in the same pull request
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: `Review minors: fix | park` is in the `pm-init` config template with `fix` as the default and a `pm-lint` config rule checks it; with `fix`, `skills/pm-checkpoint/references/done.md` runs one fix pass on the branch before the Completion record and parks only findings outside the item's scope, in one inbox file per item; `bun test skills/pm-checkpoint/` covers both values; `just verify` passes.
+- Size: S
+- Depends on: none
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 2 of 10 from pm-shape 2026-12-18. About 25% of PRs #46 to #75 were review follow-up items. A rules change.
+
+### R-068 Stage moves ride the next PM commit
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: `pm-checkpoint` `stage` writes `NOW.md` without a commit and the next PM commit on the item branch carries it; the checkpoint contract test shows an item claimed and closed with no pause has two PM commits (claim and close); `pause` and `switch` still commit; `just verify` passes.
+- Size: S
+- Depends on: none
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 3 of 10 from pm-shape 2026-12-18. The written file survives compaction; the commit matters only before a branch move or session end. A rules change.
+
+### R-069 Delivery lanes by kind and size
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: the Handoffs table in the `pm-init` config template has lane rows for bug, S, and M (L opt-in); `pm-next` picks the lane from the item's kind and size; an S or bug item goes from claim to execute with no spec or plan file, its `Done when` as the spec and, for a bug, its reproduction as a failing test first; an M item executes with `executing-plans` and one final review unless the table says otherwise; `pm-lint` checks the lane rows; `just verify` passes.
+- Size: M
+- Depends on: none
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 4 of 10 from pm-shape 2026-12-18. Routing around `superpowers:brainstorming` through the Handoffs table is how its HARD-GATE is avoided; never fork Superpowers. A rules change.
+
+### R-070 Design once: brief Design section and agent shaping
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: the Brief format and its `pm-lint` rule allow an optional `## Design` heading; `pm-shape` writes it on a build or roadmap decision; `pm-next` hands an item whose brief has `## Design` and no open questions straight to the plan stage; `pm-shape` `agent` mode shapes an item without questions, writing each choice as an `Assumption:` line and each architecture decision as a proposed ADR; `just verify` passes.
+- Size: M
+- Depends on: none
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 5 of 10 from pm-shape 2026-12-18. Replaces the separate pm-design skill (user, 2026-12-18). A PM file format change (Brief) and a rules change.
+
+### R-071 pm-setup detects the host and asks the autonomy level
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: `pm-setup` names the host (GitHub or Azure DevOps) from the remote, checks `gh auth status` or `az account show`, reads whether the default branch requires checks or reviews, asks the autonomy level once, and writes `## Landing` (host, merge, merge method, wait, fix attempts, `Agent-shaped merge: review | auto`, default `review`) and `## Autonomy` into `config.md`; `pm-lint` checks both sections; a missing section keeps today's interactive behaviour; `just verify` passes.
+- Size: M
+- Depends on: R-066
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 6 of 10 from pm-shape 2026-12-18. `Agent-shaped merge` is the user's choice (2026-12-18). Also print the commands to pre-approve in the agent's permission settings when autonomy is on. A rules change.
+
+### R-072 L items as one item and one pull request
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: with `Allow L: yes` in `## Autonomy`, `pm-next` claims an L item without the split, its plan holds the tasks, and it ships as one pull request; with `Allow L: no` (the default), step 4 splits as today; `just verify` passes.
+- Size: S
+- Depends on: R-069
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 7 of 10 from pm-shape 2026-12-18. A rules change.
+
+### R-073 Bundle related S items into one pull request
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: when `## Autonomy` allows bundles, `pm-next` claims up to the configured number of related S items (same milestone or `Affects`) onto one branch; `NOW.md` and `planning.json` represent the bundle; `pm-checkpoint` `done` writes one `## Done` line per item; `pm-lint` and `pm-export` tests cover a bundle; `just verify` passes.
+- Size: M
+- Depends on: R-069
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 8 of 10 from pm-shape 2026-12-18. Changes the one-item-in-NOW.md invariant (Shared definitions: Limits), so it is a PM file format change and an export format change: schema, example, field map, and `planning.ts` together. A rules change.
+
+### R-074 Agentic mode: pm-ship auto loop
+
+- Serves: V2, V3
+- Owner: agent
+- Done when: `pm-ship` `auto` runs the agent command from `## Autonomy` once per item in a fresh context until a stop condition (L not allowed, CI failing after the fix attempts, required review, milestone done, review due, user-owned item, nothing claimable), cutting the next item from the PM base while a pull request is pending; `done.md` omits the `/clear` action in agentic mode; agent-shaped items follow `Agent-shaped merge`; `bun test skills/pm-ship/` covers each stop with a fake agent command; `just verify` passes.
+- Size: M
+- Depends on: R-066, R-069, R-070, R-071
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 9 of 10 from pm-shape 2026-12-18. The agent command is configurable (for example `claude -p`), so the skill stays framework-neutral; the driver satisfies one item per context without a human. A rules change.
+
+### R-075 Rehearse agentic delivery on GitHub and Azure DevOps
+
+- Serves: V2, V3
+- Owner: both
+- Done when: a report in `planning/research/` shows, in a scratch GitHub repository and a scratch Azure DevOps repository with the skills installed (`npx skills add` and `pm-init`), two ready S items going from claim to a merged pull request, `main` synced, with no human action in agentic mode, and a required-review policy stopping at `awaiting review`, or names each step that failed.
+- Size: S
+- Depends on: R-074
+- Status: ready
+- Brief: planning/briefs/2026-12-18-agentic-delivery.md
+- Note: Slice 10 of 10 from pm-shape 2026-12-18. Needs the user's Azure DevOps organisation and project for the scratch repository.
