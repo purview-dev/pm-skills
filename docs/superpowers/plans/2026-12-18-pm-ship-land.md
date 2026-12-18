@@ -58,7 +58,7 @@
   - `interface HostAdapter { name: HostName; ensureCli(): string | null; findPr(branch: string): (PrRef & { merged: boolean }) | null; createPr(p: { base: string; head: string; title: string; body: string; method: Landing["mergeMethod"] }): PrRef; state(pr: PrRef): PrState; enableAuto(pr: PrRef, method: Landing["mergeMethod"]): void; disableAuto(pr: PrRef): void; merge(pr: PrRef, method: Landing["mergeMethod"], headSha: string): { ok: true } | { ok: false; headMoved: boolean; reason: string }; failureLog(check: Check): string | undefined; notes: string[] }`
   - `class HostError extends Error` — thrown by adapters on a CLI failure; message is the first stderr line.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 test("parseLanding defaults when the section is missing", () => {
@@ -97,19 +97,19 @@ test("gate order: merged, draft, conflict, failed, review, pending, merge", () =
 
 `pr(overrides)` builds an open, non-draft, mergeable `PrState` with no checks.
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `bun test skills/pm-ship/scripts/landing.test.ts`
 Expected: FAIL, `landing.ts` does not exist.
 
-- [ ] **Step 3: Implement `landing.ts`** with the Interfaces above. `detectHost`: match `github.com`; `dev.azure.com`, `ssh.dev.azure.com`, or a `*.visualstudio.com` host; else `null`.
+- [x] **Step 3: Implement `landing.ts`** with the Interfaces above. `detectHost`: match `github.com`; `dev.azure.com`, `ssh.dev.azure.com`, or a `*.visualstudio.com` host; else `null`.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `bun test skills/pm-ship/scripts/landing.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add skills/pm-ship/scripts/landing.ts skills/pm-ship/scripts/landing.test.ts
@@ -139,7 +139,7 @@ Command contract (ADR-027):
 - `merge`: `gh pr merge <n> --<method> --match-head-commit <sha>`; a refusal whose stderr mentions the head (`head`/`HEAD`) is `{ ok: false, headMoved: true }`. Never `--delete-branch` (it switches branches locally); Task 4 deletes the remote branch.
 - `failureLog`: `gh run view <runId> --log-failed`, last 100 lines; `undefined` without a `runId`.
 
-- [ ] **Step 1: Write the failing tests** (`github.test.ts`), one per contract line, each asserting the exact argv in `calls` and the mapped result:
+- [x] **Step 1: Write the failing tests** (`github.test.ts`), one per contract line, each asserting the exact argv in `calls` and the mapped result:
   - `state maps a CheckRun in progress to pending and BLOCKED to requiredPending`
   - `state maps FAILURE, CANCELLED, TIMED_OUT, ACTION_REQUIRED to failed and reads runId`
   - `state maps a StatusContext ERROR to failed`
@@ -149,19 +149,19 @@ Command contract (ADR-027):
   - `ensureCli reports not signed in`
   - `a non-JSON error from gh pr view throws HostError with the first stderr line`
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `bun test skills/pm-ship/scripts/github.test.ts`
 Expected: FAIL, `github.ts` does not exist.
 
-- [ ] **Step 3: Implement `githubAdapter` and `fakeRunner`.** Write the body file with `mkdtempSync` and remove it in `finally`.
+- [x] **Step 3: Implement `githubAdapter` and `fakeRunner`.** Write the body file with `mkdtempSync` and remove it in `finally`.
 
-- [ ] **Step 4: Run them to verify they pass**
+- [x] **Step 4: Run them to verify they pass**
 
 Run: `bun test skills/pm-ship/scripts/github.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add skills/pm-ship/scripts/github.ts skills/pm-ship/scripts/github.test.ts skills/pm-ship/scripts/fake-runner.ts
@@ -194,7 +194,7 @@ Command contract (ADR-027); every call ends `-o json`:
 - `rebase` maps to a merge commit and adds the note `Azure DevOps through az supports squash and merge; rebase lands as a merge commit.` to `notes`.
 - `failureLog`: `undefined` (the check's `link` names the build).
 
-- [ ] **Step 1: Write the failing tests** (`azure.test.ts`), asserting argv and results:
+- [x] **Step 1: Write the failing tests** (`azure.test.ts`), asserting argv and results:
   - `a reviewer policy not approved sets reviewRequired`
   - `a blocking build policy running sets requiredPending and a pending check`
   - `a pipeline run on the head that is not a policy counts: running is pending, failed is failed`
@@ -205,19 +205,19 @@ Command contract (ADR-027); every call ends `-o json`:
   - `ensureCli names the missing extension`
   - `a non-JSON error from az throws HostError with the first stderr line`
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `bun test skills/pm-ship/scripts/azure.test.ts`
 Expected: FAIL, `azure.ts` does not exist.
 
-- [ ] **Step 3: Implement `azureAdapter`.**
+- [x] **Step 3: Implement `azureAdapter`.**
 
-- [ ] **Step 4: Run them to verify they pass**
+- [x] **Step 4: Run them to verify they pass**
 
 Run: `bun test skills/pm-ship/scripts/azure.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add skills/pm-ship/scripts/azure.ts skills/pm-ship/scripts/azure.test.ts
@@ -247,7 +247,7 @@ Steps of `land` (spec, Design, `host.ts`): guard (not the PM branch; a `LOG.md` 
 - PR body: the `## Done` line, the `Done when` bullets and `Spec`/`Plan` from `git show <close commit>^:<PM root>/NOW.md`, where the close commit is `git log -1 --format=%H -S"Result: branch <branch>" -- <PM root>/LOG.md`.
 - Cleanup (spec step 7): `git fetch <remote> --prune`; main worktree = first `worktree` line of `git worktree list --porcelain`. From the main worktree: `git switch <PM branch>`, `pull({ root, pmRoot, pmBranch, remote })`, `git branch -D <branch>`. From a linked worktree: `pull` with `root: <main worktree>`, no switch or delete, note `Remove <path>: git worktree remove <path>, then git branch -D <branch>`. Either way, when `git ls-remote --heads <remote> <branch>` is not empty, `git push <remote> --delete <branch>`. A re-run that finds a merged PR goes straight to cleanup.
 
-- [ ] **Step 1: Write the failing tests** (`host.test.ts`). Each builds a temp repo: a bare `origin`, a clone with `planning/config.md` (`## Commits` `PM branch: main`, `## Landing` with `Host: github` or `azure-devops`), an item branch `feat/r-001-x` with a code commit `feat(x): add x` and a close commit adding `- 2026-12-18 R-001 X. Milestone: none. Owner: agent. Result: branch feat/r-001-x.` under `## Done` in `planning/LOG.md`. The fake runner's merge entry pushes the branch to `origin main` (`then`) to stand in for the host merge. `sleep` is a no-op and `intervalSeconds` 0. For each host:
+- [x] **Step 1: Write the failing tests** (`host.test.ts`). Each builds a temp repo: a bare `origin`, a clone with `planning/config.md` (`## Commits` `PM branch: main`, `## Landing` with `Host: github` or `azure-devops`), an item branch `feat/r-001-x` with a code commit `feat(x): add x` and a close commit adding `- 2026-12-18 R-001 X. Milestone: none. Owner: agent. Result: branch feat/r-001-x.` under `## Done` in `planning/LOG.md`. The fake runner's merge entry pushes the branch to `origin main` (`then`) to stand in for the host merge. `sleep` is a no-op and `intervalSeconds` 0. For each host:
   - `manual: pushes, creates the PR titled "feat(x): add x (R-001)", returns opened`
   - `auto allowed: requiredPending → enableAuto once; next poll merged → main switched, synced to origin/main, branch deleted; returns merged`
   - `watch: nothing required, all checks passed → merge with the head pinned; returns merged`
@@ -263,22 +263,22 @@ Steps of `land` (spec, Design, `host.ts`): guard (not the PM branch; a `LOG.md` 
   - `title falls back to feat: <title> (<ID>) when only docs commits exist, and caps at 120 characters`
   - `wait runs out with auto set → auto-set; without → pending`
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `bun test skills/pm-ship/scripts/host.test.ts`
 Expected: FAIL, `host.ts` does not exist.
 
-- [ ] **Step 3: Implement `land` and the CLI in `host.ts`.** Git runs through `spawnSync("git", …)`; host CLIs only through `run`. Catch `HostError` and `LandingError` into `error <message>`.
+- [x] **Step 3: Implement `land` and the CLI in `host.ts`.** Git runs through `spawnSync("git", …)`; host CLIs only through `run`. Catch `HostError` and `LandingError` into `error <message>`.
 
-- [ ] **Step 4: Run them to verify they pass, fast**
+- [x] **Step 4: Run them to verify they pass, fast**
 
 Run: `bun test skills/pm-ship/`
 Expected: PASS, each file under 10 s.
 
-- [ ] **Step 5: Add `skills/pm-ship/` to the `test` recipe in `justfile` and the `Test scripts` step in `.github/workflows/ci.yml`**, then run `bun test scripts/workflows.test.ts`.
+- [x] **Step 5: Add `skills/pm-ship/` to the `test` recipe in `justfile` and the `Test scripts` step in `.github/workflows/ci.yml`**, then run `bun test scripts/workflows.test.ts`.
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add skills/pm-ship/scripts/host.ts skills/pm-ship/scripts/host.test.ts justfile .github/workflows/ci.yml
@@ -299,32 +299,32 @@ git commit -m "feat(pm-ship): land, cleanup, and CLI (R-066)"
 - Consumes: the CLI from Task 4.
 - Produces: the `pm-ship` skill (frontmatter `name: pm-ship`, a description naming push, open, monitor, auto-merge or auto-complete, merge, and sync on GitHub and Azure DevOps, used as the finish stage); lint rule `config/landing`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `skills/pm-ship/scripts/skill.test.ts` (like `skills/pm-next/scripts/skill.test.ts`): `SKILL.md` runs `host.ts land --wait <Check timeout>`; on `checks-failed` it fixes in the item's scope, commits, re-checks every `Done when` line, and runs `land` again up to `Fix attempts`; when they run out or `Done when` fails it runs `pm-revise` (`fix-in-place`) (ADR-028); it never writes the PM root; on `merged` it names `pm-next` and never claims.
   - `lint.test.ts`: `config/landing` reports `Merge "sometimes"`, `Host "gitlab"`, `Merge method "fast"`, `Fix attempts "two"`, `Check timeout "soon"`; a config without `## Landing` reports no `config/landing` and no `config/optional-sections` finding for it.
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `bun test skills/pm-ship/scripts/skill.test.ts skills/pm-lint/`
 Expected: FAIL.
 
-- [ ] **Step 3: Write `skills/pm-ship/SKILL.md`** from the spec's `SKILL.md (land)` steps 1 to 5, with a Guard (rules 2 and 11: runs only as the finish stage, after `pm-checkpoint` `done`, in the owning session), an Output template (`## Landed` with Status, PR, Host, Fixes; `## Do this next`; `## Note`), and `auto` named as reserved for R-074. Keep it under 5,000 estimated tokens.
+- [x] **Step 3: Write `skills/pm-ship/SKILL.md`** from the spec's `SKILL.md (land)` steps 1 to 5, with a Guard (rules 2 and 11: runs only as the finish stage, after `pm-checkpoint` `done`, in the owning session), an Output template (`## Landed` with Status, PR, Host, Fixes; `## Do this next`; `## Note`), and `auto` named as reserved for R-074. Keep it under 5,000 estimated tokens.
 
-- [ ] **Step 4: Rules text** (ADR-027, ADR-028, ADR-025: rule text goes in the file by when it is read):
+- [x] **Step 4: Rules text** (ADR-027, ADR-028, ADR-025: rule text goes in the file by when it is read):
   - `workflow.md`: add rule 11 with the spec's wording plus `git push <remote> --delete <item branch>` after the merge, and in rule 6's paragraph of state-changing commands add `` `pm-ship` runs the commands rule 11 grants. ``
   - `commit.md`: `PM skills never push.` becomes `PM skills never push;`pm-ship`(rule 11) pushes the item branch.`; Completion rides the branch step 4 gets the spec's wording.
   - `branch.md` rule 5: the spec's wording.
 
-- [ ] **Step 5: Config template**: finish row `| finish | \`pm-ship\` (\`land\`) | Pull request merged and \`main\` synced, with the completion record |`; the paragraph under the table:`The finish step includes the Completion record: run \`pm-checkpoint\` (\`done\`) at the end of \`execute\`, then \`pm-ship\` pushes the branch and opens the pull request. When the execute skill offers its own finish (for example \`superpowers:finishing-a-development-branch\`), run those two instead.`; add`## Landing` with the five defaults after `## Commits`.
+- [x] **Step 5: Config template**: finish row `| finish | \`pm-ship\` (\`land\`) | Pull request merged and \`main\` synced, with the completion record |`; the paragraph under the table:`The finish step includes the Completion record: run \`pm-checkpoint\` (\`done\`) at the end of \`execute\`, then \`pm-ship\` pushes the branch and opens the pull request. When the execute skill offers its own finish (for example \`superpowers:finishing-a-development-branch\`), run those two instead.`; add`## Landing` with the five defaults after `## Commits`.
 
-- [ ] **Step 6: Lint rule** `config/landing` (error): "When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`." in `rules.ts`, `references/rules.md`, and `checkConfig`.
+- [x] **Step 6: Lint rule** `config/landing` (error): "When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`." in `rules.ts`, `references/rules.md`, and `checkConfig`.
 
-- [ ] **Step 7: Run the tests to verify they pass**
+- [x] **Step 7: Run the tests to verify they pass**
 
 Run: `bun test skills/pm-ship/ skills/pm-lint/`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add skills/pm-ship skills/pm-setup/references skills/pm-init/templates/config.md skills/pm-lint
@@ -344,31 +344,31 @@ git commit -m "feat(pm-ship): land skill, rule 11, landing config and lint (R-06
 
 - Consumes: Tasks 1 to 5.
 
-- [ ] **Step 1: Add the four table entries.** AGENTS-section row: `| \`pm-ship\` | Push, open, monitor, and merge the item's pull request, then sync \`main\` | The finish stage (Handoffs), after \`pm-checkpoint\` \`done\` |`. Run`just validate`.
+- [x] **Step 1: Add the four table entries.** AGENTS-section row: `| \`pm-ship\` | Push, open, monitor, and merge the item's pull request, then sync \`main\` | The finish stage (Handoffs), after \`pm-checkpoint\` \`done\` |`. Run`just validate`.
 Expected: no`pm-ship` table errors (the version check fails until Step 2).
 
-- [ ] **Step 2: Bump the rules.** Run `just bump premajor`.
+- [x] **Step 2: Bump the rules.** Run `just bump premajor`.
 Expected: `package.json` `24.0.0-pre.1`; `version=24` in `AGENTS-section.md`; `Rules version: 24` in the `pm-init` template.
 
-- [ ] **Step 3: Write the `Version 24` note** in `upgrade.md`: pm-ship and its `land` mode; rule 11; ADR-028's change to Completion rides the branch step 4; `## Landing` (optional, defaults, `Merge: manual`); "to use it, set the Handoffs `finish` row to `pm-ship` (`land`) and sign in to `gh` or `az`"; the budget numbers if Step 6 raises them.
+- [x] **Step 3: Write the `Version 24` note** in `upgrade.md`: pm-ship and its `land` mode; rule 11; ADR-028's change to Completion rides the branch step 4; `## Landing` (optional, defaults, `Merge: manual`); "to use it, set the Handoffs `finish` row to `pm-ship` (`land`) and sign in to `gh` or `az`"; the budget numbers if Step 6 raises them.
 
-- [ ] **Step 4: Install here.** Run `just setup-skills`, then run the `pm-setup` skill (upgrade to 24). Then edit `planning/config.md`: the finish row as in the template, and `## Landing` with `Host: auto`, `Merge: auto`, `Merge method: squash`, `Fix attempts: 2`, `Check timeout: 30 minutes`; commit it as a PM commit `docs(pm): land R-066 and later items with pm-ship` (lint and export per commit.md).
+- [x] **Step 4: Install here.** Run `just setup-skills`, then run the `pm-setup` skill (upgrade to 24). Then edit `planning/config.md`: the finish row as in the template, and `## Landing` with `Host: auto`, `Merge: auto`, `Merge method: squash`, `Fix attempts: 2`, `Check timeout: 30 minutes`; commit it as a PM commit `docs(pm): land R-066 and later items with pm-ship` (lint and export per commit.md).
 Expected: `bun skills/pm-lint/scripts/lint.ts check` clean; `AGENTS.md` section shows `version=24` and the `pm-ship` row.
 
-- [ ] **Step 5: Measure.** Run `just perf` and `bun test scripts/performance.test.ts`.
+- [x] **Step 5: Measure.** Run `just perf` and `bun test scripts/performance.test.ts`.
 Expected: `always` ≤ 2,600 here, installed ≤ 2,100, and the finish handoff line names `pm-ship`.
 
-- [ ] **Step 6: Only if Step 5 fails a budget:** first shorten other managed-section rows without losing meaning; if still over, raise the failing cap in `scripts/performance.test.ts` and `## Performance` to the measured number and record it with the reason in the `Version 24` note. Re-run Step 5.
+- [x] **Step 6: Only if Step 5 fails a budget:** first shorten other managed-section rows without losing meaning; if still over, raise the failing cap in `scripts/performance.test.ts` and `## Performance` to the measured number and record it with the reason in the `Version 24` note. Re-run Step 5.
 Expected: PASS.
 
-- [ ] **Step 7: Verify everything fast.** Run `just verify`.
+- [x] **Step 7: Verify everything fast.** Run `just verify`.
 Expected: PASS in under 30 s.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add README.md skills/pm-setup skills/pm-help skills/pm-init package.json AGENTS.md scripts
 git commit -m "feat(pm-setup): rules 24, list pm-ship (R-066)"
 ```
 
-- [ ] **Step 9: Check every `Done when` line in `planning/NOW.md` against the evidence above** (test output, file paths, `just verify`), then run `pm-checkpoint` (`done`).
+- [x] **Step 9: Check every `Done when` line in `planning/NOW.md` against the evidence above** (test output, file paths, `just verify`), then run `pm-checkpoint` (`done`).
