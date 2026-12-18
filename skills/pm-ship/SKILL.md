@@ -1,0 +1,103 @@
+---
+name: pm-ship
+description: Use as the finish stage of a pm-* item, after pm-checkpoint done, or when the user asks to land, ship, or merge the item's branch, open or watch its pull request, or set auto-merge or auto-complete on GitHub or Azure DevOps. Pushes the item branch, opens the pull request, monitors its checks, sets host auto-merge or auto-complete when policy allows, merges when every check passes, fixes failed checks on the same pull request, then switches to the PM branch, syncs it, and deletes the item branch.
+---
+
+# pm-ship
+
+Land a closed item's branch: push it, open its pull request, watch it, and
+merge it, on GitHub (`gh`) or Azure DevOps (`az repos`), then sync the PM
+branch. It is the `finish` stage (Non-interruption rule 11), a workflow
+step, not a PM state skill: it writes no PM file and makes no PM commit
+(ADR-027).
+
+Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md`
+once per session, before the first step, and follow their Shared
+definitions, Non-interruption rules (rule 11 grants this skill's git and
+host commands), Asking the user, and Communication contract. PM root is its
+`PM state directory` setting (default `planning/`).
+
+## Modes
+
+| Mode | When | Effect |
+| --- | --- | --- |
+| `land` | The finish stage, after `pm-checkpoint` (`done`); the user asks to land, ship, or merge the item | Push, open, monitor, merge, sync; fix failed checks on the same pull request |
+| `auto` | Reserved for R-074 (agentic mode) | Not available yet: reply `pm-ship auto is not available yet; run pm-ship land.` |
+
+## Settings
+
+`## Landing` in `<PM root>/config.md`; a missing section or key means its
+default:
+
+| Key | Values | Default |
+| --- | --- | --- |
+| `Host` | `auto` (from the PM branch's remote URL), `github`, `azure-devops` | `auto` |
+| `Merge` | `manual` (push and open, then stop with the link), `auto` (also merge) | `manual` |
+| `Merge method` | `squash`, `merge`, `rebase` (Azure DevOps falls back to `merge`) | `squash` |
+| `Fix attempts` | a whole number | `2` |
+| `Check timeout` | `<n> minutes` one run polls before it returns `pending` | `30 minutes` |
+
+## Guard
+
+- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+  Stop.
+- Run only in the session that owns the item, on its branch, after
+  `pm-checkpoint` (`done`) wrote its `## Done` line (Non-interruption rules
+  2 and 11). The script refuses the PM branch, a branch with no `## Done`
+  line, and uncommitted changes; report its reason and stop.
+- `gh` or `az` (with the `azure-devops` extension) must be installed and
+  signed in. When the script reports one missing or signed out, name the
+  command that fixes it (`gh auth login`, `az login`) as the next action,
+  for the user to run with `!`.
+
+## Steps (`land`)
+
+1. Run `bun <this skill>/scripts/host.ts land --wait <Check timeout> --root . --pm-root <PM root> --json`
+   (`<Check timeout>` as a number of minutes). It pushes the branch (never
+   `--force`), finds or opens the pull request, sets auto-merge or
+   auto-complete only when something required is still pending, merges
+   with the head pinned when every check on the head passed, required or
+   not, and after the merge switches to the PM branch, runs PM sync, and
+   deletes the item branch. Each run returns one status; running it again
+   is safe.
+2. On `checks-failed`, with attempts left (`Fix attempts`, counted in this
+   run of the skill): read each failing check's name, link, and log from the
+   JSON; fix the cause in the item's scope with the debugging skill the
+   workflow uses; commit on the branch with a conventional message;
+   re-check every `Done when` line in the item's `## Done` record and spec;
+   then run step 1 again. The completion record stays (ADR-028). When a
+   `Done when` line no longer passes, or the attempts run out, stop: reply
+   `<ID> <title>: checks still fail after <n> fixes. <url>` and run
+   `pm-revise` (`fix-in-place`), which reopens the item.
+3. On `pending` or `auto-set`, report it with one next action: run
+   `pm-ship land` again, or wait for the host to merge.
+4. On `opened` (`Merge: manual`), `awaiting-review`, `conflict`, `blocked`,
+   or `error`, report the line and one next action. Stay on the branch
+   (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
+5. On `merged`, report it and its notes (a linked worktree to remove, a
+   branch not deleted), and name the next claimable item as the next
+   action, with `pm-next`. Never claim it: R-074 does that in agentic mode.
+
+A fix commit is code, not PM state: `pm-ship` never stages or commits the
+PM root, bypasses a policy, rebases, merges locally, or removes a worktree.
+
+## Output
+
+```markdown
+## Landed
+
+- Status: <merged | opened | auto-set | pending | awaiting-review | checks-failed | conflict | blocked | error>
+- PR: <url | none>
+- Host: <GitHub | Azure DevOps>
+- Fixes: <n commits | none>
+
+## Do this next
+
+1. <one action: pm-next, pm-ship land again, review the PR, resolve the conflict, or the fix for the error>
+   - Start with: <exact command, URL, or skill name>
+   - Done when: <observable check>
+
+## Note
+
+- <the script's notes, the failing checks, a linked worktree to remove>
+```

@@ -393,6 +393,22 @@ function checkConfig(doc: Doc, add: Add) {
     const branch = map.get("pm branch");
     if (branch && branch.value === "") add(branch.n, "config/commits", "PM branch is empty.");
   }
+  const landing = findSection(doc.h2, /^Landing/i);
+  if (landing) {
+    // Optional (pm-ship's defaults apply without it), so only its values are checked.
+    const map = fieldMap(fields(doc.lines, landing));
+    const checks: Array<[string, string, RegExp, string]> = [
+      ["host", "Host", /^(auto|github|azure-devops)$/, "auto, github, or azure-devops"],
+      ["merge", "Merge", /^(manual|auto)$/, "manual or auto"],
+      ["merge method", "Merge method", /^(squash|merge|rebase)$/, "squash, merge, or rebase"],
+      ["fix attempts", "Fix attempts", /^\d+$/, "a whole number"],
+      ["check timeout", "Check timeout", /^\d+ minutes?$/, "<n> minutes"],
+    ];
+    for (const [key, name, valid, expected] of checks) {
+      const field = map.get(key);
+      if (field && !valid.test(field.value)) add(field.n, "config/landing", `${name} "${field.value}" is not ${expected}.`);
+    }
+  }
   const review = findSection(doc.h2, /^Last review/i);
   if (review) {
     const date = fieldMap(fields(doc.lines, review)).get("date");

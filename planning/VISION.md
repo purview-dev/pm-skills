@@ -19,6 +19,7 @@
 - V3: During an active workflow, only the Non-interruption rules' exceptions run (capture, `pm-checkpoint` stage, done, push and pop, `pm-pause`, `pm-revise`, and the read-only views and checks); every other PM skill waits, and a capture replies in one line while the step in progress resumes.
 - V4: `pm-export` writes a schema-valid `planning.json`, and `pm-docs-site` builds a site from it whose `just docs-check` passes.
 - V5: Technical decisions are recorded and followed: `pm-engineering` records the technology and principles in use, the design handoff names the ADRs and principles that apply, and `pm-checkpoint` (`done`) refuses to close an item whose command checks fail.
+- V6: With agentic mode on in `config.md`, a ready S item goes from `pm-next` to a merged pull request on GitHub or Azure DevOps, with `main` synced and the next item claimed, with no human action unless a stop condition applies.
 
 ## Out of scope for v1
 
@@ -31,4 +32,4 @@
 
 - Time available: about 4 hours per week
 - Budget: GBP 0 per month (no paid services)
-- Stack: Markdown skills, Bun scripts, just, markdownlint-cli2, GitHub Actions
+- Stack: Markdown skills, Bun scripts, just, markdownlint-cli2, GitHub Actions; consumers host on GitHub or Azure DevOps

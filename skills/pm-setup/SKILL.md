@@ -68,7 +68,7 @@ Collect these facts. Write nothing yet.
 4. **Installed skills:** for each of `pm-init`, `pm-resume`, `pm-rejoin`,
    `pm-next`, `pm-up-next`, `pm-park`, `pm-bug`, `pm-risk`, `pm-adr`, `pm-engineering`,
    `pm-shape`, `pm-discover`, `pm-strategy`, `pm-purview`, `pm-checkpoint`,
-   `pm-pause`, `pm-revise`, `pm-review`, `pm-item`, `pm-board`, `pm-roadmap`,
+   `pm-ship`, `pm-pause`, `pm-revise`, `pm-review`, `pm-item`, `pm-board`, `pm-roadmap`,
    `pm-status`, `pm-export`, `pm-lint`, `pm-docs-site`, and `pm-help`, check that a
    `SKILL.md` exists.
    - First run `npx skills list` (or `bunx skills list`), if either runs.
@@ -88,10 +88,10 @@ Collect these facts. Write nothing yet.
    table in `pm-init`'s `templates/config.md`, plus the three skills that
    Non-interruption rule 1 names. With the default table that is
    `brainstorming`, `writing-plans`, `subagent-driven-development`,
-   `executing-plans`, `finishing-a-development-branch`,
-   `systematic-debugging`, `test-driven-development`, and
-   `verification-before-completion`. Strip any `superpowers:` prefix
-   before matching.
+   `executing-plans`, `systematic-debugging`, `test-driven-development`,
+   and `verification-before-completion`; the `finish` row's `pm-ship`
+   ships with these skills. Strip any `superpowers:` prefix before
+   matching.
    - Look in the output of `npx skills list` (or `bunx skills list`), the
      folders in step 4, and the Claude Code plugin folders in the user's
      home folder: `.claude/plugins/**/skills/<name>/SKILL.md`.
@@ -154,7 +154,7 @@ Step 5, item 5, are the only other questions.
 - Mode: install | upgrade v<old> to v<new> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
-- Skills: <n> of 26 installed. Missing: <names | none>
+- Skills: <n> of 27 installed. Missing: <names | none>
 - Rules version: <v<n> recorded | not recorded | legacy v<n> in the marker | PM state not initialised>
 - Workflow framework: <Superpowers | name | partial | none>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
@@ -310,7 +310,7 @@ Rules for this step:
 ## pm-setup done
 
 - Target: <file> (<installed | upgraded to v<n> | repaired>)
-- Skills: <26 of 26 installed | missing: names>
+- Skills: <27 of 27 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
 - Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields

@@ -274,7 +274,8 @@ describe("build", () => {
       rmSync(dir, { recursive: true, force: true });
       rmSync(remote, { recursive: true, force: true });
     }
-  });
+    // About fifteen git commands: past the 5 s default where git is slow (Windows).
+  }, 30_000);
 
   it("build: an ADR keeps a comment in code, and a mismatched heading exports under its file name", () => {
     const dir = mkdtempSync(join(tmpdir(), "pm-export-adr-"));

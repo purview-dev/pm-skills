@@ -68,7 +68,8 @@ skills except `pm-park` in capture mode.
    (`<pm-setup skill>/references/branch.md`: Feature branches). **PM sync**
    may also run `merge --ff-only`, `branch -f`, `reset --keep`, `reset
    --soft`, `commit-tree`, `hash-object -w` on the PM branch, and `config`
-   for its merge driver. Read-only git is always allowed.
+   for its merge driver. `pm-ship` runs the commands rule 11 grants.
+   Read-only git is always allowed.
 7. **Other sessions' claims are read-only.** If `NOW.md`'s `Session` does not
    match, treat that item and its files as read-only. Inbox files are
    one-file-per-idea.
@@ -93,6 +94,16 @@ skills except `pm-park` in capture mode.
     and reply in one line; neither corrects work (rule 8) nor captures ideas.
     Only one item is active: `push` frees the session without losing the
     suspended operation.
+11. **`pm-ship` is the `finish` stage**, a workflow step, not a PM state
+    skill, so rule 6 does not bind it. It runs in the owning session on the
+    item branch after `pm-checkpoint` (`done`). It may fix code in the
+    item's scope and commit it on the branch, run `git push -u <remote>
+    <item branch>` (never `--force`), the host CLI's pull request and
+    pipeline commands (`gh pr`, `gh run view`, `az repos pr`, `az pipelines
+    runs`), and, after the host reports the pull request merged, `git switch
+    <PM branch>`, **PM sync** `pull`, `git branch -D <item branch>`, and
+    `git push <remote> --delete <item branch>`. It never writes the PM root,
+    bypasses a policy, rebases, merges locally, or removes a worktree.
 
 ## Persistence (mandatory)
 

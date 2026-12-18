@@ -102,6 +102,7 @@ header, a stack entry, the pause file, and the `config.md` sections.
 | `config/rules-version` | error | no | `Rules version` is a whole number. |
 | `config/limits` | error | no | Each limit starts with a number, and `Branch name pattern` is a backticked pattern with `<id>`. |
 | `config/commits` | error | no | `PM state commit` is always, ask, or never; `Export on commit` is always, if present, targeted, or never; `PM branch` is set. |
+| `config/landing` | error | no | When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`. |
 | `config/last-review` | error | no | `Last review` `Date` is never or YYYY-MM-DD. |
 
 ### vision
