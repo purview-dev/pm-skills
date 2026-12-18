@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-18T13:04:36+00:00",
+  "generatedAt": "2026-12-18T13:08:59+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 23,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
-    "head": "3311a6ecafddc3aa41d5e94d2c4f7dff4988245d"
+    "head": "311a3c339b8e375268308e44d9721841f19fb7e6"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -589,19 +589,225 @@
       "dependsOn": [],
       "revisits": null
     },
-    "stage": "plan",
+    "stage": "execute",
     "session": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
     "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
     "milestone": "M7",
     "spec": "docs/superpowers/specs/2026-12-18-pm-ship-land-design.md",
-    "plan": null,
+    "plan": "docs/superpowers/plans/2026-12-18-pm-ship-land.md",
     "started": "2026-12-18",
     "doneWhen": [
       "`skills/pm-ship/` has a `land` mode and `scripts/host.ts`; `bun test skills/pm-ship/` passes, with fake `gh` and `az` commands, for auto-merge (GitHub) or auto-complete (Azure DevOps) set when branch policy allows, checks watched then merged when it does not, a stop at `awaiting review` on a required review, a failed check fixed up to `Fix attempts` then paused, and, after a merge, `sync.ts pull` run and the local branch deleted; the finish row of the Handoffs table in the `pm-init` config template names `pm-ship`; `workflow.md` rule 6 names pm-ship's git and host commands; the README, managed section, `pm-setup` inventory, and `pm-help` tables list it; the installed `always` line is within budget or the budget is raised with the measured number in a `Version N` note; `just verify` passes."
     ],
     "checkpoint": null
   },
-  "plan": null,
+  "plan": {
+    "path": "docs/superpowers/plans/2026-12-18-pm-ship-land.md",
+    "checked": 0,
+    "total": 38,
+    "tasks": [
+      {
+        "number": 1,
+        "title": "Landing config, host detection, and the merge gate",
+        "checked": 0,
+        "total": 5,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests**",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run the tests to verify they fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Implement `landing.ts`** with the Interfaces above. `detectHost`: match `github.com`; `dev.azure.com`, `ssh.dev.azure.com`, or a `*.visualstudio.com` host; else `null`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run the tests to verify they pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "GitHub adapter",
+        "checked": 0,
+        "total": 5,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests** (`github.test.ts`), one per contract line, each asserting the exact argv in `calls` and the mapped result:",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run them to verify they fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Implement `githubAdapter` and `fakeRunner`.** Write the body file with `mkdtempSync` and remove it in `finally`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run them to verify they pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Azure DevOps adapter",
+        "checked": 0,
+        "total": 5,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests** (`azure.test.ts`), asserting argv and results:",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run them to verify they fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Implement `azureAdapter`.**",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run them to verify they pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "`land`, cleanup, and the CLI",
+        "checked": 0,
+        "total": 6,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests** (`host.test.ts`). Each builds a temp repo: a bare `origin`, a clone with `planning/config.md` (`## Commits` `PM branch: main`, `## Landing` with `Host: github` or `azure-devops`), an item branch `feat/r-001-x` with a code commit `feat(x): add x` and a close commit adding `- 2026-12-18 R-001 X. Milestone: none. Owner: agent. Result: branch feat/r-001-x.` under `## Done` in `planning/LOG.md`. The fake runner's merge entry pushes the branch to `origin main` (`then`) to stand in for the host merge. `sleep` is a no-op and `intervalSeconds` 0. For each host:",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run them to verify they fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Implement `land` and the CLI in `host.ts`.** Git runs through `spawnSync(\"git\", …)`; host CLIs only through `run`. Catch `HostError` and `LandingError` into `error <message>`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Run them to verify they pass, fast**",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Add `skills/pm-ship/` to the `test` recipe in `justfile` and the `Test scripts` step in `.github/workflows/ci.yml`**, then run `bun test scripts/workflows.test.ts`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "`pm-ship` SKILL.md, rules, config template, and lint rule",
+        "checked": 0,
+        "total": 8,
+        "steps": [
+          {
+            "text": "**Step 1: Write the failing tests**",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Run them to verify they fail**",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Write `skills/pm-ship/SKILL.md`** from the spec's `SKILL.md (land)` steps 1 to 5, with a Guard (rules 2 and 11: runs only as the finish stage, after `pm-checkpoint` `done`, in the owning session), an Output template (`## Landed` with Status, PR, Host, Fixes; `## Do this next`; `## Note`), and `auto` named as reserved for R-074. Keep it under 5,000 estimated tokens.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Rules text** (ADR-027, ADR-028, ADR-025: rule text goes in the file by when it is read):",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Config template**: finish row `| finish | \\`pm-ship\\` (\\`land\\`) | Pull request merged and \\`main\\` synced, with the completion record |`; the paragraph under the table:`The finish step includes the Completion record: run \\`pm-checkpoint\\` (\\`done\\`) at the end of \\`execute\\`, then \\`pm-ship\\` pushes the branch and opens the pull request. When the execute skill offers its own finish (for example \\`superpowers:finishing-a-development-branch\\`), run those two instead.`; add`## Landing` with the five defaults after `## Commits`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Lint rule** `config/landing` (error): \"When `config.md` has `## Landing`: `Host` is auto, github, or azure-devops; `Merge` is manual or auto; `Merge method` is squash, merge, or rebase; `Fix attempts` is a whole number; `Check timeout` is `<n> minutes`.\" in `rules.ts`, `references/rules.md`, and `checkConfig`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 7: Run the tests to verify they pass**",
+            "checked": false
+          },
+          {
+            "text": "**Step 8: Commit**",
+            "checked": false
+          }
+        ]
+      },
+      {
+        "number": 6,
+        "title": "Tables, rules bump, install here, budgets, and verify",
+        "checked": 0,
+        "total": 9,
+        "steps": [
+          {
+            "text": "**Step 1: Add the four table entries.** AGENTS-section row: `| \\`pm-ship\\` | Push, open, monitor, and merge the item's pull request, then sync \\`main\\` | The finish stage (Handoffs), after \\`pm-checkpoint\\` \\`done\\` |`. Run`just validate`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 2: Bump the rules.** Run `just bump premajor`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 3: Write the `Version 24` note** in `upgrade.md`: pm-ship and its `land` mode; rule 11; ADR-028's change to Completion rides the branch step 4; `## Landing` (optional, defaults, `Merge: manual`); \"to use it, set the Handoffs `finish` row to `pm-ship` (`land`) and sign in to `gh` or `az`\"; the budget numbers if Step 6 raises them.",
+            "checked": false
+          },
+          {
+            "text": "**Step 4: Install here.** Run `just setup-skills`, then run the `pm-setup` skill (upgrade to 24). Then edit `planning/config.md`: the finish row as in the template, and `## Landing` with `Host: auto`, `Merge: auto`, `Merge method: squash`, `Fix attempts: 2`, `Check timeout: 30 minutes`; commit it as a PM commit `docs(pm): land R-066 and later items with pm-ship` (lint and export per commit.md).",
+            "checked": false
+          },
+          {
+            "text": "**Step 5: Measure.** Run `just perf` and `bun test scripts/performance.test.ts`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 6: Only if Step 5 fails a budget:** first shorten other managed-section rows without losing meaning; if still over, raise the failing cap in `scripts/performance.test.ts` and `## Performance` to the measured number and record it with the reason in the `Version 24` note. Re-run Step 5.",
+            "checked": false
+          },
+          {
+            "text": "**Step 7: Verify everything fast.** Run `just verify`.",
+            "checked": false
+          },
+          {
+            "text": "**Step 8: Commit**",
+            "checked": false
+          },
+          {
+            "text": "**Step 9: Check every `Done when` line in `planning/NOW.md` against the evidence above** (test output, file paths, `just verify`), then run `pm-checkpoint` (`done`).",
+            "checked": false
+          }
+        ]
+      }
+    ]
+  },
   "roadmap": {
     "next": [
       {
@@ -1069,7 +1275,7 @@
           "title": "Landing: pm-ship land on GitHub and Azure DevOps",
           "owner": "agent",
           "size": "M",
-          "detail": "plan"
+          "detail": "execute, 0/38 plan steps"
         }
       ],
       "next": [
