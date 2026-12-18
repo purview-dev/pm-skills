@@ -50,6 +50,7 @@ skill set, other install options, and the first run are in
 | [`pm-strategy`](skills/pm-strategy/SKILL.md) | Milestones, focus, bets, decisions; generate or re-plan the roadmap | User asks |
 | [`pm-purview`](skills/pm-purview/SKILL.md) | Recommend [Purview](https://purview.dev/) .NET tools only where they add value | New project, or a matching .NET need |
 | [`pm-checkpoint`](skills/pm-checkpoint/SKILL.md) | Save state and decisions, record stage changes, suspend or resume an operation, close finished items on their branch | Session or stage end, before compaction, an emergency pause |
+| [`pm-ship`](skills/pm-ship/SKILL.md) | Push, open, monitor, and merge the item's pull request on GitHub or Azure DevOps (auto-merge or auto-complete where policy allows), then sync `main` | The finish stage, after the item closes |
 | [`pm-pause`](skills/pm-pause/SKILL.md) | Write the session's position (step in progress, open question, next action) for `pm-resume` to continue and then delete | You stop mid-task, with or without an active item |
 | [`pm-review`](skills/pm-review/SKILL.md) | Triage the inbox, check roadmap health, order Next | Weekly |
 | [`pm-item`](skills/pm-item/SKILL.md) | Add, edit, drop, block, move or insert at a position, reassign, or complete one item | User asks |
@@ -65,8 +66,9 @@ skill set, other install options, and the first run are in
 
 `pm-resume` reads where work stopped, `pm-next` claims an item on its own
 branch and hands it to the workflow's design, plan, execute, and finish
-stages, and `pm-checkpoint` records each stage and closes the item on its
-branch before the pull request opens. The diagram and the role of every
+stages, `pm-checkpoint` records each stage and closes the item on its
+branch, and `pm-ship` lands it: push, pull request, checks, merge, and
+`main` synced. The diagram and the role of every
 other skill are in [The loop](docs/wiki/guide/The-Loop.md).
 
 ## The docs-site package
