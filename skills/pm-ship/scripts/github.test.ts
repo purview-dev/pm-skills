@@ -141,6 +141,12 @@ describe("githubAdapter", () => {
     expect(gh.failureLog({ name: "x", state: "failed" })).toBeUndefined();
   });
 
+  test("ensureCli asks gh about the remote's host only, so another host's stale login does not count", () => {
+    const run = fakeRunner([{ match: starts("gh", "--version") }, { match: starts("gh", "auth", "status") }]);
+    expect(githubAdapter(run, ".", "git@ghe.example.com:o/r.git").ensureCli()).toBeNull();
+    expect(run.calls[1]).toEqual(["gh", "auth", "status", "--hostname", "ghe.example.com"]);
+  });
+
   test("ensureCli reports not installed and not signed in", () => {
     expect(githubAdapter(fakeRunner([]), ".").ensureCli()).toBe("gh is not installed");
     const run = fakeRunner([

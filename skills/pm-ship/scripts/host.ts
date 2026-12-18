@@ -59,16 +59,22 @@ function git(cwd: string, args: string[]): { status: number; out: string; err: s
   return { status: r.status ?? 1, out: (r.stdout ?? "").trim(), err: (r.stderr ?? "").trim() };
 }
 
+/** The line of git's stderr that says what failed: a push rejection, else `error:` or `fatal:`, else the first. */
+export function gitErrorLine(stderr: string): string {
+  const lines = stderr.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return lines.find((l) => l.includes("[rejected]")) ?? lines.find((l) => /^(error|fatal):/.test(l)) ?? lines[0] ?? "failed";
+}
+
 function gitOk(cwd: string, args: string[]): string {
   const r = git(cwd, args);
-  if (r.status !== 0) throw new LandFailure(`git ${args[0]}: ${r.err.split(/\r?\n/)[0] || "failed"}`);
+  if (r.status !== 0) throw new LandFailure(`git ${args[0]}: ${gitErrorLine(r.err)}`);
   return r.out;
 }
 
 class LandFailure extends Error {}
 
-const defaultAdapter = (host: HostName, run: Runner, cwd: string): HostAdapter =>
-  host === "github" ? githubAdapter(run, cwd) : azureAdapter(run, cwd);
+const defaultAdapter = (host: HostName, run: Runner, cwd: string, remoteUrl?: string): HostAdapter =>
+  host === "github" ? githubAdapter(run, cwd, remoteUrl) : azureAdapter(run, cwd);
 
 const pmDir = (pmRoot: string) => pmRoot.replace(/[\\/]+$/, "");
 
@@ -87,12 +93,19 @@ function cutAtWord(text: string, max: number): string {
   return (space > 0 ? cut.slice(0, space) : text.slice(0, max)).replace(/[\s,;:]+$/, "");
 }
 
+/**
+ * The PR title, which becomes the squash subject on the PM branch:
+ * `<type>(<scope>): <item title> (<ID>)`, the type and scope from the first
+ * commit that is not PM, spec, or plan state (else `feat`), the words from the
+ * item, so it names the item rather than one task. A plainly capitalised first
+ * word is lower-cased for commitlint's subject-case; `GitHub` or `API` stays.
+ */
 export function prTitle(subjects: string[], id: string, title: string): string {
   const subject = subjects.find((s) => !/^docs\((pm|spec|plan)\)/.test(s));
+  const prefix = (subject && /^[a-z]+(\([^)]*\))?!?(?=: )/.exec(subject)?.[0]) || "feat";
+  const words = title.replace(/^[A-Z][a-z]*\b/, (w) => w.toLowerCase());
   const tag = ` (${id})`;
-  if (!subject) return `feat: ${cutAtWord(title, TITLE_MAX - tag.length - 6)}${tag}`;
-  const base = subject.replace(tag, "").trim();
-  return `${cutAtWord(base, TITLE_MAX - tag.length)}${tag}`;
+  return `${prefix}: ${cutAtWord(words, TITLE_MAX - tag.length - prefix.length - 2)}${tag}`;
 }
 
 function prBody(root: string, pm: string, branch: string, doneLine: string): string {
@@ -122,7 +135,11 @@ const same = (a: string, b: string) => {
 
 function cleanup(top: string, pmRoot: string, pmBranch: string, remote: string, branch: string, notes: string[]): void {
   git(top, ["fetch", "-q", remote, "--prune"]);
-  const main = /^worktree (.+)$/m.exec(gitOk(top, ["worktree", "list", "--porcelain"]))?.[1] ?? top;
+  const trees = gitOk(top, ["worktree", "list", "--porcelain"])
+    .split(/\r?\n\r?\n/)
+    .map((block) => ({ path: /^worktree (.+)$/m.exec(block)?.[1], branch: /^branch refs\/heads\/(.+)$/m.exec(block)?.[1] }));
+  const main = trees[0]?.path ?? top;
+  const pmTree = trees.find((t) => t.branch === pmBranch)?.path;
   const sync = (root: string) => {
     try {
       const result = pull(parseOptions(["--root", root, "--pm-root", pmRoot]));
@@ -131,7 +148,11 @@ function cleanup(top: string, pmRoot: string, pmBranch: string, remote: string, 
       notes.push(`PM sync: ${(e as Error).message}`);
     }
   };
-  if (same(main, top)) {
+  if (same(main, top) && pmTree && !same(pmTree, top)) {
+    // The PM branch is checked out in a linked worktree, so this one cannot switch to it.
+    sync(pmTree);
+    notes.push(`${pmBranch} is checked out in ${pmTree}; synced there. Switch ${top} to another branch, then git branch -D ${branch}`);
+  } else if (same(main, top)) {
     gitOk(top, ["switch", "-q", pmBranch]);
     sync(top);
     const del = git(top, ["branch", "-D", branch]);
@@ -149,7 +170,7 @@ function cleanup(top: string, pmRoot: string, pmBranch: string, remote: string, 
 export function land(
   opts: LandOptions,
   run: Runner,
-  adapterFor: (host: HostName, run: Runner, cwd: string) => HostAdapter = defaultAdapter,
+  adapterFor: (host: HostName, run: Runner, cwd: string, remoteUrl?: string) => HostAdapter = defaultAdapter,
   sleep: (ms: number) => void = (ms) => Bun.sleepSync(ms),
 ): LandResult {
   const notes: string[] = [];
@@ -177,9 +198,10 @@ export function land(
     }
     const remote = parseOptions(["--root", top, "--pm-root", opts.pmRoot]).remote;
     if (!remote) return fail("no remote: pm-ship needs the remote the PM branch tracks.");
-    const host = landing.host !== "auto" ? landing.host : detectHost(git(top, ["remote", "get-url", remote]).out);
+    const remoteUrl = git(top, ["remote", "get-url", remote]).out;
+    const host = landing.host !== "auto" ? landing.host : detectHost(remoteUrl);
     if (!host) return fail(`cannot tell the host from ${remote}'s URL; set Host in ${pm}/config.md ## Landing.`);
-    const adapter = adapterFor(host, run, top);
+    const adapter = adapterFor(host, run, top, remoteUrl);
     const cliProblem = adapter.ensureCli();
     if (cliProblem) return fail(cliProblem);
 

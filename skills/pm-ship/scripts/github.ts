@@ -4,7 +4,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Check, firstLine, type HostAdapter, HostError, type MergeMethod, type PrRef, type PrState, type Runner } from "./landing.ts";
+import { type Check, firstLine, type HostAdapter, HostError, type MergeMethod, type PrRef, type PrState, remoteHost, type Runner } from "./landing.ts";
 
 const VIEW_FIELDS = "state,url,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,headRefOid,autoMergeRequest";
 const PASSED = new Set(["SUCCESS", "NEUTRAL", "SKIPPED"]);
@@ -31,7 +31,7 @@ function toCheck(entry: RollupEntry): Check {
   return { name: entry.name ?? "check", state, link, runId };
 }
 
-export function githubAdapter(run: Runner, cwd: string): HostAdapter {
+export function githubAdapter(run: Runner, cwd: string, remoteUrl?: string): HostAdapter {
   const gh = (args: string[]) => run("gh", args, cwd);
   const must = (args: string[]): string => {
     const r = gh(args);
@@ -53,7 +53,9 @@ export function githubAdapter(run: Runner, cwd: string): HostAdapter {
 
     ensureCli() {
       if (gh(["--version"]).status !== 0) return "gh is not installed";
-      if (gh(["auth", "status"]).status !== 0) return "gh is not signed in (gh auth login)";
+      // Only the remote's host: gh fails `auth status` when any configured host has a bad token.
+      const host = remoteUrl ? remoteHost(remoteUrl) : null;
+      if (gh(["auth", "status", ...(host ? ["--hostname", host] : [])]).status !== 0) return `gh is not signed in${host ? ` to ${host}` : ""} (gh auth login)`;
       return null;
     },
 

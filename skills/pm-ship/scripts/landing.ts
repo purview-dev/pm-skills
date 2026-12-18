@@ -86,11 +86,16 @@ export function parsePmBranch(configText: string): string {
   return branch ? branch.replace(/`/g, "") : "main";
 }
 
-export function detectHost(remoteUrl: string): HostName | null {
+/** The host name in a remote URL (https, ssh://, or scp-style git@host:path), lower case; null for a local path. */
+export function remoteHost(remoteUrl: string): string | null {
   const url = remoteUrl.trim();
   const host = /^[a-z+]+:\/\/(?:[^@/]+@)?([^/:]+)/i.exec(url)?.[1] ?? /^[^@/]+@([^:]+):/.exec(url)?.[1];
-  if (!host) return null;
-  const h = host.toLowerCase();
+  return host ? host.toLowerCase() : null;
+}
+
+export function detectHost(remoteUrl: string): HostName | null {
+  const h = remoteHost(remoteUrl);
+  if (!h) return null;
   if (h === "github.com") return "github";
   if (h === "dev.azure.com" || h === "ssh.dev.azure.com" || h.endsWith(".visualstudio.com")) return "azure-devops";
   return null;

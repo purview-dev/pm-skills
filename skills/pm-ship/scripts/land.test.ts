@@ -104,7 +104,7 @@ function expectSynced(r: Repo) {
 }
 
 describe("land", () => {
-  test("manual on GitHub: pushes, opens the PR titled from the code commit, returns opened", () => {
+  test("manual on GitHub: pushes, opens the PR titled from the code commit type and the item title, returns opened", () => {
     const r = repo("github", "manual");
     const run = fakeRunner([...github.cli(), github.list("none"), github.create()]);
     const result = land(opts(r.work), run, undefined, noSleep);
@@ -165,16 +165,19 @@ describe("land", () => {
     const r = repo("github", "manual", { codeSubject: "docs(spec): x design (R-001)" });
     const run = fakeRunner([...github.cli(), github.list("none"), github.create()]);
     land(opts(r.work), run, undefined, noSleep);
-    expect(titleOf(run.calls)).toBe("feat: Add x (R-001)");
+    expect(titleOf(run.calls)).toBe("feat: add x (R-001)");
   });
 
-  test("a long subject is cut at a word to 120 characters, keeping the ID", () => {
-    const r = repo("github", "manual", { codeSubject: `feat(x): ${"word ".repeat(40).trim()}` });
-    const run = fakeRunner([...github.cli(), github.list("none"), github.create()]);
-    land(opts(r.work), run, undefined, noSleep);
-    const title = titleOf(run.calls);
-    expect(title.length).toBeLessThanOrEqual(120);
-    expect(title).toMatch(/^feat\(x\): word( word)* \(R-001\)$/);
+  test("PM branch checked out in a linked worktree: syncs it there, keeps the item branch, names the cleanup", () => {
+    const r = repo("github", "auto");
+    const pmTree = join(r.work, "..", "pm");
+    git(r.work, "worktree", "add", "-q", pmTree, "main");
+    const run = fakeRunner([...github.cli(), github.list("none"), github.create(), ...github.state({ merged: true, then: hostMerge(r) })]);
+    const result = land(opts(r.work), run, undefined, noSleep);
+    expect(result).toMatchObject({ status: "merged" });
+    expect(git(pmTree, "rev-parse", "HEAD")).toBe(git(r.work, "rev-parse", "origin/main"));
+    expect(git(r.work, "branch", "--show-current")).toBe(BRANCH);
+    expect(result.notes.join("\n")).toContain("main is checked out in");
   });
 });
 

@@ -3,7 +3,7 @@ import { fakeRunner, starts } from "./fake-runner.ts";
 import { fakes, github } from "./host-fakes.ts";
 import { azureAdapter } from "./azure.ts";
 import { githubAdapter } from "./github.ts";
-import { drive, parseCli } from "./host.ts";
+import { drive, gitErrorLine, parseCli, prTitle } from "./host.ts";
 import { type HostName, type Landing, parseLanding } from "./landing.ts";
 
 const AUTO: Landing = { ...parseLanding(""), merge: "auto" };
@@ -147,5 +147,47 @@ describe("parseCli", () => {
     expect(parseCli(["land", "--interval", "-1"])).toEqual({ error: expect.stringContaining('--interval "-1"') });
     expect(parseCli(["land", "--wait"])).toEqual({ error: expect.stringContaining("--wait") });
     expect(parseCli(["ship"])).toEqual({ error: expect.stringContaining("usage") });
+  });
+});
+
+describe("prTitle", () => {
+  test("type and scope from the first code commit, words from the item title", () => {
+    expect(prTitle(["docs(pm): claim R-066 x", "feat(pm-ship): landing config (R-066)", "fix(x): y"], "R-066", "Landing: pm-ship land on GitHub")).toBe(
+      "feat(pm-ship): landing: pm-ship land on GitHub (R-066)",
+    );
+  });
+
+  test("no code commit, or one that is not conventional: feat", () => {
+    expect(prTitle(["docs(pm): claim R-001 x", "docs(spec): x design (R-001)"], "R-001", "Add x")).toBe("feat: add x (R-001)");
+    expect(prTitle(["Merge branch main"], "R-003", "Tidy z")).toBe("feat: tidy z (R-003)");
+  });
+
+  test("keeps a breaking-change marker", () => {
+    expect(prTitle(["refactor(core)!: drop y"], "R-002", "Drop y")).toBe("refactor(core)!: drop y (R-002)");
+  });
+
+  test("lower-cases a plainly capitalised first word only, so commitlint's subject-case accepts it", () => {
+    expect(prTitle(["feat: a"], "R-004", "GitHub adapter")).toBe("feat: GitHub adapter (R-004)");
+    expect(prTitle(["feat: a"], "R-005", "API keys")).toBe("feat: API keys (R-005)");
+  });
+
+  test("cuts at a word to 120 characters, keeping the ID", () => {
+    const title = prTitle(["feat(x): a"], "R-001", "word ".repeat(40).trim());
+    expect(title.length).toBeLessThanOrEqual(120);
+    expect(title).toMatch(/^feat\(x\): word( word)* \(R-001\)$/);
+  });
+});
+
+describe("gitErrorLine", () => {
+  test("a rejected push names the rejection, not git's To line", () => {
+    expect(gitErrorLine("To https://github.com/o/r\n ! [rejected]        b -> b (non-fast-forward)\nerror: failed to push some refs to 'x'\nhint: pull first")).toBe(
+      "! [rejected]        b -> b (non-fast-forward)",
+    );
+  });
+
+  test("otherwise the error: or fatal: line, else the first line", () => {
+    expect(gitErrorLine("warning: x\nfatal: not a git repository")).toBe("fatal: not a git repository");
+    expect(gitErrorLine("something\nelse")).toBe("something");
+    expect(gitErrorLine("")).toBe("failed");
   });
 });

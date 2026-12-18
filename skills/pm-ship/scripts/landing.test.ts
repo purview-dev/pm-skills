@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { detectHost, gate, parseLanding, parsePmBranch, type PrState } from "./landing.ts";
+import { detectHost, gate, remoteHost, parseLanding, parsePmBranch, type PrState } from "./landing.ts";
 
 function pr(overrides: Partial<PrState> = {}): PrState {
   return {
@@ -71,6 +71,15 @@ describe("detectHost", () => {
     ["/tmp/remote.git", null],
     ["https://gitlab.com/o/r.git", null],
   ] as const)("%s", (url, host) => expect(detectHost(url)).toBe(host));
+});
+
+describe("remoteHost", () => {
+  test.each([
+    ["git@github.com:o/r.git", "github.com"],
+    ["https://user@GHE.example.com/o/r", "ghe.example.com"],
+    ["ssh://git@ssh.dev.azure.com/v3/org/proj/repo", "ssh.dev.azure.com"],
+    ["/tmp/remote.git", null],
+  ] as const)("%s", (url, host) => expect(remoteHost(url)).toBe(host));
 });
 
 describe("gate", () => {
