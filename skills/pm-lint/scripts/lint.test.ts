@@ -497,7 +497,8 @@ describe("the command line and hooks", () => {
     } finally {
       restore();
     }
-  });
+    // Real git: past the 5 s default where git is slow (Windows).
+  }, 30_000);
 
   it("ignores paths outside the PM root, and fails only on errors", async () => {
     const root = repo();
