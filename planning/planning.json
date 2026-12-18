@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-18T12:40:22+00:00",
+  "generatedAt": "2026-12-18T13:04:36+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 23,
@@ -14,7 +14,7 @@
   },
   "source": {
     "branch": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
-    "head": "caef7ed1139c6d28157efcf3380c0780aae0467a"
+    "head": "3311a6ecafddc3aa41d5e94d2c4f7dff4988245d"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -589,11 +589,11 @@
       "dependsOn": [],
       "revisits": null
     },
-    "stage": "design",
+    "stage": "plan",
     "session": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
     "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
     "milestone": "M7",
-    "spec": null,
+    "spec": "docs/superpowers/specs/2026-12-18-pm-ship-land-design.md",
     "plan": null,
     "started": "2026-12-18",
     "doneWhen": [
@@ -1069,7 +1069,7 @@
           "title": "Landing: pm-ship land on GitHub and Azure DevOps",
           "owner": "agent",
           "size": "M",
-          "detail": "design"
+          "detail": "plan"
         }
       ],
       "next": [
@@ -2480,6 +2480,33 @@
           "markdown": "Minor findings from the R-047 final review, deferred:\n\n- Unqualified \"Shared definitions\" citations that `scripts/rule-files.ts` does not catch, now ambiguous because `rules.md`, `formats.md`, `git.md`, and `upgrade.md` each have that heading: `(**RAG**, Shared definitions)` in `skills/pm-lint/references/rules.md:176` and the user-facing message in `skills/pm-lint/scripts/rules.ts:102`; `Timestamp: Shared definitions.` in `skills/pm-checkpoint/SKILL.md` step 1; `(Shared definitions)` in `skills/pm-init/templates/NOW.md:13`, which is copied into every consumer's `NOW.md`. Extend the catch-all to `(..., Shared definitions)` and scan `templates/`.\n- `skills/pm-setup/SKILL.md` Repair step anchors the end marker after the last line of `## Communication contract`, which a rules-21 section no longer has; a section that lost its markers has no anchor.\n- `scripts/rule-files.test.ts` lacks a final newline and blank lines between the new `describe` blocks.\n- ADR-022 PM skills read a core rules file once per session: its Consequences say captures stay fast, but a capture reads all of `## Shared definitions` (about 10,000 characters), because Quick capture is an entry there; record that in a superseding note or the next ADR."
         }
       ]
+    },
+    {
+      "file": "planning/inbox/2026-12-18-1304-squash-merged-branches-stay-unmerged.md",
+      "title": "Squash-merged item branches stay listed as unmerged",
+      "captured": "2026-12-18 13:04",
+      "source": "agent (R-066 design)",
+      "kind": "bug",
+      "severity": "minor",
+      "affects": "pm-next",
+      "context": "R-066 design",
+      "discuss": "no",
+      "related": [
+        "R-066"
+      ],
+      "brief": null,
+      "reviewed": "never",
+      "idea": "After a squash merge, `git branch -a --no-merged origin/main` still lists the item branch, so the **Claimed on a branch** scan in `pm-next` reads every old item branch. `pm-ship` (R-066) deletes the local branch after a merge it sees, but branches merged before it, or by hand, stay.",
+      "sections": [
+        {
+          "heading": "Idea",
+          "markdown": "After a squash merge, `git branch -a --no-merged origin/main` still lists the item branch, so the **Claimed on a branch** scan in `pm-next` reads every old item branch. `pm-ship` (R-066) deletes the local branch after a merge it sees, but branches merged before it, or by hand, stay."
+        },
+        {
+          "heading": "Reproduction",
+          "markdown": "In this repository, `git branch -a --no-merged origin/main` lists feat/r-015, feat/r-035, feat/r-047, feat/r-053, and feat/r-054; R-047 merged as #72 with a squash. Every run."
+        }
+      ]
     }
   ],
   "briefs": [
@@ -3463,13 +3490,45 @@
       "decision": "Every docs site is a four-file consumer of `@purview-dev/pm-docs-site`, as\nADR-005 decided, and its dependency is the `latest` dist-tag, never a version\nor a range:\n\n- `\"dependencies\": { \"@purview-dev/pm-docs-site\": \"latest\" }` in the site's\n  `package.json`, written by the skill's `consumer.ts` (`write`, `migrate`).\n- `bun install` resolves the tag and writes `bun.lock`, which records what a\n  checkout built, so `bun install --frozen-lockfile` stays repeatable until the\n  site updates; `bun update @purview-dev/pm-docs-site` follows the tag.\n- A repository that develops the package, this one included, keeps a `file:`\n  path, which the same rule allows.\n- `pm-docs-site check` warns, without failing, when a site pins a version, and\n  the skill reports `dependency pinned (<spec>)`.\n- The consumer docs and the package README show `\"latest\"`; `scripts/validate.ts`\n  fails when either states a version.",
       "alternatives": "- Keep pinning exactly: reproducible per commit, but a site ages until someone\n  updates it, and this package changes often.\n- Write a caret range: what `bun add pkg@latest` does, but a range stops\n  matching at the next minor line once a stable release exists, so the site\n  would silently stop following releases.\n- Compare against npm on every `check`: needs network access in a build tool\n  that is otherwise offline and reads only local files.",
       "consequences": "- A site takes the newest release on install and on `bun update`; a bug in a\n  release reaches every site that updates without a version change.\n- Builds are repeatable from a lock, not from `package.json`: two checkouts\n  agree only when their `bun.lock` files agree.\n- The skill, the check, the docs, and the scaffold agree on one rule, and\n  `scripts/validate.ts` plus `pm-docs-site check` keep them there."
+    },
+    {
+      "id": "ADR-027",
+      "path": "planning/decisions/ADR-027-pm-ship-lands-item-branches-through-the-host-cli.md",
+      "title": "pm-ship lands item branches through the host CLI",
+      "status": "proposed",
+      "supersededBy": null,
+      "date": "2026-12-18",
+      "category": "tooling",
+      "supersedes": null,
+      "item": "R-066",
+      "source": null,
+      "context": "In a consuming repository the finish step stops at a four-option menu and never waits for CI, merges, or syncs, so a human acts between the close commit and the next item (`planning/briefs/2026-12-18-agentic-delivery.md`). Consumers host on GitHub and Azure DevOps. GitHub auto-merge merges at once when nothing is required, even with optional checks running, and Azure DevOps policy evaluations miss pipelines that are not attached as a policy. Spec: `docs/superpowers/specs/2026-12-18-pm-ship-land-design.md`.",
+      "decision": "`pm-ship` (`land`) is the `finish` stage and lands the item branch through the host CLI:\n\n- One resumable script, `skills/pm-ship/scripts/host.ts`, with a GitHub (`gh`) and an Azure DevOps (`az repos`, `az pipelines`) adapter behind one interface. Each run pushes, opens the pull request when there is none, and returns one status: `merged`, `opened`, `auto-set`, `pending`, `awaiting-review`, `checks-failed`, `conflict`, `blocked`, or `error`.\n- It requests host auto-merge or auto-complete only when the host reports something required still pending; otherwise it watches and merges itself with the head SHA pinned.\n- The merge gate: every check reported on the head commit has finished and passed, required or not; review is not required; the pull request is mergeable.\n- After the merge it switches to the PM branch, runs PM sync `pull` (ADR-004), and deletes the local item branch; from a linked worktree it syncs the main worktree and names the cleanup command.\n- It is the only skill that pushes or merges (Non-interruption rule 11). It never bypasses a policy, force-pushes, rebases, merges locally, removes a worktree, or writes the PM root.",
+      "alternatives": "- A script that blocks until merged: it cannot fix code, so it exits on a failure anyway, and it holds the session through long consumer CI.\n- Prose only, the agent running `gh` and `az` from instructions: smallest, but untestable with fake CLIs, and the host differences live in prose agents misread.\n- Host REST APIs: token and auth handling that the CLIs already do.\n- Do nothing: the human keeps pushing, opening, and merging every item.",
+      "consequences": "- Consumers need `gh` or `az` (with the `azure-devops` extension) signed in; without them `land` returns `error` and nothing is pushed.\n- A flaky optional check blocks the merge, by design.\n- Adding a host means adding an adapter and its tests."
+    },
+    {
+      "id": "ADR-028",
+      "path": "planning/decisions/ADR-028-ci-fixes-ride-the-open-pull-request.md",
+      "title": "CI fixes ride the open pull request",
+      "status": "proposed",
+      "supersededBy": null,
+      "date": "2026-12-18",
+      "category": "operations",
+      "supersedes": null,
+      "item": "R-066",
+      "source": null,
+      "context": "The Completion record is committed on the item branch before CI runs (Completion rides the branch). Until now, a CI failure meant `pm-revise` (`fix-in-place`) removed the `## Done` line and restored `NOW.md`, the fix landed, and `pm-checkpoint` (`done`) ran again: about three PM commits and several agent turns for every failure. Spec: `docs/superpowers/specs/2026-12-18-pm-ship-land-design.md` (user choice, 2026-12-18).",
+      "decision": "After `pm-checkpoint` (`done`), a failed check is fixed on the same pull request:\n\n- `pm-ship` fixes the failure in the item's scope, commits it on the branch, re-checks every `Done when` line, and pushes; the Completion record stays.\n- The item reopens with `pm-revise` (`fix-in-place`) only when `Fix attempts` in `## Landing` run out or `Done when` no longer passes.\n- Changes `commit.md`, Completion rides the branch, step 4.",
+      "alternatives": "- Reopen on every failure (the previous rule): always exact, but about three PM commits per failure.\n- Fix without re-checking `Done when`: fewer steps, but a fix could break a check the record claims.",
+      "consequences": "- `LOG.md` can show an item done while its pull request is still red; the Pending pull request rule already treats it as waiting.\n- Fix commits are code commits on the branch; `pm-ship` writes no PM file."
     }
   ],
   "counts": {
     "next": 4,
     "later": 14,
     "nextMax": 5,
-    "openInbox": 9,
+    "openInbox": 10,
     "discuss": 5,
     "shapingBriefs": 0,
     "done": 48,

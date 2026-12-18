@@ -14,7 +14,7 @@ Milestone: optional; the item's milestone while it is active
 - Status: active
 - Item: R-066 Landing: pm-ship land on GitHub and Azure DevOps
 - Session: feat/r-066-landing-pm-ship-land-on-github-and-azure-devops
-- Stage: design
+- Stage: plan
 - Brief: planning/briefs/2026-12-18-agentic-delivery.md
 - Milestone: M7
 - Serves: V6
@@ -23,7 +23,7 @@ Milestone: optional; the item's milestone while it is active
 - Depends on: none
 - Revisits:
 - Note: Slice 1 of 10 from pm-shape 2026-12-18. Merges inbox 2026-11-30-1630 (user): config to always push the branch and create the PR instead of asking. Configured in a new `## Landing` section (host, merge `manual | after-checks`, merge method, wait `block | background | pipeline`, fix attempts). Without branch protection, `gh pr merge --auto` does not wait for CI, so watch checks on the client side then merge. Reuses PM sync (ADR-004, ADR-019). A rules change.
-- Spec:
+- Spec: docs/superpowers/specs/2026-12-18-pm-ship-land-design.md
 - Plan:
 - Started: 2026-12-18
 
