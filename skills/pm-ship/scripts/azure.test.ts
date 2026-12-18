@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { azureAdapter } from "./azure.ts";
 import { fakeRunner, starts } from "./fake-runner.ts";
 import { HostError } from "./landing.ts";
@@ -47,11 +48,33 @@ describe("azureAdapter", () => {
     expect(s.checks.map((c) => [c.name, c.state])).toEqual([["Build", "pending"]]);
   });
 
-  test("an optional policy rejected is a failed check, and approved is passed", () => {
-    const run = fakeRunner(stateScript({ policies: [policy("Build", "rejected", false, 502), policy("Comment requirements", "approved")] }));
+  test("an optional build policy rejected is a failed check, and an approved status policy is passed", () => {
+    const run = fakeRunner(stateScript({ policies: [policy("Build", "rejected", false, 502), policy("Status", "approved")] }));
     const s = azureAdapter(run, ".").state(pr);
     expect(s.checks.map((c) => c.state)).toEqual(["failed", "passed"]);
     expect(s.requiredPending).toBe(false);
+  });
+
+  test("a blocking policy that is not a build or status is no check: rejected blocks with its name, queued is pending", () => {
+    const rejected = azureAdapter(fakeRunner(stateScript({ policies: [policy("Work item linking", "rejected"), policy("Comment requirements", "approved")] })), ".").state(pr);
+    expect(rejected.checks).toEqual([]);
+    expect(rejected.blockedBy).toBe("Work item linking");
+    const queued = azureAdapter(fakeRunner(stateScript({ policies: [policy("Comment requirements", "queued")] })), ".").state(pr);
+    expect(queued.checks).toEqual([]);
+    expect(queued.blockedBy).toBeUndefined();
+    expect(queued.requiredPending).toBe(true);
+    const optional = azureAdapter(fakeRunner(stateScript({ policies: [policy("Work item linking", "rejected", false)] })), ".").state(pr);
+    expect(optional.blockedBy).toBeUndefined();
+  });
+
+  test("a broken build policy blocks rather than waits", () => {
+    const s = azureAdapter(fakeRunner(stateScript({ policies: [policy("Build", "broken", true, 503)] })), ".").state(pr);
+    expect(s.blockedBy).toBe("Build");
+  });
+
+  test("a merge status still queued is unknown mergeability", () => {
+    const s = azureAdapter(fakeRunner(stateScript({ show: show({ mergeStatus: "queued" }) })), ".").state(pr);
+    expect(s.mergeUnknown).toBe(true);
   });
 
   test("a pipeline run on the head that is not a policy counts: running is pending, failed is failed", () => {
@@ -104,16 +127,29 @@ describe("azureAdapter", () => {
     expect(run.calls[0]).toEqual(["az", "repos", "pr", "list", "--source-branch", "feat/r-001-x", "--status", "all", "--top", "5", "-o", "json"]);
   });
 
-  test("createPr deletes the source branch and squashes only for squash", () => {
+  test("createPr passes the title and description as @files, deletes the source branch, and squashes only for squash", () => {
     const created = JSON.stringify({ pullRequestId: 9, repository: { webUrl: "https://w" } });
+    const files: string[] = [];
+    const read = (args: string[]) => {
+      for (const flag of ["--title", "--description"]) files.push(readFileSync(args[args.indexOf(flag) + 1]!.slice(1), "utf8"));
+      return created;
+    };
     const run = fakeRunner([
-      { match: starts("az", "repos", "pr", "create"), out: created },
+      { match: starts("az", "repos", "pr", "create"), out: read },
       { match: starts("az", "repos", "pr", "create"), out: created },
     ]);
     const az = azureAdapter(run, ".");
-    expect(az.createPr({ base: "main", head: "feat/r-001-x", title: "t", body: "b", method: "squash" })).toEqual({ number: 9, url: "https://w/pullrequest/9" });
+    const body = '- 2026-12-18 R-001 X. Result: branch b.\n\n## Done when\n\n- `a | b` & "c" <url> 100%';
+    expect(az.createPr({ base: "main", head: "feat/r-001-x", title: 'feat: a & "b" (R-001)', body, method: "squash" })).toEqual({ number: 9, url: "https://w/pullrequest/9" });
     az.createPr({ base: "main", head: "feat/r-001-x", title: "t", body: "b", method: "merge" });
-    expect(run.calls[0]).toEqual(["az", "repos", "pr", "create", "--source-branch", "feat/r-001-x", "--target-branch", "main", "--title", "t", "--description", "b", "--delete-source-branch", "true", "--squash", "true", "-o", "json"]);
+    const call = run.calls[0]!;
+    expect(call.slice(0, 8)).toEqual(["az", "repos", "pr", "create", "--source-branch", "feat/r-001-x", "--target-branch", "main"]);
+    expect(call[call.indexOf("--title") + 1]).toStartWith("@");
+    expect(call[call.indexOf("--description") + 1]).toStartWith("@");
+    // Bun refuses a .cmd argument holding a cmd.exe special character or a newline; none reaches argv.
+    for (const arg of call) expect(arg).not.toMatch(/[&%"|<>^\r\n]/);
+    expect(files).toEqual(['feat: a & "b" (R-001)', body]);
+    expect(call.slice(-6)).toEqual(["--delete-source-branch", "true", "--squash", "true", "-o", "json"]);
     expect(run.calls[1]).toContain("false");
   });
 

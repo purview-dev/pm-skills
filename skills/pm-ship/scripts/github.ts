@@ -98,6 +98,7 @@ export function githubAdapter(run: Runner, cwd: string): HostAdapter {
         conflict: v.mergeable === "CONFLICTING" || v.mergeStateStatus === "BEHIND",
         reviewRequired: v.reviewDecision === "REVIEW_REQUIRED" || v.reviewDecision === "CHANGES_REQUESTED",
         requiredPending: v.mergeStateStatus === "BLOCKED",
+        mergeUnknown: v.mergeable === "UNKNOWN" || v.mergeStateStatus === "UNKNOWN",
         autoSet: v.autoMergeRequest !== null && v.autoMergeRequest !== undefined,
         checks: (v.statusCheckRollup ?? []).map(toCheck),
       };

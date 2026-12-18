@@ -117,6 +117,10 @@ export interface PrState extends PrRef {
   requiredPending: boolean;
   autoSet: boolean;
   checks: Check[];
+  /** The host has not computed mergeability yet (GitHub UNKNOWN, Azure DevOps queued). */
+  mergeUnknown?: boolean;
+  /** A blocking policy that is neither a check nor a review and is not satisfied. */
+  blockedBy?: string;
 }
 
 export type Gate = "merged" | "blocked" | "conflict" | "checks-failed" | "awaiting-review" | "pending" | "merge";
@@ -124,11 +128,11 @@ export type Gate = "merged" | "blocked" | "conflict" | "checks-failed" | "awaiti
 /** The merge gate: every check on the head passed, required or not (user, 2026-12-18). */
 export function gate(s: PrState): Gate {
   if (s.state === "merged") return "merged";
-  if (s.state === "closed" || s.draft) return "blocked";
+  if (s.state === "closed" || s.draft || s.blockedBy) return "blocked";
   if (s.conflict) return "conflict";
   if (s.checks.some((c) => c.state === "failed")) return "checks-failed";
   if (s.reviewRequired) return "awaiting-review";
-  if (s.requiredPending || s.checks.some((c) => c.state === "pending")) return "pending";
+  if (s.requiredPending || s.mergeUnknown || s.checks.some((c) => c.state === "pending")) return "pending";
   return "merge";
 }
 

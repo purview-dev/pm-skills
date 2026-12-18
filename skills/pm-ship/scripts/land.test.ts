@@ -6,7 +6,7 @@
 
 import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fakeRunner } from "./fake-runner.ts";
@@ -115,10 +115,10 @@ describe("land", () => {
 
   test("manual on Azure DevOps: the description holds the Done line, Done when, and the spec", () => {
     const r = repo("azure-devops", "manual");
-    const run = fakeRunner([...azure.cli(), azure.list("none"), azure.create()]);
+    let body = "";
+    const create = { ...azure.create(), then: (args: string[]) => (body = readFileSync(args[args.indexOf("--description") + 1]!.slice(1), "utf8")) };
+    const run = fakeRunner([...azure.cli(), azure.list("none"), create]);
     expect(land(opts(r.work), run, undefined, noSleep).status).toBe("opened");
-    const create = run.calls.find((c) => c.includes("create"))!;
-    const body = create.slice(create.indexOf("--description") + 1, create.indexOf("--delete-source-branch")).join("\n");
     expect(body).toContain(DONE);
     expect(body).toContain("- x exists");
     expect(body).toContain("- Spec: docs/spec.md");

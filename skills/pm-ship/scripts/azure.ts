@@ -4,9 +4,14 @@
 // count as checks even when no policy attaches them, so the merge gate sees
 // every check (user, 2026-12-18).
 
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { type Check, firstLine, type HostAdapter, HostError, type MergeMethod, type PrRef, type PrState, type Runner } from "./landing.ts";
 
 const REVIEWER_POLICIES = new Set(["Minimum number of reviewers", "Required reviewers"]);
+/** Policies that report a build or an external status: the only ones that count as checks. */
+const CHECK_POLICIES = new Set(["Build", "Status"]);
 const REBASE_NOTE = "Azure DevOps through az supports squash and merge; rebase lands as a merge commit.";
 
 interface PrJson {
@@ -76,17 +81,28 @@ export function azureAdapter(run: Runner, cwd: string): HostAdapter {
     },
 
     createPr({ base, head, title, body, method }) {
-      const p = json<PrJson>([
-        "repos", "pr", "create",
-        "--source-branch", head,
-        "--target-branch", base,
-        "--title", title,
-        // az makes each value a new line, so no newline passes through a .cmd shim's quoting.
-        "--description", ...body.split(/\r?\n/),
-        "--delete-source-branch", "true",
-        "--squash", squash(method),
-      ]);
-      return { number: p.pullRequestId, url: prUrl(p) };
+      // On Windows az is a .cmd shim, and Bun refuses a .cmd argument holding a
+      // newline or a cmd.exe special character (& % " | < > ^), so the free text
+      // goes through files that az reads with its @file syntax.
+      const dir = mkdtempSync(join(tmpdir(), "pm-ship-"));
+      try {
+        const titleFile = join(dir, "title.txt");
+        const bodyFile = join(dir, "description.md");
+        writeFileSync(titleFile, title);
+        writeFileSync(bodyFile, body);
+        const p = json<PrJson>([
+          "repos", "pr", "create",
+          "--source-branch", head,
+          "--target-branch", base,
+          "--title", `@${titleFile}`,
+          "--description", `@${bodyFile}`,
+          "--delete-source-branch", "true",
+          "--squash", squash(method),
+        ]);
+        return { number: p.pullRequestId, url: prUrl(p) };
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     },
 
     state(pr: PrRef): PrState {
@@ -98,6 +114,7 @@ export function azureAdapter(run: Runner, cwd: string): HostAdapter {
       const seenBuilds = new Set<number>();
       let reviewRequired = false;
       let requiredPending = false;
+      let blockedBy: string | undefined;
       for (const policy of policies) {
         const name = policy.configuration?.type?.displayName ?? "policy";
         const blocking = policy.configuration?.isBlocking !== false;
@@ -105,7 +122,19 @@ export function azureAdapter(run: Runner, cwd: string): HostAdapter {
           if (blocking && policy.status !== "approved") reviewRequired = true;
           continue;
         }
-        if (policy.status === "notApplicable") continue;
+        if (policy.status === "notApplicable" || (policy.status === "approved" && !CHECK_POLICIES.has(name))) continue;
+        if (policy.status === "broken") {
+          // A misconfigured policy never finishes: waiting on it would only time out.
+          if (blocking) blockedBy ??= name;
+          continue;
+        }
+        if (!CHECK_POLICIES.has(name)) {
+          // Work item linking, comment requirements, and the like: no code fix satisfies them.
+          if (!blocking) continue;
+          if (policy.status === "rejected") blockedBy ??= name;
+          else requiredPending = true;
+          continue;
+        }
         if (policy.context?.buildId) seenBuilds.add(policy.context.buildId);
         const state = policy.status === "approved" ? "passed" : policy.status === "rejected" ? "failed" : "pending";
         if (state === "pending" && blocking) requiredPending = true;
@@ -129,10 +158,12 @@ export function azureAdapter(run: Runner, cwd: string): HostAdapter {
         draft: p.isDraft === true,
         headSha: head,
         conflict: p.mergeStatus === "conflicts",
+        mergeUnknown: p.mergeStatus === "queued",
         reviewRequired,
         requiredPending,
         autoSet: p.autoCompleteSetBy !== null && p.autoCompleteSetBy !== undefined,
         checks,
+        ...(blockedBy ? { blockedBy } : {}),
       };
     },
 

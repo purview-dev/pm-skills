@@ -19,6 +19,15 @@ const view = (over: Record<string, unknown>) =>
   });
 
 describe("githubAdapter", () => {
+  test("UNKNOWN mergeability (GitHub still computing it) is mergeUnknown", () => {
+    for (const over of [{ mergeable: "UNKNOWN" }, { mergeStateStatus: "UNKNOWN" }]) {
+      const s = githubAdapter(fakeRunner([{ match: starts("gh", "pr", "view", "7"), out: view(over) }]), ".").state({ number: 7, url: "" });
+      expect(s.mergeUnknown).toBe(true);
+    }
+    const known = githubAdapter(fakeRunner([{ match: starts("gh", "pr", "view", "7"), out: view({}) }]), ".").state({ number: 7, url: "" });
+    expect(known.mergeUnknown).toBe(false);
+  });
+
   test("state maps a CheckRun in progress to pending and BLOCKED to requiredPending", () => {
     const run = fakeRunner([
       {

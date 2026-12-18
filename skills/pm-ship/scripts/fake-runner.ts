@@ -7,11 +7,12 @@ import type { Runner } from "./landing.ts";
 
 export interface FakeEntry {
   match: (cmd: string, args: string[]) => boolean;
-  out?: string | (() => string);
+  /** A function gets the call's args, for example to read a file the call names. */
+  out?: string | ((args: string[]) => string);
   err?: string;
   status?: number;
   /** Side effect when the entry answers (for example push to stand in for a host merge). */
-  then?: () => void;
+  then?: (args: string[]) => void;
   /** Answer every matching call, instead of once. */
   repeat?: boolean;
 }
@@ -27,8 +28,8 @@ export function fakeRunner(script: FakeEntry[]): FakeRunner {
     if (index === -1) return { status: 127, stdout: "", stderr: `unexpected call: ${cmd} ${args.join(" ")}` };
     const entry = script[index];
     if (!entry.repeat) used.add(index);
-    entry.then?.();
-    const out = typeof entry.out === "function" ? entry.out() : (entry.out ?? "");
+    entry.then?.(args);
+    const out = typeof entry.out === "function" ? entry.out(args) : (entry.out ?? "");
     return { status: entry.status ?? 0, stdout: out, stderr: entry.err ?? "" };
   }) as FakeRunner;
   run.calls = calls;

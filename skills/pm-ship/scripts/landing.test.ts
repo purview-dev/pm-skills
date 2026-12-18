@@ -92,4 +92,10 @@ describe("gate", () => {
     expect(gate(pr({ requiredPending: true }))).toBe("pending");
     expect(gate(pr({ checks: [{ name: "ci", state: "passed" }] }))).toBe("merge");
   });
+
+  test("unknown mergeability waits, and a blocking policy that is not a check blocks", () => {
+    expect(gate(pr({ mergeUnknown: true, checks: [{ name: "ci", state: "passed" }] }))).toBe("pending");
+    expect(gate(pr({ blockedBy: "Work item linking", checks: [{ name: "ci", state: "passed" }] }))).toBe("blocked");
+    expect(gate(pr({ blockedBy: "Work item linking", conflict: true }))).toBe("blocked");
+  });
 });

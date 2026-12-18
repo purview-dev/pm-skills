@@ -212,7 +212,8 @@ export function land(
     }
     if (landing.merge === "manual" && !opts.noMerge) return { status: "opened", url: pr.url, notes: [...adapter.notes, ...notes] };
 
-    const driven = drive(adapter, pr, { landing, waitMinutes: opts.waitMinutes, intervalSeconds: opts.intervalSeconds, noMerge: opts.noMerge }, sleep);
+    const { notes: driveNotes = [], ...driven } = drive(adapter, pr, { landing, waitMinutes: opts.waitMinutes, intervalSeconds: opts.intervalSeconds, noMerge: opts.noMerge }, sleep);
+    notes.push(...driveNotes);
     if (driven.status === "merged") {
       if (opts.noMerge) notes.push("Run pm-ship land to sync.");
       else cleanup(top, opts.pmRoot, pmBranch, remote, branch, notes);
@@ -229,9 +230,15 @@ export interface DriveOptions {
   intervalSeconds?: number;
   /** status mode: read once; never set auto or merge. */
   noMerge?: boolean;
+  /**
+   * How long a PR with no checks reported must stay that way before it may
+   * merge (default 60): checks appear seconds after a push, so an empty list
+   * right after one means CI has not started, not that there is none.
+   */
+  settleSeconds?: number;
 }
 
-export type DriveResult = Omit<LandResult, "notes">;
+export type DriveResult = Omit<LandResult, "notes"> & { notes?: string[] };
 
 /**
  * The poll loop for one open pull request: set auto-merge or auto-complete
@@ -242,35 +249,45 @@ export type DriveResult = Omit<LandResult, "notes">;
 export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (ms: number) => void): DriveResult {
   const deadline = Date.now() + (o.waitMinutes ?? o.landing.checkTimeoutMinutes) * 60_000;
   const interval = (o.intervalSeconds ?? 30) * 1000;
-  let autoRequested = false;
+  const settleUntil = Date.now() + (o.settleSeconds ?? 60) * 1000;
+  const notes: string[] = [];
+  let autoOn = false;
+  let autoTried = false;
   try {
     for (;;) {
       const s = adapter.state(pr);
       const g = gate(s);
-      const done = (status: Status, extra: Partial<DriveResult> = {}): DriveResult => ({ status, url: s.url, ...extra });
+      const done = (status: Status, extra: Partial<DriveResult> = {}): DriveResult => ({ status, url: s.url, ...extra, ...(notes.length ? { notes } : {}) });
       if (g === "merged") return done("merged");
       if (g === "checks-failed") {
-        if ((s.autoSet || autoRequested) && !o.noMerge) adapter.disableAuto(pr);
+        if ((s.autoSet || autoOn) && !o.noMerge) adapter.disableAuto(pr);
         const failures = s.checks.filter((c) => c.state === "failed").map((c) => ({ ...c, log: adapter.failureLog(c) }));
         return done("checks-failed", { failures });
       }
       if (g === "conflict" || g === "awaiting-review") return done(g);
-      if (g === "blocked") return done("blocked", { reason: s.draft ? "draft" : s.state === "closed" ? "closed" : "blocked by the host" });
+      if (g === "blocked") return done("blocked", { reason: s.blockedBy ?? (s.draft ? "draft" : s.state === "closed" ? "closed" : "blocked by the host") });
       if (o.noMerge) return done("pending");
-      if (g === "merge") {
+      const ciNotStarted = s.checks.length === 0 && Date.now() < settleUntil;
+      if (g === "merge" && !ciNotStarted) {
         const merged = adapter.merge(pr, o.landing.mergeMethod, s.headSha);
         if (!merged.ok && !merged.headMoved) return done("blocked", { reason: merged.reason });
-        continue;
+        if (merged.ok) continue;
       }
-      if (s.requiredPending && !s.autoSet && !autoRequested) {
-        adapter.enableAuto(pr, o.landing.mergeMethod);
-        autoRequested = true;
+      if (s.requiredPending && !s.autoSet && !autoTried) {
+        autoTried = true;
+        try {
+          adapter.enableAuto(pr, o.landing.mergeMethod);
+          autoOn = true;
+        } catch (e) {
+          // Auto-merge is off for the repository (GitHub's default): watch and merge instead.
+          notes.push(`Auto-merge not set (${(e as Error).message}); watching the checks instead.`);
+        }
       }
-      if (Date.now() >= deadline) return done(s.autoSet || autoRequested ? "auto-set" : "pending");
+      if (Date.now() >= deadline) return done(s.autoSet || autoOn ? "auto-set" : "pending");
       sleep(interval);
     }
   } catch (e) {
-    return { status: "error", url: pr.url, reason: (e as Error).message };
+    return { status: "error", url: pr.url, reason: (e as Error).message, ...(notes.length ? { notes } : {}) };
   }
 }
 
@@ -286,26 +303,38 @@ function format(result: LandResult): string {
   return [head, ...failures, ...result.notes.map((n) => `note: ${n}`)].join("\n");
 }
 
-if (import.meta.main) {
-  const [command, ...rest] = process.argv.slice(2);
+const USAGE = "usage: host.ts <land|status> [--root <dir>] [--pm-root planning/] [--wait <minutes>] [--interval <seconds>] [--json]";
+
+/** The CLI's arguments, or an error: a wait or interval that is not a number would poll without end. */
+export function parseCli(argv: string[]): { options: LandOptions; json: boolean } | { error: string } {
+  const [command, ...rest] = argv;
+  if (command !== "land" && command !== "status") return { error: USAGE };
   const flag = (name: string) => {
     const index = rest.indexOf(`--${name}`);
-    return index >= 0 ? rest[index + 1] : undefined;
+    return index >= 0 ? (rest[index + 1] ?? "") : undefined;
   };
-  if (command !== "land" && command !== "status") {
-    console.error("usage: host.ts <land|status> [--root <dir>] [--pm-root planning/] [--wait <minutes>] [--interval <seconds>] [--json]");
-    process.exit(2);
+  const number = (name: string, unit: string): number | undefined | string => {
+    const raw = flag(name);
+    if (raw === undefined) return undefined;
+    return /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : `--${name} "${raw}" is not a number of ${unit}; ${USAGE}`;
+  };
+  const wait = number("wait", "minutes");
+  const interval = number("interval", "seconds");
+  if (typeof wait === "string") return { error: wait };
+  if (typeof interval === "string") return { error: interval };
+  return {
+    options: { root: flag("root") || ".", pmRoot: flag("pm-root") || "planning/", waitMinutes: wait, intervalSeconds: interval, noMerge: command === "status" },
+    json: rest.includes("--json"),
+  };
+}
+
+if (import.meta.main) {
+  const parsed = parseCli(process.argv.slice(2));
+  if ("error" in parsed) {
+    console.error(`error ${parsed.error}`);
+    process.exit(EXIT.error);
   }
-  const result = land(
-    {
-      root: flag("root") ?? ".",
-      pmRoot: flag("pm-root") ?? "planning/",
-      waitMinutes: flag("wait") !== undefined ? Number(flag("wait")) : undefined,
-      intervalSeconds: flag("interval") !== undefined ? Number(flag("interval")) : undefined,
-      noMerge: command === "status",
-    },
-    spawnRunner,
-  );
-  console.log(rest.includes("--json") ? JSON.stringify(result, null, 2) : format(result));
+  const result = land(parsed.options, spawnRunner);
+  console.log(parsed.json ? JSON.stringify(result, null, 2) : format(result));
   process.exit(EXIT[result.status]);
 }
