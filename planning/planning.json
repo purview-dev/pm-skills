@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 6,
-  "generatedAt": "2026-12-18T12:00:31+00:00",
+  "generatedAt": "2026-12-18T12:40:22+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 23,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "main",
-    "head": "6a8dd2021ad116448d060f1f2f343bef93093c71"
+    "branch": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
+    "head": "caef7ed1139c6d28157efcf3380c0780aae0467a"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -577,50 +577,38 @@
     ]
   },
   "now": {
-    "status": "idle",
-    "item": null,
-    "stage": null,
-    "session": null,
-    "brief": null,
-    "milestone": null,
+    "status": "active",
+    "item": {
+      "id": "R-066",
+      "title": "Landing: pm-ship land on GitHub and Azure DevOps",
+      "serves": [
+        "V6"
+      ],
+      "owner": "agent",
+      "size": "M",
+      "dependsOn": [],
+      "revisits": null
+    },
+    "stage": "design",
+    "session": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
+    "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
+    "milestone": "M7",
     "spec": null,
     "plan": null,
-    "started": null,
-    "doneWhen": [],
+    "started": "2026-12-18",
+    "doneWhen": [
+      "`skills/pm-ship/` has a `land` mode and `scripts/host.ts`; `bun test skills/pm-ship/` passes, with fake `gh` and `az` commands, for auto-merge (GitHub) or auto-complete (Azure DevOps) set when branch policy allows, checks watched then merged when it does not, a stop at `awaiting review` on a required review, a failed check fixed up to `Fix attempts` then paused, and, after a merge, `sync.ts pull` run and the local branch deleted; the finish row of the Handoffs table in the `pm-init` config template names `pm-ship`; `workflow.md` rule 6 names pm-ship's git and host commands; the README, managed section, `pm-setup` inventory, and `pm-help` tables list it; the installed `always` line is within budget or the budget is raised with the measured number in a `Version N` note; `just verify` passes."
+    ],
     "checkpoint": null
   },
   "plan": null,
   "roadmap": {
     "next": [
       {
-        "id": "R-066",
-        "title": "Landing: pm-ship land on GitHub and Azure DevOps",
-        "section": "next",
-        "position": 1,
-        "label": "next",
-        "serves": [
-          "V6"
-        ],
-        "milestone": "M7",
-        "owner": "agent",
-        "doneWhen": "`skills/pm-ship/` has a `land` mode and `scripts/host.ts`; `bun test skills/pm-ship/` passes, with fake `gh` and `az` commands, for auto-merge (GitHub) or auto-complete (Azure DevOps) set when branch policy allows, checks watched then merged when it does not, a stop at `awaiting review` on a required review, a failed check fixed up to `Fix attempts` then paused, and, after a merge, `sync.ts pull` run and the local branch deleted; the finish row of the Handoffs table in the `pm-init` config template names `pm-ship`; `workflow.md` rule 6 names pm-ship's git and host commands; the README, managed section, `pm-setup` inventory, and `pm-help` tables list it; the installed `always` line is within budget or the budget is raised with the measured number in a `Version N` note; `just verify` passes.",
-        "size": "M",
-        "dependsOn": [],
-        "status": {
-          "value": "ready",
-          "reason": null,
-          "since": null
-        },
-        "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
-        "note": "Slice 1 of 10 from pm-shape 2026-12-18. Merges inbox 2026-11-30-1630 (user): config to always push the branch and create the PR instead of asking. Configured in a new `## Landing` section (host, merge `manual | after-checks`, merge method, wait `block | background | pipeline`, fix attempts). Without branch protection, `gh pr merge --auto` does not wait for CI, so watch checks on the client side then merge. Reuses PM sync (ADR-004, ADR-019). A rules change.",
-        "revisits": null,
-        "claimable": true
-      },
-      {
         "id": "R-069",
         "title": "Delivery lanes by kind and size",
         "section": "next",
-        "position": 2,
+        "position": 1,
         "label": "next",
         "serves": [
           "V6"
@@ -644,7 +632,7 @@
         "id": "R-070",
         "title": "Design once: brief Design section and agent shaping",
         "section": "next",
-        "position": 3,
+        "position": 2,
         "label": "next",
         "serves": [
           "V6"
@@ -668,7 +656,7 @@
         "id": "R-067",
         "title": "Review minors fixed in the same pull request",
         "section": "next",
-        "position": 4,
+        "position": 3,
         "label": "next",
         "serves": [
           "V6"
@@ -692,7 +680,7 @@
         "id": "R-068",
         "title": "Stage moves ride the next PM commit",
         "section": "next",
-        "position": 5,
+        "position": 4,
         "label": "next",
         "serves": [
           "V6"
@@ -1075,15 +1063,16 @@
   },
   "board": {
     "columns": {
-      "now": [],
-      "next": [
+      "now": [
         {
           "id": "R-066",
           "title": "Landing: pm-ship land on GitHub and Azure DevOps",
           "owner": "agent",
           "size": "M",
-          "detail": "ready"
-        },
+          "detail": "design"
+        }
+      ],
+      "next": [
         {
           "id": "R-069",
           "title": "Delivery lanes by kind and size",
@@ -2931,7 +2920,7 @@
       "path": "planning/briefs/2026-12-18-agentic-delivery.md",
       "id": "R-066",
       "title": "Agentic delivery: lanes, landing, and an opt-in autopilot",
-      "status": "on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075)",
+      "status": "on roadmap (R-066, R-067, R-068, R-069, R-070, R-071, R-072, R-073, R-074, R-075), active",
       "origin": "user request",
       "updated": "2026-12-18",
       "decision": "2026-12-18 Added to Later as R-066 to R-075, then `pm-strategy` adds a `V` line for agentic delivery and a milestone. Why: the user decided the scope in this conversation (all five causes and all five proposals, hosts GitHub and Azure DevOps); no current `V` line covers it, so the strategy change goes through `pm-strategy`. Merged inbox `2026-11-30-1630-always-push-and-create-pr.md` into R-066.",
@@ -3477,7 +3466,7 @@
     }
   ],
   "counts": {
-    "next": 5,
+    "next": 4,
     "later": 14,
     "nextMax": 5,
     "openInbox": 9,
@@ -3495,7 +3484,6 @@
     "reviewDue": true,
     "lastReview": "2026-11-27",
     "claimable": [
-      "R-066",
       "R-069",
       "R-070",
       "R-067",
