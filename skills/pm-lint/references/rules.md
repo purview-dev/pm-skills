@@ -15,6 +15,7 @@ rules restate them as checks; they never add a field or a state.
 
 | Path in the PM root | Format | Rules |
 | --- | --- | --- |
+| `SPECIFICATION.md`, `specification/*.md` | Optional product specification | format, specification |
 | `config.md` | The `pm-init` template | format, fields, config |
 | `VISION.md` | The `pm-init` template | format, fields, vision |
 | `STRATEGY.md` | The `pm-init` template | format, fields, strategy |
@@ -267,3 +268,12 @@ Use the path the skills are installed at in the repository
 (`.agents/skills/` or `.claude/skills/`). A fixing hook runs `fix --staged`
 first and sets lefthook's `stage_fixed: true`; `fix --staged` rewrites the
 working-tree files of the staged paths, so stage them whole.
+
+## Product specification
+
+| Rule | Severity | Fix | Description |
+| --- | --- | --- | --- |
+| `specification/index` | error | no | The product specification index links to every area and every linked area exists. |
+| `specification/requirement` | error | no | Each product requirement has valid status, wording and supersession links. |
+| `specification/id-unique` | error | no | Product requirement IDs are unique across areas. |
+| `specification/checkpoint` | error | no | The discovery checkpoint has status, session, area, open question and next action. |

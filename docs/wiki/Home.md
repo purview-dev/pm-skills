@@ -1,14 +1,15 @@
 # pm-skills
 
-Project-management skills for a solo developer using AI coding agents: they decide **which** feature is
-worked on, and a development workflow skill set decides **how** it is built.
-
-The skills sit above a workflow skill set, such as
-[Superpowers](https://github.com/obra/superpowers). They are designed for
-literal, predictable, low-friction output: one next action, an explicit
+Native product discovery, exploration and delivery skills for AI coding agents. They are designed for literal, predictable, low-friction output: one next action, an explicit
 "done when", and fixed templates.
 
 ## What the skills do
+
+- **Product specification:** pm-specify supports sustained, persistent Q&A.
+- **Exploration:** pm-explore tests hypotheses without a delivery lifecycle.
+- **Native delivery:** pm-design, pm-plan and pm-execute implement claimed items.
+
+See [Product discovery and delivery](guide/Product-Discovery.md).
 
 - **Parking lot:** ideas, bugs, questions, and inspiration are captured in
   one line at any time, even mid-task, by you or the agent, and discussed
@@ -84,7 +85,7 @@ literal, predictable, low-friction output: one next action, an explicit
 | [Installation](guide/Installation.md) | How to install the skills and run them the first time |
 | [The loop](guide/The-Loop.md) | How one item moves from claim to merge, and when every other skill runs |
 | [Non-interruption guarantee](guide/Non-Interruption.md) | What a PM skill may do during an active workflow |
-| [Using a different workflow framework](guide/Other-Workflow-Frameworks.md) | How to hand off to something other than Superpowers |
+| [Using a different workflow framework](guide/Other-Workflow-Frameworks.md) | How to configure optional custom handoffs |
 | [Upgrading](guide/Upgrading.md) | How to update the skills and the shared rules |
 | [The docs-site package](guide/Docs-Site-Package.md) | How a site uses `@purview-dev/pm-docs-site`: its options, commands, and versions |
 | [Planning files](reference/Planning-Files.md) | What `pm-init` creates and what each file holds |

@@ -127,8 +127,7 @@ describe("the performance budgets", () => {
       const installed = report(dir, join(dir, "home"));
       for (const item of installed.sessions) {
         if (item.id === "always") continue;
-        // The design handoff is the consumer's own workflow skill (Superpowers
-        // or another), so it is outside the layer's budget; `tokensWithoutHandoff`
+        // A custom design handoff may be the consumer's own workflow skill, so it is outside the layer's budget; `tokensWithoutHandoff`
         // removes it when it is installed.
         expect(item.tokensWithoutHandoff ?? item.tokens).toBeLessThanOrEqual(INSTALLED_SESSION_MAX_TOKENS);
       }

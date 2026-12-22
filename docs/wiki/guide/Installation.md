@@ -1,6 +1,6 @@
 # Installation
 
-How to install the skills and the workflow skill set they hand off to, then set up the planning files in
+How to install the skills, then set up the planning files in
 your repository.
 
 Run this from the root of the target repository:
@@ -15,20 +15,9 @@ Skills install at project level by default. Add `-g` for a user-level
 install, or `-a claude-code` to target a single agent. See the
 [skills CLI](https://github.com/vercel-labs/skills) for all options.
 
-## The workflow skill set
+## Native workflow
 
-The skills hand design, planning, and execution to a workflow skill set,
-by default [Superpowers](https://github.com/obra/superpowers). `pm-setup`
-checks that every workflow skill is installed and prints the command when
-one is missing:
-
-```bash
-npx skills add https://github.com/obra/superpowers -y
-# or, in Claude Code
-/plugin install superpowers@claude-plugins-official
-```
-
-To use another framework, see [Using a different workflow framework](Other-Workflow-Frameworks.md).
+Design, plan, execute and finish skills are included. No additional workflow dependency is required. Custom handoffs remain optional.
 
 ## First run
 

@@ -10,24 +10,22 @@ Read by every `pm-*` skill. Change behaviour here, not in the skills.
 
 ## Install
 
-- Rules version: 24
+- Rules version: 25
 
 ## Handoffs
 
-The skills invoke these by name. To swap frameworks, change this table only.
+Native skills implement the delivery lifecycle. Custom handoffs are optional.
 
 | Stage | Skill | Output location |
 | --- | --- | --- |
-| design | `superpowers:brainstorming` | `docs/superpowers/specs/` |
-| plan | `superpowers:writing-plans` | `docs/superpowers/plans/` |
-| execute | `superpowers:subagent-driven-development` | Checkboxes in the plan file |
-| execute-fallback | `superpowers:executing-plans` | Checkboxes in the plan file |
-| finish | `superpowers:finishing-a-development-branch` | Git branch, PR, or merge, with the completion record |
+| design | `pm-design` | `docs/specs/` |
+| plan | `pm-plan` | `docs/plans/` |
+| execute | `pm-execute` | Checkboxes in the plan file |
+| execute-fallback | `pm-execute` | Checkboxes in the plan file |
+| finish | `pm-ship` (`land`) | Pull request merged and `main` synced, with the completion record |
 
-The finish step includes the Completion record: run `pm-checkpoint` (`done`)
-at the end of `execute`, before the finish step opens the pull request.
-
-<!-- Verify the specs path against your installed brainstorming skill. -->
+Run pm-checkpoint (done) after execute verifies every Done when check.
+The finish skill lands the completion record with the item.
 
 ## Limits
 

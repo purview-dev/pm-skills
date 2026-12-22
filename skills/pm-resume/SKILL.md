@@ -45,6 +45,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    milestone only). Read `STACK.md` when it exists and count its entries.
    Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
+   If NOW is idle, no stack or pause takes precedence, and specification/DISCOVERY.md is active or paused, report its owning session, area, exact pending question and next action. Recommend pm-specify continue rather than claiming an item. On another session, report read-only until explicit transfer.
 2. Count the open inbox (`<pm-setup skill>/references/rules.md`: Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
@@ -68,8 +69,8 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    branch names an item that `NOW.md` does not record. The next action is
    then `pm-rejoin`, not `pm-next`. When the
    stack has an entry, the next action is `pm-checkpoint pop`: suspended
-   work comes back before new work is claimed. Otherwise the next action is
-   `pm-next`. If review is due, it is `pm-review` instead. If Next has no
+   work comes back before new work is claimed. Otherwise, an open product discovery checkpoint takes precedence; if none, the next action is
+   `pm-next`. If no open discovery takes precedence and review is due, it is `pm-review` instead. If no open discovery takes precedence and Next has no
    claimable item, it is the user task that unblocks the most items, or
    `pm-review`.
 6. If `Status: active`:

@@ -79,7 +79,7 @@ packages/
     LICENSE.md             a copy of the root licence, checked by validate
 docs/wiki/                 this documentation, published on purview.dev
   contributing/            this repository's instructions, indexed from AGENTS.md
-docs/superpowers/          specs and plans written by the workflow
+docs/specs/ and docs/plans/  new delivery designs and plans (historical paths retained)
 examples/demo/             the demo site's invented plan
 planning/                  this repository's own PM state
 docs-site/                 this repository's own project site: four files, on

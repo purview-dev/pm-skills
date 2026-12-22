@@ -176,19 +176,19 @@ model {
   // Workflow stages, from the Handoffs table in planning/config.md
 
   design = stage 'design' {
-    technology 'superpowers:brainstorming'
-    description 'Writes the spec to docs/superpowers/specs/'
+    technology 'pm-design'
+    description 'Writes the spec to docs/specs/'
   }
   plan = stage 'plan' {
-    technology 'superpowers:writing-plans'
-    description 'Writes the plan to docs/superpowers/plans/'
+    technology 'pm-plan'
+    description 'Writes the plan to docs/plans/'
   }
   execute = stage 'execute' {
-    technology 'superpowers:subagent-driven-development'
+    technology 'pm-execute'
     description 'Checks off the plan until every Done when check passes; owns the session while it runs'
   }
   finish = stage 'finish' {
-    technology 'superpowers:finishing-a-development-branch'
+    technology 'pm-ship'
     description 'Pushes the branch and opens the pull request'
   }
 

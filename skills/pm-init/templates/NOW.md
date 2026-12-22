@@ -48,8 +48,8 @@ Active example:
 - Size: M
 - Depends on: R-006
 - Revisits:
-- Spec: docs/superpowers/specs/<file>.md
-- Plan: docs/superpowers/plans/<file>.md
+- Spec: docs/specs/<file>.md
+- Plan: docs/plans/<file>.md
 - Started: 2026-10-29
 
 ## Done when
