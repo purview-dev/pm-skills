@@ -109,6 +109,7 @@ is versioned and tagged on its own
 - [Non-interruption guarantee](docs/wiki/guide/Non-Interruption.md)
 - [Using a different workflow framework](docs/wiki/guide/Other-Workflow-Frameworks.md)
 - [Upgrading](docs/wiki/guide/Upgrading.md)
+- [Migration from existing projects and workflows](docs/wiki/guide/Migration.md)
 - [The docs-site package](docs/wiki/guide/Docs-Site-Package.md)
 - [Planning files](docs/wiki/reference/Planning-Files.md) and the
   [version history](docs/wiki/reference/Version-History.md)

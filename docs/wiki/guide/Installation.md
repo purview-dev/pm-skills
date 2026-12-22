@@ -19,6 +19,10 @@ install, or `-a claude-code` to target a single agent. See the
 
 Design, plan, execute and finish skills are included. No additional workflow dependency is required. Custom handoffs remain optional.
 
+If the repository already has a specification, planning state or another
+workflow, start with [Migration](Migration.md) rather than initializing
+a new PM root.
+
 ## First run
 
 Then, in your agent:

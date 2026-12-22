@@ -7,6 +7,10 @@ are out of step.
 npx skills update
 ```
 
+First run `pm-setup assess` for a read-only inventory and resolve any
+blockers. See [Migration](Migration.md) for existing workflows, schema
+changes and rollback.
+
 Then `run pm-setup` again. It replaces only the section between the
 markers, which now carry no version, and records the new `Rules version` in
 `config.md`; `pm-setup` reports when it is missing. An older marker that

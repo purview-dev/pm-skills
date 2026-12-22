@@ -184,3 +184,7 @@ books still validate; add acceptance and delivery links when evolving them.
 Run pm-export write to regenerate schema 7 and upgrade the docs site.
 Schema 6 remains readable by the new site. No mandatory subagents or new
 external workflow dependency.
+
+In 26.0.0-pre.2, for upgrades and imports, use pm-setup assess before applying changes.
+See the separate [migration protocol](migration.md) for source mappings,
+review, rollback and read-only inventory.

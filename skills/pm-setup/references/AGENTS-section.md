@@ -16,7 +16,7 @@ repository root.
 
 | Skill | Purpose | When it may run |
 | --- | --- | --- |
-| `pm-setup` | Install or upgrade these skills and this section | User asks |
+| `pm-setup` | Assess migration, install or upgrade | User asks (assess only during a workflow) |
 | `pm-analyse` | Analyse specification quality and impact | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | User asks; execution substep |

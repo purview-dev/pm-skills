@@ -30,7 +30,7 @@ These rules protect ongoing work and user decisions.
    in the background when possible. A capture typed while the agent works is
    handled between tool calls and never ends the step; `Discuss: yes` defers
    discussion to `pm-shape`; a captured risk keeps `Reviewed: never` until
-   `pm-risk` reviews it. Read-only exceptions: `pm-help` (explain),
+   `pm-risk` reviews it. Read-only exceptions: `pm-help` (explain), `pm-setup` (assess),
    `pm-rejoin` (`locate`), `pm-export` (`check`, `query`), `pm-lint` (`check`,
    `rules`, `hook`), `pm-docs-site` (`check`), `pm-adr` (`view`, `check`),
    `pm-engineering` (`view`), and `pm-status`, `pm-board`, `pm-roadmap`,

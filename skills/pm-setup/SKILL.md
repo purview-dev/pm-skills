@@ -1,18 +1,29 @@
 ---
 name: pm-setup
-description: Use only when the user explicitly asks to set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
+description: Use only when the user explicitly asks to assess migration, set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
 ---
 
 # pm-setup
 
-Wire the `pm-*` skills into a repository. Merge their rules into the
-existing agent instructions file, and check that every `pm-*` skill is
-installed. Existing content is never rewritten, reordered, or removed.
+Merge managed rules into agent instructions; preserve content outside
+managed markers and check installed skills.
 
 - Source repository: `https://github.com/purview-dev/pm-skills`
 - Rules to merge: `references/AGENTS-section.md` in this skill's folder.
 - Skills are installed by the `skills` CLI, not by this skill:
   `npx skills add <source> -y` (or `bunx skills add <source> -y`)
+
+## Modes
+
+- **assess**: read-only migration inventory, available even when an item is
+  active. Run `bun <pm-setup skill>/scripts/assess.ts --root .` with optional
+  `--source` paths and `--pm-root`. Follow `references/migration.md`.
+  Report blockers, proposed mappings and rollback scope; no writes.
+- **migration**: assess first, read `references/migration.md`, and show the
+  plan for approval before apply/import. Preserve originals and mappings.
+- **apply** (default): ordinary setup or upgrade below; no implicit import.
+
+Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 
 ## Guard
 
@@ -49,7 +60,9 @@ another folder`.
 
 ## Step 2: Inventory (read-only)
 
-Collect these facts. Write nothing yet.
+Collect these facts. Write nothing yet. For upgrades from legacy rules or
+external workflow imports, run assess first, and resolve blockers before
+applying the migration. Do not use the normal setup path to bypass them.
 
 1. **Agent files:** whether `AGENTS.md`, `CLAUDE.md`, and
    `.claude/CLAUDE.md` exist at the repository root. For each one, record
