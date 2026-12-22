@@ -1,4 +1,4 @@
-// Build the pm-export document (schemaVersion 5) from the Markdown PM state.
+// Build the pm-export document (schemaVersion 7) from the Markdown PM state.
 //
 // This file is the field map in pm-export's SKILL.md, as code: the same
 // input always gives the same output, so every project gets one export
@@ -8,7 +8,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const SCHEMA_VERSION = 6;
+import { productProjection, readProductFiles } from "./product.ts";
+
+export const SCHEMA_VERSION = 7;
 
 /** The schema this exporter writes, shipped beside it. */
 export const SCHEMA_PATH = join(import.meta.dir, "..", "references", "planning.schema.json");
@@ -824,6 +826,7 @@ export function build(options: BuildOptions): BuildResult {
     adrs,
     counts,
     checks,
+    specification: productProjection(readProductFiles(pmDir)),
   };
 
   return { document, assumptions, pmRoot };
@@ -878,12 +881,13 @@ const PM_FILE_KEYS: Record<string, readonly string[]> = {
   "VISION.md": ["vision", "checks"],
   "STRATEGY.md": ["strategy", "counts", "checks"],
   "PRODUCT-DECISIONS.md": ["strategy", "counts", "checks"],
-  "NOW.md": ["now", "plan", "board", "counts", "checks"],
-  "ROADMAP.md": ["roadmap", "board", "counts", "checks"],
-  "LOG.md": ["log", "board", "counts", "checks"],
+  "NOW.md": ["now", "plan", "board", "counts", "checks", "specification"],
+  "ROADMAP.md": ["roadmap", "board", "counts", "checks", "specification"],
+  "LOG.md": ["log", "board", "counts", "checks", "specification"],
   "RISKS.md": ["risks", "counts", "checks"],
   // Recorded in the PM root, never exported.
   "ENGINEERING.md": [],
+  "SPECIFICATION.md": ["specification"],
 };
 
 /** Folders whose every file feeds one key. */
@@ -892,6 +896,7 @@ const PM_FOLDER_KEYS: Record<string, readonly string[]> = {
   briefs: ["briefs", "counts", "checks"],
   decisions: ["adrs", "counts", "checks"],
   research: [],
+  specification: ["specification"],
 };
 
 /** The keys a targeted refresh may write, and the paths it cannot map. */

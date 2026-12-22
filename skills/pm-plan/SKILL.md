@@ -7,7 +7,10 @@ description: Use at the plan stage of an active delivery item to translate an ap
 
 Read the PM rules, owning NOW.md, approved spec, relevant ADRs and
 engineering principles. Follow **Every plan handoff** in pm-setup rules.md.
-Work on the item branch only.
+Work on the item branch only. Read `<pm-setup skill>/references/assurance.md`; include dependency-ordered
+criterion IDs, verification methods and risk-appropriate test cases. For
+independent tasks, identify disjoint writable paths and execution order;
+use delegation only if authorised.
 
 1. Verify the design resolves blocking decisions and matches Done when.
    Inspect actual paths and supported build/test commands. Do not invent them.

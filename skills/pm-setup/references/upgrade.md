@@ -175,3 +175,12 @@ proposes a row-level migration, preserving custom handoffs, existing files
 and active item references. pm-specify adds an optional product book and
 write-through discovery checkpoint; pm-explore supports reversible learning
 without requiring PM state. Existing roadmap and export formats are unchanged.
+
+## Version 26
+
+Adds specification analysis, deterministic traceability and evidence gates,
+verification, debugging and conversational acceptance. Version 25 product
+books still validate; add acceptance and delivery links when evolving them.
+Run pm-export write to regenerate schema 7 and upgrade the docs site.
+Schema 6 remains readable by the new site. No mandatory subagents or new
+external workflow dependency.

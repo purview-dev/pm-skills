@@ -9,7 +9,8 @@ Maintain a durable, living product specification independently of delivery.
 It describes the product and its boundaries, not a backlog or a build plan.
 Use no fixed number of sections, questions, or pages.
 
-Read pm-setup's rules.md, workflow.md, and references/specification.md.
+Read `<pm-setup skill>/references/rules.md`, `<pm-setup skill>/references/workflow.md`,
+and `<pm-setup skill>/references/specification.md`.
 Apply the upgrade gate and PM git/commit rules. If not initialised, offer
 pm-init with the lean entry route; do not invent a roadmap to start discovery.
 Use the main worktree; respect another session's claim and open discovery.
@@ -27,9 +28,19 @@ Never operate on another session's files. Do not require code to exist.
   wording and consequences, agree the change, then update all affected areas.
 - **status:** read the index and current discovery checkpoint; show coverage,
   unresolved conflicts and the next question without writing.
+- **reconcile:** record actual implementation or release evidence from a
+  verified revision and confirmed release, respecting PM ownership. Do not
+  mark merge as release or infer a passed criterion from plan checkboxes.
 - **baseline:** review completeness for the agreed scope, traceability,
   contradictions, constraints and outstanding research. Get explicit approval
   before marking a baseline; a baseline is not permission to implement.
+
+Before assigning new IDs, run the product tool next-id in the main worktree
+under the PM ownership guard. Use status/impact to check existing IDs and
+transitive dependencies; never allocate concurrently from a stale snapshot.
+Use structured acceptance and delivery fields in specification.md.
+For baseline and material revisions invoke pm-analyse; retain the results
+and ask only about material unresolved issues.
 
 ## Discovery loop
 
@@ -67,6 +78,11 @@ Never operate on another session's files. Do not require code to exist.
 8. When the user wants delivery, hand the approved subset to pm-strategy
    or pm-shape with requirement IDs and scope. Do not generate implementation
    tasks automatically, mark future vision as v1, or claim a roadmap item.
+
+For revision, run impact before changing the wording; record old/new scope,
+affected tests, released behaviour, and any separately approved delivery
+work. Preserve evidence under old fingerprints, never mark the new wording
+verified without new evidence.
 
 ## Output
 

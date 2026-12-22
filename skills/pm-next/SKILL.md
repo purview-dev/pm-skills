@@ -141,7 +141,11 @@ written to the branch the session is leaving.
 9. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): claim <ID> <slug>`, on the **Item branch**. The claim must
    survive compaction, so commit before the handoff.
-10. If SPECIFICATION.md exists, read its relevant area links and pass the approved requirement IDs, wording and constraints to design. Do not treat proposed/deferred requirements as implementation scope. Invoke the `design` handoff skill from the Handoffs table in
+10. If SPECIFICATION.md exists, run the product tool context R-NNN to read
+    the linked requirements and prerequisites; pass approved IDs, fingerprints,
+    wording, acceptance criteria and constraints to design. If a product-linked
+    delivery item has no explicit link or criteria, resolve that scope with the
+    user and pm-specify before designing. Do not treat proposed/deferred requirements as implementation scope. Invoke the `design` handoff skill from the Handoffs table in
     `config.md`, passing the item title, `Serves`, `Done when`, and the
     brief path. Tell it the brief already records the problem, the
     alternatives, the challenges, and the ramifications, so it does not

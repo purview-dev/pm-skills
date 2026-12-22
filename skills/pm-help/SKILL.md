@@ -42,6 +42,10 @@ asked, the skill's own `SKILL.md` steps.
 | Skill | Use it when | Say for example | Writes |
 | --- | --- | --- | --- |
 | `pm-setup` | Installing or upgrading the skills and the rules in `AGENTS.md` or `CLAUDE.md` | "set up the pm skills" | The managed section only |
+| `pm-analyse` | Analyse specification quality and impact | "pm-analyse" | User asks; review gate |
+| `pm-verify` | Verify implementation and record evidence | "pm-verify" | Before tracked completion |
+| `pm-debug` | Investigate defect root cause | "pm-debug" | User asks; execution substep |
+| `pm-accept` | Conduct conversational acceptance | "pm-accept" | User asks; manual acceptance gate |
 | `pm-specify` | Define and evolve a product specification; persist every decision | "pm-specify" | User asks; resume discovery |
 | `pm-explore` | Build a reversible experiment, without delivery ceremony | "pm-explore" | User asks |
 | `pm-design` | Design a claimed item against agreed requirements | "pm-design" | Design stage |

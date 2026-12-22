@@ -189,6 +189,7 @@ function write(args: Args): number {
     if (unknown.length) throw new Failure(`${unknown.join(", ")} is not a PM path the export reads; run write without --changed.`);
     if (existsSync(exportPath)) {
       const before = readJson(exportPath, `${pmRoot}planning.json`);
+      if (before.schemaVersion !== document.schemaVersion) throw new Failure("Export schema changed; run pm-export write without --changed before continuing.");
       const contentKeys = Object.keys(schema().properties).filter((key) => !["$schema", "schemaVersion", "generatedAt", "generator", "source"].includes(key));
       const differs = (key: string) => JSON.stringify(before[key]) !== JSON.stringify((document as Record<string, unknown>)[key]);
       const outside = contentKeys.filter((key) => !keys.includes(key) && differs(key));

@@ -31,6 +31,10 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 | Skill | Purpose | When it runs |
 | --- | --- | --- |
 | [`pm-setup`](skills/pm-setup/SKILL.md) | Merge the rules into the agent file; check the install | User asks |
+| [`pm-analyse`](skills/pm-analyse/SKILL.md) | Analyse specification quality and impact | User asks; review gate |
+| [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation and record evidence | Before tracked completion |
+| [`pm-debug`](skills/pm-debug/SKILL.md) | Investigate defect root cause | User asks; execution substep |
+| [`pm-accept`](skills/pm-accept/SKILL.md) | Conduct conversational acceptance | User asks; manual acceptance gate |
 | [`pm-specify`](skills/pm-specify/SKILL.md) | Define and evolve a product specification; persist every decision | User asks; resume discovery |
 | [`pm-explore`](skills/pm-explore/SKILL.md) | Build a reversible experiment, without delivery ceremony | User asks |
 | [`pm-design`](skills/pm-design/SKILL.md) | Design a claimed item against agreed requirements | Design stage |
@@ -72,6 +76,9 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 - `pm-next`: claim a delivery item and run native design, plan, execute and finish.
 
 See [Product discovery and delivery](docs/wiki/guide/Product-Discovery.md).
+
+See [Specification assurance](docs/wiki/guide/Specification-Assurance.md) for
+traceability, verification, debugging, acceptance and behavioural evaluations.
 
 ## How it fits together
 

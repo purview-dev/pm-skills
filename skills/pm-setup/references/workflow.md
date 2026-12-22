@@ -101,6 +101,16 @@ These rules protect ongoing work and user decisions.
     `git push <remote> --delete <item branch>`. It never writes the PM root,
     bypasses a policy, rebases, merges locally, or removes a worktree.
 
+## Assurance substeps
+
+During a claimed item, pm-verify, pm-debug and pm-accept are named workflow
+substeps, not unrelated PM operations; pm-analyse is read-only. pm-verify
+may append criterion evidence to specification/EVIDENCE.md in the main
+worktree under the owning session and PM commit procedure. No other source
+or PM writes are granted by this exception. Manual acceptance evidence
+belongs with the item; evidence must reference the actual revision.
+Follow assurance.md; delegation is optional and requires host/user authority.
+
 ## Persistence (mandatory)
 
 PM files are the only memory that survives compaction and new sessions.

@@ -1,6 +1,6 @@
 {
   "$schema": "./planning.schema.json",
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "generatedAt": "2026-11-08T14:22:05+00:00",
   "generator": {
     "skill": "pm-export",
@@ -526,5 +526,6 @@
       "R-008"
     ],
     "drift": false
-  }
+  },
+  "specification": null
 }

@@ -34,6 +34,10 @@ The order is fixed: record the scope, then `pm-checkpoint` (`pause`), then
 correct. Never hand back to a development skill while the revision exists
 only in the conversation, and never resume the interrupted step silently.
 
+For a product requirement change, run pm-analyse impact and pm-specify
+revise first. Preserve old verification evidence, identify affected
+contracts, tests, releases and designs, and agree the delivery scope.
+
 ## Guard
 
 - If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run

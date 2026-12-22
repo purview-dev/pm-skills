@@ -53,9 +53,54 @@ there is no conflicting session. Do not create an item claim for discovery.
 A baseline is a dated index revision approved for a named scope and horizon,
 with unresolved decisions explicitly listed. Never claim completeness across
 the whole product because one area is reviewed. Git history is the audit
-trail; use the regular PM commit procedure. Product requirements stay in
-Markdown; the delivery export and docs site do not yet render this optional
-product book. Link PS IDs from briefs, item Done when checks and delivery
+trail; use the regular PM commit procedure. Product requirements stay in Markdown; pm-export projects the optional
+product book and its evidence, and the docs site renders it. Link PS IDs from briefs, item Done when checks and delivery
 specs; track verification against the approved wording. A changed requirement
 requires impact review of affected briefs, roadmap, designs, tests and
 released behaviour, not automatic code or roadmap edits.
+
+## Traceability and evidence (version 26)
+
+Version 25 product books remain valid. For new or revised requirements
+capture these additional fields when applicable:
+
+- Source: named user answer or evidence path
+- Horizon: named release or later
+- Dependencies: PS-001, PS-002 (or none)
+- Delivery items: R-001, R-002 (or none)
+- Acceptance: AC-001 | property | An observable invariant
+- Acceptance: AC-002 | manual | An observable user experience
+
+Acceptance IDs are local to a requirement; use PS-NNN/AC-NNN in tests and
+receipts. Methods: unit, property, contract, integration, architecture,
+e2e, security, manual, other. Do not reuse a criterion ID for a different
+meaning. Every assigned item must verify the criteria it delivers; if
+different items implement independent criteria, split the requirement into
+smaller linked requirements. Do not require every backlog idea to have tests.
+
+`specification/EVIDENCE.md` is an optional append-only evidence ledger,
+edited by the owning session under normal PM commit rules. Use an H1
+followed by evidence bullets, ordered oldest to newest:
+
+- Evidence: PS-001/AC-001 | R-001 | verified | fingerprint | revision | evidence reference | none
+
+Outcome is implemented, verified, failed or released. The revision is a
+7–64 character hexadecimal Git commit ID. Use a full commit ID when available. Use the exact SHA-256
+fingerprint from the product tool and a source revision/commit, explicit
+command and outcome or artefact path. A released outcome requires a real
+release identifier instead of none, and a preceding verified receipt for
+the same revision. A later failure overrides a prior
+passing record for the same criterion; a changed requirement fingerprint
+invalidates earlier evidence without erasing it. The fingerprint covers
+all canonical text before the optional third-level History heading, so
+conditions and exceptions are not lost. History is not normative text. Only agreed requirements
+can be counted as planned/implemented/verified/released. Verification is
+not release. Do not infer any of them from a completed roadmap item.
+
+`bun <pm-specify skill>/scripts/product.ts status|analyse|next-id|impact
+PS-NNN|gate R-NNN` provides a read-only product view, deterministic findings,
+next ID, transitive dependents, and completion gate respectively. Use
+context R-NNN for a bounded dependency packet, and diff --against PM_DIR
+for additions, removals, changed fingerprints and metadata differences. Status
+reports recorded evidence, not proof that commands ran. Use pm-analyse for
+semantic judgement and pm-verify for observed implementation evidence.

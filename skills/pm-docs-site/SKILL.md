@@ -30,9 +30,9 @@ agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 
 ## Package
 
-Minimum package version: `0.1.0-pre.10`
+Minimum package version: `0.1.0-pre.13`
 
-This skill reads schemaVersion 6.
+This skill reads schemaVersion 7. The package also reads legacy schema 6.
 
 The package's README (`node_modules/@purview-dev/pm-docs-site/README.md` in
 the site root) documents every option and the CLI. A site depends on the

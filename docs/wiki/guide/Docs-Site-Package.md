@@ -161,7 +161,7 @@ site serves on the port Aspire assigns it.
 
 ## Supported exports
 
-The package reads `pm-export` `schemaVersion` 6. An export in any other format fails `build` and
+The package reads `pm-export` `schemaVersion` 6, 7. An export in any other format fails `build` and
 `check` with a message that says to run `pm-export`, so a site never renders a plan it cannot read.
 `pm-docs-site version` prints the list, so a consumer never has to read the package's source.
 

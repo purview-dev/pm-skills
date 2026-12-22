@@ -7,13 +7,14 @@ description: Use at the execute stage of an active delivery item to implement it
 
 Read the owning NOW.md, design, plan, PM rules, repository instructions
 and applicable ADRs/principles. Work on the item branch. No source writes
-until the item, scope and branch match. Do not delegate unless authorised.
+until the item, scope and branch match. Do not delegate unless authorised. Follow `<pm-setup skill>/references/assurance.md` for bounded
+context, parallel work and independent reviewers.
 
 1. Start from the first unchecked step. For each task, inspect the actual
    code, establish a failing regression test when practical, implement the
    smallest correct change, and run targeted checks. Use the project's
    testing conventions; explain when a test-first approach is inappropriate.
-2. Diagnose failures using reproducible evidence and the root cause, not
+2. Use pm-debug for material or non-obvious failures. Diagnose failures using reproducible evidence and the root cause, not
    random changes. Do not disable tests or weaken acceptance criteria to pass.
 3. Record evidence and tick a plan checkbox only after its check succeeds.
    Preserve progress on interruption; use pm-checkpoint pause on request
@@ -26,6 +27,9 @@ until the item, scope and branch match. Do not delegate unless authorised.
    changes, sensitive data, unmet constraints and failure paths. Report exact
    commands, outcomes and checks not run. An unavailable mandatory check is
    a blocker, not a pass.
-6. When every Done when and plan step is satisfied, follow repository commit
-   policy and invoke pm-checkpoint done. Let the configured finish stage
+6. Commit the implementation according to repository policy before collecting
+   revision-specific evidence. Run pm-verify as the completion verification substep; if manual acceptance
+   is required, follow pm-accept and persist results. Do not proceed on a
+   blocking finding. When every Done when and plan step is satisfied, follow repository commit
+   policy (no subsequent source changes; if changed, verify again) and invoke pm-checkpoint done. Let the configured finish stage
    handle the pull request and landing. Never merge around project policy.

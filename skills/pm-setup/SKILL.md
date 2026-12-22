@@ -64,7 +64,7 @@ Collect these facts. Write nothing yet.
    skills version); and `Rules version`
    in `<PM state directory>/config.md`, if that file exists. A legacy
    marker's `version=` counts only when `config.md` records none.
-4. **Installed skills:** for each of `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
+4. **Installed skills:** for each of `pm-analyse`, `pm-verify`, `pm-debug`, `pm-accept`, `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
    `pm-next`, `pm-up-next`, `pm-park`, `pm-bug`, `pm-risk`, `pm-adr`, `pm-engineering`,
    `pm-shape`, `pm-discover`, `pm-strategy`, `pm-purview`, `pm-checkpoint`,
    `pm-ship`, `pm-pause`, `pm-revise`, `pm-review`, `pm-item`, `pm-board`, `pm-roadmap`,
@@ -141,7 +141,7 @@ Step 5, item 5, are the only other questions.
 - Mode: install | upgrade v<old> to v<new> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
-- Skills: <n> of 32 installed. Missing: <names | none>
+- Skills: <n> of 36 installed. Missing: <names | none>
 - Rules version: <v<n> recorded | not recorded | legacy v<n> in the marker | PM state not initialised>
 - Workflow framework: <native | custom | migration proposed | missing>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
@@ -270,6 +270,10 @@ Rules for this step:
    `.gitattributes`: it is outside the PM root, so the output Note gives
    `git add .gitattributes` and a commit command for the user.
 
+When upgrading to version 26, an existing schema 6 export needs a full
+`pm-export write` before the next targeted refresh. Report that as the
+next action after setup; do not silently regenerate it while upgrading.
+
 ## Step 6: Verify
 
 1. Run `git diff --stat` and `git diff` on the agent files. The only changes
@@ -293,7 +297,7 @@ Rules for this step:
 ## pm-setup done
 
 - Target: <file> (<installed | upgraded to v<n> | repaired>)
-- Skills: <32 of 32 installed | missing: names>
+- Skills: <36 of 36 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
 - Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields
@@ -306,7 +310,7 @@ Rules for this step:
 
 1. <Only if skills are missing:> Install the missing skills.
    - Start with: `npx skills add https://github.com/purview-dev/pm-skills -y`
-   - Done when: all 32 pm-* skills are listed by `npx skills list`
+   - Done when: all 36 pm-* skills are listed by `npx skills list`
 2. <Only if workflow skills are missing:> Install the workflow skills.
    - Start with: install missing custom skills or select the native Handoffs.
    - Done when: all configured handoff skills are available.

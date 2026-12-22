@@ -22,6 +22,9 @@ describe('pm-docs-site build', () => {
 
 			expect(result.code, result.stderr).toBe(0);
 			expect(htmlPages(join(FIXTURE_SITE, 'dist'))).toEqual(expectedPages());
+			const spec = readFileSync(join(FIXTURE_SITE, 'dist', 'plan', 'specification', 'index.html'), 'utf8');
+			expect(spec).toContain('Users own their content.');
+			expect(spec).toContain('PS-001');
 			// Starlight's 404 route reads a `404` docs entry; without one Astro warns on every build.
 			expect(result.stdout + result.stderr).not.toMatch(/Entry docs → 404 was not found/);
 			const notFound = readFileSync(join(FIXTURE_SITE, 'dist', '404.html'), 'utf8');
@@ -189,21 +192,21 @@ describe('pm-docs-site check', () => {
 
 		expect(result.code, result.stderr).toBe(0);
 		expect(result.stdout).toContain(`pm-docs-site: ok (${version}, `);
-		expect(result.stdout).toContain('schemaVersion 6');
+		expect(result.stdout).toContain('schemaVersion 7');
 	}, CHECK);
 
 	it(
-		'a scratch export at schemaVersion 7 fails check and build',
+		'a scratch export at schemaVersion 8 fails check and build',
 		() => {
 			const dir = scratchFixture('v7-');
 			const planning = JSON.parse(readFileSync(join(dir, 'planning.json'), 'utf8'));
-			writeFileSync(join(dir, 'planning.json'), JSON.stringify({ ...planning, schemaVersion: 7 }));
+			writeFileSync(join(dir, 'planning.json'), JSON.stringify({ ...planning, schemaVersion: 8 }));
 			writeFileSync(join(dir, 'site', 'astro.config.ts'), siteConfig(`{ title: 'V7', planning: '../planning.json' }`));
 
 			const check = runCli(['check', join(dir, 'site')]);
 
 			expect(check.code).not.toBe(0);
-			expect(check.stderr).toContain('has schemaVersion 7; this site reads schemaVersion 6');
+			expect(check.stderr).toContain('has schemaVersion 8; this site reads schemaVersion 6, 7');
 			expect(existsSync(join(dir, 'site', 'dist'))).toBe(false);
 
 			const build = runCli(['build', join(dir, 'site')]);
@@ -357,7 +360,7 @@ describe('pm-docs-site usage', () => {
 
 		expect(result.code, result.stderr).toBe(0);
 		expect(result.stdout).toContain(`pm-docs-site ${version}`);
-		expect(result.stdout).toContain('schemaVersions 6');
+		expect(result.stdout).toContain('schemaVersions 6, 7');
 	}, CHECK);
 
 	it('version follows a file: dependency to the folder it links, for the version a site installs', () => {

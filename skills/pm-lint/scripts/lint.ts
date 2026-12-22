@@ -37,6 +37,8 @@ export interface LintOptions {
   contents?: Map<string, string>;
   /** Skip the export rules (pm-export's build and schema). */
   noExport?: boolean;
+  /** For product invariants, read the complete relevant Git index, not unstaged files. */
+  index?: boolean;
 }
 
 const toPosix = (path: string) => path.split(sep).join("/");
@@ -80,7 +82,7 @@ function git(root: string, ...args: string[]): string | null {
 /** The staged PM files (added, copied, modified, renamed) and their staged contents. */
 export function staged(root: string, pmRoot: string): Map<string, string> {
   const out = new Map<string, string>();
-  const names = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--", pmRoot) ?? "";
+  const names = git(root, "diff", "--cached", "--name-only", "--no-renames", "--diff-filter=ACMR", "-z", "--", pmRoot) ?? "";
   for (const path of names.split("\0").filter(Boolean)) {
     const rel = path.slice(pmRoot.length);
     if (!(rel.endsWith(".md") || rel === "planning.json")) continue;
@@ -123,6 +125,25 @@ export function expandTargets(root: string, pmRoot: string, rels: string[]): str
 
 const sibling = (skill: string, file: string) => join(import.meta.dir, "..", "..", skill, "scripts", file);
 
+function stagedTargets(root: string, pmRoot: string): string[] {
+  return (git(root,"diff","--cached","--name-only","--no-renames","-z","--",pmRoot) ?? "").split("\0")
+    .filter(Boolean).map(path=>path.slice(pmRoot.length)).filter(path=>path.endsWith(".md") || path==="planning.json");
+}
+function indexedProduct(root: string, pmRoot: string): Map<string,string> | null {
+  const names = git(root,"ls-files","-z","--",pmRoot);
+  if (names === null) return null;
+  const out = new Map<string,string>();
+  if (!names.split("\0").some(path=>path === pmRoot+"SPECIFICATION.md" || path.startsWith(pmRoot+"specification/"))) return out;
+  for (const path of names.split("\0").filter(Boolean)) {
+    const rel=path.slice(pmRoot.length);
+    if (!(["SPECIFICATION.md","ROADMAP.md","NOW.md","LOG.md"].includes(rel) || /^specification\/[^/]+\.md$/.test(rel))) continue;
+    const value=git(root,"show",`:${path}`);
+    if(value===null)return null;
+    out.set(rel,value);
+  }
+  return out;
+}
+
 export async function lint(options: LintOptions): Promise<Finding[]> {
   const { root, pmRoot } = options;
   const all = pmFiles(root, pmRoot);
@@ -130,6 +151,7 @@ export async function lint(options: LintOptions): Promise<Finding[]> {
   for (const rel of all) files.set(rel, readFileSync(join(root, pmRoot, rel), "utf8"));
   for (const [rel, text] of options.contents ?? []) files.set(rel, text);
   const targets = new Set(options.targets ?? [...files.keys()]);
+  if (options.index) for(const rel of targets) if(!options.contents?.has(rel)) files.delete(rel);
   const findings: Finding[] = [];
   const add = (rel: string, line: number, rule: string, message: string) => {
     const entry = RULE.get(rule);
@@ -145,8 +167,20 @@ export async function lint(options: LintOptions): Promise<Finding[]> {
   const context = buildContext(files);
   for (const finding of checkStructure(context)) if (targets.has(finding.file)) add(finding.file, finding.line, finding.rule, finding.message);
 
-  if ([...targets].some((rel) => rel === "SPECIFICATION.md" || rel.startsWith("specification/"))) {
-    for (const issue of checkSpecification(files)) add(issue.file, issue.line, issue.rule, issue.message);
+  if ([...targets].some((rel) => rel === "SPECIFICATION.md" || rel.startsWith("specification/") || ["ROADMAP.md","NOW.md","LOG.md"].includes(rel))) {
+    const productFiles = options.index ? indexedProduct(root,pmRoot) : files;
+    if (!productFiles) {
+      add("SPECIFICATION.md",1,"specification/traceability","Cannot read the staged product book.");
+    } else {
+      for (const issue of checkSpecification(productFiles)) add(issue.file, issue.line, issue.rule, issue.message);
+      if (productFiles.has("SPECIFICATION.md")) {
+        if (!existsSync(sibling("pm-export", "product.ts"))) add("SPECIFICATION.md", 1, "specification/traceability", "Install pm-export beside pm-lint to validate product traceability.");
+        else {
+          const { parseProduct } = await import(sibling("pm-export", "product.ts"));
+          for (const issue of parseProduct(productFiles).findings) add(issue.path, 1, issue.severity === "error" ? "specification/traceability" : "specification/quality", `${issue.id}: ${issue.message}`);
+        }
+      }
+    }
   }
 
   // The export rules use pm-export's own code when it is installed beside this skill.
@@ -286,7 +320,7 @@ export async function main(argv: string[]): Promise<number> {
   let targets: string[] | undefined;
   if (flags.has("--staged")) {
     contents = staged(root, pmRoot);
-    targets = [...contents.keys()];
+    targets = stagedTargets(root,pmRoot);
     if (!targets.length) {
       console.log("pm-lint: no PM files staged");
       return 0;
@@ -308,7 +342,7 @@ export async function main(argv: string[]): Promise<number> {
     // After a fix the working tree is the truth, also under --staged.
     contents = undefined;
   }
-  const findings = await lint({ root, pmRoot, targets, contents, noExport: flags.has("--no-export") });
+  const findings = await lint({ root, pmRoot, targets, contents, index: flags.has("--staged") && command === "check", noExport: flags.has("--no-export") });
   const format = flags.get("--format") === "json" ? "json" : "text";
   console.log(report(findings, format));
   const failing = findings.filter((f) => f.severity === "error" || flags.has("--strict"));
