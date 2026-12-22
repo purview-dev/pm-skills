@@ -15,6 +15,11 @@ export interface Rule {
 const rule = (id: string, severity: Severity, fixable: boolean, summary: string): Rule => ({ id, severity, fixable, summary });
 
 export const RULES: Rule[] = [
+  rule("specification/index", "error", false, "The product specification index links to every area and every linked area exists."),
+  rule("specification/requirement", "error", false, "Each product requirement has valid status, wording and supersession links."),
+  rule("specification/id-unique", "error", false, "Product requirement IDs are unique across areas."),
+  rule("specification/checkpoint", "error", false, "The discovery checkpoint has status, session, area, open question and next action."),
+
   // Markdown formatting: every Markdown file in the PM root.
   rule("format/final-newline", "error", true, "The file ends with exactly one newline."),
   rule("format/trailing-space", "error", true, "No line ends with spaces or tabs."),

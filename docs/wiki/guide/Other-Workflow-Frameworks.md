@@ -1,16 +1,16 @@
 # Using a different workflow framework
 
-How to hand design, planning, and execution to a workflow skill set other than Superpowers.
+How to hand design, planning, and execution to optional custom workflow skills.
 
-The `pm-*` skills never name a framework. Every handoff goes through the **Handoffs** table in
+Native handoffs are shipped by default. Every handoff goes through the **Handoffs** table in
 `<PM root>/config.md`, which names one skill and one output location per stage. `pm-setup` writes the
-Superpowers rows, and it checks that every skill the table names is installed, whatever framework it
+native rows, and it checks that every skill the table names is installed, whatever framework it
 belongs to.
 
 | Stage | What the stage must produce | Default output location |
 | --- | --- | --- |
-| `design` | A spec, with each architecture decision recorded by `pm-adr` and its `ADR-NNN` IDs named in the spec | `docs/superpowers/specs/` |
-| `plan` | A plan file with one `### Task N` heading per task, `- [ ]` steps, and the ADR and `EP-NNN` IDs the tasks constrain | `docs/superpowers/plans/` |
+| `design` | A spec, with each architecture decision recorded by `pm-adr` and its `ADR-NNN` IDs named in the spec | `docs/specs/` |
+| `plan` | A plan file with one `### Task N` heading per task, `- [ ]` steps, and the ADR and `EP-NNN` IDs the tasks constrain | `docs/plans/` |
 | `execute` | The plan worked, each step ticked as it lands (`pm-export` counts them) | The plan file's checkboxes |
 | `finish` | The branch opened, merged, or closed, after `pm-checkpoint` (`done`) wrote the completion record | The branch or pull request |
 

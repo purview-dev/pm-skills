@@ -12,6 +12,8 @@ Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/wor
 first step, and follow its Shared definitions, Challenge protocol,
 Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`.
 
+For a user who wants product definition first, initialise only the minimum existing PM scaffold (vision and empty roadmap); route to pm-specify rather than inventing delivery items. For a disposable experiment, recommend pm-explore without setup.
+
 ## Guard
 
 - Read the `PM state directory` setting from that section. This is the PM
@@ -120,7 +122,7 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
    immediately. If the user keeps their wording, append to `## Decisions`
    in `STRATEGY.md`: `- <date> Kept vision wording "<line>". Why: <reason
    given, or "user choice">.`
-6. Seed the roadmap. Ask with the question tool: "Which features or tasks
+6. If the user chose product discovery first, leave Next and Later empty and proceed to step 7; do not propose items. Otherwise seed the roadmap. Ask with the question tool: "Which features or tasks
    do you already have in mind?" Offer up to 3 drafted lists inferred from
    the repository and the v1 outcomes as options. Then:
    - Give each item an ID (`R-001` upwards), a `Serves:` line, an `Owner:`
@@ -157,7 +159,8 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
 
 ## Do this next
 
-1. <If the repository has substantial code:> Run `pm-discover` to check the roadmap against the existing product.
+1. <If product discovery first:> Run `pm-specify start`.
+   <If the repository has substantial code:> Run `pm-discover` to check the roadmap against the existing product.
    <Otherwise:> Run `pm-strategy` to set milestones, or `pm-next` to start <first claimable ID> <title>.
    - Start with: <skill name>
    - Done when: <observable check>

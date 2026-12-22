@@ -37,10 +37,7 @@ directly.
 
 ## Project management layer (`pm-*` skills)
 
-This repo uses a thin project-management layer that sits above the
-development workflow skills (currently Superpowers). It decides **which**
-feature is worked on, **why**, and **who** does it. The workflow skills
-decide **how** it is built.
+Native PM skills cover product discovery, reversible experiments, and tracked delivery. Match ceremony to the task: direct small fixes, pm-explore for learning, pm-specify for sustained product definition, or pm-next for claimed delivery. Do not force a roadmap for exploration or discovery.
 
 The PM state directory is selected during `pm-setup` (default: `planning/`)
 and recorded here. In these instructions, **PM root** means that
@@ -52,33 +49,38 @@ repository root.
 | Skill | Purpose | When it may run |
 | --- | --- | --- |
 | `pm-setup` | Install or upgrade these skills and this section | User asks |
+| `pm-specify` | Define and evolve a product specification; persist every decision | User asks; resume discovery |
+| `pm-explore` | Build a reversible experiment, without delivery ceremony | User asks |
+| `pm-design` | Design a claimed item against agreed requirements | Design stage |
+| `pm-plan` | Translate the design into verifiable tasks | Plan stage |
+| `pm-execute` | Implement and verify the approved plan | Execute stage |
 | `pm-init` | Create the PM root, write `VISION.md`, seed the roadmap | User asks |
-| `pm-resume` | Show where work stopped and the next action for the agent and the user; continue a pause and delete its file | Session start, after compaction, or user asks |
-| `pm-rejoin` | Find the true position in the lifecycle from git and PM state, then rejoin at the right stage | Drifted or detached from the lifecycle, NOW.md disagrees with the work, user asks "where am I" |
+| `pm-resume` | Resume work or discovery from persisted state | Session start, after compaction, or user asks |
+| `pm-rejoin` | Reconcile git and PM state; rejoin the lifecycle | Drift or user asks |
 | `pm-next` | Pick and claim the next claimable item on its own feature branch, hand off to design | No active item, user asks |
 | `pm-park` | Capture an idea, bug, question, or inspiration without derailing | Any time (capture mode only during a workflow) |
 | `pm-bug` | Capture a bug with the facts needed to fix it: symptom, expected and actual, reproduction, severity, and evidence | Any time (capture only during a workflow), user asks |
-| `pm-risk` | Capture, add, update, re-rate, close, or remove one risk in the risk register, with its RAG status; turn a mitigation into a roadmap item | Any time (capture and view only during a workflow), user asks |
-| `pm-adr` | Record, supersede, accept, deprecate, view, check, or import architecture decision records in the decisions folder | Any time (new, supersede, accept, view, and check during a workflow), user asks |
-| `pm-engineering` | Show, add, change, or remove one technology or principle in the engineering file, or import them with their ADRs from another pm-skills repository | User asks (view only during a workflow) |
+| `pm-risk` | Manage risks and mitigations | Any time (capture and view only during a workflow), user asks |
+| `pm-adr` | Manage architecture decisions | Any time (new, supersede, accept, view, and check during a workflow), user asks |
+| `pm-engineering` | Manage technologies, principles and imported ADRs | User asks (view only during a workflow) |
 | `pm-shape` | Discuss, challenge, and flesh out one idea; decide park, roadmap, build, or drop | No active workflow, user asks |
 | `pm-discover` | Analyse the existing product, its history and usage, or answer a product question | No active workflow, user asks |
 | `pm-strategy` | Set vision, milestones, bets, and decisions; generate or re-plan the roadmap | User asks, or another PM skill recommends it |
 | `pm-purview` | Recommend Purview (purview.dev) .NET tools only where they add value; ask about stack and scale for new projects | User asks, or `pm-init`, `pm-discover`, `pm-shape`, `pm-strategy` find a .NET need it covers |
 | `pm-checkpoint` | Save state at a stopping point; suspend and resume an operation on the stack; close finished items on their branch | Session end, before compaction, stage end, user asks |
 | `pm-ship` | Push, watch, and merge the item's pull request; sync `main` | Finish stage, after `pm-checkpoint` `done` |
-| `pm-pause` | Write the session's position (the step in progress, the open question, the next action) to the pause file, which `pm-resume` continues from and deletes | User asks to pause, including mid-workflow |
+| `pm-pause` | Persist session position, pending question and next action | User asks to pause, including mid-workflow |
 | `pm-revise` | Correct work that is not what the user wanted: rewind the active item, fix it in place, or open a revision item | User asks, or a `Done when` check fails, including mid-workflow |
 | `pm-review` | Weekly triage of inbox and roadmap | User asks, or `pm-resume` says review is due |
 | `pm-item` | Add, edit, drop, block, unblock, move (including position), reassign, or complete one roadmap item | User asks |
 | `pm-board` | Show the task board; move, add, insert, or close one card | User asks |
 | `pm-roadmap` | Show the full roadmap; move, add, or insert one item | User asks |
 | `pm-status` | Show the summary or the user's queue (read-only) | User asks |
-| `pm-export` | Write the machine-readable plan document and its schema with its script, check them against the schema and the Markdown, or query one value or ID | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
+| `pm-export` | Export, validate or query the delivery plan | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
 | `pm-lint` | Check the PM files against the **PM file format** rules, fix the layout ones, or print a pre-commit hook that checks them | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`commit.md`, step 6) |
-| `pm-docs-site` | Plan, build, extend, upgrade, or check the local, searchable site that renders the export | User asks (check only during a workflow); its build modes run in the execute stage of a docs-site item (rule 9) |
+| `pm-docs-site` | Manage the searchable delivery docs site | User asks (check only during a workflow); its build modes run in the execute stage of a docs-site item (rule 9) |
 | `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
-| `pm-help` | Explain the skills, find what is missing in the setup, recommend the next skill (read-only) | User asks (explain mode only during a workflow) |
+| `pm-help` | Explain, diagnose and recommend (read-only) | User asks (explain mode only during a workflow) |
 
 State lives in the PM root (see `config.md` there). Handoffs to workflow
 skills are defined in the **Handoffs** table in that `config.md`. To change
@@ -95,6 +97,7 @@ run `pm-setup`.
 | File | Holds |
 | --- | --- |
 | `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
+| `specification.md` | Optional product book, requirements, and discovery checkpoint |
 | `formats.md` | Inbox file, Brief, Stack file, Pause file, Bug, Risk register, ADR, Engineering file |
 | `git.md` | Main worktree, PM branch, Item branch, Uncommitted PM state, PM git commands |
 | `commit.md` | Committing PM state, Completion rides the branch |

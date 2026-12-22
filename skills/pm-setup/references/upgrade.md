@@ -167,3 +167,11 @@ Version 24 adds `pm-ship`, the finish stage that lands an item's branch:
 Run `pm-setup`. To use it, set the Handoffs `finish` row to `pm-ship`
 (`land`) and sign in to `gh` or `az`; add `## Landing` with `Merge: auto` to
 merge as well as open.
+
+## Version 25
+
+Native design, plan and execute replace external default handoffs. pm-setup
+proposes a row-level migration, preserving custom handoffs, existing files
+and active item references. pm-specify adds an optional product book and
+write-through discovery checkpoint; pm-explore supports reversible learning
+without requiring PM state. Existing roadmap and export formats are unchanged.

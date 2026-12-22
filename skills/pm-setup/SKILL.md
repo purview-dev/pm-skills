@@ -16,16 +16,15 @@ installed. Existing content is never rewritten, reordered, or removed.
 
 ## Guard
 
-- If a workflow skill is active in this conversation (brainstorming,
-  planning, executing, debugging, TDD), do not start. Reply:
+- If a workflow skill is active in this conversation (design, planning, executing), do not start. Reply:
   `Active: <skill> at <step>. I'll run pm-setup when this finishes.`
 - This skill is the fix for the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes), so it never runs that check.
 - The only PM state this skill writes is the `Rules version` line and the
-  missing `Commits` settings in `<PM state directory>/config.md`, and,
+  missing `Commits` settings and approved legacy Handoffs migration in `<PM state directory>/config.md`, and,
   during an upgrade, the item fields of an active `NOW.md` (Step 5, item
   5). It never creates or edits any other PM file, and never changes a
-  setting that is already written.
+  setting that is already written except approved legacy Handoffs migration.
 - The current folder must be inside a git repository. Work in the **main
   worktree**: the first path in `git worktree list`.
 - If `AGENTS.md` or `CLAUDE.md` has uncommitted changes, stop. Reply:
@@ -65,7 +64,7 @@ Collect these facts. Write nothing yet.
    skills version); and `Rules version`
    in `<PM state directory>/config.md`, if that file exists. A legacy
    marker's `version=` counts only when `config.md` records none.
-4. **Installed skills:** for each of `pm-init`, `pm-resume`, `pm-rejoin`,
+4. **Installed skills:** for each of `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
    `pm-next`, `pm-up-next`, `pm-park`, `pm-bug`, `pm-risk`, `pm-adr`, `pm-engineering`,
    `pm-shape`, `pm-discover`, `pm-strategy`, `pm-purview`, `pm-checkpoint`,
    `pm-ship`, `pm-pause`, `pm-revise`, `pm-review`, `pm-item`, `pm-board`, `pm-roadmap`,
@@ -82,26 +81,14 @@ Collect these facts. Write nothing yet.
    `briefs/`, `research/`, and `RISKS.md` are missing (created on first
    use by version 4 skills, and `RISKS.md` by `pm-risk`). Also run `git check-ignore -q <directory>`. If the
    directory is ignored by git, record it as a warning.
-6. **Workflow skills:** the PM skills hand work to these skills, so each
-   must be installed. The list is every skill in the Handoffs table of
-   `<PM state directory>/config.md` when that file exists, otherwise the
-   table in `pm-init`'s `templates/config.md`, plus the three skills that
-   Non-interruption rule 1 names. With the default table that is
-   `brainstorming`, `writing-plans`, `subagent-driven-development`,
-   `executing-plans`, `systematic-debugging`, `test-driven-development`,
-   and `verification-before-completion`; the `finish` row's `pm-ship`
-   ships with these skills. Strip any `superpowers:` prefix before
-   matching.
-   - Look in the output of `npx skills list` (or `bunx skills list`), the
-     folders in step 4, and the Claude Code plugin folders in the user's
-     home folder: `.claude/plugins/**/skills/<name>/SKILL.md`.
-   - A symlink, a user-level install, and a plugin install all count.
-   - Record each skill as installed or missing, and the framework as one
-     of: Superpowers (every default skill found), other framework (the
-     Handoffs table names non-Superpowers skills; name them), partial
-     (some missing), or none.
+6. **Workflow skills:** inspect the configured Handoffs table, or the
+   native template when not initialised. The native stages are pm-design,
+   pm-plan, pm-execute and pm-ship; all ship here. Detect legacy external
+   default rows and propose replacing those rows with the native equivalent
+   from the template. Preserve custom rows, output locations and existing
+   spec/plan files. Report missing custom skills; never install them.
 7. **Conflicting instructions:** search the agent files (case-insensitive)
-   for `brainstorm`, `using-superpowers`, `always invoke`, `TODO.md`,
+   for `brainstorm`, `always invoke`, `TODO.md`,
    `backlog`, `roadmap`, `task list`, `ideas`, `parking lot`,
    `commit automatically`, `auto-commit`, `worktree`, `type yes`,
    `reply with`. Read each match in context. It is a conflict only if
@@ -154,9 +141,9 @@ Step 5, item 5, are the only other questions.
 - Mode: install | upgrade v<old> to v<new> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
-- Skills: <n> of 27 installed. Missing: <names | none>
+- Skills: <n> of 32 installed. Missing: <names | none>
 - Rules version: <v<n> recorded | not recorded | legacy v<n> in the marker | PM state not initialised>
-- Workflow framework: <Superpowers | name | partial | none>
+- Workflow framework: <native | custom | migration proposed | missing>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
 - PM state directory: <path>
 - Active item fields: <backfill R-NNN from <sha> | ask (claim commit not found) | none>
@@ -187,15 +174,9 @@ Rules for this step:
   `Missing skills: run npx skills add https://github.com/purview-dev/pm-skills -y
   after this merge.`
   Do not install them yourself.
-- If Superpowers skills are missing (framework "partial" or "none" with
-  the default Handoffs table), add this line to the plan:
-  `Missing workflow skills (<names>): run npx skills add
-  https://github.com/obra/superpowers -y, or in Claude Code run /plugin
-  install superpowers@claude-plugins-official. pm-next cannot hand off
-  until they are installed.`
-  Do not install them yourself.
-- If the framework is "none" or "other", add `Assumption: the Handoffs
-  table will need editing in <PM state directory>/config.md after pm-init.`
+- List the exact legacy Handoffs rows to replace in the plan. Apply only
+  after the user approves Step 4. Preserve custom rows; if a custom skill
+  is missing, report its name and let the user choose its replacement.
 - If the PM state directory is ignored by git, add `Warning: <directory> is
   ignored by git, so PM state will not be committed.`
 - If the mode is "already current" and no skills are missing, stop after
@@ -233,7 +214,9 @@ Rules for this step:
    `version=` in the old marker becomes this line, and the marker is
    rewritten without it. Change nothing else in the file. If the file does
    not exist, say `PM state not initialised: pm-init records Rules version.`
-4. **PM config check.** If `<PM state directory>/config.md` exists, check
+4. **PM config check.** Apply the approved legacy Handoffs row migration before checking the table. Preserve custom rows, historical paths and active Spec/Plan references.
+
+    If `<PM state directory>/config.md` exists, check
    that each skill in its Handoffs table exists, and report any that is
    missing. Then check the `Commits` section (added in version 5) for
    `PM state commit`, `PM branch`, and `Export on commit` (version 14).
@@ -310,7 +293,7 @@ Rules for this step:
 ## pm-setup done
 
 - Target: <file> (<installed | upgraded to v<n> | repaired>)
-- Skills: <27 of 27 installed | missing: names>
+- Skills: <32 of 32 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
 - Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields
@@ -323,14 +306,10 @@ Rules for this step:
 
 1. <Only if skills are missing:> Install the missing skills.
    - Start with: `npx skills add https://github.com/purview-dev/pm-skills -y`
-   - Done when: all 26 pm-* skills are listed by `npx skills list`
+   - Done when: all 32 pm-* skills are listed by `npx skills list`
 2. <Only if workflow skills are missing:> Install the workflow skills.
-   - Start with: `npx skills add https://github.com/obra/superpowers -y`,
-     or `/plugin install superpowers@claude-plugins-official` in Claude
-     Code (for the default Handoffs table; otherwise the framework the
-     table names)
-   - Done when: every skill in the Handoffs table, and the three named in
-     Non-interruption rule 1, is listed by `npx skills list`
+   - Start with: install missing custom skills or select the native Handoffs.
+   - Done when: all configured handoff skills are available.
 3. Commit.
    - Start with: `git add <changed paths> && git commit -m "chore: add pm-* skills"`.
      List only paths that exist, taken from: `.agents/skills/pm-*`,

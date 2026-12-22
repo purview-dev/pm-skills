@@ -1,9 +1,7 @@
 # pm-skills
 
 Project-management skills for a solo developer using AI coding agents.
-They sit above a development workflow skill set, such as
-[Superpowers](https://github.com/obra/superpowers), and decide **which**
-feature is worked on. The workflow skills decide **how** it is built.
+Native skills cover product discovery, specification, reversible experiments, and tracked implementation. No external development workflow is required.
 
 Ideas are captured in one line at any time, shaped and challenged before
 they reach the roadmap, and every decision is written to a planning file
@@ -25,8 +23,7 @@ npx skills add https://github.com/purview-dev/pm-skills -y
 
 Then, in your agent, `run pm-setup` to merge the rules into your
 `AGENTS.md` or `CLAUDE.md`, and `run pm-init` to create the planning files.
-`pm-help` explains every skill and recommends the next one. The workflow
-skill set, other install options, and the first run are in
+`pm-help` explains every skill and recommends the next one. Other install options and the first run are in
 [Installation](docs/wiki/guide/Installation.md).
 
 ## Skills
@@ -34,6 +31,11 @@ skill set, other install options, and the first run are in
 | Skill | Purpose | When it runs |
 | --- | --- | --- |
 | [`pm-setup`](skills/pm-setup/SKILL.md) | Merge the rules into the agent file; check the install | User asks |
+| [`pm-specify`](skills/pm-specify/SKILL.md) | Define and evolve a product specification; persist every decision | User asks; resume discovery |
+| [`pm-explore`](skills/pm-explore/SKILL.md) | Build a reversible experiment, without delivery ceremony | User asks |
+| [`pm-design`](skills/pm-design/SKILL.md) | Design a claimed item against agreed requirements | Design stage |
+| [`pm-plan`](skills/pm-plan/SKILL.md) | Translate the design into verifiable tasks | Plan stage |
+| [`pm-execute`](skills/pm-execute/SKILL.md) | Implement and verify the approved plan | Execute stage |
 | [`pm-init`](skills/pm-init/SKILL.md) | Create the PM state directory, write the vision, seed the roadmap | User asks, once per repo |
 | [`pm-resume`](skills/pm-resume/SKILL.md) | Where you stopped, the next action, and what is waiting for you | Session start, after compaction |
 | [`pm-rejoin`](skills/pm-rejoin/SKILL.md) | Find the real position in the lifecycle and rejoin at the right stage | The thread is lost, or state and work disagree |
@@ -61,6 +63,15 @@ skill set, other install options, and the first run are in
 | [`pm-lint`](skills/pm-lint/SKILL.md) | Check every PM file against its format and schema rules, fix the layout ones, or print a pre-commit hook (lefthook, husky, git) | User asks; every PM commit runs it |
 | [`pm-docs-site`](skills/pm-docs-site/SKILL.md) | Plan, build, extend, upgrade, or check the local, searchable site that renders `planning.json`, built on the `@purview-dev/pm-docs-site` package, with milestone and feature pages by default; upgrade migrates a template-built site onto the package | User asks; builds run inside the site item's workflow |
 | [`pm-help`](skills/pm-help/SKILL.md) | Explain each skill, find what is missing, recommend the next skill (read-only) | Any time you are unsure |
+
+## Choose the depth
+
+- Direct fix: do the small, understood change and verify it; no PM setup.
+- `pm-explore`: test a hypothesis with a reversible build.
+- `pm-specify`: define or evolve a product through durable, adaptive Q&A.
+- `pm-next`: claim a delivery item and run native design, plan, execute and finish.
+
+See [Product discovery and delivery](docs/wiki/guide/Product-Discovery.md).
 
 ## How it fits together
 

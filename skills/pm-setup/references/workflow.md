@@ -4,13 +4,10 @@ Part of the pm-skills rules, installed with `pm-setup`. Read once per session wi
 
 ## Non-interruption rules (mandatory)
 
-These override any general instruction to invoke skills eagerly, including
-Superpowers' `using-superpowers` rule; that rule does not apply to `pm-*`
-skills except `pm-park` in capture mode.
+These rules protect ongoing work and user decisions.
 
 1. **An active workflow owns the session.** It is active when any
-   Handoffs-table skill, or `systematic-debugging`, `test-driven-development`,
-   or `verification-before-completion`, has started and not finished; it stays
+   Handoffs-table skill has started and not finished; it stays
    active until it finishes or the user says "stop" or "pause".
 2. **No PM skill starts automatically during a workflow.** PM skills run only
    when the user names them or asks what they do; at session start or after
@@ -46,17 +43,16 @@ skills except `pm-park` in capture mode.
    `<skill> is at <step>. When should <pm-skill> run?` with `After <skill>
    finishes (recommended)` and `Pause now and run it`; on pause run
    `pm-checkpoint` (pause) then the skill, otherwise continue.
-5. **New ideas go to `pm-park`, never to `brainstorming` or `pm-shape`.**
-   Discussing an idea starts from `pm-shape`; designing a feature only from
-   `pm-next`.
+5. **Unrelated new ideas during delivery go to `pm-park`.**
+   Outside delivery, explicit product discovery uses pm-specify; experiments use pm-explore; a delivery idea uses pm-shape.
 6. **PM state skills write only inside the PM root**, in the main worktree,
    except a Completion record in the worktree holding the item's branch
    (`<pm-setup skill>/references/commit.md`: Completion rides the branch).
    `pm-setup` may also edit only the managed section, the `Rules version`
-   line in `config.md` on upgrade, an active `NOW.md`'s item fields
+   line and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields
    (`pm-setup` Step 5, item 5), and the merge driver: the
    `planning.json merge=pm-export` line in `.gitattributes` and its git
-   config (`pm-setup` Step 5, item 6). They never edit source, spec, or plan
+   config (`pm-setup` Step 5, item 6). Native design, plan and execute handoffs, and an explicitly authorised pm-explore, are workflow steps, not PM state skills. PM state skills never edit source, delivery spec, or plan
    files; create or remove worktrees, or branches other than the **Item
    branch** (`pm-next`); `stash`, `reset`, `merge`, `push`, `rebase`, or
    `cherry-pick`, except **PM sync**'s PM branch moves; switch branches,
@@ -112,9 +108,11 @@ PM files are the only memory that survives compaction and new sessions.
 - **Write-through:** write every decision, answer, and status change to its
   PM file in the same turn, before replying. Never keep PM decisions only in
   conversation or batch them to the end.
-- **Every discussion has a file.** Shaping writes the brief after each
+- **Every durable PM discussion has a file.** Shaping writes the brief after each
   answer; discovery writes research as findings arrive; strategy writes
-  `STRATEGY.md` after each approved section.
+  `STRATEGY.md` after each approved section; pm-specify writes the canonical
+  requirements and DISCOVERY.md after each decision. Explorations that the
+  user has not asked to retain need no PM state.
 - **Open questions are written down:** in the brief's `## Open questions`, or
   the `Open question` line of the `NOW.md` checkpoint.
 - **Files win.** At session start or after compaction, read the PM state
@@ -160,10 +158,9 @@ PM files are the only memory that survives compaction and new sessions.
   prompt. A dependent question waits.
 - Use multi-select when choices are not exclusive, for example which findings
   to park.
-- **Never** print lettered or numbered choices to type, and never ask for
+- Do not print lettered or numbered choices to type unless the user has explicitly chosen that convention; and never ask for
   `yes`, `ok`, `approve`, `a`, or another keyword to continue. Without a
-  question tool, ask one plain-language question and accept a free-form
-  answer.
+  question tool, ask one plain-language question with descriptive options and accept a free-form answer.
 
 ## Communication contract (all `pm-*` output)
 

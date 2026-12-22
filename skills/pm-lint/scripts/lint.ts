@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
+import { checkSpecification } from "./specification.ts";
 import { checkFormat, fixFormat } from "./format.ts";
 import { RULE, RULES, type Severity } from "./rules.ts";
 import { buildContext, checkStructure, fixStructure, kindOf } from "./structure.ts";
@@ -60,7 +61,7 @@ export function pmFiles(root: string, pmRoot: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isFile() && (entry.name.endsWith(".md") || entry.name === "planning.json")) out.push(entry.name);
-    if (entry.isDirectory() && ["inbox", "briefs", "research", "decisions"].includes(entry.name)) {
+    if (entry.isDirectory() && ["inbox", "briefs", "research", "decisions", "specification"].includes(entry.name)) {
       for (const file of readdirSync(join(dir, entry.name))) if (file.endsWith(".md")) out.push(`${entry.name}/${file}`);
     }
   }
@@ -143,6 +144,10 @@ export async function lint(options: LintOptions): Promise<Finding[]> {
   }
   const context = buildContext(files);
   for (const finding of checkStructure(context)) if (targets.has(finding.file)) add(finding.file, finding.line, finding.rule, finding.message);
+
+  if ([...targets].some((rel) => rel === "SPECIFICATION.md" || rel.startsWith("specification/"))) {
+    for (const issue of checkSpecification(files)) add(issue.file, issue.line, issue.rule, issue.message);
+  }
 
   // The export rules use pm-export's own code when it is installed beside this skill.
   if (!options.noExport && existsSync(sibling("pm-export", "schema.ts"))) {

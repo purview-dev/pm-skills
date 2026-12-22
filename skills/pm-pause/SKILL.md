@@ -45,7 +45,9 @@ state). PM root is its `PM state directory` setting (default `planning/`).
    this session, name the skill or workflow in progress and its step, the
    question waiting for the user, and the PM files it uses (brief, spec,
    plan, research report, inbox file).
-2. **Write through first** (`<pm-setup skill>/references/rules.md`: Persistence). Every decision and answer
+2. If the running skill is pm-specify, persist the pending question, options and next action in specification/DISCOVERY.md, set Status to paused, and include that file in the pause record. Respect ownership.
+
+   **Write through first** (`<pm-setup skill>/references/rules.md`: Persistence). Every decision and answer
    from this session must already be in its file: the brief, the research
    report, `STRATEGY.md`, or an inbox file. Write any that is missing to
    that file now, under the heading its skill uses. The pause file points

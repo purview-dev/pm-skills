@@ -42,6 +42,11 @@ asked, the skill's own `SKILL.md` steps.
 | Skill | Use it when | Say for example | Writes |
 | --- | --- | --- | --- |
 | `pm-setup` | Installing or upgrading the skills and the rules in `AGENTS.md` or `CLAUDE.md` | "set up the pm skills" | The managed section only |
+| `pm-specify` | Define and evolve a product specification; persist every decision | "pm-specify" | User asks; resume discovery |
+| `pm-explore` | Build a reversible experiment, without delivery ceremony | "pm-explore" | User asks |
+| `pm-design` | Design a claimed item against agreed requirements | "pm-design" | Design stage |
+| `pm-plan` | Translate the design into verifiable tasks | "pm-plan" | Plan stage |
+| `pm-execute` | Implement and verify the approved plan | "pm-execute" | Execute stage |
 | `pm-init` | Starting project management in a repository, once | "initialise planning" | The PM root, `VISION.md`, a seeded roadmap |
 | `pm-resume` | Starting a session, or after the context was compacted | "where was I?" | Nothing, except deleting `PAUSE.md` once its pause resumes |
 | `pm-rejoin` | You lost the pm thread, a workflow is running that `NOW.md` does not record, or a session started mid-task | "where am I in the pm lifecycle?", "rejoin", "get back on track" | `NOW.md`, `ROADMAP.md` |
