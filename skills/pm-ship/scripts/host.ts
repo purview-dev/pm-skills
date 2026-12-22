@@ -7,6 +7,7 @@
 //           something required is pending, poll, merge when every check on
 //           the head passed (required or not), then switch to the PM branch,
 //           run PM sync, and delete the item branch.
+//   open    push and open a verified PR, never poll to merge.
 //   status  read-only: the PR's status, with no push, create, auto, or merge.
 //
 // Host CLIs (`gh`, `az`) run only through the Runner, so tests script them.
@@ -43,6 +44,8 @@ export interface LandOptions {
   intervalSeconds?: number;
   /** status mode: read only. */
   noMerge?: boolean;
+  /** Publish/open only, even when repository merge policy is auto. */
+  openOnly?: boolean;
 }
 
 export interface LandResult {
@@ -208,7 +211,7 @@ export function land(
 
     let found = adapter.findPr(branch);
     if (found?.merged) {
-      if (opts.noMerge) return { status: "merged", url: found.url, notes: [...notes, "Run pm-ship land to sync."] };
+      if (opts.noMerge || opts.openOnly) return { status: "merged", url: found.url, notes: [...notes, "Run pm-ship land to sync."] };
       cleanup(top, opts.pmRoot, pmBranch, remote, branch, notes);
       return { status: "merged", url: found.url, notes: [...adapter.notes, ...notes] };
     }
@@ -243,7 +246,7 @@ export function land(
         method: landing.mergeMethod,
       });
     }
-    if (landing.merge === "manual" && !opts.noMerge) {
+    if ((landing.merge === "manual" || opts.openOnly) && !opts.noMerge) {
       if(verifiedHead && adapter.state(pr).headSha!==verifiedHead) return fail("PR head differs from locally verified revision.");
       return { status: "opened", url: pr.url, notes: [...adapter.notes, ...notes] };
     }
@@ -348,12 +351,12 @@ function format(result: LandResult): string {
   return [head, ...failures, ...result.notes.map((n) => `note: ${n}`)].join("\n");
 }
 
-const USAGE = "usage: host.ts <land|status> [--root <dir>] [--pm-root planning/] [--wait <minutes>] [--interval <seconds>] [--json]";
+const USAGE = "usage: host.ts <land|open|status> [--root <dir>] [--pm-root planning/] [--wait <minutes>] [--interval <seconds>] [--json]";
 
 /** The CLI's arguments, or an error: a wait or interval that is not a number would poll without end. */
 export function parseCli(argv: string[]): { options: LandOptions; json: boolean } | { error: string } {
   const [command, ...rest] = argv;
-  if (command !== "land" && command !== "status") return { error: USAGE };
+  if (command !== "land" && command !== "open" && command !== "status") return { error: USAGE };
   const flag = (name: string) => {
     const index = rest.indexOf(`--${name}`);
     return index >= 0 ? (rest[index + 1] ?? "") : undefined;
@@ -368,7 +371,7 @@ export function parseCli(argv: string[]): { options: LandOptions; json: boolean 
   if (typeof wait === "string") return { error: wait };
   if (typeof interval === "string") return { error: interval };
   return {
-    options: { root: flag("root") || ".", pmRoot: flag("pm-root") || "planning/", waitMinutes: wait, intervalSeconds: interval, noMerge: command === "status" },
+    options: { root: flag("root") || ".", pmRoot: flag("pm-root") || "planning/", waitMinutes: wait, intervalSeconds: interval, noMerge: command === "status", ...(command==="open" ? {openOnly:true} : {}) },
     json: rest.includes("--json"),
   };
 }

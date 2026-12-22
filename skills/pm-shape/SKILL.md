@@ -57,7 +57,9 @@ label).
    - it contradicts an accepted ADR. Read the accepted ADR titles in the
      decisions folder (`<pm-setup skill>/references/rules.md`: **Read before deciding**); a
      missing folder means none.
-3. **Explore.** Ask the questions the brief still needs, using the question
+3. **Explore.** Use supplied facts and delegated reversible choices; mark
+   assumptions and unresolved material questions (orchestration.md). Ask
+   the questions the brief still needs, using the question
    tool, one decision at a time (up to 4 independent ones in one prompt).
    Draft answer options from step 2. Write each answer to its heading
    before the next question. Cover, in this order, and skip what is
@@ -102,7 +104,8 @@ label).
    size is `L`, slice it into `S` or `M` parts, each with its own `Done
    when`, in dependency order. Propose `Serves`, `Milestone`, `Owner`, and
    `Depends on`. Anything still undecided goes under `## Open questions`.
-8. **Decide.** Ask one choice question: `What should happen to "<title>"?`
+8. **Decide.** If the requested outcome and scope are already explicit,
+   apply it after checking material constraints; otherwise ask one choice question: `What should happen to "<title>"?`
    When the source is a roadmap ID, include `R-NNN <title>` and its
    milestone and add `Explain <ID>`. Offer the recommended outcome first,
    then the three most plausible

@@ -15,6 +15,13 @@ Read `references/discovery.md` for the durable interview protocol. Apply the upg
 pm-init with the lean entry route; do not invent a roadmap to start discovery.
 Use the main worktree; respect another session's claim and open discovery.
 Never operate on another session's files. Do not require code to exist.
+Follow `<pm-setup skill>/references/orchestration.md`. In unattended mode
+research and draft proposed requirements from evidence and delegated
+constraints; use agreed status only for actual authorised decisions.
+Persist pending material questions and stop at agreement or baseline
+gates; do not simulate interview answers or turn draft assumptions into
+approved requirements. A request for Q&A selects interactive discovery
+regardless of the configured preference.
 
 ## Modes
 

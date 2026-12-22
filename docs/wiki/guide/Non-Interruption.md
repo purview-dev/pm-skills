@@ -17,7 +17,9 @@ records the scope and pauses the item before anything else runs.
 A requested `pm-setup` upgrade may run at a safe boundary of the owning
 workflow without closing or parking it. Dirty files and staged changes
 are preserved; see [Migration](Migration.md). Assessment is read-only.
-Any other PM skill waits until the workflow finishes; the agent asks
+In-scope handoffs continue automatically according to the interaction mode.
+User intent in ordinary language counts; naming a skill is not required.
+Unrelated PM work waits until the workflow finishes; the agent asks
 whether to run it after the workflow or pause now.
 
 On purview.dev each diagram below is an interactive LikeC4 sequence: select a step to read its notes.

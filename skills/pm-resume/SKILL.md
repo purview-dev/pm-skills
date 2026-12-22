@@ -122,7 +122,16 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    `Status: ready`, in roadmap order, flagging those that block agent
    items; `## Open questions` from briefs with `Status: shaping`; the count
    of inbox files with `Discuss: yes`.
-9. Show the output. Then ask one choice question: `Start "<next action>"
+9. Show the output. Inspect RUN.md when present; a paused or foreign run
+   is read-only until its owner explicitly resumes or transfers it. A
+   fresh context in the same authorised active run may continue only the
+   persisted eligible scope after checking its remaining budget.
+   A status-only request stops here without writes.
+   When explicit continue/resume intent and the persisted scope authorise
+   it, apply `<pm-setup skill>/references/orchestration.md`; in hybrid or
+   autonomous mode continue the owned stage without repetitive consent.
+   Never consume another session's pause or auto-claim on status. Otherwise
+   ask one choice question: `Start "<next action>"
    now?` with the options `Start it (recommended)` and `Show the board
    first` (run `pm-board`, then ask again). If a "For you" item blocks the
    next action, put `Do <user item> first` as the recommended option
@@ -130,7 +139,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    from the pause of <Paused>?` with `Resume it (recommended)` and `Show
    the board first`.
 10. **Clear the pause.** When the user resumes a matching pause (`Resume
-    it`, or `Do <user item> first`), delete `<PM root>/PAUSE.md`, make one
+    it`, or `Do <user item> first`, or authorised continuation), delete `<PM root>/PAUSE.md`, make one
     PM commit (`<pm-setup skill>/references/commit.md`: Committing PM state) with `docs(pm): resume session
     on <branch>`, and report it as a Note. Then start the pause's `Start
     with`. This is the only file `pm-resume` writes. After compaction, the

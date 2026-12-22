@@ -140,6 +140,7 @@ describe("parseCli", () => {
       json: true,
     });
     expect(parseCli(["status", "--root", "x", "--pm-root", "pm/"])).toEqual({ options: { root: "x", pmRoot: "pm/", waitMinutes: undefined, intervalSeconds: undefined, noMerge: true }, json: false });
+    expect(parseCli(["open"])).toEqual({ options: {root: ".",pmRoot:"planning/",waitMinutes:undefined,intervalSeconds:undefined,noMerge:false,openOnly:true},json:false });
   });
 
   test("refuses a wait or interval that is not a number, so polling is never unbounded", () => {

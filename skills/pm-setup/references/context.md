@@ -44,9 +44,11 @@ files carry the state, so a session never needs the conversation that
 built the previous item.
 
 - **One item per context.** Claim the item with `pm-next` and finish it
-  with `pm-checkpoint` (`done`) in the same context. That output ends with
-  a new session (`/new` or `/clear`) before the next claim; the completion
-  and its handoff are all the next session reads. Never start a second
+  with `pm-checkpoint` (`done`) in the same item context. Before another
+  item, use a fresh host context when available or reset the bounded
+  working context from persisted files. An authorised batch continues
+  automatically under `references/interaction.md`; if safe continuation
+  is unavailable, checkpoint and report. Never start a second in-flight
   item to avoid losing the first: `pm-checkpoint` (`pause`) first.
 - **Stage boundaries drop exploration.** When a design or plan handoff
   skill completes, `pm-checkpoint` (`stage`) records the spec or plan path
@@ -61,7 +63,7 @@ built the previous item.
   whole roadmap, risk register, or log into context.
 - **Write the template only.** Output holds the skill's fixed sections,
   not a recap of the conversation, the plan, or the brief. Give the one
-  next action and stop.
+  next action; follow it automatically when permitted by interaction policy.
 - **Compaction.** With an item active, run `pm-checkpoint` (`pause`)
   before compaction or session end. After compaction, `pm-resume` reads
   the files; recalled conversation is discarded, and the files win.

@@ -90,7 +90,7 @@ const FILE_KEYS: Partial<Record<Kind, readonly string[]>> = {
   adr: KEYS.adr,
   stack: KEYS.stack,
   pause: [...KEYS.pause, ...KEYS.resume],
-  config: [...KEYS.install, ...KEYS.limits, ...KEYS.commits, ...KEYS.lastReview],
+  config: [...KEYS.install, ...KEYS.limits, ...KEYS.commits, ...KEYS.lastReview, "Mode"],
   vision: KEYS.constraints,
 };
 
@@ -392,6 +392,11 @@ function checkConfig(doc: Doc, add: Add) {
     if (exportPolicy && !/^(always|if present|targeted|never)$/.test(exportPolicy.value)) add(exportPolicy.n, "config/commits", `Export on commit "${exportPolicy.value}" is not always, if present, targeted, or never.`);
     const branch = map.get("pm branch");
     if (branch && branch.value === "") add(branch.n, "config/commits", "PM branch is empty.");
+  }
+  const interaction = findSection(doc.h2, /^Interaction$/i);
+  if (interaction) {
+    const modes = fields(doc.lines, interaction).filter(field=>field.key.toLowerCase()==="mode");
+    if (modes.length!==1 || !/^(manual|hybrid|autonomous)$/.test(modes[0]?.value??"")) add(interaction.heading?.n??1,"config/interaction","Interaction must contain exactly one Mode: manual, hybrid, or autonomous.");
   }
   const landing = findSection(doc.h2, /^Landing/i);
   if (landing) {

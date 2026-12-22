@@ -116,7 +116,8 @@ named in <spec> has no file.` Otherwise:
   the Note `Recorded <PackageId> <version> in ENGINEERING.md.`
 - If this item is the last open item of its milestone (no other item
   with that `Milestone` in `NOW.md`, `## Next`, or `## Later`), ask one
-  choice question: `All <M> <Name> items are done.
+  choice question unless the milestone closure is already authorised and
+  its exit criteria are evidenced (then record completion directly): `All <M> <Name> items are done.
   Mark the milestone done?` with the options `Mark it done
   (recommended)`, `Leave it for pm-strategy`, and `Explain <M>`. On
   mark, set `Status: done (<date>)` on its `### <M> <Name>` block in
@@ -130,12 +131,14 @@ named in <spec> has no file.` Otherwise:
   claimable as a Note.
 - The next action is the `finish` skill from the Handoffs table: it
   pushes this branch and opens the pull request, so the completion
-  commit is part of it. Say so under "Do this next".
+  commit is part of it. Apply the interaction and external action gates
+  in `<pm-setup skill>/references/interaction.md` before invoking it.
+  If authorised, invoke automatically; otherwise report and wait.
 - Stay on this branch while its pull request is pending; do not switch
   to the PM branch (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5). Add the Note
   `Stay on <branch> until its pull request merges; pm-next starts the
   next item from the PM base.`
-- End this item's context here. Add a second numbered action under
-  "Do this next": `Start a new session (/new or /clear) before pm-next
-  for another item.` The completion record and its handoff are all the
-  next session reads (`<pm-setup skill>/references/context.md`: Context budget).
+- End this item's working context here. Once landing reaches the requested
+  terminal stage, continue a bounded authorised batch from RUN.md using
+  only fresh item context. Otherwise report the next eligible action;
+  follow `<pm-setup skill>/references/context.md` and orchestration.md.

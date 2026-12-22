@@ -487,6 +487,7 @@ describe("write --changed", () => {
     expect(keysForPaths(["planning/inbox/2026-11-14-0930-board-csv.md"]).keys).toEqual(["checks", "counts", "inbox"]);
     expect(keysForPaths(["planning/briefs/2026-11-09-invoice-export.md"]).keys).toEqual(["briefs", "checks", "counts"]);
     expect(keysForPaths(["docs/superpowers/plans/2026-11-09-x.md"]).keys).toEqual(["plan"]);
+    expect(keysForPaths(["planning/RUN.md"])).toEqual({keys:[],unknown:[]});
     expect(keysForPaths(["planning/ENGINEERING.md"]).keys).toEqual([]);
     expect(keysForPaths(["README.md"])).toEqual({ keys: [], unknown: ["README.md"] });
   });

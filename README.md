@@ -87,6 +87,29 @@ See [Native engineering lifecycle](docs/wiki/guide/Engineering-Lifecycle.md) for
 See [Specification assurance](docs/wiki/guide/Specification-Assurance.md) for
 traceability, verification, debugging, acceptance and behavioural evaluations.
 
+## Choose the interaction mode
+
+Speak naturally. No command or skill name is required; the managed rules
+route requests to the smallest appropriate workflow.
+
+- **Manual**: work through each meaningful stage together (or each task
+  when requested).
+- **Hybrid** (default): automatically continue approved work; ask only
+  about material decisions, scope changes and needed permissions.
+- **Autonomous**: execute an authorised bounded objective, including
+  verified delivery and landing where permitted. Stop for real blockers,
+  unapproved external effects and decisions outside delegated authority.
+
+Set the repository preference in `planning/config.md` (`## Interaction`,
+`- Mode: hybrid`), or override it for the current request in ordinary
+language. Scope, risk, ownership, verification and landing policies apply
+in all modes. A user may switch modes at any stage. For example, "Let's
+define the product one question at a time" followed by "Implement the
+approved slice and open a PR; ask only if blocked."
+
+See [the orchestration contract](skills/pm-setup/references/orchestration.md)
+and [behavioural evaluations](evaluations/README.md).
+
 ## How it fits together
 
 `pm-resume` reads where work stopped, `pm-next` claims an item on its own

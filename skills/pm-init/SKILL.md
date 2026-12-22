@@ -67,7 +67,10 @@ For a user who wants product definition first, initialise only the minimum exist
    with the skills that `pm-setup` merged; and when no agent file has the
    marker, leave the value empty and add the Note `Rules not installed. Run
    pm-setup.`
-   Then ask one choice question: `When a skill writes planning files, how
+   Respect `## Interaction` and any explicit current-request mode (see
+   `<pm-setup skill>/references/orchestration.md`). Use hybrid by default;
+   only persist another preference when the user requests it.
+   If commit policy is not already authorised, ask one choice question: `When a skill writes planning files, how
    should they be committed?` with the options `Commit automatically
    (recommended)`, `Ask me each time`, and `Never commit`; set `PM state
    commit` to `always`, `ask`, or `never` to match. Keep the template's
@@ -87,7 +90,8 @@ For a user who wants product definition first, initialise only the minimum exist
    - If an outside ADR folder exists, add the output Note
      `Existing ADRs in <folder>. Run pm-adr import <folder> to bring them
      in.`
-4. Fill `<PM root>/VISION.md` by asking these questions **one at a time**,
+4. Fill `<PM root>/VISION.md` from supplied facts and agreed scope. Ask
+   unanswered material questions **one at a time**,
    in this order. Use the question tool for each. Offer 2 or 3 drafted
    answers inferred from step 3 as options (when there is nothing to infer
    from, offer common shapes of answer). The free-text entry covers the
@@ -99,6 +103,8 @@ For a user who wants product definition first, initialise only the minimum exist
    4. "What is explicitly not in v1?"
    5. "Hours per week, monthly budget, and any fixed technology choices?"
 
+   In an authorised unattended exploration, draft proposals and note unknowns;
+   stop before finalising an unapproved vision/roadmap.
    Write each answer to `VISION.md` before asking the next question, and
    show the line you wrote.
 

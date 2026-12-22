@@ -1,6 +1,6 @@
 ---
 name: pm-next
-description: Use only when the user asks to start or claim a roadmap item, names an item to start, or no item is active and they want to start one. Checks the first claimable roadmap item is still the right one, pulls the latest PM branch, moves to the item's feature branch, claims it there, writes NOW.md, and hands off to the design skill with its brief.
+description: Use when the user intends to start a tracked item in ordinary language or a bounded authorised run selects its next eligible item. Checks the first claimable roadmap item is still the right one, pulls the latest PM branch, moves to the item's feature branch, claims it there, writes NOW.md, and hands off to the design skill with its brief.
 ---
 
 # pm-next
@@ -14,6 +14,10 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
 `PM state directory` setting (default `planning/`).
 
 ## Guard
+
+- Apply `<pm-setup skill>/references/orchestration.md`: route ordinary
+  requests, enforce scope, and for a batch select only the next eligible
+  authorised ID in RUN.md. Never claim automatically on a status query.
 
 - Before step 1, run the upgrade check: compare `Rules version` in
   `config.md` with `<pm-setup skill>/version.txt` and ask as `pm-resume`
@@ -76,7 +80,9 @@ written to the branch the session is leaving.
    - An item of size `M`, or one with an unclear problem, has a `Brief`.
    - Nothing in `LOG.md` or the inbox since it was added contradicts it.
 
-   On a failure, state the claim with evidence and ask one choice
+   On a failure, state the claim with evidence. Only if resolution is
+   already explicitly delegated and non-material, record the supported
+   decision and continue; otherwise ask one choice
    question: `<ID> <title> <failed check>. How should we start?` with the
    recommended fix first:
    `Shape it first` (run `pm-shape` on it), `Split it` (step 4), or
@@ -145,7 +151,7 @@ written to the branch the session is leaving.
     the linked requirements and prerequisites; pass approved IDs, fingerprints,
     wording, acceptance criteria and constraints to design. If a product-linked
     delivery item has no explicit link or criteria, resolve that scope with the
-    user and pm-specify before designing. Do not treat proposed/deferred requirements as implementation scope. Invoke the `design` handoff skill from the Handoffs table in
+    user and pm-specify before designing. Do not treat proposed/deferred requirements as implementation scope. Apply the interaction boundary before invoking the `design` handoff skill from the Handoffs table in
     `config.md`, passing the item title, `Serves`, `Done when`, and the
     brief path. Tell it the brief already records the problem, the
     alternatives, the challenges, and the ramifications, so it does not

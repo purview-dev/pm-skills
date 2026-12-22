@@ -205,3 +205,7 @@ documentation, and the populated demonstration specification with CI.
 In 26.0.0-pre.5, setup supports scoped upgrades during owned active work.
 Dirty work and paused/suspended checkpoints are preserved; genuine Git,
 ownership and overlapping-write conflicts still require resolution.
+
+In 26.0.0-pre.5, natural-language orchestration supports manual, hybrid
+and autonomous operation with bounded scope and persisted continuation.
+Existing configs default to hybrid; explicit policy gates remain.

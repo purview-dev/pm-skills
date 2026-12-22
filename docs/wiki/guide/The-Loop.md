@@ -42,7 +42,7 @@ sequenceDiagram
   F->>PR: pushes the branch, opens one PR
   PR->>CI: runs with the record inside the PR
   CI->>M: merge carries the record to main
-  C->>U: start a new session before the next pm-next
+  C->>U: next item or authorised continuation from fresh context
 ```
 
 [LikeC4 model](../diagrams/pm-skills.c4)

@@ -227,6 +227,16 @@ describe("structure rules", () => {
     for (const rule of ["config/commits", "config/limits", "vision/outcome", "strategy/milestone-status", "strategy/focus", "product-decisions/decision"]) expect(rules).toContain(rule);
   });
 
+  it("validates optional interaction mode without forcing migration", async () => {
+    for (const mode of ["manual","hybrid","autonomous"]) {
+      const root = repo({"config.md": text=>text.trimEnd()+"\n\n## Interaction\n\n- Mode: "+mode+"\n"});
+      expect(await rulesOf(root)).not.toContain("config/interaction");
+    }
+    const invalid = repo({"config.md":text=>text.trimEnd()+"\n\n## Interaction\n\n- Mode: sometimes\n"});
+    expect(await rulesOf(invalid)).toContain("config/interaction");
+    expect(await rulesOf(repo())).not.toContain("config/interaction");
+  });
+
   it("checks each ## Landing value in config.md", async () => {
     const landing = "## Landing\n\n- Host: gitlab\n- Merge: sometimes\n- Merge method: fast\n- Fix attempts: two\n- Check timeout: soon\n";
     const root = repo({ "config.md": (text) => `${text.trimEnd()}\n\n${landing}` });

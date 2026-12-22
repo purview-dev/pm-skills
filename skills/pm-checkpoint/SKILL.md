@@ -81,7 +81,10 @@ and `Explain <ID>`.
 3. **stage:** set `Stage` to the next stage in Handoffs order
    (design, plan, execute, finish). Fill `Spec` or `Plan` with the file the
    finished skill wrote. Do not write a checkpoint block. Commit the PM
-   state (step 9), then invoke the next handoff skill with that file path,
+   state (step 9), then apply the interaction boundary in
+   `<pm-setup skill>/references/interaction.md`. If approved or no
+   confirmation is needed, invoke the next handoff skill with that file path;
+   otherwise report the persisted next stage and wait. Use the file path,
    not the conversation that produced it (`<pm-setup skill>/references/context.md`: Context budget). When the
    next stage is `plan`, the handoff also passes the principles and ADRs
    (`<pm-setup skill>/references/rules.md`: **Every plan handoff**). In the
@@ -230,7 +233,7 @@ and `Explain <ID>`.
 1. <one action>
    - Start with: <exact command, file, or skill name>
    - Done when: <observable check>
-2. <In done only: start a new session (/new or /clear) before pm-next for another item.>
+2. <In done only: follow the mode-aware finish and next-item policy; for an authorised batch resume from its persisted scope.>
 
 ## Note
 
