@@ -41,7 +41,11 @@ These rules protect ongoing work and user decisions.
    10, rule 2's stage update and `done`, and `pm-pause` on request, which ends
    the workflow at its step and writes the **Pause file**. Rule 9's docs site
    is not PM state.
-4. **If the user names another PM skill mid-workflow**, do not run it. Ask
+4. **If the user names another PM skill mid-workflow**, do not run it,
+   except a user-requested or upgrade-gate pm-setup upgrade at a safe
+   boundary of the owning workflow. Follow `migration.md` for scoped
+   writes, export refresh, preservation and resume; no structural imports.
+   For other skills, ask
    `<skill> is at <step>. When should <pm-skill> run?` with `After <skill>
    finishes (recommended)` and `Pause now and run it`; on pause run
    `pm-checkpoint` (pause) then the skill, otherwise continue.
@@ -51,7 +55,7 @@ These rules protect ongoing work and user decisions.
    except a Completion record in the worktree holding the item's branch
    (`<pm-setup skill>/references/commit.md`: Completion rides the branch).
    `pm-setup` may also edit only the managed section, the `Rules version`
-   line and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields
+   line, missing Commits settings and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields
    (`pm-setup` Step 5, item 5), and the merge driver: the
    `planning.json merge=pm-export` line in `.gitattributes` and its git
    config (`pm-setup` Step 5, item 6). Native design, plan and execute handoffs, and an explicitly authorised pm-explore, are workflow steps, not PM state skills. PM state skills never edit source, delivery spec, or plan

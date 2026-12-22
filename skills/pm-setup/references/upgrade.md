@@ -77,9 +77,11 @@ because it is the fix.
 6. **A start marker without a version is normal.** It marks the boundaries
    only. A marker that still carries `version=N` is a legacy install, and
    `pm-setup` migrates it.
-7. **During a workflow** these questions wait for the workflow to finish
-   (Non-interruption rule 4). `pm-checkpoint` and `pm-park` never run this
-   check: saving the state always comes first.
+7. **During a workflow**, a requested upgrade can run at a safe boundary
+   of the owning session (Non-interruption rule 4; migration.md). Preserve
+   the current stage/question and resume after verification. Do not demand
+   a clean checkout or finished item. `pm-checkpoint` and `pm-park` never
+   run this check: saving the state always comes first.
 
 After an upgrade, `pm-setup` checks `<PM root>/config.md` for the settings
 the new version adds; version 5 adds the `## Commits` section. When a
@@ -199,3 +201,7 @@ Host auto-merge is not enabled for strict receipt-gated branches.
 
 In 26.0.0-pre.4, integration corrections align session reports, lint-rule
 documentation, and the populated demonstration specification with CI.
+
+In 26.0.0-pre.5, setup supports scoped upgrades during owned active work.
+Dirty work and paused/suspended checkpoints are preserved; genuine Git,
+ownership and overlapping-write conflicts still require resolution.

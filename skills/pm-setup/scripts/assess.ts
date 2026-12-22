@@ -23,7 +23,7 @@ const native: Record<string, string> = {
 const legacy: Record<string, string[]> = {
   design: ["superpowers:brainstorming","brainstorming"],
   plan: ["superpowers:writing-plans","writing-plans"],
-  execute: ["superpowers:subagent-driven-development","subagent-driven-development"],
+  execute: ["superpowers:subagent-driven-development","subagent-driven-development","superpowers:executing-plans","executing-plans"],
   "execute-fallback": ["superpowers:executing-plans","executing-plans"],
   finish: ["superpowers:finishing-a-development-branch","finishing-a-development-branch"]
 };
@@ -61,10 +61,11 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
       return readFileSync(full,"utf8").replace(/^\uFEFF/,"").replace(/\r\n/g,"\n");
     } catch { return ""; }
   };
-  const git = (...args: string[]) => {
+  const gitRaw = (...args: string[]) => {
     const r = spawnSync("git",["--no-optional-locks","-C",root,...args],{encoding:"utf8",env:{...process.env,GIT_OPTIONAL_LOCKS:"0"},timeout:10000,maxBuffer:2*1024*1024});
-    return r.status===0 ? r.stdout.trim() : null;
+    return r.status===0 ? r.stdout : null;
   };
+  const git = (...args: string[]) => gitRaw(...args)?.trim() ?? null;
   const branch = git("branch","--show-current");
   const head = git("rev-parse","HEAD");
   const gitRoot = git("rev-parse","--show-toplevel");
@@ -73,10 +74,31 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const worktrees = git("worktree","list","--porcelain");
   const first = worktrees?.split("\n").find(l=>l.startsWith("worktree "))?.slice(9);
   if (first && resolve(first)!==root) issue("blocker",".","This is not the main worktree; apply only in the main worktree.");
-  const dirtyResult = git("status","--porcelain=v1","--untracked-files=normal");
+  if (!branch) issue("blocker",".","Detached HEAD or branch unavailable; identify the owning branch before applying.");
+  if (!first) issue("blocker",".","Worktree ownership unavailable.");
+  for (const state of ["MERGE_HEAD","rebase-merge","rebase-apply","CHERRY_PICK_HEAD","REVERT_HEAD","BISECT_LOG","sequencer"]) {
+    const path = git("rev-parse","--git-path",state);
+    if (path===null) issue("blocker",".","Git operation state unavailable.");
+    else if (existsSync(resolve(root,path))) issue("blocker",".",`Git operation in progress (${state}); resolve it before applying.`);
+  }
+  const unmerged = gitRaw("ls-files","-u","-z");
+  if (unmerged===null || unmerged.length) issue("blocker",".","Unmerged index entries or conflict status unavailable.");
+  const dirtyResult = gitRaw("status","--porcelain=v1","-z","--untracked-files=all");
   const dirty = dirtyResult === null ? null : dirtyResult.length > 0;
-  if (dirty !== false) issue("blocker",".","Working tree is dirty or status unavailable. Preserve and commit/review existing work before applying.");
-  const agents = ["AGENTS.md","CLAUDE.md",".claude/CLAUDE.md"].filter(exists);
+  if (dirty===null) issue("blocker",".","Working tree status unavailable.");
+  else if (dirty) issue("warning",".","Existing work is dirty; preserve index and working files. No clean tree or commit required.");
+  const dirtyPaths = new Set<string>();
+  if (dirtyResult) {
+    const entries = dirtyResult.split("\0");
+    for (let i=0;i<entries.length && entries[i];i++) {
+      const entry=entries[i];
+      dirtyPaths.add(entry.slice(3));
+      if (/[RC]/.test(entry.slice(0,2))) dirtyPaths.add(entries[++i]);
+    }
+  }
+  const agentPaths = ["AGENTS.md","CLAUDE.md",".claude/CLAUDE.md"];
+  for (const path of agentPaths) if (existsSync(resolve(root,path)) && !safe(path)) issue("blocker",path,"Agent instruction path is unsafe or linked.");
+  const agents = agentPaths.filter(exists);
   const roots = new Set<string>();
   const markers: {path:string;version:number|null}[] = [];
   for (const path of agents) {
@@ -108,11 +130,31 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   if (rulesVersion!==null && rulesVersion>shipped) issue("blocker",cfgPath,"Installed skills are older than recorded rules; never downgrade implicitly.");
   if (exists(cfgPath)!==exists(nowPath)) issue("blocker",pmRoot,"Partial PM state; recover missing files before initialization.");
   const status = /^- Status:\s*(\S+)/m.exec(now)?.[1]??null;
-  if (exists(nowPath) && status!=="idle") issue("blocker",nowPath,"PM item is active or state is unknown; checkpoint or resolve ownership before applying.");
-  if (exists(pmRoot+"/STACK.md") && /^### R-\d+/m.test(withoutComments(read(pmRoot+"/STACK.md")))) issue("blocker",pmRoot+"/STACK.md","Suspended items exist; review their checkpoints before migrating.");
-  if (exists(pmRoot+"/PAUSE.md")) issue("blocker",pmRoot+"/PAUSE.md","A paused session exists; resolve its ownership before migrating.");
+  const session = (content:string) => /^- Session:\s*(.+)$/m.exec(content)?.[1]?.trim()??null;
+  // A recorded branch is an ownership claim, not a requirement to finish.
+  // Do not assume an unknown or foreign session owns this checkout.
+  const owned = (claim:string|null) => {
+    if (!branch || !claim) return false;
+    if (claim===branch) return true;
+    const m=/^(.+) \(worktree (.+)\)$/.exec(claim);
+    if (!m || m[1]!==branch) return false;
+    try { return realpathSync(resolve(root,m[2]))===root; } catch { return false; }
+  };
+  const activeSession = session(now);
+  if (exists(nowPath) && status==="active") {
+    if (!owned(activeSession)) issue("blocker",nowPath,"Active item belongs to another or unknown session; coordinate with its owner.");
+    else issue("warning",nowPath,"Active item on this branch; upgrade at a safe execution boundary and resume the same item/stage.");
+  } else if (exists(nowPath) && status!=="idle") issue("blocker",nowPath,"PM state is unknown; reconcile it before applying.");
+  if (exists(pmRoot+"/STACK.md") && /^### R-\d+/m.test(withoutComments(read(pmRoot+"/STACK.md")))) issue("warning",pmRoot+"/STACK.md","Suspended items exist; preserve their checkpoints unchanged.");
+  if (exists(pmRoot+"/PAUSE.md")) issue("warning",pmRoot+"/PAUSE.md","Paused session exists; preserve its checkpoint and ownership.");
   const discovery = pmRoot+"/specification/DISCOVERY.md";
-  if (exists(discovery) && /^- Status:\s*(active|paused)\b/m.test(withoutComments(read(discovery)))) issue("blocker",discovery,"Discovery is active or paused; finish or resolve its checkpoint before applying.");
+  if (exists(discovery)) {
+    const content=withoutComments(read(discovery));
+    if (/^- Status:\s*active\b/m.test(content)) {
+      if (!owned(session(content))) issue("blocker",discovery,"Active discovery belongs to another or unknown session; coordinate with its owner.");
+      else issue("warning",discovery,"Active discovery on this branch; preserve journal and open question, then resume.");
+    } else if (/^- Status:\s*paused\b/m.test(content)) issue("warning",discovery,"Paused discovery exists; preserve its checkpoint and ownership.");
+  }
   if (safe(pmRoot) && git("check-ignore","--",pmRoot)!==null) issue("warning",pmRoot,"PM root is ignored by Git.");
   const handoffs: Handoff[] = [];
   const customHandoffs: {stage:string;skill:string}[] = [];
@@ -193,7 +235,13 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
     catch { return []; }
   });
   for (const site of sites) if (schemaVersion!==null && schemaVersion<TARGET_SCHEMA) proposals.push({path:site.path,action:"Check docs-site support for schema 7 before upgrading export; use pm-docs-site upgrade if necessary."});
-  return {mode:"assess",root:".",branch,head,dirty,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,skillInventory:{expected:expected.length,installed,missing:missingSkills,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
+  // Potential write paths, not permission to edit. Even a dirty target can
+  // be migrated with an explicitly reviewed patch and exact pre-write snapshot.
+  const targets = new Set([...agents,cfgPath,nowPath,exportPath,pmRoot+"/planning.schema.json",".gitattributes","AGENTS.md","CLAUDE.md",...sites.map(site=>site.path)]);
+  const dirtyTargets=[...dirtyPaths].filter(path=>targets.has(path)).sort();
+  for (const path of dirtyTargets) issue("warning",path,"Potential migration target has existing edits; review exact overlapping changes and snapshot worktree/index before approval.");
+  for (const path of targets) if (!safe(path)) issue("blocker",path,"Potential migration target is unsafe or linked.");
+  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,skillInventory:{expected:expected.length,installed,missing:missingSkills,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
 }
 
 if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

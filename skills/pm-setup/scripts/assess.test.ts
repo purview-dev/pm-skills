@@ -69,7 +69,7 @@ test("detects common layouts and explicit sources without following links", () =
   });
 });
 
-test("blocks active work, dirty state, wrong root and newer versions",()=>{
+test("blocks unknown ownership, wrong root and newer versions, not dirty files",()=>{
   fixture((root,put,git)=>{
     put("AGENTS.md",marker());
     put("planning/config.md","- Rules version: 99\n");
@@ -81,7 +81,7 @@ test("blocks active work, dirty state, wrong root and newer versions",()=>{
     const result=assess(root);
     expect(result.canApply).toBe(false);
     expect(result.dirty).toBe(true);
-    expect(result.issues.filter(i=>i.severity==="blocker").length).toBe(5);
+    expect(result.issues.filter(i=>i.severity==="blocker").length).toBe(3);
     expect(assess(root,{pmRoot:"other"}).canApply).toBe(false);
   });
 });
@@ -110,5 +110,127 @@ test("malformed instructions and partially initialized state are blockers",()=>{
     expect(result.canApply).toBe(false);
     expect(result.issues.some(i=>i.message.includes("Malformed"))).toBe(true);
     expect(result.issues.some(i=>i.message.includes("Partial"))).toBe(true);
+  });
+});
+
+test("Galley v23 upgrade from an active feature branch preserves staged, unstaged and untracked work",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    const config="- Rules version: 23\n## Handoffs\n| execute | `superpowers:executing-plans` | `docs/plans/` |\n| plan | `my-plan` | `docs/plans/` |\n";
+    put("planning/config.md",config);
+    const now="- Status: active\n- Item: R-030\n- Stage: execute\n- Session: feat/r-030-studio-preview\n- Owner: agent\n";
+    put("planning/NOW.md",now);
+    put("planning/planning.json",'{"schemaVersion":6}');
+    put("src/component.ts","baseline");
+    put("src/test.ts","baseline");
+    put("package.json",'{"name":"galley"}');
+    commit(git);
+    git("switch","-c","feat/r-030-studio-preview");
+    put("src/component.ts","in progress");
+    put("src/test.ts","staged test");
+    git("add","src/test.ts");
+    put("src/test.ts","unstaged test");
+    put("src/Shared/new.ts","untracked");
+    put("package.json",'{"name":"galley","version":"1.0.0"}');
+    put("planning/STACK.md","### R-001 Suspended");
+    put("planning/PAUSE.md","- Session: feat/r-old");
+    put("planning/specification/DISCOVERY.md","- Status: paused\n- Session: feat/r-old\n- Question ID: Q-001");
+    put("AGENTS.md",marker()+"Custom instructions\n");
+    const before=[git("status","--porcelain=v1","-uall"),git("diff"),git("diff","--cached"),git("rev-parse","HEAD")];
+    const result=assess(root);
+    expect(result.canApply).toBe(true);
+    expect(result.branch).toBe("feat/r-030-studio-preview");
+    expect(result.activeSession).toBe("feat/r-030-studio-preview");
+    expect(result.dirtyTargets).toEqual(["AGENTS.md"]);
+    expect(result.dirtyPaths).toContain("src/Shared/new.ts");
+    expect(result.legacyHandoffs).toEqual([{stage:"execute",current:"superpowers:executing-plans",replacement:"pm-execute",output:"`docs/plans/`"}]);
+    expect(result.customHandoffs).toEqual([{stage:"plan",skill:"my-plan"}]);
+    expect([git("status","--porcelain=v1","-uall"),git("diff"),git("diff","--cached"),git("rev-parse","HEAD")]).toEqual(before);
+    expect(readFileSync(join(root,"planning/NOW.md"),"utf8")).toBe(now);
+    expect(readFileSync(join(root,"planning/config.md"),"utf8")).toBe(config);
+  });
+});
+
+test("foreign active delivery or discovery claims are blockers; owned discovery is resumable",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md","- Rules version: 23\n");
+    put("planning/NOW.md","- Status: active\n- Session: feat/other\n");
+    put("planning/specification/DISCOVERY.md","- Status: active\n- Session: feat/other\n- Question ID: Q-001\n");
+    commit(git);
+    expect(assess(root).issues.filter(i=>i.severity==="blocker").length).toBe(2);
+    put("planning/NOW.md",idle);
+    put("planning/specification/DISCOVERY.md","- Status: active\n- Session: main\n- Question ID: Q-001\n");
+    expect(assess(root).canApply).toBe(true);
+  });
+});
+
+test("in-progress Git operations and detached HEAD cannot apply",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md","- Rules version: 23\n");
+    put("planning/NOW.md",idle);
+    commit(git);
+    put(".git/MERGE_HEAD",git("rev-parse","HEAD")+"\n");
+    expect(assess(root).issues.some(i=>i.severity==="blocker" && i.message.includes("MERGE_HEAD"))).toBe(true);
+    rmSync(join(root,".git/MERGE_HEAD"));
+    git("switch","--detach");
+    expect(assess(root).canApply).toBe(false);
+  });
+});
+
+test("renamed dirty migration targets are identified without changing the index",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md","- Rules version: 23\n");
+    put("planning/NOW.md",idle);
+    commit(git);
+    git("mv","AGENTS.md","old-agents.md");
+    const staged=git("diff","--cached");
+    const result=assess(root);
+    expect(result.canApply).toBe(true);
+    expect(result.dirtyTargets).toContain("AGENTS.md");
+    expect(result.dirtyPaths).toContain("old-agents.md");
+    expect(git("diff","--cached")).toBe(staged);
+  });
+});
+
+test("linked worktree remains read-only; active dirty main branch can apply",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md","- Rules version: 23\n");
+    put("planning/NOW.md","- Status: active\n- Session: main\n");
+    commit(git);
+    put("README.md","dirty main");
+    const linked=mkdtempSync(join(tmpdir(),"pm-assess-linked-"));
+    try {
+      git("worktree","add","-b","feat/linked",linked);
+      expect(assess(root).canApply).toBe(true);
+      const result=assess(linked);
+      expect(result.canApply).toBe(false);
+      expect(result.issues.some(i=>i.severity==="blocker" && i.message.includes("not the main worktree"))).toBe(true);
+    } finally {
+      git("worktree","remove",linked);
+      rmSync(linked,{recursive:true,force:true});
+    }
+  });
+});
+
+test("real unmerged index entries are blockers even if unrelated to migration",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md","- Rules version: 23\n");
+    put("planning/NOW.md",idle);
+    commit(git);
+    git("switch","-c","conflict");
+    put("README.md","other branch");
+    commit(git);
+    git("switch","main");
+    put("README.md","main branch");
+    commit(git);
+    try { git("merge","conflict"); } catch {}
+    const result=assess(root);
+    expect(result.canApply).toBe(false);
+    expect(result.issues.some(i=>i.severity==="blocker" && i.message.includes("Unmerged index"))).toBe(true);
   });
 });

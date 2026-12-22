@@ -8,7 +8,9 @@ npx skills update
 ```
 
 First run `pm-setup assess` for a read-only inventory and resolve any
-blockers. See [Migration](Migration.md) for existing workflows, schema
+blockers. A dirty worktree or owned active item is not a blocker; upgrade
+at a safe boundary on the current branch, then resume the same work.
+See [Migration](Migration.md) for existing workflows, schema
 changes and rollback.
 
 Then `run pm-setup` again. It replaces only the section between the

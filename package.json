@@ -1,6 +1,6 @@
 {
 	"name": "pm-skills",
-	"version": "26.0.0-pre.4",
+	"version": "26.0.0-pre.5",
 	"private": true,
 	"description": "Native product discovery, specification, project management and verified delivery skills for AI coding agents.",
 	"license": "MIT",

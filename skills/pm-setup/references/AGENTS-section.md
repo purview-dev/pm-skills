@@ -14,7 +14,7 @@ Choose direct fixes, pm-explore for experiments, pm-specify for product discover
 
 | Skill | Purpose | When it may run |
 | --- | --- | --- |
-| `pm-setup` | Assess migration, install or upgrade | User asks (assess only during a workflow) |
+| `pm-setup` | Assess migration, install or upgrade | User asks; upgrade gate; safe workflow boundary |
 | `pm-analyse` | Analyse specification quality and impact | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | User asks; execution substep |

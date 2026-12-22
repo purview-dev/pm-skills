@@ -4,7 +4,7 @@ What a PM skill may do while a development workflow is active, and the bounded s
 changes the skills make at all.
 
 The merged rules make an active workflow own the session. During a
-workflow, only four writes are allowed: `pm-park` and `pm-risk` (capture),
+workflow, routine captures and suspension writes are limited to: `pm-park` and `pm-risk` (capture),
 `pm-adr` (`new`, `supersede`, `accept`), and `pm-checkpoint` (`push`, `pop`)
 to suspend or resume the operation when you ask. `pm-rejoin` may report the
 position, `pm-help` may explain a skill, and `pm-export` (`check`, `query`),
@@ -14,6 +14,9 @@ position, `pm-help` may explain a skill, and `pm-export` (`check`, `query`),
 ask. None of them may move, add, insert, or close anything mid-workflow.
 `pm-revise` may interrupt to correct built work when you say it is wrong: it
 records the scope and pauses the item before anything else runs.
+A requested `pm-setup` upgrade may run at a safe boundary of the owning
+workflow without closing or parking it. Dirty files and staged changes
+are preserved; see [Migration](Migration.md). Assessment is read-only.
 Any other PM skill waits until the workflow finishes; the agent asks
 whether to run it after the workflow or pause now.
 
