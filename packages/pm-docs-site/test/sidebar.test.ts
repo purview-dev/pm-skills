@@ -21,7 +21,7 @@ describe('buildSidebar', () => {
 				items: [
 					link('Now', 'now'),
 					link('Board', 'board'),
-					link('Roadmap', 'roadmap'),
+					link('Roadmap', 'roadmap'), link('Product specification', 'specification'),
 					link('Graph', 'graph'),
 					link('Milestones', 'milestones'),
 					link('Features', 'features'),
@@ -41,7 +41,7 @@ describe('buildSidebar', () => {
 
 		expect(plan).toEqual({
 			label: 'Plan',
-			items: [link('Now', 'now'), link('Board', 'board'), link('Roadmap', 'roadmap'), link('Log', 'log'), link('Risks', 'risks')],
+			items: [link('Now', 'now'), link('Board', 'board'), link('Roadmap', 'roadmap'), link('Product specification', 'specification'), link('Log', 'log'), link('Risks', 'risks')],
 		});
 	});
 

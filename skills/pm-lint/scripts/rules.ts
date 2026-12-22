@@ -18,7 +18,11 @@ export const RULES: Rule[] = [
   rule("specification/index", "error", false, "The product specification index links to every area and every linked area exists."),
   rule("specification/requirement", "error", false, "Each product requirement has valid status, wording and supersession links."),
   rule("specification/id-unique", "error", false, "Product requirement IDs are unique across areas."),
+  rule("specification/journal", "error", false, "Discovery events are append-only and match the checkpoint and canonical requirements."),
   rule("specification/checkpoint", "error", false, "The discovery checkpoint has status, session, area, open question and next action."),
+
+  rule("specification/traceability", "error", false, "Product dependencies, delivery items, acceptance criteria and evidence reference valid IDs and have no dependency cycles."),
+  rule("specification/quality", "warning", false, "Agreed requirements have provenance and acceptance criteria; delivery scope and dependencies are agreed."),
 
   // Markdown formatting: every Markdown file in the PM root.
   rule("format/final-newline", "error", true, "The file ends with exactly one newline."),

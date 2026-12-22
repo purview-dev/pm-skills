@@ -28,7 +28,7 @@ afterEach(() => {
 const REPO = resolve(import.meta.dir, "../../..");
 const SHIPPED = join(REPO, "skills/pm-help/references/sessions.json");
 /** Session files that no pm-init template creates. */
-const SESSION_ONLY = ["PAUSE.md"];
+const SESSION_ONLY = ["PAUSE.md","SPECIFICATION.md","specification/DISCOVERY.md"];
 
 const shipped = () => JSON.parse(readFileSync(SHIPPED, "utf8"));
 
@@ -50,7 +50,7 @@ describe("session map", () => {
 
   test("parseMap accepts the shipped map", () => {
     const map = parseMap(shipped());
-    expect(map.sessions.map((s) => s.id)).toEqual(["always", "resume", "claim", "checkpoint", "review"]);
+    expect(map.sessions.map((s) => s.id)).toEqual(["always", "resume", "claim", "checkpoint", "review", "discovery", "verification", "execute"]);
   });
 
   test("parseMap rejects an unknown key", () => {
@@ -240,10 +240,10 @@ describe("report", () => {
     expect(report().tidy).toEqual([{ file: "planning/briefs/one.md", chars: 24000, limit: 24000 }]);
   });
 
-  test("no PM root still gives five sessions", () => {
+  test("no PM root still gives eight sessions", () => {
     rmSync(join(root, "planning"), { recursive: true });
     const r = report();
-    expect(r.sessions.map((s) => s.id)).toEqual(["always", "resume", "claim", "checkpoint", "review"]);
+    expect(r.sessions.map((s) => s.id)).toEqual(["always", "resume", "claim", "checkpoint", "review", "discovery", "verification", "execute"]);
     expect(r.tidy).toEqual([]);
   });
 
@@ -289,13 +289,13 @@ describe("cli", () => {
     );
   });
 
-  test("main prints JSON with five sessions", () => {
+  test("main prints JSON with all eight sessions", () => {
     put(root, "AGENTS.md", "# A\n");
     const { code, out } = main(["--root", root, "--format", "json"], { cwd: root, home });
     expect(code).toBe(0);
     const json = JSON.parse(out);
     expect(json.version).toBe(1);
-    expect(json.sessions).toHaveLength(5);
+    expect(json.sessions.map((session: { id: string }) => session.id)).toEqual(["always", "resume", "claim", "checkpoint", "review", "discovery", "verification", "execute"]);
   });
 
   test("main rejects an unknown format and an unknown flag", () => {

@@ -1,18 +1,29 @@
 ---
 name: pm-setup
-description: Use only when the user explicitly asks to set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
+description: Use only when the user explicitly asks to assess migration, set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
 ---
 
 # pm-setup
 
-Wire the `pm-*` skills into a repository. Merge their rules into the
-existing agent instructions file, and check that every `pm-*` skill is
-installed. Existing content is never rewritten, reordered, or removed.
+Merge managed rules into agent instructions; preserve content outside
+managed markers and check installed skills.
 
 - Source repository: `https://github.com/purview-dev/pm-skills`
 - Rules to merge: `references/AGENTS-section.md` in this skill's folder.
 - Skills are installed by the `skills` CLI, not by this skill:
   `npx skills add <source> -y` (or `bunx skills add <source> -y`)
+
+## Modes
+
+- **assess**: read-only migration inventory, available even when an item is
+  active. Run `bun <pm-setup skill>/scripts/assess.ts --root .` with optional
+  `--source` paths and `--pm-root`. Follow `references/migration.md`.
+  Report blockers, proposed mappings and rollback scope; no writes.
+- **migration**: assess first, read `references/migration.md`, and show the
+  plan for approval before apply/import. Preserve originals and mappings.
+- **apply** (default): ordinary setup or upgrade below; no implicit import.
+
+Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 
 ## Guard
 
@@ -49,7 +60,7 @@ another folder`.
 
 ## Step 2: Inventory (read-only)
 
-Collect these facts. Write nothing yet.
+Read-only. For legacy upgrades or external imports, run assess first; do not bypass blockers via ordinary setup.
 
 1. **Agent files:** whether `AGENTS.md`, `CLAUDE.md`, and
    `.claude/CLAUDE.md` exist at the repository root. For each one, record
@@ -64,7 +75,8 @@ Collect these facts. Write nothing yet.
    skills version); and `Rules version`
    in `<PM state directory>/config.md`, if that file exists. A legacy
    marker's `version=` counts only when `config.md` records none.
-4. **Installed skills:** for each of `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
+4. **Installed skills:** for each of `pm-analyse`, `pm-verify`, `pm-debug`, `pm-test`, `pm-code-review`,
+   `pm-delegate`, `pm-worktree`, `pm-skill`, `pm-accept`, `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
    `pm-next`, `pm-up-next`, `pm-park`, `pm-bug`, `pm-risk`, `pm-adr`, `pm-engineering`,
    `pm-shape`, `pm-discover`, `pm-strategy`, `pm-purview`, `pm-checkpoint`,
    `pm-ship`, `pm-pause`, `pm-revise`, `pm-review`, `pm-item`, `pm-board`, `pm-roadmap`,
@@ -141,7 +153,7 @@ Step 5, item 5, are the only other questions.
 - Mode: install | upgrade v<old> to v<new> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
-- Skills: <n> of 32 installed. Missing: <names | none>
+- Skills: <n> of 41 installed. Missing: <names | none>
 - Rules version: <v<n> recorded | not recorded | legacy v<n> in the marker | PM state not initialised>
 - Workflow framework: <native | custom | migration proposed | missing>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
@@ -270,6 +282,10 @@ Rules for this step:
    `.gitattributes`: it is outside the PM root, so the output Note gives
    `git add .gitattributes` and a commit command for the user.
 
+When upgrading to version 26, an existing schema 6 export needs a full
+`pm-export write` before the next targeted refresh. Report that as the
+next action after setup; do not silently regenerate it while upgrading.
+
 ## Step 6: Verify
 
 1. Run `git diff --stat` and `git diff` on the agent files. The only changes
@@ -293,7 +309,7 @@ Rules for this step:
 ## pm-setup done
 
 - Target: <file> (<installed | upgraded to v<n> | repaired>)
-- Skills: <32 of 32 installed | missing: names>
+- Skills: <41 of 41 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
 - Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields
@@ -306,7 +322,7 @@ Rules for this step:
 
 1. <Only if skills are missing:> Install the missing skills.
    - Start with: `npx skills add https://github.com/purview-dev/pm-skills -y`
-   - Done when: all 32 pm-* skills are listed by `npx skills list`
+   - Done when: all 36 pm-* skills are listed by `npx skills list`
 2. <Only if workflow skills are missing:> Install the workflow skills.
    - Start with: install missing custom skills or select the native Handoffs.
    - Done when: all configured handoff skills are available.

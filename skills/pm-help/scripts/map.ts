@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export type SessionId = "always" | "resume" | "claim" | "checkpoint" | "review";
+export type SessionId = "always" | "resume" | "claim" | "checkpoint" | "review" | "discovery" | "verification" | "execute";
 
 export interface SessionSpec {
   id: SessionId;
@@ -26,7 +26,7 @@ export interface SessionMap {
 
 export class MapError extends Error {}
 
-export const SESSION_IDS: readonly SessionId[] = ["always", "resume", "claim", "checkpoint", "review"];
+export const SESSION_IDS: readonly SessionId[] = ["always", "resume", "claim", "checkpoint", "review", "discovery", "verification", "execute"];
 const SESSION_KEYS = ["id", "agentFile", "skills", "handoff", "pmFiles", "partial", "brief", "decisions", "inbox"];
 const LIST_KEYS = ["skills", "pmFiles", "partial"] as const;
 const FLAG_KEYS = ["agentFile", "brief", "decisions", "inbox"] as const;

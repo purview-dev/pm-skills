@@ -12,6 +12,8 @@ Use the smallest process that preserves the decisions and evidence you need.
 ## Sustained discovery
 
 Start pm-specify with your vision, existing artefacts and intended users.
+
+New discovery writes a question/answer/application journal and validates it before the next question. See [Native engineering lifecycle](Engineering-Lifecycle.md).
 The agent proposes a coverage map and proceeds one meaningful decision at
 a time. The conversation can span product definition, personas, ownership,
 domain language, behaviour, authoring, UX, permissions, commercial policy,

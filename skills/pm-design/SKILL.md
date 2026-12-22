@@ -8,7 +8,8 @@ description: Use at the design stage of a claimed delivery item or when its appr
 Read the PM rules and workflow, owning NOW.md, brief, Done when, relevant
 product requirements, engineering principles and ADRs. Follow **Every
 design handoff** in pm-setup's rules.md. Respect the item branch and
-existing user changes. No unrelated work.
+existing user changes. No unrelated work. Read `<pm-setup skill>/references/assurance.md` and select
+depth according to risk. Run pm-analyse on material or unresolved scope.
 
 1. Inspect applicable code, contracts, tests and constraints. Identify
    affected behaviour, interfaces, data, migrations, accessibility, security,

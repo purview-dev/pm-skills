@@ -60,12 +60,17 @@ default:
    not, and after the merge switches to the PM branch, runs PM sync, and
    deletes the item branch. Each run returns one status; running it again
    is safe.
+   For rules 26+, the script requires a current verification receipt and pins
+   the PR to the locally verified HEAD. It does not enable host auto-merge;
+   run again to poll, or rely on separately configured required host checks.
 2. On `checks-failed`, with attempts left (`Fix attempts`, counted in this
    run of the skill): read each failing check's name, link, and log from the
    JSON; fix the cause in the item's scope with the debugging skill the
    workflow uses; commit on the branch with a conventional message;
-   re-check every `Done when` line in the item's `## Done` record and spec;
-   then run step 1 again. The completion record stays (ADR-028). When a
+   re-check every `Done when` line in the item's `## Done` record and spec.
+   For rules 26+, reopen via pm-revise fix-in-place and repeat pm-verify and
+   checkpoint completion before pushing; never reuse the old receipt.
+   For earlier rules, run step 1 again. The completion record stays (ADR-028). When a
    `Done when` line no longer passes, or the attempts run out, stop: reply
    `<ID> <title>: checks still fail after <n> fixes. <url>` and run
    `pm-revise` (`fix-in-place`), which reopens the item.

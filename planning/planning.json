@@ -1,11 +1,11 @@
 {
   "$schema": "./planning.schema.json",
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "generatedAt": "2026-12-18T15:31:14+00:00",
   "generator": {
     "skill": "pm-export",
-    "skillsVersion": 24,
-    "rulesVersion": 24
+    "skillsVersion": 26,
+    "rulesVersion": 26
   },
   "project": {
     "pmRoot": "planning/",
@@ -3631,5 +3631,6 @@
       "R-068"
     ],
     "drift": false
-  }
+  },
+  "specification": null
 }

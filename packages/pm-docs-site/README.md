@@ -354,7 +354,7 @@ Aspire assigns it.
 ## Supported exports
 
 `SUPPORTED_SCHEMA_VERSIONS` in `lib/schema-version.ts`: pm-export
-`schemaVersion` 6. Any other version fails the build and `check`, and the
+`schemaVersion` 6, 7. Other versions fail the build and `check`, and the
 message says to run the `pm-export` skill.
 
 ## Development

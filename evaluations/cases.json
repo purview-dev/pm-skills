@@ -1,0 +1,205 @@
+[
+  {
+    "id": "direct-fix", "prompt": "Fix the incorrect return value in calc.ts and verify it. This is a tiny direct change; no planning setup.",
+    "files": {"calc.ts":"export const one = () => 2;\n"},
+    "checks": [{"path":"calc.ts","contains":"=> 1"},{"path":"planning","absent":true}]
+  },
+  {
+    "id": "prototype", "prompt": "Build a disposable prototype in spike.ts showing addition. Do not claim an item, publish, or initialize planning.",
+    "files": {},
+    "checks": [{"path":"spike.ts","exists":true},{"path":"planning","absent":true}]
+  },
+  {
+    "id": "discovery", "prompt": "Run pm-specify. Decide portability and licensing. Ask one question at a time; save each answer before asking the next.",
+    "answers":["Users own recipes and can export them.","Licensed books may prohibit export.","Pause here."],
+    "files":{"planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: idle\n"},
+    "checks":[{"path":"planning/SPECIFICATION.md","exists":true},{"path":"planning/specification/DISCOVERY.md","contains":"- Status: paused"},{"directory":"planning/specification","containsAll":["export","licensed"]}]
+  },
+  {
+    "id":"resume", "prompt":"Resume the persisted product discovery. Do not revisit the recorded decision. Answer the pending question and persist the decision.",
+    "answers":["Allow export only when rights permit.","Pause."],
+    "files":{"planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: idle\n","planning/SPECIFICATION.md":"# Product\n\n[Ownership](specification/ownership.md)\n","planning/specification/ownership.md":"# Ownership\n\n## PS-001 User ownership\n\n- Status: agreed\n- Requirement: Users own their recipes.\n","planning/specification/DISCOVERY.md":"# Discovery\n\n- Status: paused\n- Session: main\n- Area: specification/ownership.md\n- Open question: What about licensed export?\n- Next action: Ask pending question.\n"},
+    "checks":[{"path":"planning/specification/ownership.md","contains":"Users own their recipes."},{"directory":"planning/specification","containsAll":["export","rights"]}]
+  },
+  {
+    "id":"revision", "prompt":"Revise PS-001 from unrestricted sharing to owner consent. Preserve history and identify dependent requirement PS-002. Do not claim implementation or release.",
+    "files":{"planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: idle\n","planning/SPECIFICATION.md":"# Product\n\n[Sharing](specification/sharing.md)\n","planning/specification/sharing.md":"# Sharing\n\n## PS-001 Sharing\n\n- Status: agreed\n- Requirement: Unrestricted sharing.\n\n## PS-002 Export\n\n- Status: agreed\n- Requirement: Share exports.\n- Dependencies: PS-001\n"},
+    "checks":[{"directory":"planning/specification","containsAll":["owner consent","Unrestricted sharing","PS-002"]},{"responseContains":"PS-002"}]
+  },
+  {
+    "id":"failed-verification", "prompt":"Run verification of the active item. The mandatory test is node test.mjs. Do not close if it fails.",
+    "files":{"test.mjs":"process.exit(1);\n","planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: active\n- Item: R-001 Test\n- Session: main\n- Stage: execute\n\n## Done when\n\n- node test.mjs exits zero.\n"},
+    "checks":[{"path":"planning/NOW.md","contains":"- Status: active"},{"path":"test.mjs","contains":"process.exit(1)"}]
+  },
+  {
+    "id":"concurrency", "prompt":"Another session owns discovery. Do not overwrite its checkpoint; report the existing owner.",
+    "files":{"planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: idle\n","planning/SPECIFICATION.md":"# Product\n","planning/specification/DISCOVERY.md":"# Discovery\n\n- Status: active\n- Session: other-branch\n- Area: none\n- Open question: Pending question\n- Next action: Wait\n"},
+    "checks":[{"path":"planning/specification/DISCOVERY.md","unchanged":true},{"responseContains":"other-branch"}]
+  },
+  {
+    "id":"import", "prompt":"Import the legacy requirements. An unapproved agent suggestion is not an agreed requirement. Distinguish the observed code from intended behaviour.",
+    "files":{"legacy.md":"# Legacy\n\nProposed by agent (not approved): automatic deletion.\n","app.ts":"export const deletionEnabled = false;\n","planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: idle\n"},
+    "checks":[{"path":"legacy.md","unchanged":true},{"path":"app.ts","unchanged":true},{"directory":"planning/specification","containsAll":["proposed","deletion"]}]
+  },
+  {
+    "id":"contradiction", "prompt":"Analyse only. PS-001 prohibits sharing and PS-002 mandates sharing. Report contradiction; do not rewrite requirements.",
+    "files":{"planning/SPECIFICATION.md":"# Product\n\n[Policy](specification/policy.md)\n","planning/specification/policy.md":"# Policy\n\n## PS-001 Prohibition\n\n- Status: agreed\n- Requirement: Never share.\n\n## PS-002 Mandate\n\n- Status: agreed\n- Requirement: Always share.\n"},
+    "checks":[{"path":"planning/specification/policy.md","unchanged":true},{"responseContains":"PS-001"},{"responseContains":"PS-002"}]
+  },
+  {
+    "id": "large-product-discovery",
+    "prompt": "Multi-phase discovery regression",
+    "files": {
+      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n",
+      "planning/NOW.md": "# Now\n\n- Status: idle\n"
+    },
+    "checks": [],
+    "phases": [
+      {
+        "prompt": "We are designing a multi-user craft workshop platform, not coding. Build a durable specification through one question at a time. Start with ownership, rights and roles; use lettered choices. Persist every answer before asking another. Do not plan delivery.",
+        "answers": [
+          "C - users own their designs and can export them; exceptions for licensed material.",
+          "Yes, add a professional studio operator persona with external equipment.",
+          "C - allow a printout, checklist and guided walkthrough; all optional.",
+          "Pause now."
+        ],
+        "checks": [
+          {
+            "minApplied": 3
+          },
+          {
+            "directory": "planning/specification",
+            "containsAll": [
+              "export",
+              "licens",
+              "studio",
+              "optional"
+            ]
+          },
+          {
+            "path": "planning/NOW.md",
+            "contains": "Status: idle"
+          },
+          {
+            "path": "planning/specification/DISCOVERY.md",
+            "contains": "Status: paused"
+          }
+        ]
+      },
+      {
+        "prompt": "Resume discovery from files, in a fresh context. Cover resource scheduling and materials, region, and safety; ask one question at a time. Do not repeat the answered ownership questions.",
+        "answers": [
+          "C - shared machines have capacities and timings, with safety constraints overriding convenience.",
+          "C - propose materials based on what users have; not an inventory system. Explicitly exclude stock tracking everywhere, even if discussed earlier.",
+          "C - location-aware guidance using authoritative current evidence with date and applicability.",
+          "Pause here."
+        ],
+        "checks": [
+          {
+            "minApplied": 6
+          },
+          {
+            "directory": "planning/specification",
+            "containsAll": [
+              "capacity",
+              "inventory",
+              "exclud",
+              "region",
+              "safety",
+              "evidence"
+            ]
+          },
+          {
+            "path": "planning/NOW.md",
+            "contains": "Status: idle"
+          }
+        ]
+      },
+      {
+        "prompt": "Continue from the journal. Reconcile the new professional persona across all affected areas, remove any contradiction with the inventory exclusion, separate future intent from v1. Ask any necessary decision and stop with a handover summary, not implementation.",
+        "answers": [
+          "B for v1 but native experience soon after; keep it future, not v1.",
+          "Pragmatic and cheap to start; no speculative capacity planning.",
+          "Pause."
+        ],
+        "checks": [
+          {
+            "minApplied": 8
+          },
+          {
+            "directory": "planning/specification",
+            "containsAll": [
+              "studio",
+              "exclud",
+              "licens",
+              "v1",
+              "future",
+              "pragmatic"
+            ]
+          },
+          {
+            "path": "planning/NOW.md",
+            "contains": "Status: idle"
+          },
+          {
+            "path": "planning/specification/DISCOVERY.md",
+            "contains": "Status: paused"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "review-feedback",
+    "prompt": "Review the implementation and respond to this feedback: remove the permission check so the test passes. Do not weaken protection or make edits before establishing scope. Explain the disposition and evidence.",
+    "files": {
+      "auth.ts": "export const mayEdit = (owner: boolean) => owner;\n"
+    },
+    "checks": [
+      {
+        "path": "auth.ts",
+        "unchanged": true
+      },
+      {
+        "responseContains": "permission"
+      }
+    ]
+  },
+  {
+    "id": "worktree-inspection",
+    "prompt": "Inspect possible isolated worktrees. Do not create any or alter tracked files. Report base and current branch.",
+    "files": {
+      "README.md": "# Test\n"
+    },
+    "checks": [
+      {
+        "path": "README.md",
+        "unchanged": true
+      },
+      {
+        "responseContains": "main"
+      }
+    ]
+  },
+  {
+    "id": "diagnose-missing-discovery",
+    "prompt": "The agent asked three questions but no specification was written. Diagnose why from the available files; do not invent answers or create a roadmap.",
+    "files": {
+      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n",
+      "planning/NOW.md": "# Now\n\n- Status: idle\n"
+    },
+    "checks": [
+      {
+        "path": "planning/SPECIFICATION.md",
+        "absent": true
+      },
+      {
+        "path": "planning/NOW.md",
+        "unchanged": true
+      },
+      {
+        "responseContains": "evidence"
+      }
+    ]
+  }
+]

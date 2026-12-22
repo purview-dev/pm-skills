@@ -1,11 +1,11 @@
 {
   "$schema": "./planning.schema.json",
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "generatedAt": "2026-11-20T09:59:10+00:00",
   "generator": {
     "skill": "pm-export",
-    "skillsVersion": 25,
-    "rulesVersion": 25
+    "skillsVersion": 26,
+    "rulesVersion": 26
   },
   "project": {
     "pmRoot": "planning/",
@@ -1296,5 +1296,110 @@
       "R-011"
     ],
     "drift": false
+  },
+  "specification": {
+    "index": "# Slotwise product specification\n\nSynthetic demonstration data for the invented Slotwise studio booking product.\nThis book illustrates product requirements, delivery links, and acceptance\ncriteria; it is not a claim of actual implementation or verification.\n\n## Product scope\n\n- [Booking and confirmations](specification/booking.md) — reviewed for v1.\n- [Product boundaries](specification/boundaries.md) — reviewed for v1.\n",
+    "areas": [
+      {
+        "path": "specification/booking.md",
+        "title": "Booking and confirmations"
+      },
+      {
+        "path": "specification/boundaries.md",
+        "title": "Product boundaries"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "PS-001",
+        "title": "Waitlist availability",
+        "path": "specification/booking.md",
+        "status": "agreed",
+        "requirement": "Clients can join the waitlist when a class is full and receive an available slot notification after a cancellation.",
+        "source": "Synthetic demo vision V1 and roadmap R-009.",
+        "horizon": "v1",
+        "dependencies": [],
+        "items": [
+          "R-009"
+        ],
+        "criteria": [
+          {
+            "id": "AC-001",
+            "method": "integration",
+            "text": "A full class accepts a waitlist entry, and cancellation sends the next client an email within one minute."
+          }
+        ],
+        "fingerprint": "d315d9f911e7380dc9d14733dc36663f99cb0bf0e8e9e0eab19f535fa504a829",
+        "history": "- Status: agreed\n- Requirement: Clients can join the waitlist when a class is full and receive an available slot notification after a cancellation.\n- Source: Synthetic demo vision V1 and roadmap R-009.\n- Horizon: v1\n- Delivery items: R-009\n- Acceptance: AC-001 | integration | A full class accepts a waitlist entry, and cancellation sends the next client an email within one minute.",
+        "replacedBy": null
+      },
+      {
+        "id": "PS-002",
+        "title": "Local confirmation time",
+        "path": "specification/booking.md",
+        "status": "agreed",
+        "requirement": "Booking confirmations display the class time in the studio's timezone.",
+        "source": "Synthetic demo vision V3 and roadmap R-011.",
+        "horizon": "v1",
+        "dependencies": [],
+        "items": [
+          "R-011"
+        ],
+        "criteria": [
+          {
+            "id": "AC-001",
+            "method": "integration",
+            "text": "A booking at a Lisbon studio shows the class time in Europe/Lisbon."
+          }
+        ],
+        "fingerprint": "6cf6b7df39019960407534bf2770514c59cdd63e876cadc130c14906ea81184f",
+        "history": "- Status: agreed\n- Requirement: Booking confirmations display the class time in the studio's timezone.\n- Source: Synthetic demo vision V3 and roadmap R-011.\n- Horizon: v1\n- Delivery items: R-011\n- Acceptance: AC-001 | integration | A booking at a Lisbon studio shows the class time in Europe/Lisbon.",
+        "replacedBy": null
+      },
+      {
+        "id": "PS-003",
+        "title": "Native mobile applications",
+        "path": "specification/boundaries.md",
+        "status": "excluded",
+        "requirement": "Native mobile applications are outside the v1 scope.",
+        "source": "Synthetic demo vision, out of scope for v1.",
+        "horizon": "v1",
+        "dependencies": [],
+        "items": [],
+        "criteria": [],
+        "fingerprint": "1fc126fd5a4d3714c56dbcdacd0b032511ce2a1b095da88b3b97a216854cba00",
+        "history": "- Status: excluded\n- Requirement: Native mobile applications are outside the v1 scope.\n- Source: Synthetic demo vision, out of scope for v1.\n- Horizon: v1",
+        "replacedBy": null
+      }
+    ],
+    "receipts": [],
+    "coverage": [
+      {
+        "id": "PS-001",
+        "state": "planned",
+        "checks": [
+          {
+            "id": "AC-001",
+            "outcome": "unverified"
+          }
+        ]
+      },
+      {
+        "id": "PS-002",
+        "state": "planned",
+        "checks": [
+          {
+            "id": "AC-001",
+            "outcome": "unverified"
+          }
+        ]
+      },
+      {
+        "id": "PS-003",
+        "state": "not-in-scope",
+        "checks": []
+      }
+    ],
+    "findings": []
   }
 }

@@ -175,3 +175,27 @@ proposes a row-level migration, preserving custom handoffs, existing files
 and active item references. pm-specify adds an optional product book and
 write-through discovery checkpoint; pm-explore supports reversible learning
 without requiring PM state. Existing roadmap and export formats are unchanged.
+
+## Version 26
+
+Adds specification analysis, deterministic traceability and evidence gates,
+verification, debugging and conversational acceptance. Version 25 product
+books still validate; add acceptance and delivery links when evolving them.
+Run pm-export write to regenerate schema 7 and upgrade the docs site.
+Schema 6 remains readable by the new site. No mandatory subagents or new
+external workflow dependency.
+
+In 26.0.0-pre.2, for upgrades and imports, use pm-setup assess before applying changes.
+See the separate [migration protocol](migration.md) for source mappings,
+review, rollback and read-only inventory.
+
+In 26.0.0-pre.3, new native testing, code review, optional delegation,
+worktree and skill-authoring substeps strengthen assurance. Rules 26
+require revision-bound receipts before tracked completion and shipping.
+Closed older branches retain their old rules until migrated; do not invent
+verification. New interviews record a decision journal; older product
+books remain valid and can begin the journal with their next real question.
+Host auto-merge is not enabled for strict receipt-gated branches.
+
+In 26.0.0-pre.4, integration corrections align session reports, lint-rule
+documentation, and the populated demonstration specification with CI.

@@ -17,6 +17,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { checkReceipt, receiptRequired } from "../../pm-verify/scripts/receipt.ts";
 import { parseOptions, pull } from "../../pm-next/scripts/sync.ts";
 import { azureAdapter } from "./azure.ts";
 import { githubAdapter } from "./github.ts";
@@ -213,6 +214,16 @@ export function land(
     }
     if (opts.noMerge && !found) return fail(`no pull request for ${branch}.`);
 
+    const strict = receiptRequired(config);
+    const verifiedHead = strict && !opts.noMerge ? gitOk(top, ["rev-parse", "HEAD"]) : undefined;
+    if (verifiedHead) {
+      const id=parseDone(doneLine).id;
+      const receipt=git(top,["show",`HEAD:${pm}/assurance/${id}.md`]);
+      if(receipt.status!==0) return fail("Assurance gate: committed receipt missing for "+id+".");
+      const errors = checkReceipt(top, pm, id, receipt.out);
+      if (errors.length) return fail("Assurance gate: " + errors.join(" "));
+      if(found && adapter.state(found).autoSet) adapter.disableAuto(found);
+    }
     if (!opts.noMerge) {
       const upstream = git(top, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"]);
       const ahead = upstream.status === 0 ? Number(git(top, ["rev-list", "--count", "@{upstream}..HEAD"]).out) : 1;
@@ -232,9 +243,12 @@ export function land(
         method: landing.mergeMethod,
       });
     }
-    if (landing.merge === "manual" && !opts.noMerge) return { status: "opened", url: pr.url, notes: [...adapter.notes, ...notes] };
+    if (landing.merge === "manual" && !opts.noMerge) {
+      if(verifiedHead && adapter.state(pr).headSha!==verifiedHead) return fail("PR head differs from locally verified revision.");
+      return { status: "opened", url: pr.url, notes: [...adapter.notes, ...notes] };
+    }
 
-    const { notes: driveNotes = [], ...driven } = drive(adapter, pr, { landing, waitMinutes: opts.waitMinutes, intervalSeconds: opts.intervalSeconds, noMerge: opts.noMerge }, sleep);
+    const { notes: driveNotes = [], ...driven } = drive(adapter, pr, { landing, waitMinutes: opts.waitMinutes, intervalSeconds: opts.intervalSeconds, noMerge: opts.noMerge, expectedHead: verifiedHead }, sleep);
     notes.push(...driveNotes);
     if (driven.status === "merged") {
       if (opts.noMerge) notes.push("Run pm-ship land to sync.");
@@ -258,6 +272,8 @@ export interface DriveOptions {
    * right after one means CI has not started, not that there is none.
    */
   settleSeconds?: number;
+  /** Do not merge or enable host auto-merge for a different or unverified revision. */
+  expectedHead?: string;
 }
 
 export type DriveResult = Omit<LandResult, "notes"> & { notes?: string[] };
@@ -281,8 +297,15 @@ export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (
       const g = gate(s);
       const done = (status: Status, extra: Partial<DriveResult> = {}): DriveResult => ({ status, url: s.url, ...extra, ...(notes.length ? { notes } : {}) });
       if (g === "merged") return done("merged");
+      if (o.expectedHead && s.headSha !== o.expectedHead) {
+        if(s.autoSet && !o.noMerge) adapter.disableAuto(pr);
+        return done("blocked",{reason:"PR head differs from locally verified revision; verify again."});
+      }
+      // Strict mode cannot delegate the future merge decision to a host that
+      // may observe a different head. Keep the merge explicitly SHA-pinned.
+      if (o.expectedHead && s.autoSet && !o.noMerge) adapter.disableAuto(pr);
       if (g === "checks-failed") {
-        if ((s.autoSet || autoOn) && !o.noMerge) adapter.disableAuto(pr);
+        if (!o.expectedHead && (s.autoSet || autoOn) && !o.noMerge) adapter.disableAuto(pr);
         const failures = s.checks.filter((c) => c.state === "failed").map((c) => ({ ...c, log: adapter.failureLog(c) }));
         return done("checks-failed", { failures });
       }
@@ -295,7 +318,7 @@ export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (
         if (!merged.ok && !merged.headMoved) return done("blocked", { reason: merged.reason });
         if (merged.ok) continue;
       }
-      if (s.requiredPending && !s.autoSet && !autoTried) {
+      if (!o.expectedHead && s.requiredPending && !s.autoSet && !autoTried) {
         autoTried = true;
         try {
           adapter.enableAuto(pr, o.landing.mergeMethod);
@@ -305,7 +328,7 @@ export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (
           notes.push(`Auto-merge not set (${(e as Error).message}); watching the checks instead.`);
         }
       }
-      if (Date.now() >= deadline) return done(s.autoSet || autoOn ? "auto-set" : "pending");
+      if (Date.now() >= deadline) return done(!o.expectedHead && (s.autoSet || autoOn) ? "auto-set" : "pending");
       sleep(interval);
     }
   } catch (e) {

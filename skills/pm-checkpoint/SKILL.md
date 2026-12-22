@@ -107,7 +107,11 @@ and `Explain <ID>`.
    to its `## Decision` with the date. List changed files outside the PM
    root as a Note, with one command that would commit them; do not run
    it. Step 9 commits the PM root.
-5. **done:** check every line under `## Done when` against evidence (test
+5. **done:** require pm-verify evidence for the current item and revision.
+   For rules 26+, apply `<pm-verify skill>/references/receipt.md` before closing; the
+   committed receipt rides the completion record. For product-linked items run the product gate for the exact item branch
+   revision; stop on errors or stale evidence. For historical/unlinked items
+   verify Done when without inventing product links. Then check every line under `## Done when` against evidence (test
    output, file existence, command output). If any is unproven, stay in
    `pause` and list them. If the plan file has any `- [ ]` box, stay in
    `pause` and name the open steps. Then read `references/done.md` and

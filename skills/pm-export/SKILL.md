@@ -100,7 +100,7 @@ Top-level keys, in order:
 | Key | Read from | Contents |
 | --- | --- | --- |
 | `$schema` | constant | `"./planning.schema.json"` |
-| `schemaVersion` | constant | `6`; bump it with the schema when the shape changes, together with `SUPPORTED_SCHEMA_VERSIONS` in `packages/pm-docs-site/lib/schema-version.ts` and the package's pages that read the new shape |
+| `schemaVersion` | constant | `7`; bump it with the schema when the shape changes, together with `SUPPORTED_SCHEMA_VERSIONS` in `packages/pm-docs-site/lib/schema-version.ts` and the package's pages that read the new shape |
 | `generatedAt` | clock | local ISO 8601 with offset: bash `date +%Y-%m-%dT%H:%M:%S%:z`, PowerShell `Get-Date -Format "yyyy-MM-ddTHH:mm:sszzz"` |
 | `generator` | this skill | `skill: "pm-export"`, `skillsVersion` from the marker in `pm-setup`'s reference, `rulesVersion` from `config.md` |
 | `project` | `config.md` | `pmRoot`, `defaultBranch`, `branchPattern` |
@@ -118,6 +118,7 @@ Top-level keys, in order:
 | `adrs` | `decisions/ADR-NNN-*.md` | One ADR object per file, `README.md` and other names excluded |
 | `counts` | derived | `next`, `later`, `nextMax`, `openInbox`, `discuss`, `shapingBriefs`, `done`, `dropped`, `blockers`, `openRisks`, `redRisks`, `amberRisks`, `greenRisks` |
 | `checks` | derived | `reviewDue`, `lastReview`, `claimable[]`, `drift` |
+| `specification` | `SPECIFICATION.md`, `specification/*.md`, item state | Index, areas, requirements, evidence, coverage and findings; null without a product book |
 
 An **item object** has these keys, in this order:
 
@@ -165,6 +166,11 @@ The `board` mirrors `pm-board`:
 - `activity` is the union of `## Done`, `## Dropped`, and `## Reviews`,
   newest first, as `{date, kind: "done" | "dropped" | "review", id, title,
   milestone, owner, result}`, with `null` where the line has no such field.
+
+The product projection includes requirement IDs, canonical wording, source,
+horizon, dependencies, item links, criteria, fingerprints, history,
+supersession, evidence receipts, coverage and structural findings. Do not
+export the discovery checkpoint or private raw session transcripts.
 
 Remaining objects:
 
@@ -228,7 +234,7 @@ Remaining objects:
    run wrote (a PM commit does that when `Export on commit` is `targeted`).
    It reads
    `config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`,
-   `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, and the plan that `NOW.md`
+   `LOG.md`, `RISKS.md`, `inbox/`, `briefs/`, `decisions/`, `SPECIFICATION.md`, `specification/*.md`, and the plan that `NOW.md`
    names (never `STACK.md` or `PAUSE.md`), treats a missing optional file
    as empty (`<pm-setup skill>/references/rules.md`: Optional files), and builds the document
    in the field-map order with `references/format-rules.md`.

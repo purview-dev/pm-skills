@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -40,6 +40,21 @@ describe("build", () => {
     expect(serialise(doc).endsWith("}\n")).toBe(true);
   });
 
+  it("exports product requirements and remaps changed product paths", () => {
+    const root = mkdtempSync(join(tmpdir(), "pm-book-"));
+    try {
+      cpSync(FIXTURE, root, { recursive: true });
+      mkdirSync(join(root, "planning", "specification"), { recursive: true });
+      writeFileSync(join(root, "planning", "SPECIFICATION.md"), "# Product\n\n[Ownership](specification/ownership.md)\n");
+      writeFileSync(join(root, "planning", "specification", "ownership.md"), "# Ownership\n\n## PS-001 Content\n\n- Status: agreed\n- Requirement: Users own content.\n- Source: User\n- Acceptance: AC-001 | manual | Confirm ownership.\n");
+      const { document } = build({ root, ...fixed });
+      expect(document.specification.requirements[0].id).toBe("PS-001");
+      expect(validate(document, schema)).toEqual([]);
+      expect(keyOrderErrors(document, schema)).toEqual([]);
+      expect(keysForPaths(["planning/specification/ownership.md"]).keys).toEqual(["specification"]);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
   it("changes only generatedAt between two runs over the same state", () => {
     const later = build({ root: FIXTURE, ...fixed, now: new Date("2026-11-09T18:30:00Z") }).document;
     expect(firstDifference(doc, later)?.path).toBe("generatedAt");
@@ -77,7 +92,7 @@ describe("build", () => {
 
   it("reads NOW.md, its checkpoint, and the plan's tasks, skipping fenced checkboxes", () => {
     expect(doc.now.item).toEqual({ id: "R-007", title: "Tenant billing", serves: ["V1"], owner: "both", size: "M", dependsOn: ["R-006"], revisits: null });
-    expect(doc.schemaVersion).toBe(6);
+    expect(doc.schemaVersion).toBe(7);
     expect(doc.now.doneWhen).toHaveLength(2);
     expect(doc.now.checkpoint.at).toBe("2026-11-08 14:10");
     expect(doc.now.checkpoint.openQuestion).toBeNull();
@@ -468,7 +483,7 @@ describe("write --changed", () => {
   });
 
   it("maps changed PM paths to the export keys they feed", () => {
-    expect(keysForPaths(["planning/ROADMAP.md"]).keys).toEqual(["board", "checks", "counts", "roadmap"]);
+    expect(keysForPaths(["planning/ROADMAP.md"]).keys).toEqual(["board", "checks", "counts", "roadmap", "specification"]);
     expect(keysForPaths(["planning/inbox/2026-11-14-0930-board-csv.md"]).keys).toEqual(["checks", "counts", "inbox"]);
     expect(keysForPaths(["planning/briefs/2026-11-09-invoice-export.md"]).keys).toEqual(["briefs", "checks", "counts"]);
     expect(keysForPaths(["docs/superpowers/plans/2026-11-09-x.md"]).keys).toEqual(["plan"]);

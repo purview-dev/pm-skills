@@ -31,6 +31,15 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 | Skill | Purpose | When it runs |
 | --- | --- | --- |
 | [`pm-setup`](skills/pm-setup/SKILL.md) | Merge the rules into the agent file; check the install | User asks |
+| [`pm-analyse`](skills/pm-analyse/SKILL.md) | Analyse specification quality and impact | User asks; review gate |
+| [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation and record evidence | Before tracked completion |
+| [`pm-debug`](skills/pm-debug/SKILL.md) | Investigate defect root cause | User asks; execution substep |
+| [`pm-test`](skills/pm-test/SKILL.md) | Risk-based testing and regression evidence | Execute/verify; user asks |
+| [`pm-code-review`](skills/pm-code-review/SKILL.md) | Review implementation and resolve feedback | Execute/verify; user asks |
+| [`pm-delegate`](skills/pm-delegate/SKILL.md) | Bounded, optional agent orchestration | When authorised |
+| [`pm-worktree`](skills/pm-worktree/SKILL.md) | Inspect or manage isolated worktrees | User asks; prepare/cleanup approved |
+| [`pm-skill`](skills/pm-skill/SKILL.md) | Author and evaluate skills | User asks |
+| [`pm-accept`](skills/pm-accept/SKILL.md) | Conduct conversational acceptance | User asks; manual acceptance gate |
 | [`pm-specify`](skills/pm-specify/SKILL.md) | Define and evolve a product specification; persist every decision | User asks; resume discovery |
 | [`pm-explore`](skills/pm-explore/SKILL.md) | Build a reversible experiment, without delivery ceremony | User asks |
 | [`pm-design`](skills/pm-design/SKILL.md) | Design a claimed item against agreed requirements | Design stage |
@@ -73,6 +82,11 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 
 See [Product discovery and delivery](docs/wiki/guide/Product-Discovery.md).
 
+See [Native engineering lifecycle](docs/wiki/guide/Engineering-Lifecycle.md) for testing, review, delegation, worktrees and durable discovery.
+
+See [Specification assurance](docs/wiki/guide/Specification-Assurance.md) for
+traceability, verification, debugging, acceptance and behavioural evaluations.
+
 ## How it fits together
 
 `pm-resume` reads where work stopped, `pm-next` claims an item on its own
@@ -102,6 +116,7 @@ is versioned and tagged on its own
 - [Non-interruption guarantee](docs/wiki/guide/Non-Interruption.md)
 - [Using a different workflow framework](docs/wiki/guide/Other-Workflow-Frameworks.md)
 - [Upgrading](docs/wiki/guide/Upgrading.md)
+- [Migration from existing projects and workflows](docs/wiki/guide/Migration.md)
 - [The docs-site package](docs/wiki/guide/Docs-Site-Package.md)
 - [Planning files](docs/wiki/reference/Planning-Files.md) and the
   [version history](docs/wiki/reference/Version-History.md)

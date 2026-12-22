@@ -185,7 +185,14 @@ export interface Adr {
 }
 
 export interface Planning {
-	schemaVersion: 5;
+	schemaVersion: 6 | 7;
+	specification?: {
+		index: string; areas: {path: string; title: string}[];
+		requirements: {id: string; title: string; path: string; status: string; requirement: string; source: string | null; horizon: string | null; dependencies: string[]; items: string[]; criteria: {id: string; method: string; text: string}[]; history: string; replacedBy: string | null}[];
+		receipts: {criterion: string; item: string; outcome: string; revision: string; evidence: string; release: string | null}[];
+		coverage: {id: string; state: string; checks: {id: string; outcome: string}[]}[];
+		findings: {path: string; id: string; severity: string; message: string}[];
+	} | null;
 	generatedAt: string;
 	source: { branch: string | null; head: string | null };
 	vision: {

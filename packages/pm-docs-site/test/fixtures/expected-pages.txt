@@ -50,4 +50,5 @@ plan/risks/rk-008/index.html
 plan/risks/rk-009/index.html
 plan/risks/rk-010/index.html
 plan/roadmap/index.html
+plan/specification/index.html
 plan/strategy/index.html

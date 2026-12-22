@@ -1,6 +1,6 @@
 {
   "$schema": "./planning.schema.json",
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "generatedAt": "2026-11-09T12:50:07+00:00",
   "generator": { "skill": "pm-export", "skillsVersion": 12, "rulesVersion": 12 },
   "project": { "pmRoot": "planning/", "defaultBranch": "main", "branchPattern": "feat/<id>-<slug>" },
@@ -122,5 +122,51 @@
     { "id": "ADR-004", "path": "planning/decisions/ADR-004-render-emails-with-mjml.md", "title": "Render emails with MJML", "status": "deprecated", "supersededBy": null, "date": "2026-11-05", "category": "architecture", "supersedes": null, "item": "R-013", "source": null, "context": "", "decision": "Render invoice emails with MJML.", "alternatives": "None recorded.", "consequences": null }
   ],
   "counts": { "next": 6, "later": 3, "nextMax": 6, "openInbox": 2, "discuss": 1, "shapingBriefs": 1, "done": 4, "dropped": 2, "blockers": 0, "openRisks": 7, "redRisks": 2, "amberRisks": 2, "greenRisks": 3 },
-  "checks": { "reviewDue": false, "lastReview": "2026-11-04", "claimable": ["R-013", "R-022"], "drift": false }
+  "checks": { "reviewDue": false, "lastReview": "2026-11-04", "claimable": ["R-013", "R-022"], "drift": false },
+  "specification": {
+    "index": "# Product\n\n[Ownership](specification/ownership.md)\n",
+    "areas": [
+      {
+        "path": "specification/ownership.md",
+        "title": "Ownership"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "PS-001",
+        "title": "User ownership",
+        "path": "specification/ownership.md",
+        "status": "agreed",
+        "requirement": "Users own their content.",
+        "source": "Synthetic user",
+        "horizon": null,
+        "dependencies": [],
+        "items": [],
+        "criteria": [
+          {
+            "id": "AC-001",
+            "method": "manual",
+            "text": "Confirm ownership."
+          }
+        ],
+        "fingerprint": "546368a720ba9fbd700cc5c270caeb75236e2d141b5c2e95aae4616a958a7035",
+        "history": "- Status: agreed\n- Requirement: Users own their content.\n- Source: Synthetic user\n- Acceptance: AC-001 | manual | Confirm ownership.",
+        "replacedBy": null
+      }
+    ],
+    "receipts": [],
+    "coverage": [
+      {
+        "id": "PS-001",
+        "state": "unplanned",
+        "checks": [
+          {
+            "id": "AC-001",
+            "outcome": "unverified"
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
 }

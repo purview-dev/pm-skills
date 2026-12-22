@@ -500,6 +500,22 @@ describe("the command line and hooks", () => {
     // Real git: past the 5 s default where git is slow (Windows).
   }, 30_000);
 
+  it("rejects deleting an indexed product area even when an unstaged copy exists", async () => {
+    const root = repo({
+      "SPECIFICATION.md": () => "# Product\n\n[Ownership](specification/ownership.md)\n",
+      "specification/ownership.md": () => "# Ownership\n\n## PS-001 Content\n\n- Status: agreed\n- Requirement: User owns content.\n- Source: User\n- Acceptance: AC-001 | unit | Check rights.\n",
+    });
+    git(root, "init", "-q"); git(root, "add", "-A"); git(root, "commit", "-q", "-m", "init");
+    const path = join(root, "planning", "specification", "ownership.md");
+    const prior = readFileSync(path, "utf8");
+    git(root, "rm", "planning/specification/ownership.md");
+    mkdirSync(join(root, "planning", "specification"), { recursive: true });
+    writeFileSync(path, prior);
+    const restore = quiet();
+    try { expect(await main(["check", "--staged", "--root", root, "--no-export"])).toBe(1); }
+    finally { restore(); }
+  }, 30_000);
+
   it("ignores paths outside the PM root, and fails only on errors", async () => {
     const root = repo();
     const restore = quiet();

@@ -1,3 +1,5 @@
+import { parseLines } from "./markdown.ts";
+
 // Cross-file invariants for the optional product book.
 export interface SpecificationIssue {
   file: string;
@@ -10,14 +12,14 @@ export function checkSpecification(files: Map<string, string>): SpecificationIss
   const issues: SpecificationIssue[] = [];
   const ids = new Map<string, { file: string; line: number; replacement?: string }>();
   const add = (file: string, line: number, rule: string, message: string) => issues.push({ file, line, rule, message });
-  const areas = [...files.keys()].filter((file) => /^specification\/[^/]+\.md$/.test(file) && file !== "specification/DISCOVERY.md");
+  const areas = [...files.keys()].filter((file) => /^specification\/[^/]+\.md$/.test(file) && !["specification/DISCOVERY.md","specification/EVIDENCE.md","specification/DISCOVERY-JOURNAL.md"].includes(file));
   const index = files.get("SPECIFICATION.md");
-  if (!index && (areas.length || files.has("specification/DISCOVERY.md"))) {
-    add(areas[0] ?? "specification/DISCOVERY.md", 1, "specification/index", "Missing SPECIFICATION.md.");
+  if (!index && (areas.length || files.has("specification/DISCOVERY.md") || files.has("specification/EVIDENCE.md") || files.has("specification/DISCOVERY-JOURNAL.md"))) {
+    add(areas[0] ?? (files.has("specification/DISCOVERY.md") ? "specification/DISCOVERY.md" : "specification/EVIDENCE.md"), 1, "specification/index", "Missing SPECIFICATION.md.");
   }
   for (const file of areas) {
     if (index && !index.includes(`(${file})`)) add(file, 1, "specification/index", `Index does not link to ${file}.`);
-    const lines = files.get(file)!.split(/\r?\n/);
+    const lines = parseLines(files.get(file)!).map(line => line.fence || line.comment ? "" : line.text);
     for (let i = 0; i < lines.length; i++) {
       const match = /^## (PS-\d{3,}) (\S.*)$/.exec(lines[i]);
       if (!match) {
