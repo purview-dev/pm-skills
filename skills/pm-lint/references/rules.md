@@ -277,5 +277,6 @@ working-tree files of the staged paths, so stage them whole.
 | `specification/requirement` | error | no | Each product requirement has valid status, wording and supersession links. |
 | `specification/id-unique` | error | no | Product requirement IDs are unique across areas. |
 | `specification/checkpoint` | error | no | The discovery checkpoint has status, session, area, open question and next action. |
+| `specification/journal` | error | no | Discovery events are append-only and match the checkpoint and canonical requirements. |
 | `specification/traceability` | error | no | Product dependencies, delivery items, acceptance criteria and evidence reference valid IDs and have no dependency cycles. |
 | `specification/quality` | warning | no | Agreed requirements have provenance and acceptance criteria; delivery scope and dependencies are agreed. |

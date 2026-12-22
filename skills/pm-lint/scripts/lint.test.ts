@@ -509,6 +509,7 @@ describe("the command line and hooks", () => {
     const path = join(root, "planning", "specification", "ownership.md");
     const prior = readFileSync(path, "utf8");
     git(root, "rm", "planning/specification/ownership.md");
+    mkdirSync(join(root, "planning", "specification"), { recursive: true });
     writeFileSync(path, prior);
     const restore = quiet();
     try { expect(await main(["check", "--staged", "--root", root, "--no-export"])).toBe(1); }

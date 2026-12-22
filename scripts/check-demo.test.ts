@@ -30,6 +30,12 @@ describe("checkDemo", () => {
     expect(checkDemo(dir, ["index.html", "plan/board/index.html"])).toEqual([]);
   });
 
+  it("rejects an empty product specification page", () => {
+    const page = "plan/specification/index.html";
+    const dir = dist({ [page]: "<p>No product specification has been exported. Run pm-specify and pm-export.</p>" });
+    expect(checkDemo(dir, [page])).toEqual([`${page}: placeholder "No product specification has been exported. Run pm-specify and pm-export."`]);
+  });
+
   it("reports a missing and an unexpected page", () => {
     const dir = dist({ "index.html": "", "plan/extra/index.html": "" });
 

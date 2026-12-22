@@ -23,6 +23,7 @@ export const ALLOWED: { page: RegExp; text: string; reason: string }[] = [
  * element, never a part of a sentence. A demo page holds none of them.
  */
 export const PLACEHOLDERS: { text: string; reason: string }[] = [
+  { text: "No product specification has been exported. Run pm-specify and pm-export.", reason: "specification.astro: the demo needs a populated product specification" },
   { text: "No focus set", reason: "strategy.astro: STRATEGY.md has no Current focus" },
   { text: "No plan", reason: "now.astro: the active item's plan is not in the export" },
   { text: "No target", reason: "Timeline.tsx: a milestone without a Target date" },

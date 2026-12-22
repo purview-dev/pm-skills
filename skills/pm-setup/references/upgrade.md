@@ -196,3 +196,6 @@ Closed older branches retain their old rules until migrated; do not invent
 verification. New interviews record a decision journal; older product
 books remain valid and can begin the journal with their next real question.
 Host auto-merge is not enabled for strict receipt-gated branches.
+
+In 26.0.0-pre.4, integration corrections align session reports, lint-rule
+documentation, and the populated demonstration specification with CI.
