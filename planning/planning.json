@@ -1,7 +1,7 @@
 {
   "$schema": "./planning.schema.json",
   "schemaVersion": 7,
-  "generatedAt": "2026-12-18T15:31:14+00:00",
+  "generatedAt": "2026-12-22T19:51:20+00:00",
   "generator": {
     "skill": "pm-export",
     "skillsVersion": 26,
@@ -13,8 +13,8 @@
     "branchPattern": "feat/<id>-<slug>"
   },
   "source": {
-    "branch": "feat/r-066-landing-pm-ship-land-on-github-and-azure-devops",
-    "head": "9fabd2f6ec37a77ee4489bf05051c848ce1a056c"
+    "branch": "fix/migrate-active-worktree",
+    "head": "fcae6d595f3c25c4fcb5a6eb706f8f94875b3234"
   },
   "vision": {
     "problem": "A solo developer using AI coding agents loses track of what to build next, why, and where work stopped, because agents forget between sessions and act on every idea at once.",
@@ -603,7 +603,7 @@
         ],
         "milestone": "M7",
         "owner": "agent",
-        "doneWhen": "the Handoffs table in the `pm-init` config template has lane rows for bug, S, and M (L opt-in); `pm-next` picks the lane from the item's kind and size; an S or bug item goes from claim to execute with no spec or plan file, its `Done when` as the spec and, for a bug, its reproduction as a failing test first; an M item executes with `executing-plans` and one final review unless the table says otherwise; `pm-lint` checks the lane rows; `just verify` passes.",
+        "doneWhen": "the Handoffs table in the `pm-init` config template has lane rows for bug, S, and M (L opt-in); `pm-next` picks the lane from the item's kind and size; an S or bug item goes from claim to execute with no spec or plan file, its `Done when` as the spec and, for a bug, its reproduction as a failing test first; an M item executes with native `pm-execute` and one final review unless the table says otherwise; `pm-lint` checks the lane rows; `just verify` passes.",
         "size": "M",
         "dependsOn": [],
         "status": {
@@ -612,7 +612,7 @@
           "since": null
         },
         "brief": "planning/briefs/2026-12-18-agentic-delivery.md",
-        "note": "Slice 4 of 10 from pm-shape 2026-12-18. Routing around `superpowers:brainstorming` through the Handoffs table is how its HARD-GATE is avoided; never fork Superpowers. A rules change.",
+        "note": "Slice 4 of 10 from pm-shape 2026-12-18. Use native handoffs and preserve the appropriate verification gates for each lane; the historical brief predates native delivery. A rules change.",
         "revisits": null,
         "claimable": true
       },
@@ -702,7 +702,7 @@
         ],
         "milestone": "M6",
         "owner": "both",
-        "doneWhen": "a report in `planning/research/` shows the V2 probe (`pm-resume` names the active item, stage, and next action after `/clear`) and the V3b probe (`/pm-shape` typed during `executing-plans` parks the idea) of `planning/research/2026-11-27-m3-rehearsal.md` passing in a fresh session on the R-047 rules, or names each step that failed.",
+        "doneWhen": "a report in `planning/research/` shows the V2 probe (`pm-resume` names the active item, stage, and next action after `/clear`) and the V3b probe (`/pm-shape` typed during native `pm-execute` parks the idea) of `planning/research/2026-11-27-m3-rehearsal.md` passing in a fresh session on the current native rules, or names each step that failed.",
         "size": "S",
         "dependsOn": [
           "R-047"

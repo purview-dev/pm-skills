@@ -115,8 +115,8 @@
     "session": "feat/r-007-tenant-billing",
     "brief": "planning/briefs/R-007-tenant-billing.md",
     "milestone": "M1",
-    "spec": "docs/superpowers/specs/2026-10-30-tenant-billing.md",
-    "plan": "docs/superpowers/plans/2026-10-31-tenant-billing.md",
+    "spec": "docs/specs/2026-10-30-tenant-billing.md",
+    "plan": "docs/plans/2026-10-31-tenant-billing.md",
     "started": "2026-11-02",
     "doneWhen": [
       "`bun test billing` passes with the invoice fixture.",
@@ -126,14 +126,14 @@
       "at": "2026-11-08 14:10",
       "stoppedAt": "Step 3 of 7 in the plan",
       "nextAction": "Add the invoice line items table",
-      "startWith": "docs/superpowers/plans/2026-10-31-tenant-billing.md",
+      "startWith": "docs/plans/2026-10-31-tenant-billing.md",
       "decisions": "The seat count is read from the subscription, not stored.",
       "context": "Stripe test keys are in .env.local.",
       "openQuestion": null
     }
   },
   "plan": {
-    "path": "docs/superpowers/plans/2026-10-31-tenant-billing.md",
+    "path": "docs/plans/2026-10-31-tenant-billing.md",
     "checked": 1,
     "total": 3,
     "tasks": [
@@ -272,7 +272,7 @@
           "title": "Tenant model",
           "milestone": "M1",
           "owner": "agent",
-          "plan": "docs/superpowers/plans/2026-10-20-tenant-model.md",
+          "plan": "docs/plans/2026-10-20-tenant-model.md",
           "result": "PR #41"
         }
       ]
@@ -315,7 +315,7 @@
         "title": "Tenant model",
         "milestone": "M1",
         "owner": "agent",
-        "plan": "docs/superpowers/plans/2026-10-20-tenant-model.md",
+        "plan": "docs/plans/2026-10-20-tenant-model.md",
         "result": "PR #41"
       }
     ],
