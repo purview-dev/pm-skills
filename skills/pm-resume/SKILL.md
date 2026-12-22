@@ -45,7 +45,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    milestone only). Read `STACK.md` when it exists and count its entries.
    Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
-   If NOW is idle, no stack or pause takes precedence, and specification/DISCOVERY.md is active or paused, report its owning session, area, exact pending question and next action. Recommend pm-specify continue rather than claiming an item. On another session, report read-only until explicit transfer.
+   If NOW is idle, no stack or pause takes precedence, and specification/DISCOVERY.md is active or paused, report its owning session, area, exact pending question and next action. Read the journal summary via pm-specify scripts/journal.ts; on an unapplied answer, recover it before asking anything. Recommend pm-specify continue rather than claiming an item. On another session, report read-only until explicit transfer.
 2. Count the open inbox (`<pm-setup skill>/references/rules.md`: Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.

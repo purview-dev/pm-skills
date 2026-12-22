@@ -23,6 +23,7 @@ for durable capture.
 4. Establish a regression check that fails for the original reason when
    practical. Implement the smallest correction; use pm-revise if the
    approved requirement or material design needs changing.
+   Use pm-test to observe the regression check before and after correction.
 5. Verify the original reproduction, relevant boundaries and regressions.
    For intermittent issues, record repetition count and conditions; a
    single successful run is not sufficient evidence of absence.

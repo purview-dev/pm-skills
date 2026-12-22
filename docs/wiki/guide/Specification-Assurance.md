@@ -35,3 +35,7 @@ Schema 6 sites can be upgraded; older exports have no product book.
 Run the opt-in behavioural evaluations in the repository's evaluations/
 folder with a chosen local agent adapter to measure real skill behaviour.
 No provider or external workflow is required to use pm-skills.
+
+Rules 26 require a revision-bound completion receipt and locally verified
+PR head. See [Native engineering lifecycle](Engineering-Lifecycle.md) for
+testing, review, delegation, discovery and migration details.

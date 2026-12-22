@@ -5,7 +5,7 @@ description: Use when the user asks for help with the pm-* skills, what a pm ski
 
 # pm-help
 
-Explain the `pm-*` skills and recommend which one to run now, based on
+Explain skills and recommend the next action based on
 what is installed and what the PM state shows. Read-only: this skill never
 writes files and never runs the skill it recommends without asking.
 
@@ -24,27 +24,33 @@ unless this session has already read the whole file.
 | --- | --- | --- |
 | `overview` | Default: "help", "what can the pm skills do", "what should I do" | Diagnose the setup, list the skills, recommend one |
 | `explain <skill or topic>` | "What does pm-shape do?", "how do I park an idea?", "what is a brief?" | Explain one skill or concept |
+| `diagnose-session` | "Why did the agent miss my specification?" | Inspect authorised session evidence; see references/session-diagnostics.md |
 
 ## Guard
 
 - If a workflow is active, only `explain` mode may run, and only from the
   skill guide below, without reading PM state. Answer in at most 5 lines,
   then resume the step in progress. For `overview`, apply
-  Non-interruption rule 4.
+  Non-interruption rule 4. Diagnose-session is read-only but requires the
+  workflow to be paused or finished; follow references/session-diagnostics.md.
 - If the pm-skills section is missing from the agent instructions, still
   run: diagnosis check 1 reports it.
 
 ## Skill guide
 
-Use this to explain skills. Keep each explanation to its row plus, when
-asked, the skill's own `SKILL.md` steps.
+Explain the row; read the skill only when details are needed.
 
 | Skill | Use it when | Say for example | Writes |
 | --- | --- | --- | --- |
-| `pm-setup` | Assessing migration, installing or upgrading the skills and the rules in `AGENTS.md` or `CLAUDE.md` | "assess migration", "set up the pm skills" | The managed section only |
+| `pm-setup` | Assess migration, install or upgrade managed instructions | "assess migration", "set up the pm skills" | The managed section only |
 | `pm-analyse` | Analyse specification quality and impact | "pm-analyse" | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | "pm-verify" | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | "pm-debug" | User asks; execution substep |
+| `pm-test` | Risk-based testing | "add regression checks" | Scoped tests |
+| `pm-code-review` | Review implementation and feedback | "review this change" | Findings; approved fixes |
+| `pm-delegate` | Optional agent orchestration | "parallel review" | Authorised task scope |
+| `pm-worktree` | Inspect or manage isolated worktrees | "isolate this branch" | Approved worktree only |
+| `pm-skill` | Author and evaluate skills | "improve this skill" | Scoped skill changes |
 | `pm-accept` | Conduct conversational acceptance | "pm-accept" | User asks; manual acceptance gate |
 | `pm-specify` | Define and evolve a product specification; persist every decision | "pm-specify" | User asks; resume discovery |
 | `pm-explore` | Build a reversible experiment, without delivery ceremony | "pm-explore" | User asks |
@@ -52,21 +58,21 @@ asked, the skill's own `SKILL.md` steps.
 | `pm-plan` | Translate the design into verifiable tasks | "pm-plan" | Plan stage |
 | `pm-execute` | Implement and verify the approved plan | "pm-execute" | Execute stage |
 | `pm-init` | Starting project management in a repository, once | "initialise planning" | The PM root, `VISION.md`, a seeded roadmap |
-| `pm-resume` | Starting a session, or after the context was compacted | "where was I?" | Nothing, except deleting `PAUSE.md` once its pause resumes |
-| `pm-rejoin` | You lost the pm thread, a workflow is running that `NOW.md` does not record, or a session started mid-task | "where am I in the pm lifecycle?", "rejoin", "get back on track" | `NOW.md`, `ROADMAP.md` |
+| `pm-resume` | Recover the last persisted session or open discovery question | "where was I?" | Nothing, except deleting `PAUSE.md` once its pause resumes |
+| `pm-rejoin` | Recover lifecycle state after drift or a lost session | "where am I in the pm lifecycle?", "rejoin", "get back on track" | `NOW.md`, `ROADMAP.md` |
 | `pm-next` | Nothing is active and you want to start the next item on its own feature branch | "start R-007", "claim R-007" | `NOW.md`, `ROADMAP.md` |
-| `pm-park` | You or the agent have an idea, bug, question, or inspiration to remember, even mid-task | "park this: ...", "note that ..." | One inbox file |
+| `pm-park` | Capture an idea or inspiration without derailing ongoing work | "park this: ...", "note that ..." | One inbox file |
 | `pm-bug` | A bug to log with the facts a fix needs: symptom, expected and actual, reproduction, severity, evidence | "add a bug", "log a defect" | One inbox file with `Kind: bug`; a roadmap item if routed |
-| `pm-risk` | A risk to note, even mid-task, or the risk register to see or manage: add, update, re-rate (RAG), review, mitigate, close, or remove one risk | "risk: the API may rate-limit us", "show the risks", "close RK-003" | `RISKS.md`; a roadmap item in `mitigate` |
-| `pm-adr` | A technical decision to record, or the ADRs to see or check: new, supersede, accept, deprecate, view, check, import | "record an ADR for using Bun", "show the ADRs", "import docs/adr" | `decisions/ADR-NNN-<slug>.md` |
-| `pm-engineering` | The technology in use and the principles work must follow: show, add, change, or remove one entry, or import entries and their ADRs from another pm-skills repository | "we use zod", "show the principles", "remove Jest", "import the engineering from ../api" | `ENGINEERING.md` |
+| `pm-risk` | Manage risk capture, review, rating, mitigation and closure | "risk: the API may rate-limit us", "show the risks", "close RK-003" | `RISKS.md`; a roadmap item in `mitigate` |
+| `pm-adr` | Record, supersede, view, review and import architecture decisions | "record an ADR for using Bun", "show the ADRs", "import docs/adr" | `decisions/ADR-NNN-<slug>.md` |
+| `pm-engineering` | Manage technology, principles and imported ADRs | "we use zod", "show the principles", "remove Jest", "import the engineering from ../api" | `ENGINEERING.md` |
 | `pm-shape` | You want to brainstorm, discuss, or challenge one idea before committing to it | "let's think through dark mode" | A brief; a roadmap item if accepted |
 | `pm-discover` | You want evidence from the code, history, or usage data, or an answer about how the product works today | "what should we fix next?", "is export used?" | A research report; inbox ideas |
 | `pm-strategy` | Setting focus, milestones, bets, or the vision, or rebuilding the roadmap | "re-plan the roadmap" | `STRATEGY.md`, `VISION.md`, `ROADMAP.md` |
 | `pm-purview` | A .NET project wants to know which Purview tools would help, or a new project is choosing its stack | "would Purview help here?" | A research report; roadmap items if accepted |
-| `pm-checkpoint` | Stopping, pausing, switching items, suspending or resuming an operation, or finishing one (a finished item ends its context) | "pause", "stack this, I need to fix the build", "pop the stacked work", "R-007 is done" | `NOW.md`, `LOG.md`, `ROADMAP.md`, `STACK.md`, `ENGINEERING.md` |
-| `pm-ship` | The item is closed and its branch should land: push, open the pull request, watch its checks, set auto-merge or auto-complete, merge, and sync `main` (GitHub, Azure DevOps) | "land it", "ship R-007", "merge the PR" | Code fix commits on the item branch only; no PM file |
-| `pm-pause` | Stopping mid-task and continuing later from the exact step, with or without an active item (a shaping interview, a review, a question waiting for you) | "pause here", "save where we are, I'll pick this up tomorrow" | `PAUSE.md`; the active item's checkpoint in `NOW.md` |
+| `pm-checkpoint` | Persist stages, decisions, suspended items and completion | "pause", "stack this, I need to fix the build", "pop the stacked work", "R-007 is done" | `NOW.md`, `LOG.md`, `ROADMAP.md`, `STACK.md`, `ENGINEERING.md` |
+| `pm-ship` | Land an item through its configured pull-request and verification policy | "land it", "ship R-007", "merge the PR" | Code fix commits on the item branch only; no PM file |
+| `pm-pause` | Persist a paused session, including discovery or a pending question | "pause here", "save where we are, I'll pick this up tomorrow" | `PAUSE.md`; the active item's checkpoint in `NOW.md` |
 | `pm-revise` | Work that is already built is not what you wanted, or a `Done when` check fails, including mid-workflow | "that's not right", "change what we built for R-007" | `NOW.md`, `ROADMAP.md`, the brief's `## Revisions` |
 | `pm-review` | Weekly, or when `pm-resume` says a review is due | "weekly review" | Inbox, `ROADMAP.md`, `LOG.md`, `config.md` |
 | `pm-item` | Changing one roadmap item: add, edit, drop, block, move or insert at a position, reassign, or mark a task of yours done | "drop R-012", "put R-012 before R-008", "I've done R-009" | `ROADMAP.md`, `LOG.md` |
@@ -74,9 +80,9 @@ asked, the skill's own `SKILL.md` steps.
 | `pm-roadmap` | Seeing the full roadmap by milestone, or moving, adding, or inserting one item | "show the roadmap", "put R-012 at the top of Next" | Nothing in view mode; `ROADMAP.md` in edit modes |
 | `pm-status` | Seeing the one-screen summary or your own queue | "where are we?", "what do I need to do?" | Nothing |
 | `pm-up-next` | Seeing the ordered queue and the one next action without starting anything | "what's next?", "up next" | Nothing |
-| `pm-export` | A tool needs the whole plan as JSON, you want the export refreshed or validated, or you want one value or ID from it | "export the plan", "update the status JSON", "what does the export say about R-012?" | `<PM root>/planning.json` and `planning.schema.json` (write); nothing (check, query) |
+| `pm-export` | Write, check or query the JSON planning export | "export the plan", "update the status JSON", "what does the export say about R-012?" | `<PM root>/planning.json` and `planning.schema.json` (write); nothing (check, query) |
 | `pm-lint` | You want the PM files checked or fixed against their format rules, or a pre-commit hook that checks them | "lint the planning files", "fix the PM formatting", "add a pre-commit hook for the plan" | Nothing (check, rules, hook); the PM files it fixes (fix) |
-| `pm-docs-site` | You want the plan as a local, searchable web site (Board, Roadmap, Milestones, Graph, Features, Log, Risks, Now, Inbox, Briefs, Strategy, Decisions), a module or view added to it, to know whether it is current, or to move a template-built site onto the package; it builds a local site on the `@purview-dev/pm-docs-site` package | "add a docs site", "add the features page", "is the docs site current?" | `ROADMAP.md` (plan); the site folder, inside the item's workflow (build modes) |
+| `pm-docs-site` | Create, extend, upgrade or check the generated planning docs site | "add a docs site", "add the features page", "is the docs site current?" | `ROADMAP.md` (plan); the site folder, inside the item's workflow (build modes) |
 | `pm-help` | Not sure which skill to use, or what is missing in the setup and how much context each session loads | "pm help" | Nothing |
 
 Concepts to explain on request, from the pm-skills section and

@@ -13,7 +13,9 @@ context, parallel work and independent reviewers.
 1. Start from the first unchecked step. For each task, inspect the actual
    code, establish a failing regression test when practical, implement the
    smallest correct change, and run targeted checks. Use the project's
-   testing conventions; explain when a test-first approach is inappropriate.
+   testing conventions; invoke pm-test for test-first or regression evidence
+   appropriate to risk; explain any exception. Use pm-delegate only when
+   authorised for independent work.
 2. Use pm-debug for material or non-obvious failures. Diagnose failures using reproducible evidence and the root cause, not
    random changes. Do not disable tests or weaken acceptance criteria to pass.
 3. Record evidence and tick a plan checkbox only after its check succeeds.
@@ -22,7 +24,8 @@ context, parallel work and independent reviewers.
 4. If the plan proves inaccurate, update implementation steps within the
    approved scope and record why. For material requirement or design
    changes, stop and use pm-revise; never silently expand the scope.
-5. Run the relevant full regression, build, lint and acceptance checks
+5. Invoke pm-code-review at material task boundaries and final revision;
+   resolve substantive feedback before continuing. Run the relevant full regression, build, lint and acceptance checks
    defined by the project and Done when. Inspect the diff for unintended
    changes, sensitive data, unmet constraints and failure paths. Report exact
    commands, outcomes and checks not run. An unavailable mandatory check is

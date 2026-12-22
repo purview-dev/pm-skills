@@ -33,7 +33,7 @@ jobs:
 
       # Mirrors `just test`: the fast tests for the version scripts, pm-export's exporter, pm-help's context report, pm-lint, the pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, and pm-docs-site's consumer script.
       - name: Test scripts
-        run: bun test scripts/ skills/pm-setup/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
+        run: bun test scripts/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
 
       # Mirrors `just test-pm-sync`: pm-next's PM branch sync against real git remotes. Kept out of `just test` because it takes minutes.
       - name: Test PM branch sync

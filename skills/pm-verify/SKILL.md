@@ -22,7 +22,7 @@ against its PM base. Never declare a check passed without observed evidence.
    property, contract, integration, architecture, end-to-end, security,
    or manual tests. Verify invariants across meaningful input ranges
    when appropriate; include boundary and invalid examples.
-3. Review scope, correctness, quality of tests, unintended changes,
+3. Invoke pm-code-review for the bounded review of scope, correctness, quality of tests, unintended changes,
    permissions/data boundaries, migration/rollback and maintainability.
    When authorised and supported, use an independent reviewer with
    bounded context and no write access; otherwise perform a separate
@@ -38,12 +38,15 @@ against its PM base. Never declare a check passed without observed evidence.
    fingerprint from the product tool; no guessed hashes. The evidence
    points to a committed implementation revision and commands or artefacts;
    never use release status before actual release. If subsequent code
-   changes invalidate evidence, run verification again. Run
+   changes invalidate evidence, run verification again.
+6. If manual acceptance is mandatory, invoke pm-accept and persist the actual
+   acceptance evidence; do not interpret silence as assent. Then run
    `bun <pm-specify skill>/scripts/product.ts gate R-NNN --root <main worktree> --revision <item commit SHA>`
    and resolve errors before handing off to pm-checkpoint done.
-6. If manual acceptance is mandatory, invoke pm-accept; resume the gate
-   only after the user actually accepts. Do not interpret silence as assent.
    Return to the caller with findings and checks, never merge yourself.
+7. For rules 26+, prepare the verification receipt for checkpoint completion
+   using pm-verify references/receipt.md. Include observed checks, review and
+   acceptance. Do not stamp a receipt for unverified source.
 
 ## Output
 

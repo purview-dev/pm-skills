@@ -18,7 +18,8 @@ use delegation only if authorised.
    task has a `### Task N: <title>` heading and `- [ ]` steps. Name affected
    files, acceptance checks, requirement IDs, ADRs and applicable EP IDs.
    Sequence dependencies, tests, implementation, verification and migration
-   or rollback when needed. Keep small changes to one or two short tasks.
+   or rollback when needed. Name test-first steps and applicable fallback
+   evidence (pm-test), review boundaries and bounded delegation if useful. Keep small changes to one or two short tasks.
 3. For each task, specify observable evidence and a repeatable check.
    Prefer testing behaviour and failure paths over merely asserting files
    changed. Do not claim external verification you cannot perform.

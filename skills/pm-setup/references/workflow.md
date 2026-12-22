@@ -9,6 +9,8 @@ These rules protect ongoing work and user decisions.
 1. **An active workflow owns the session.** It is active when any
    Handoffs-table skill has started and not finished; it stays
    active until it finishes or the user says "stop" or "pause".
+   An active pm-specify interview similarly owns its discovery session;
+   do not derail it with roadmap or delivery work.
 2. **No PM skill starts automatically during a workflow.** PM skills run only
    when the user names them or asks what they do; at session start or after
    compaction (`pm-resume`); right after a design or plan handoff
@@ -103,11 +105,14 @@ These rules protect ongoing work and user decisions.
 
 ## Assurance substeps
 
-During a claimed item, pm-verify, pm-debug and pm-accept are named workflow
+During a claimed item, pm-verify, pm-debug, pm-accept, pm-test,
+pm-code-review and pm-delegate are named workflow
 substeps, not unrelated PM operations; pm-analyse is read-only. pm-verify
 may append criterion evidence to specification/EVIDENCE.md in the main
-worktree under the owning session and PM commit procedure. No other source
-or PM writes are granted by this exception. Manual acceptance evidence
+worktree under the owning session and PM commit procedure. pm-checkpoint done may carry the verification receipt and relevant evidence
+on the item branch. Test and review source changes follow pm-execute scope.
+pm-worktree may create/remove only expressly approved isolated worktrees,
+without altering another claim or PM state. No other writes are granted. Manual acceptance evidence
 belongs with the item; evidence must reference the actual revision.
 Follow assurance.md; delegation is optional and requires host/user authority.
 

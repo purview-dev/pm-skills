@@ -188,3 +188,11 @@ external workflow dependency.
 In 26.0.0-pre.2, for upgrades and imports, use pm-setup assess before applying changes.
 See the separate [migration protocol](migration.md) for source mappings,
 review, rollback and read-only inventory.
+
+In 26.0.0-pre.3, new native testing, code review, optional delegation,
+worktree and skill-authoring substeps strengthen assurance. Rules 26
+require revision-bound receipts before tracked completion and shipping.
+Closed older branches retain their old rules until migrated; do not invent
+verification. New interviews record a decision journal; older product
+books remain valid and can begin the journal with their next real question.
+Host auto-merge is not enabled for strict receipt-gated branches.

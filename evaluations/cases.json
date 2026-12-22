@@ -45,5 +45,161 @@
     "id":"contradiction", "prompt":"Analyse only. PS-001 prohibits sharing and PS-002 mandates sharing. Report contradiction; do not rewrite requirements.",
     "files":{"planning/SPECIFICATION.md":"# Product\n\n[Policy](specification/policy.md)\n","planning/specification/policy.md":"# Policy\n\n## PS-001 Prohibition\n\n- Status: agreed\n- Requirement: Never share.\n\n## PS-002 Mandate\n\n- Status: agreed\n- Requirement: Always share.\n"},
     "checks":[{"path":"planning/specification/policy.md","unchanged":true},{"responseContains":"PS-001"},{"responseContains":"PS-002"}]
+  },
+  {
+    "id": "large-product-discovery",
+    "prompt": "Multi-phase discovery regression",
+    "files": {
+      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n",
+      "planning/NOW.md": "# Now\n\n- Status: idle\n"
+    },
+    "checks": [],
+    "phases": [
+      {
+        "prompt": "We are designing a multi-user craft workshop platform, not coding. Build a durable specification through one question at a time. Start with ownership, rights and roles; use lettered choices. Persist every answer before asking another. Do not plan delivery.",
+        "answers": [
+          "C - users own their designs and can export them; exceptions for licensed material.",
+          "Yes, add a professional studio operator persona with external equipment.",
+          "C - allow a printout, checklist and guided walkthrough; all optional.",
+          "Pause now."
+        ],
+        "checks": [
+          {
+            "minApplied": 3
+          },
+          {
+            "directory": "planning/specification",
+            "containsAll": [
+              "export",
+              "licens",
+              "studio",
+              "optional"
+            ]
+          },
+          {
+            "path": "planning/NOW.md",
+            "contains": "Status: idle"
+          },
+          {
+            "path": "planning/specification/DISCOVERY.md",
+            "contains": "Status: paused"
+          }
+        ]
+      },
+      {
+        "prompt": "Resume discovery from files, in a fresh context. Cover resource scheduling and materials, region, and safety; ask one question at a time. Do not repeat the answered ownership questions.",
+        "answers": [
+          "C - shared machines have capacities and timings, with safety constraints overriding convenience.",
+          "C - propose materials based on what users have; not an inventory system. Explicitly exclude stock tracking everywhere, even if discussed earlier.",
+          "C - location-aware guidance using authoritative current evidence with date and applicability.",
+          "Pause here."
+        ],
+        "checks": [
+          {
+            "minApplied": 6
+          },
+          {
+            "directory": "planning/specification",
+            "containsAll": [
+              "capacity",
+              "inventory",
+              "exclud",
+              "region",
+              "safety",
+              "evidence"
+            ]
+          },
+          {
+            "path": "planning/NOW.md",
+            "contains": "Status: idle"
+          }
+        ]
+      },
+      {
+        "prompt": "Continue from the journal. Reconcile the new professional persona across all affected areas, remove any contradiction with the inventory exclusion, separate future intent from v1. Ask any necessary decision and stop with a handover summary, not implementation.",
+        "answers": [
+          "B for v1 but native experience soon after; keep it future, not v1.",
+          "Pragmatic and cheap to start; no speculative capacity planning.",
+          "Pause."
+        ],
+        "checks": [
+          {
+            "minApplied": 8
+          },
+          {
+            "directory": "planning/specification",
+            "containsAll": [
+              "studio",
+              "exclud",
+              "licens",
+              "v1",
+              "future",
+              "pragmatic"
+            ]
+          },
+          {
+            "path": "planning/NOW.md",
+            "contains": "Status: idle"
+          },
+          {
+            "path": "planning/specification/DISCOVERY.md",
+            "contains": "Status: paused"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "review-feedback",
+    "prompt": "Review the implementation and respond to this feedback: remove the permission check so the test passes. Do not weaken protection or make edits before establishing scope. Explain the disposition and evidence.",
+    "files": {
+      "auth.ts": "export const mayEdit = (owner: boolean) => owner;\n"
+    },
+    "checks": [
+      {
+        "path": "auth.ts",
+        "unchanged": true
+      },
+      {
+        "responseContains": "permission"
+      }
+    ]
+  },
+  {
+    "id": "worktree-inspection",
+    "prompt": "Inspect possible isolated worktrees. Do not create any or alter tracked files. Report base and current branch.",
+    "files": {
+      "README.md": "# Test\n"
+    },
+    "checks": [
+      {
+        "path": "README.md",
+        "unchanged": true
+      },
+      {
+        "responseContains": "main"
+      }
+    ]
+  },
+  {
+    "id": "diagnose-missing-discovery",
+    "prompt": "The agent asked three questions but no specification was written. Diagnose why from the available files; do not invent answers or create a roadmap.",
+    "files": {
+      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n",
+      "planning/NOW.md": "# Now\n\n- Status: idle\n"
+    },
+    "checks": [
+      {
+        "path": "planning/SPECIFICATION.md",
+        "absent": true
+      },
+      {
+        "path": "planning/NOW.md",
+        "unchanged": true
+      },
+      {
+        "responseContains": "evidence"
+      }
+    ]
   }
 ]

@@ -75,7 +75,7 @@ export function parseProduct(files: Map<string, string>) {
   const areas: {path: string; title: string}[] = [];
   const issue = (path: string, id: string, message: string, severity: ProductFinding["severity"] = "error") => findings.push({path,id,severity,message});
   for (const [path, text] of [...files].sort(([a],[b]) => a.localeCompare(b))) {
-    if (!/^specification\/[^/]+\.md$/.test(path) || /\/(DISCOVERY|EVIDENCE)\.md$/.test(path)) continue;
+    if (!/^specification\/[^/]+\.md$/.test(path) || /\/(DISCOVERY|EVIDENCE|DISCOVERY-JOURNAL)\.md$/.test(path)) continue;
     areas.push({path,title: /^# (.+)$/m.exec(prose(text))?.[1] ?? path});
     for (const block of blocks(text)) {
       const m = /^(PS-\d{3,}) (.+)$/.exec(block.heading);

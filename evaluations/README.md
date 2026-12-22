@@ -27,3 +27,21 @@ not required by normal CI. Use transcript-based review of interrupted Q&A
 and repeat the resume fixture after resetting agent context.
 
 The fixtures are synthetic and contain no private Galley specification.
+
+The large-product-discovery case is a synthetic regression for the
+failure pattern of a real extended specification interview: terse
+option answers, conditional rights, newly introduced personas,
+cross-cutting exclusions, jurisdiction-sensitive safety, scope horizons,
+pragmatic constraints, and pauses. No original private specification is
+published. It runs three adapter invocations in the same fixture, each
+with fresh context; the adapter must not reuse previous chat history.
+Phase checks run before the next invocation, including journal integrity
+and minimum applied decisions. Transcript review must additionally
+confirm one question at a time, meaningful scope updates and no repeated
+questions. Deterministic tests exercise 120 decisions across 20 areas;
+this stress test proves journal invariants, not semantic agent behaviour.
+
+The adapter input includes phase and freshContext. Existing single-phase
+adapters can ignore those fields; multi-phase adapters must start a fresh
+agent context while preserving the fixture. No provider is configured by
+default, so list and deterministic tests do not prove a model passes.

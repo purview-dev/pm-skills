@@ -89,7 +89,9 @@
       "id": "verification",
       "skills": [
         "pm-verify",
-        "pm-accept"
+        "pm-accept",
+        "pm-test",
+        "pm-code-review"
       ],
       "pmFiles": [
         "config.md",
@@ -101,7 +103,10 @@
       "id": "execute",
       "skills": [
         "pm-execute",
-        "pm-debug"
+        "pm-debug",
+        "pm-test",
+        "pm-code-review",
+        "pm-delegate"
       ],
       "pmFiles": [
         "config.md",

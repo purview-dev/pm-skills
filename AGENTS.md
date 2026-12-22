@@ -39,10 +39,8 @@ directly.
 
 Choose direct fixes, pm-explore for experiments, pm-specify for product discovery, or pm-next for tracked delivery. Do not force a roadmap.
 
-The PM state directory is selected during `pm-setup` (default: `planning/`)
-and recorded here. In these instructions, **PM root** means that
-repository-relative directory. All PM state paths are relative to the
-repository root.
+`pm-setup` selects **PM root**, a repository-relative directory
+(default `planning/`).
 
 - PM state directory: `planning/`
 
@@ -52,6 +50,11 @@ repository root.
 | `pm-analyse` | Analyse specification quality and impact | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | User asks; execution substep |
+| `pm-test` | Risk-based testing and regression evidence | Execute/verify; user asks |
+| `pm-code-review` | Review implementation and resolve feedback | Execute/verify; user asks |
+| `pm-delegate` | Bounded, optional agent orchestration | When authorised |
+| `pm-worktree` | Inspect or manage isolated worktrees | User asks; prepare/cleanup approved |
+| `pm-skill` | Author and evaluate skills | User asks |
 | `pm-accept` | Conduct conversational acceptance | User asks; manual acceptance gate |
 | `pm-specify` | Define and evolve a product specification; persist every decision | User asks; resume discovery |
 | `pm-explore` | Build a reversible experiment, without delivery ceremony | User asks |
@@ -86,10 +89,8 @@ repository root.
 | `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
 | `pm-help` | Explain, diagnose and recommend (read-only) | User asks (explain mode only during a workflow) |
 
-State lives in the PM root (see `config.md` there). Handoffs to workflow
-skills are defined in the **Handoffs** table in that `config.md`. To change
-frameworks, edit that table. Do not edit the skills. "The rules" means
-this section and the files in **Rule files**.
+State and **Handoffs** live in PM root and its `config.md`. Configure
+handoffs there, not in skills. "The rules" means this section and **Rule files**.
 
 ## Rule files
 

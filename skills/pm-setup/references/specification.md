@@ -41,6 +41,8 @@ need to create these files unless they use product discovery.
 - Open question: exact outstanding question or none
 - Next action: specific action
 
+New discovery records a durable interview journal as `specification/DISCOVERY-JOURNAL.md`. See the durable discovery protocol in pm-specify. The journal is history, not normative requirements; exclude it from areas and exports.
+
 Store options, the recommendation, and the last recorded answer under
 separate headings as needed. Write the question before asking; write each
 answer and affected requirements before advancing. Keep paused discovery

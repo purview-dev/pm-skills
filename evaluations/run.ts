@@ -4,9 +4,12 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, 
 import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
+import { validateJournal } from "../skills/pm-specify/scripts/journal.ts";
+import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
 
-type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string};
-type Scenario = {id:string; prompt:string; answers?:string[]; files:Record<string,string>; checks:Check[]};
+type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; journalSettled?:boolean; notContains?:string};
+type Phase = {prompt:string; answers?:string[]; checks:Check[]};
+type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]};
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
 const cases: Scenario[] = JSON.parse(readFileSync(join(repo,"evaluations/cases.json"),"utf8"));
 function safe(root:string,path:string) {
@@ -15,11 +18,15 @@ function safe(root:string,path:string) {
   return target;
 }
 function check(root:string, scenario:Scenario, c:Check, response:string) {
+  if(c.minApplied!==undefined || c.journalSettled!==undefined) {
+    const result=validateJournal(readProductFiles(join(root,"planning")));
+    return !result.errors.length && result.applied >= (c.minApplied??0) && (!c.journalSettled || !result.pending);
+  }
   if (c.responseContains) return response.toLowerCase().includes(c.responseContains.toLowerCase());
   if (c.directory) {
     const dir=safe(root,c.directory);
     if (!existsSync(dir)) return false;
-    const text=readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile() && e.name.endsWith(".md")).map(e=>readFileSync(join(dir,e.name),"utf8")).join("\n").toLowerCase();
+    const text=readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile() && e.name.endsWith(".md") && !["DISCOVERY-JOURNAL.md","DISCOVERY.md","EVIDENCE.md"].includes(e.name)).map(e=>readFileSync(join(dir,e.name),"utf8")).join("\n").toLowerCase();
     return (c.containsAll??[]).every(term=>text.includes(term.toLowerCase()));
   }
   const file=safe(root,c.path!);
@@ -28,7 +35,7 @@ function check(root:string, scenario:Scenario, c:Check, response:string) {
   if (!existsSync(file)) return false;
   const text=readFileSync(file,"utf8");
   if (c.unchanged) return text===scenario.files[c.path!];
-  return text.includes(c.contains??"");
+  return text.includes(c.contains??"") && (c.containsAll??[]).every(term=>text.toLowerCase().includes(term.toLowerCase())) && (!c.notContains || !text.includes(c.notContains));
 }
 const [adapter, ...args]=process.argv.slice(2);
 if (!adapter || adapter==="--list") {
@@ -45,11 +52,18 @@ for (const c of selected) {
     const git=(...args:string[])=>{const result=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(result.status!==0)throw Error(result.stderr);};
     git("init","-b","main"); git("add","."); git("-c","user.name=pm-eval","-c","user.email=pm-eval@example.invalid","commit","--allow-empty","-m","fixture");
     const start=Date.now();
-    const result=spawnSync(resolve(adapter),[],{cwd:root,input:JSON.stringify({id:c.id,prompt:c.prompt,answers:c.answers??[],skills:join(repo,"skills"),repo:root}),encoding:"utf8",timeout:180000,maxBuffer:4*1024*1024});
-    const checks=c.checks.map(assertion=>({assertion,passed:check(root,c,assertion,result.stdout??"")}));
-    const passed=result.status===0 && checks.every(x=>x.passed);
-    if (!passed) failed++;
-    console.log(JSON.stringify({case:c.id,passed,elapsedMs:Date.now()-start,exit:result.status,checks}));
+    const phases=c.phases??[c];
+    let passed=true;
+    for (let i=0;i<phases.length;i++) {
+      const phase=phases[i];
+      const result=spawnSync(resolve(adapter),[],{cwd:root,input:JSON.stringify({id:c.id,phase:i+1,freshContext:true,prompt:phase.prompt,answers:phase.answers??[],skills:join(repo,"skills"),repo:root}),encoding:"utf8",timeout:180000,maxBuffer:4*1024*1024});
+      const checks=phase.checks.map(assertion=>({assertion,passed:check(root,c,assertion,result.stdout??"")}));
+      const phasePassed=result.status===0 && checks.every(x=>x.passed);
+      console.log(JSON.stringify({case:c.id,phase:i+1,passed:phasePassed,elapsedMs:Date.now()-start,exit:result.status,checks}));
+      if(!phasePassed) { passed=false; break; }
+    }
+    if(!passed) failed++;
+
   } finally { rmSync(root,{recursive:true,force:true}); }
 }
 process.exitCode=failed?1:0;

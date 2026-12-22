@@ -60,9 +60,7 @@ another folder`.
 
 ## Step 2: Inventory (read-only)
 
-Collect these facts. Write nothing yet. For upgrades from legacy rules or
-external workflow imports, run assess first, and resolve blockers before
-applying the migration. Do not use the normal setup path to bypass them.
+Read-only. For legacy upgrades or external imports, run assess first; do not bypass blockers via ordinary setup.
 
 1. **Agent files:** whether `AGENTS.md`, `CLAUDE.md`, and
    `.claude/CLAUDE.md` exist at the repository root. For each one, record
@@ -77,7 +75,8 @@ applying the migration. Do not use the normal setup path to bypass them.
    skills version); and `Rules version`
    in `<PM state directory>/config.md`, if that file exists. A legacy
    marker's `version=` counts only when `config.md` records none.
-4. **Installed skills:** for each of `pm-analyse`, `pm-verify`, `pm-debug`, `pm-accept`, `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
+4. **Installed skills:** for each of `pm-analyse`, `pm-verify`, `pm-debug`, `pm-test`, `pm-code-review`,
+   `pm-delegate`, `pm-worktree`, `pm-skill`, `pm-accept`, `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
    `pm-next`, `pm-up-next`, `pm-park`, `pm-bug`, `pm-risk`, `pm-adr`, `pm-engineering`,
    `pm-shape`, `pm-discover`, `pm-strategy`, `pm-purview`, `pm-checkpoint`,
    `pm-ship`, `pm-pause`, `pm-revise`, `pm-review`, `pm-item`, `pm-board`, `pm-roadmap`,
@@ -154,7 +153,7 @@ Step 5, item 5, are the only other questions.
 - Mode: install | upgrade v<old> to v<new> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
-- Skills: <n> of 36 installed. Missing: <names | none>
+- Skills: <n> of 41 installed. Missing: <names | none>
 - Rules version: <v<n> recorded | not recorded | legacy v<n> in the marker | PM state not initialised>
 - Workflow framework: <native | custom | migration proposed | missing>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
@@ -310,7 +309,7 @@ next action after setup; do not silently regenerate it while upgrading.
 ## pm-setup done
 
 - Target: <file> (<installed | upgraded to v<n> | repaired>)
-- Skills: <36 of 36 installed | missing: names>
+- Skills: <41 of 41 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
 - Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields

@@ -63,7 +63,7 @@ export function pmFiles(root: string, pmRoot: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isFile() && (entry.name.endsWith(".md") || entry.name === "planning.json")) out.push(entry.name);
-    if (entry.isDirectory() && ["inbox", "briefs", "research", "decisions", "specification"].includes(entry.name)) {
+    if (entry.isDirectory() && ["inbox", "briefs", "research", "decisions", "specification", "assurance"].includes(entry.name)) {
       for (const file of readdirSync(join(dir, entry.name))) if (file.endsWith(".md")) out.push(`${entry.name}/${file}`);
     }
   }
@@ -173,6 +173,12 @@ export async function lint(options: LintOptions): Promise<Finding[]> {
       add("SPECIFICATION.md",1,"specification/traceability","Cannot read the staged product book.");
     } else {
       for (const issue of checkSpecification(productFiles)) add(issue.file, issue.line, issue.rule, issue.message);
+      const journal = "specification/DISCOVERY-JOURNAL.md";
+      const previous = options.index ? git(root,"show",`HEAD:${pmRoot}${journal}`) ?? undefined : undefined;
+      if (productFiles.has(journal) || previous !== undefined) {
+        const { validateJournal } = await import(sibling("pm-specify","journal.ts"));
+        for (const message of validateJournal(productFiles,previous).errors) add(journal,1,"specification/journal",message);
+      }
       if (productFiles.has("SPECIFICATION.md")) {
         if (!existsSync(sibling("pm-export", "product.ts"))) add("SPECIFICATION.md", 1, "specification/traceability", "Install pm-export beside pm-lint to validate product traceability.");
         else {

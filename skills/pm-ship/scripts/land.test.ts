@@ -221,3 +221,14 @@ describe("land guards: error, nothing pushed", () => {
     unpushed(r);
   });
 });
+
+test("rules 26 landing without committed assurance receipt cannot push",()=>{
+  const r=repo("github","manual");
+  appendFileSync(join(r.work,"planning","config.md"),"\n## Install\n\n- Rules version: 26\n");
+  git(r.work,"commit","-qam","docs(pm): upgrade rules");
+  const run=fakeRunner([...github.cli(),github.list("none")]);
+  const result=land(opts(r.work),run,undefined,noSleep);
+  expect(result.status).toBe("error");
+  expect(result.reason).toContain("committed receipt missing");
+  expect(git(r.work,"ls-remote","--heads","origin",BRANCH)).toBe("");
+});

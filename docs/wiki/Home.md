@@ -87,6 +87,7 @@ See [Product discovery and delivery](guide/Product-Discovery.md).
 | [Non-interruption guarantee](guide/Non-Interruption.md) | What a PM skill may do during an active workflow |
 | [Using a different workflow framework](guide/Other-Workflow-Frameworks.md) | How to configure optional custom handoffs |
 | [Upgrading](guide/Upgrading.md) | How to update the skills and the shared rules |
+| [Native product and engineering lifecycle](guide/Engineering-Lifecycle.md) | Durable discovery, engineering assurance and behavioural coverage |
 | [Migration](guide/Migration.md) | Assess, import and verify existing workflows and projects |
 | [The docs-site package](guide/Docs-Site-Package.md) | How a site uses `@purview-dev/pm-docs-site`: its options, commands, and versions |
 | [Planning files](reference/Planning-Files.md) | What `pm-init` creates and what each file holds |

@@ -11,7 +11,7 @@ Use no fixed number of sections, questions, or pages.
 
 Read `<pm-setup skill>/references/rules.md`, `<pm-setup skill>/references/workflow.md`,
 and `<pm-setup skill>/references/specification.md`.
-Apply the upgrade gate and PM git/commit rules. If not initialised, offer
+Read `references/discovery.md` for the durable interview protocol. Apply the upgrade gate and PM git/commit rules. If not initialised, offer
 pm-init with the lean entry route; do not invent a roadmap to start discovery.
 Use the main worktree; respect another session's claim and open discovery.
 Never operate on another session's files. Do not require code to exist.
@@ -39,7 +39,7 @@ Before assigning new IDs, run the product tool next-id in the main worktree
 under the PM ownership guard. Use status/impact to check existing IDs and
 transitive dependencies; never allocate concurrently from a stale snapshot.
 Use structured acceptance and delivery fields in specification.md.
-For baseline and material revisions invoke pm-analyse; retain the results
+For baseline and material revisions validate the journal and invoke pm-analyse; retain the results
 and ask only about material unresolved issues.
 
 ## Discovery loop
@@ -53,27 +53,28 @@ and ask only about material unresolved issues.
    improves. Record why an area is deferred or not applicable.
 3. Identify the highest-value unresolved decision. Explain its implications,
    offer 2–4 genuinely distinct choices (recommended first), including a
-   hybrid when useful; ask one question and wait. Accept short selections,
+   hybrid when useful; persist the exact question, options and recommendation in the journal before asking one question and waiting. Accept short selections,
    corrections, caveats, free text, and a changed direction. If there is no
    interactive question tool, ask in prose with descriptive options; if the
    user has explicitly chosen lettered selections, honour that convention.
 4. Interpret the answer against the exact question. Clarify only material
    ambiguity; never equate a terse selection with approval of unrelated
-   decisions. Record the actual answer, rationale, conditions, exceptions,
+   decisions. Append the literal answer (sanitise secrets), then record rationale, conditions, exceptions,
    scope and status in the relevant file. Update the active requirement,
    affected areas and discovery checkpoint before asking the next question.
+   Append its application decision and affected requirement IDs; validate the journal.
    Use the configured PM commit procedure; if persistence fails, stop asking
    questions, report the failure, and preserve the unsaved answer visibly.
 5. Challenge contradictions, feasibility, risks, and assumptions without
    steering the user into a predetermined answer. Research evidence when
    needed; record source, date, applicability and uncertainty. Never weaken
    an explicit safety, privacy, or legal constraint for convenience.
-6. At each area boundary, show a compact synthesis, unresolved issues and
+6. At each area boundary, check capture/coverage and show a compact synthesis, unresolved issues and
    cross-area effects. Give the user an opportunity to correct it. Do not
    demand repetitive approvals for decisions already settled. Update coverage
    and checkpoint, and proceed only within the agreed discovery scope.
 7. On pause, interruption or compaction, keep the exact pending question,
-   options and next action in DISCOVERY.md. On resume, use the files, not
+   options and next action in DISCOVERY.md. On resume, validate the journal; recover an answered-but-unapplied turn before asking again. Use the files, not
    reconstructed chat memory. Do not repeat answered questions.
 8. When the user wants delivery, hand the approved subset to pm-strategy
    or pm-shape with requirement IDs and scope. Do not generate implementation

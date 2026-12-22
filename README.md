@@ -34,6 +34,11 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 | [`pm-analyse`](skills/pm-analyse/SKILL.md) | Analyse specification quality and impact | User asks; review gate |
 | [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation and record evidence | Before tracked completion |
 | [`pm-debug`](skills/pm-debug/SKILL.md) | Investigate defect root cause | User asks; execution substep |
+| [`pm-test`](skills/pm-test/SKILL.md) | Risk-based testing and regression evidence | Execute/verify; user asks |
+| [`pm-code-review`](skills/pm-code-review/SKILL.md) | Review implementation and resolve feedback | Execute/verify; user asks |
+| [`pm-delegate`](skills/pm-delegate/SKILL.md) | Bounded, optional agent orchestration | When authorised |
+| [`pm-worktree`](skills/pm-worktree/SKILL.md) | Inspect or manage isolated worktrees | User asks; prepare/cleanup approved |
+| [`pm-skill`](skills/pm-skill/SKILL.md) | Author and evaluate skills | User asks |
 | [`pm-accept`](skills/pm-accept/SKILL.md) | Conduct conversational acceptance | User asks; manual acceptance gate |
 | [`pm-specify`](skills/pm-specify/SKILL.md) | Define and evolve a product specification; persist every decision | User asks; resume discovery |
 | [`pm-explore`](skills/pm-explore/SKILL.md) | Build a reversible experiment, without delivery ceremony | User asks |
@@ -76,6 +81,8 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 - `pm-next`: claim a delivery item and run native design, plan, execute and finish.
 
 See [Product discovery and delivery](docs/wiki/guide/Product-Discovery.md).
+
+See [Native engineering lifecycle](docs/wiki/guide/Engineering-Lifecycle.md) for testing, review, delegation, worktrees and durable discovery.
 
 See [Specification assurance](docs/wiki/guide/Specification-Assurance.md) for
 traceability, verification, debugging, acceptance and behavioural evaluations.
