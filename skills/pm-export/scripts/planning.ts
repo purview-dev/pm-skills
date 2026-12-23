@@ -887,6 +887,7 @@ const PM_FILE_KEYS: Record<string, readonly string[]> = {
   "RISKS.md": ["risks", "counts", "checks"],
   // Recorded in the PM root, never exported.
   "ENGINEERING.md": [],
+  "RUN.md": [],
   "SPECIFICATION.md": ["specification"],
 };
 

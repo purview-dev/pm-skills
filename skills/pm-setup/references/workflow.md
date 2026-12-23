@@ -11,8 +11,10 @@ These rules protect ongoing work and user decisions.
    active until it finishes or the user says "stop" or "pause".
    An active pm-specify interview similarly owns its discovery session;
    do not derail it with roadmap or delivery work.
-2. **No PM skill starts automatically during a workflow.** PM skills run only
-   when the user names them or asks what they do; at session start or after
+2. **Route intent, do not wait for a skill name.** Use the intent router in the managed rules and `references/interaction.md`
+   for scoped stage boundaries.
+   Do not start unrelated work during a workflow. PM skills run on user intent,
+   authorised orchestration or read-only questions; at session start or after
    compaction (`pm-resume`); right after a design or plan handoff
    (`pm-checkpoint`, stage update); as the completion step after execute
    passes `Done when` and before finish pushes (`pm-checkpoint`, `done`); on a
@@ -41,7 +43,12 @@ These rules protect ongoing work and user decisions.
    10, rule 2's stage update and `done`, and `pm-pause` on request, which ends
    the workflow at its step and writes the **Pause file**. Rule 9's docs site
    is not PM state.
-4. **If the user names another PM skill mid-workflow**, do not run it. Ask
+4. **If the user requests unrelated work mid-workflow**, do not start it,
+   except a user-requested or upgrade-gate pm-setup upgrade at a safe
+   boundary of the owning workflow. Follow `migration.md` for scoped
+   writes, export refresh, preservation and resume; no structural imports.
+   In-scope workflow substeps and approved handoffs continue per interaction
+   mode. For unrelated work, ask
    `<skill> is at <step>. When should <pm-skill> run?` with `After <skill>
    finishes (recommended)` and `Pause now and run it`; on pause run
    `pm-checkpoint` (pause) then the skill, otherwise continue.
@@ -51,7 +58,7 @@ These rules protect ongoing work and user decisions.
    except a Completion record in the worktree holding the item's branch
    (`<pm-setup skill>/references/commit.md`: Completion rides the branch).
    `pm-setup` may also edit only the managed section, the `Rules version`
-   line and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields
+   line, missing Commits settings and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields
    (`pm-setup` Step 5, item 5), and the merge driver: the
    `planning.json merge=pm-export` line in `.gitattributes` and its git
    config (`pm-setup` Step 5, item 6). Native design, plan and execute handoffs, and an explicitly authorised pm-explore, are workflow steps, not PM state skills. PM state skills never edit source, delivery spec, or plan
@@ -67,7 +74,10 @@ These rules protect ongoing work and user decisions.
    may also run `merge --ff-only`, `branch -f`, `reset --keep`, `reset
    --soft`, `commit-tree`, `hash-object -w` on the PM branch, and `config`
    for its merge driver. `pm-ship` runs the commands rule 11 grants.
-   Read-only git is always allowed.
+   Read-only git is always allowed. The owning orchestration controller may
+   write only its approved bounded batch record RUN.md at safe boundaries
+   under the PM commit policy; no new item without verified authority.
+   It may set config Interaction Mode only on an explicit preference request.
 7. **Other sessions' claims are read-only.** If `NOW.md`'s `Session` does not
    match, treat that item and its files as read-only. Inbox files are
    one-file-per-idea.
@@ -80,7 +90,7 @@ These rules protect ongoing work and user decisions.
    `scaffold`, `extend`, and `upgrade` write the **Docs site**, which is code.
    They run only in the `execute` stage of the active item whose `Note` names
    `pm-docs-site`, in the owning session, on a non-PM branch, when the plan or
-   user names them; rule 4 does not apply. They write only the site's four
+   user requests them; rule 4 does not apply. They write only the site's four
    files, the `Docs` group in the `justfile`, and AppHost files the Aspire step
    edits on the user's yes, and run `bun add` there. They never write the PM
    root or stage, commit, push, or create branches: the workflow commits their
@@ -169,6 +179,9 @@ PM files are the only memory that survives compaction and new sessions.
   criteria and items, then ask again with the same options. On the other two,
   run that read-only view, then ask again. Neither changes state. Where the
   tool caps the count, keep two decision options and the escape option.
+- Apply the interaction policy before asking; never demand approval of a
+  settled or delegated reversible choice. Manual mode honours the requested
+  stage/task granularity; discovery asks one meaningful question at a time.
 - Ask one decision at a time; up to 4 independent questions may share one
   prompt. A dependent question waits.
 - Use multi-select when choices are not exclusive, for example which findings

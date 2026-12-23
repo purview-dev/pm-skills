@@ -19,7 +19,7 @@ managed markers and check installed skills.
   active. Run `bun <pm-setup skill>/scripts/assess.ts --root .` with optional
   `--source` paths and `--pm-root`. Follow `references/migration.md`.
   Report blockers, proposed mappings and rollback scope; no writes.
-- **migration**: assess first, read `references/migration.md`, and show the
+- **migration** (alias **migrate**): assess first, read `references/migration.md`, and show the
   plan for approval before apply/import. Preserve originals and mappings.
 - **apply** (default): ordinary setup or upgrade below; no implicit import.
 
@@ -27,8 +27,9 @@ Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 
 ## Guard
 
-- If a workflow skill is active in this conversation (design, planning, executing), do not start. Reply:
-  `Active: <skill> at <step>. I'll run pm-setup when this finishes.`
+- A requested upgrade may run at a safe boundary of the owning workflow.
+  Follow the scoped snapshot, ownership and resume contract in
+  `references/migration.md` (also for ordinary upgrades).
 - This skill is the fix for the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes), so it never runs that check.
 - The only PM state this skill writes is the `Rules version` line and the
@@ -37,10 +38,10 @@ Assess precedes the guard; exit 1 means blocked, exit 2 means error.
   5). It never creates or edits any other PM file, and never changes a
   setting that is already written except approved legacy Handoffs migration.
 - The current folder must be inside a git repository. Work in the **main
-  worktree**: the first path in `git worktree list`.
-- If `AGENTS.md` or `CLAUDE.md` has uncommitted changes, stop. Reply:
-  `Commit or stash changes to <file> first, so this merge can be reverted
-  with git.` This is the rollback guarantee.
+  worktree** (first path in `git worktree list`), on its current branch.
+- Dirty work is allowed; never require a commit, stash or branch change.
+  Assess before upgrade, review overlapping edits and snapshot exact
+  write targets before applying. Stop on unresolved conflicts.
 
 ## Step 1: Choose the PM state directory
 
@@ -95,8 +96,8 @@ Read-only. For legacy upgrades or external imports, run assess first; do not byp
    directory is ignored by git, record it as a warning.
 6. **Workflow skills:** inspect the configured Handoffs table, or the
    native template when not initialised. The native stages are pm-design,
-   pm-plan, pm-execute and pm-ship; all ship here. Detect legacy external
-   default rows and propose replacing those rows with the native equivalent
+   pm-plan, pm-execute and pm-ship; all ship here. Detect known legacy external
+   rows (including executing-plans in execute) and propose replacing those rows with the native equivalent
    from the template. Preserve custom rows, output locations and existing
    spec/plan files. Report missing custom skills; never install them.
 7. **Conflicting instructions:** search the agent files (case-insensitive)
@@ -191,7 +192,7 @@ Rules for this step:
   is missing, report its name and let the user choose its replacement.
 - If the PM state directory is ignored by git, add `Warning: <directory> is
   ignored by git, so PM state will not be committed.`
-- If the mode is "already current" and no skills are missing, stop after
+- If the mode is "already current", no changes are proposed and no skills are missing, stop after
   showing the plan; its `Note` line is the read-only check result from
   Step 2, item 8.
 
@@ -280,7 +281,7 @@ Rules for this step:
    its line. Without Bun, print the `.gitattributes` line and the two
    `git config` commands for the user to run. `pm-setup` does not commit
    `.gitattributes`: it is outside the PM root, so the output Note gives
-   `git add .gitattributes` and a commit command for the user.
+   a scoped commit suggestion only if it started clean.
 
 When upgrading to version 26, an existing schema 6 export needs a full
 `pm-export write` before the next targeted refresh. Report that as the
@@ -288,14 +289,13 @@ next action after setup; do not silently regenerate it while upgrading.
 
 ## Step 6: Verify
 
-1. Run `git diff --stat` and `git diff` on the agent files. The only changes
-   must be inside the markers, plus the `@AGENTS.md` line if one was added.
-   If anything else changed, revert that file with
-   `git restore -- <file>` and report the failure.
+1. Compare against the pre-write snapshots, not HEAD; only approved
+   changes may differ. On failure follow the scoped rollback contract
+   in `references/migration.md`. Never restore dirty paths from HEAD.
 2. Check that the start marker and end marker each appear exactly once,
    across all agent files, and that the start marker carries no
    `version=`. Check that `config.md`, if changed, differs only in its
-   `Rules version` line and the `Commits` settings added in Step 5, item 4.
+   approved `Rules version`, `Commits` and Handoffs changes.
    Check that `NOW.md`, if changed, differs only in the five item fields
    backfilled in Step 5, item 5, and that `.gitattributes`, if changed,
    differs only by the merge driver line from Step 5, item 6.
@@ -316,22 +316,20 @@ next action after setup; do not silently regenerate it while upgrading.
 - Commits: <PM state commit <value>, Export on commit <value> | PM state not initialised>
 - PM state: <not initialized | current | missing version 4 files: names>
 - Upgrade gate: <cleared, rules at v<n> | unchanged>
-- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in.>; <.gitattributes changed: run git add .gitattributes && git commit -m "chore: register the planning.json merge driver">; or none
+- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in.>; <.gitattributes changed: review its migration diff>; or none
 
 ## Do this next
 
 1. <Only if skills are missing:> Install the missing skills.
    - Start with: `npx skills add https://github.com/purview-dev/pm-skills -y`
-   - Done when: all 36 pm-* skills are listed by `npx skills list`
+   - Done when: all 42 pm-* skills are listed by `npx skills list`
 2. <Only if workflow skills are missing:> Install the workflow skills.
    - Start with: install missing custom skills or select the native Handoffs.
    - Done when: all configured handoff skills are available.
-3. Commit.
-   - Start with: `git add <changed paths> && git commit -m "chore: add pm-* skills"`.
-     List only paths that exist, taken from: `.agents/skills/pm-*`,
-     `.claude/skills/pm-*`, `.github/skills/pm-*`, `AGENTS.md`,
-     `CLAUDE.md`, and `<PM state directory>/config.md`.
-   - Done when: `git status` is clean
+3. Review migration changes; commit is optional.
+   - For migration-only paths that started clean, suggest an explicit
+     path-only commit (see migration protocol); never include existing work.
+   - Done when: migration validated, original work and index preserved.
 4. <Run pm-init, if the PM state is not initialized. Run pm-strategy, if
    `STRATEGY.md` is missing after an upgrade. Otherwise run pm-resume, or
    pm-help for an overview of every skill.>

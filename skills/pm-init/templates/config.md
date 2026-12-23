@@ -42,6 +42,10 @@ The finish skill lands the completion record with the item.
 - PM branch: main
 - Export on commit: targeted
 
+## Interaction
+
+- Mode: hybrid
+
 ## Landing
 
 - Host: auto

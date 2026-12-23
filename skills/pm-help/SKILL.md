@@ -105,7 +105,7 @@ interruption, or while a pull request is pending, and pulling before every
 move), the operation stack and `pm-checkpoint` push/pop, the pause file
 (`pm-pause` writes it, `pm-resume` continues and deletes it), `merged-unclosed` items,
 named references (why an ID always carries its title), the Context budget
-(one item per context, a fresh session between items), the context report
+(one bounded item context at a time, automatic continuation when authorised), the context report
 (estimated tokens per session type, characters / 4), and the two ways a
 workflow may be interrupted (`pm-revise` to correct, `pm-checkpoint`
 push/pop to suspend).

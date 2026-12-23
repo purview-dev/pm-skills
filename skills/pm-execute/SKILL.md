@@ -10,7 +10,9 @@ and applicable ADRs/principles. Work on the item branch. No source writes
 until the item, scope and branch match. Do not delegate unless authorised. Follow `<pm-setup skill>/references/assurance.md` for bounded
 context, parallel work and independent reviewers.
 
-1. Start from the first unchecked step. For each task, inspect the actual
+1. Start from the first unchecked step. Apply the interaction policy in
+   `<pm-setup skill>/references/orchestration.md`; honor manual task
+   checkpoints when requested. For each task, inspect the actual
    code, establish a failing regression test when practical, implement the
    smallest correct change, and run targeted checks. Use the project's
    testing conventions; invoke pm-test for test-first or regression evidence
@@ -34,5 +36,6 @@ context, parallel work and independent reviewers.
    revision-specific evidence. Run pm-verify as the completion verification substep; if manual acceptance
    is required, follow pm-accept and persist results. Do not proceed on a
    blocking finding. When every Done when and plan step is satisfied, follow repository commit
-   policy (no subsequent source changes; if changed, verify again) and invoke pm-checkpoint done. Let the configured finish stage
+   policy (no subsequent source changes; if changed, verify again) and
+   apply the completion boundary before invoking pm-checkpoint done. Let the configured finish stage
    handle the pull request and landing. Never merge around project policy.

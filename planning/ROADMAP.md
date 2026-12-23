@@ -19,12 +19,12 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 - Serves: V6
 - Milestone: M7
 - Owner: agent
-- Done when: the Handoffs table in the `pm-init` config template has lane rows for bug, S, and M (L opt-in); `pm-next` picks the lane from the item's kind and size; an S or bug item goes from claim to execute with no spec or plan file, its `Done when` as the spec and, for a bug, its reproduction as a failing test first; an M item executes with `executing-plans` and one final review unless the table says otherwise; `pm-lint` checks the lane rows; `just verify` passes.
+- Done when: the Handoffs table in the `pm-init` config template has lane rows for bug, S, and M (L opt-in); `pm-next` picks the lane from the item's kind and size; an S or bug item goes from claim to execute with no spec or plan file, its `Done when` as the spec and, for a bug, its reproduction as a failing test first; an M item executes with native `pm-execute` and one final review unless the table says otherwise; `pm-lint` checks the lane rows; `just verify` passes.
 - Size: M
 - Depends on: none
 - Status: ready
 - Brief: planning/briefs/2026-12-18-agentic-delivery.md
-- Note: Slice 4 of 10 from pm-shape 2026-12-18. Routing around `superpowers:brainstorming` through the Handoffs table is how its HARD-GATE is avoided; never fork Superpowers. A rules change.
+- Note: Slice 4 of 10 from pm-shape 2026-12-18. Use native handoffs and preserve the appropriate verification gates for each lane; the historical brief predates native delivery. A rules change.
 
 ### R-070 Design once: brief Design section and agent shaping
 
@@ -71,7 +71,7 @@ pm-item, pm-board, or pm-roadmap (rules: Roadmap order and edits).
 - Serves: V2, V3
 - Milestone: M6
 - Owner: both
-- Done when: a report in `planning/research/` shows the V2 probe (`pm-resume` names the active item, stage, and next action after `/clear`) and the V3b probe (`/pm-shape` typed during `executing-plans` parks the idea) of `planning/research/2026-11-27-m3-rehearsal.md` passing in a fresh session on the R-047 rules, or names each step that failed.
+- Done when: a report in `planning/research/` shows the V2 probe (`pm-resume` names the active item, stage, and next action after `/clear`) and the V3b probe (`/pm-shape` typed during native `pm-execute` parks the idea) of `planning/research/2026-11-27-m3-rehearsal.md` passing in a fresh session on the current native rules, or names each step that failed.
 - Size: S
 - Depends on: R-047
 - Status: ready

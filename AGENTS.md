@@ -37,7 +37,7 @@ directly.
 
 ## Project management layer (`pm-*` skills)
 
-Choose direct fixes, pm-explore for experiments, pm-specify for product discovery, or pm-next for tracked delivery. Do not force a roadmap.
+Route by intent: direct fix, pm-explore, pm-specify or pm-next. No skill name required. Read pm-setup `references/orchestration.md` for interaction modes. "User asks" includes natural language. Do not force a roadmap.
 
 `pm-setup` selects **PM root**, a repository-relative directory
 (default `planning/`).
@@ -46,7 +46,7 @@ Choose direct fixes, pm-explore for experiments, pm-specify for product discover
 
 | Skill | Purpose | When it may run |
 | --- | --- | --- |
-| `pm-setup` | Assess migration, install or upgrade | User asks (assess only during a workflow) |
+| `pm-setup` | Assess migration, install or upgrade | User asks; upgrade gate; safe workflow boundary |
 | `pm-analyse` | Analyse specification quality and impact | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | User asks; execution substep |
@@ -64,7 +64,7 @@ Choose direct fixes, pm-explore for experiments, pm-specify for product discover
 | `pm-init` | Create the PM root, write `VISION.md`, seed the roadmap | User asks |
 | `pm-resume` | Resume work or discovery from persisted state | Session start, after compaction, or user asks |
 | `pm-rejoin` | Reconcile git and PM state; rejoin the lifecycle | Drift or user asks |
-| `pm-next` | Pick and claim the next claimable item on its own feature branch, hand off to design | No active item, user asks |
+| `pm-next` | Pick and claim the next claimable item on its own feature branch, hand off to design | No active item; user intent or authorised batch |
 | `pm-park` | Capture an idea, bug, question, or inspiration without derailing | Any time (capture mode only during a workflow) |
 | `pm-bug` | Capture reproducible defects and evidence | Any time (capture only during a workflow), user asks |
 | `pm-risk` | Manage risks and mitigations | Any time (capture and view only during a workflow), user asks |
@@ -111,14 +111,15 @@ run `pm-setup`.
 | `sync.md` | Remote, Pull latest, PM sync, PM base, Pending pull request, Claimed on a branch, Merged-unclosed, Drift |
 | `rules.md` | Shared definitions, Read before deciding, Reference legend, Quick capture |
 | `workflow.md` | Non-interruption rules, Persistence, Asking the user, Communication contract |
+| `orchestration.md` | Intent and modes |
+| `interaction.md` | Stage gates |
 | `context.md` | Bounded operations, Context budget |
 | `edits.md` | Roadmap order and edits, Challenge protocol |
 | `definitions.md` | Risk IDs, RAG, Decisions folder, ADR IDs, Decision split, Principle IDs, Revision, Unmerged completion, Export file, Export schema, Docs site |
 
 ## Performance (mandatory)
 
-Keep the layer fast to load and check. Measure this repository and an
-installed consumer (`npx skills add`, `pm-init`).
+Measure this repository and an installed consumer.
 
 - **Session context.** `bun <pm-help skill>/scripts/context.ts --root .`:
   `always` is 2,600 estimated tokens or less here and 2,100 or less

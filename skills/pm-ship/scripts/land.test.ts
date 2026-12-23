@@ -113,6 +113,36 @@ describe("land", () => {
     expect(titleOf(run.calls)).toBe("feat(x): add x (R-001)");
   });
 
+  test("PR-only on GitHub overrides auto merge and leaves the branch in place", () => {
+    const r = repo("github", "auto");
+    const main = git(r.work, "rev-parse", "origin/main");
+    const run = fakeRunner([...github.cli(), github.list("none"), github.create()]);
+    const result = land({ ...opts(r.work), openOnly: true }, run, undefined, noSleep);
+    expect(result).toMatchObject({ status: "opened", url: github.url });
+    expect(git(r.work, "branch", "--show-current")).toBe(BRANCH);
+    expect(git(r.work, "rev-parse", "origin/main")).toBe(main);
+    expect(git(r.work, "ls-remote", "--heads", "origin", BRANCH)).not.toBe("");
+    expect(run.calls.some((c) => c.includes("--auto") || c.includes("merge"))).toBe(false);
+  });
+
+  test("PR-only on Azure DevOps overrides auto merge", () => {
+    const r = repo("azure-devops", "auto");
+    const run = fakeRunner([...azure.cli(), azure.list("none"), azure.create()]);
+    expect(land({ ...opts(r.work), openOnly: true }, run, undefined, noSleep).status).toBe("opened");
+    expect(git(r.work, "branch", "--show-current")).toBe(BRANCH);
+    expect(run.calls.some((c) => c.includes("--auto-complete") || c.includes("completed"))).toBe(false);
+  });
+
+  test("PR-only on an already merged PR does not switch or delete the branch", () => {
+    const r = repo("github", "auto");
+    git(r.work, "push", "-q", "-u", "origin", BRANCH);
+    hostMerge(r)();
+    const run = fakeRunner([...github.cli(), github.list("merged")]);
+    expect(land({ ...opts(r.work), openOnly: true }, run, undefined, noSleep).status).toBe("merged");
+    expect(git(r.work, "branch", "--show-current")).toBe(BRANCH);
+    expect(git(r.work, "ls-remote", "--heads", "origin", BRANCH)).not.toBe("");
+  });
+
   test("manual on Azure DevOps: the description holds the Done line, Done when, and the spec", () => {
     const r = repo("azure-devops", "manual");
     let body = "";
@@ -222,12 +252,12 @@ describe("land guards: error, nothing pushed", () => {
   });
 });
 
-test("rules 26 landing without committed assurance receipt cannot push",()=>{
+for (const openOnly of [false, true]) test(`rules 26 ${openOnly ? "PR-only publishing" : "landing"} without committed assurance receipt cannot push`,()=>{
   const r=repo("github","manual");
   appendFileSync(join(r.work,"planning","config.md"),"\n## Install\n\n- Rules version: 26\n");
   git(r.work,"commit","-qam","docs(pm): upgrade rules");
   const run=fakeRunner([...github.cli(),github.list("none")]);
-  const result=land(opts(r.work),run,undefined,noSleep);
+  const result=land({...opts(r.work),openOnly},run,undefined,noSleep);
   expect(result.status).toBe("error");
   expect(result.reason).toContain("committed receipt missing");
   expect(git(r.work,"ls-remote","--heads","origin",BRANCH)).toBe("");

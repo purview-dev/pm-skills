@@ -39,8 +39,8 @@ Active example:
 - Stage: execute
 - Brief: planning/briefs/R-007-tenant-billing.md
 - Milestone: M1
-- Spec: docs/superpowers/specs/<file>.md
-- Plan: docs/superpowers/plans/<file>.md
+- Spec: docs/specs/<file>.md
+- Plan: docs/plans/<file>.md
 - Started: 2026-10-29
 
 ## Done when

@@ -6,7 +6,7 @@ import { describe, expect, it } from "bun:test";
 // The fix loop is an instruction, not a script, so assert the contract: land
 // runs with the configured wait, a failed check is fixed on the same pull
 // request up to Fix attempts (ADR-028), pm-ship never writes the PM root, and
-// a merge names pm-next without claiming.
+// a merge continues only an authorised bounded batch through pm-next.
 
 const read = (...parts: string[]) => readFileSync(join(import.meta.dir, "..", "..", ...parts), "utf8").replace(/\s+/g, " ");
 const skill = read("pm-ship", "SKILL.md");
@@ -32,15 +32,22 @@ describe("pm-ship land", () => {
     expect(skill).toContain("ADR-028");
   });
 
-  it("never writes the PM root and never claims the next item", () => {
+  it("leaves PM writes to the controller and gates the next claim on authorised batch scope and successful landing", () => {
     expect(skill).toContain("writes no PM file");
     expect(skill).toContain("`pm-next`");
-    expect(skill).toContain("Never claim it");
+    expect(skill).toContain("Continue only an authorised bounded batch");
+    expect(skill).toContain("checking its remaining scope");
+    expect(skill).toContain("successful sync");
+    expect(skill).toContain("otherwise stop");
+    expect(skill).toContain("Pending checks, manual review, policy blocks and timeouts never trigger another claim.");
   });
 
-  it("names auto as reserved", () => {
-    expect(skill).toContain("`auto`");
-    expect(skill).toContain("R-074");
+  it("supports auto without overriding repository policy or merge authorisation", () => {
+    expect(skill).toContain("| `auto` | Authorised autonomous or hybrid landing |");
+    expect(skill).toContain("no override of merge policy or scope");
+    expect(skill).toContain("If publish is not authorised, report and wait.");
+    expect(skill).toContain("If only publishing is authorised, use host.ts open, never land.");
+    expect(skill).toContain("If merge is authorised but config says manual, open and stop");
   });
 });
 

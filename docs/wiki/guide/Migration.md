@@ -16,8 +16,8 @@ git rev-parse HEAD
 ```
 
 Install or update the pm-skills using your normal skills CLI, then ask
-your coding agent (review and commit any installation changes separately
-before applying migration):
+your coding agent (existing uncommitted installation or implementation
+changes do not have to be committed first):
 
 > Run pm-setup assess. Show the migration inventory, blockers, proposed
 > changes and rollback plan. Do not change any files.
@@ -37,20 +37,28 @@ instruction conflicts, legacy handoffs, active work and blockers.
 It deliberately does not print the contents of source specifications.
 The scan is bounded and cannot discover every custom layout or plugin.
 
-Review the report before doing anything else. A dirty worktree, active
-or suspended PM operation, conflicting root, malformed managed section
-or unsupported newer version must be resolved before applying.
-Do not discard state just to clear a blocker.
+A conflicting root, malformed managed section, unsupported newer version,
+unmerged index, in-progress Git operation or foreign active claim must be
+resolved before applying. Dirty files, an owned active item, and paused
+or suspended checkpoints are supported. Stay on your current branch in
+the main worktree; do not commit, stash, finish, or park work just to upgrade.
+
+For an upgrade during delivery or discovery, stop at a safe boundary of
+the owning session. Review the exact write targets. Snapshot pre-existing
+working bytes and staged state; explicitly resolve any overlapping edits.
+Apply only approved setup changes, refresh the export if necessary, and
+validate against that snapshot. Resume the same item, stage, next task
+or open question. No structural imports occur implicitly.
 
 ## Existing pm-skills installations
 
 ### v24 or earlier to v26
 
-1. Finish or safely resolve active/suspended work with the owning session.
+1. Reach a safe boundary with the owning session; preserve its checkpoints.
 2. Record the current commit, rules and installed skills versions.
 3. Update skills, then run the assessment again.
 4. Run pm-setup and review its exact managed-section and config changes.
-5. Approve only known legacy default handoff replacements; preserve
+5. Approve only known legacy handoff replacements, including execution alternatives; preserve
    custom rows, custom output paths, historic specs, plans and ADRs.
 6. If an export exists, check the documentation site is compatible,
    then run a full pm-export write to regenerate schema 7.
@@ -137,11 +145,12 @@ is necessary.
 
 After approval and scoped application, review the diff and repeat the
 assessment. Run pm-lint, pm-export check, and the docs-site check/build
-where installed. Confirm pm-resume can locate the existing open question
-or next action. Record any checks that cannot be run.
+where installed. Check the persisted inputs to pm-resume for the existing
+open question or next action; run it when the owner chooses to resume. Record any checks that cannot be run.
 
-For rollback, use the recorded baseline and migration commit IDs. Restore
-only migration-owned uncommitted changes, or revert the specific migration
+For rollback, use exact pre-write snapshots (not HEAD) and migration commit IDs.
+Restore only migration-owned uncommitted changes, preserving staged and
+unstaged work, or revert the specific migration
 commits after reviewing later edits. Regenerate derived exports with the
 compatible tools. Never reset the entire repository, delete legacy
 documents, or force-push to undo a migration. If other work now relies on

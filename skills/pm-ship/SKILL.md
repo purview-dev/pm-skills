@@ -22,7 +22,7 @@ host commands), Asking the user, and Communication contract. PM root is its
 | Mode | When | Effect |
 | --- | --- | --- |
 | `land` | The finish stage, after `pm-checkpoint` (`done`); the user asks to land, ship, or merge the item | Push, open, monitor, merge, sync; fix failed checks on the same pull request |
-| `auto` | Reserved for R-074 (agentic mode) | Not available yet: reply `pm-ship auto is not available yet; run pm-ship land.` |
+| `auto` | Authorised autonomous or hybrid landing | Same verified landing pipeline; no override of merge policy or scope |
 
 ## Settings
 
@@ -39,6 +39,11 @@ default:
 
 ## Guard
 
+- Apply `<pm-setup skill>/references/orchestration.md` to publish and merge
+  independently. If publish is not authorised, report and wait. If only
+  publishing is authorised, use host.ts open, never land. If merge is
+  authorised but config says manual, open and stop; do not override policy.
+
 - If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
   Stop.
 - Run only in the session that owns the item, on its branch, after
@@ -50,9 +55,9 @@ default:
   command that fixes it (`gh auth login`, `az login`) as the next action,
   for the user to run with `!`.
 
-## Steps (`land`)
+## Steps (`land` or `auto`)
 
-1. Run `bun <this skill>/scripts/host.ts land --wait <Check timeout> --root . --pm-root <PM root> --json`
+1. For PR-only scope substitute `open` for `land`. Run `bun <this skill>/scripts/host.ts land --wait <Check timeout> --root . --pm-root <PM root> --json`
    (`<Check timeout>` as a number of minutes). It pushes the branch (never
    `--force`), finds or opens the pull request, sets auto-merge or
    auto-complete only when something required is still pending, merges
@@ -81,7 +86,10 @@ default:
    (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 5. On `merged`, report it and its notes (a linked worktree to remove, a
    branch not deleted), and name the next claimable item as the next
-   action, with `pm-next`. Never claim it: R-074 does that in agentic mode.
+   action, with `pm-next`. Continue only an authorised bounded batch after
+   checking its remaining scope, recording the merge and successful sync
+   and loading fresh item context; otherwise stop. Pending checks, manual
+   review, policy blocks and timeouts never trigger another claim.
 
 A fix commit is code, not PM state: `pm-ship` never stages or commits the
 PM root, bypasses a policy, rebases, merges locally, or removes a worktree.

@@ -8,15 +8,14 @@ $schema: https://raw.githubusercontent.com/purview-dev/purview-dev.github.io/mai
 
 id: pm-skills
 name: PM Skills
-shortDescription: Project-management skills that decide which feature an AI coding agent works on next.
+shortDescription: Native product discovery, specification, project management, and verified delivery for AI coding agents.
 description: >-
-  Twenty-four agent skills that give a solo developer a parking lot, challenged shaping, strategy, a
-  roadmap, a task board, a risk register, and memory across sessions — installed above a development
-  workflow skill set such as Superpowers. They decide which feature is worked on; the workflow skills
-  decide how it is built. Ideas are captured in one line at any time, shaped into a brief whose
-  ramifications are challenged before they reach the roadmap, and every decision is written to a file
-  as it is made so a compacted session can resume from it. The skills write only to the configured
-  planning directory, commit only that directory, and create no branch except the item's own.
+  Forty-two native agent skills support exploratory builds and full specification-driven
+  development: product discovery, decision journals, requirements and traceability, planning,
+  implementation, testing, review, verification, and shipping. Ideas can be captured without
+  derailing active work; decisions and checkpoints survive session changes in repository files.
+  Run the native lifecycle without installing another workflow framework, or choose custom
+  handoffs when a project needs them.
 origin: >-
   The bottleneck on a solo project driven by a coding agent was not the code but the decision about
   what to build next: ideas arrived mid-task and were lost, a half-formed feature reached the roadmap
@@ -25,14 +24,13 @@ origin: >-
   a shaping step that argues with the idea first, and state files that survive compaction — turned it
   into something the agent runs rather than something the developer has to remember.
 useWhen: >-
-  You drive a project with an AI coding agent and want the product decisions — what is next, what was
-  dropped, and why a bet was taken — kept in files that outlive the session rather than in the
-  conversation. It fits a solo developer or a small team that already has a development workflow
-  skill set and wants the layer above it.
+  You drive a project with an AI coding agent and want a pragmatic path from an idea to a
+  reversible experiment or a detailed specification and verified delivery, with decisions
+  kept in files that outlive the session. No external development workflow is required.
 avoidWhen: >-
-  You want a hosted planning tool, a shared backlog for a large team, or a portfolio view: the state
-  is plain markdown in your repository and the skills assume one developer plus an agent. With no
-  agent workflow to sit above, there is nothing for the PM skills to hand off to.
+  You want a hosted planning tool, a shared backlog for a large team, or a portfolio view:
+  the state is plain Markdown in your repository and the skills focus on repository-local
+  product and engineering workflows.
 repository: purview-dev/pm-skills
 category: developer-tooling
 status: stable
@@ -45,10 +43,7 @@ docs:
     - _Sidebar.md
 related:
   - engineering-playbook
-acknowledgments:
-  - name: Superpowers
-    url: https://github.com/obra/superpowers
-    description: The development workflow skill set the PM skills are installed above.
+acknowledgments: []
 useCases:
   - audience: developer
     title: Capture a bug or an idea in one line, mid-task
@@ -62,8 +57,8 @@ useCases:
     language: plaintext
     outcome: >-
       One inbox file is written under the configured planning directory and the reply is a single
-      line, so the agent resumes the step it was on. Only capture (pm-park, pm-risk) and checkpoint
-      writes may run during an active workflow, so nothing else interrupts the build.
+      line, so the agent resumes the step it was on. Capture is a bounded operation; other workflow actions follow the non-interruption
+      rules, including scoped setup upgrades at safe boundaries.
     evidence: >-
       pm-park writes in the main worktree rather than the current feature worktree, and its Output
       section allows exactly one line plus — only when no workflow is active — a single choice

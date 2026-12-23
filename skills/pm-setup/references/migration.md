@@ -22,9 +22,13 @@ An exit 0 is not approval or proof of compatibility. The inventory is
 bounded; inspect incomplete results, custom layouts and plugin installs
 manually. Without Bun, use the same checklist read-only; state the limitation.
 
-Resolve conflicting PM roots, duplicate markers, incomplete state, newer
-rules, active or suspended work and dirty worktrees before applying.
-Do not force a checkout or delete checkpoints to clear a blocker.
+Resolve conflicting PM roots, unsafe targets, duplicate markers, incomplete
+state, newer rules, Git operations and unmerged entries before applying.
+Dirty files, the owning active item and suspended/paused checkpoints are
+not blockers. Apply in the main **worktree**, regardless of its current
+branch; a feature branch in that worktree is valid. Never switch branches
+or delete checkpoints to clear a blocker. Foreign/unknown active claims
+require coordination with the owner; assessment remains read-only.
 
 ## 2. Prepare a reviewable migration plan
 
@@ -35,12 +39,51 @@ Identify instructions from the former framework that might activate in
 parallel; review their actual behavior with the user. Do not remove
 anything outside managed markers without separate explicit approval.
 
-Use a committed baseline and a dedicated reviewable migration branch when
-the repository's branch/PM policy permits it. Do not create or switch
-branches automatically. If the PM root must remain on its configured PM
-branch, use ordinary scoped PM commits and the configured review policy.
-Keep each imported group small enough to review. Never overwrite another
-session's files; check current HEAD/state again before writing.
+### Scoped upgrade during implementation or discovery
+
+A tooling upgrade can be requested explicitly or through the resume upgrade
+gate. Wait for the owning executor/interview to reach a safe boundary
+(no in-flight edits or delegated writers), not for the item to finish.
+Record its item, stage, session, plan and next incomplete task (or the
+discovery question ID and open question); keep NOW, STACK, PAUSE, the
+decision journal, task checklists and approvals intact. Do not complete,
+park, push/pop, mark verified, or re-claim work to enable migration.
+Structural imports or product decisions are separate operations and must
+wait for their normal ownership and approval gates.
+
+Before approval, record HEAD, branch, Git status, staged changes and
+unstaged changes, including untracked paths. Identify the exact files
+and Git configuration keys the migration will write. For every target
+capture its current bytes (including absence), index entry, and mode;
+keep snapshots outside the checkout in a private temporary location.
+For dirty targets review the proposed patch against the current working
+copy, not HEAD; preserve existing edits outside the approved hunks.
+If a user edit inside managed rules or a config field would be replaced,
+show it and obtain specific approval; unresolved overlap blocks that
+write. Do not change the index or sweep unrelated staged work. Recheck
+HEAD, ownership, target snapshots and relevant Git configuration before
+writing; if changed, stop and re-assess. For a new install without a
+committed baseline follow normal setup; migration assessment requires
+an existing baseline. Do not require new commits, stash, or checkout.
+
+Validate migration-only differences against snapshots, and confirm that
+all pre-existing staged and unrelated working changes remain. Include any
+necessary export refresh or docs-site upgrade as explicit scoped targets
+in the plan. If regeneration would erase unrelated work or a producer
+does not support safe scoped edits, stop and resolve that overlap.
+When validated, resume the exact recorded item/stage or open question.
+If changing the active executor, obtain separate agreement to stop the
+old executor at the boundary, check the existing plan and completed tasks
+against native execution prerequisites, and continue from the first
+incomplete task. Do not repeat completed work or fabricate new receipts.
+
+A commit is not required for setup or resume. If the user wants a
+migration-only commit and every listed path started clean, suggest
+`git commit --only -m "chore: upgrade pm-skills" -- <exact tracked paths>`
+(after explicitly adding any new migration-only files). Do not stage or
+commit paths with pre-existing edits automatically, or use a bare
+`git commit` when unrelated changes may be staged. Keep each imported
+group small enough to review.
 
 ## 3. Translate, don't assume
 
@@ -73,6 +116,8 @@ or released. Do not fabricate user answers or acceptance criteria.
 
 Ask for approval of the exact plan. Run ordinary pm-setup for managed
 rules and legacy handoff migration; retain custom rows and historic paths.
+Known legacy execution alternatives (including executing-plans in the
+execute row) are native migration candidates, not automatically approved.
 Run pm-init only if the target lacks PM state and the user wants it.
 Use the named import skills for the selected material; pm-setup itself
 does not write product requirements, move files, import or delete anything.
@@ -90,7 +135,9 @@ Re-run assess and compare the inventory. Review the exact git diff;
 ensure original documents, custom instructions, IDs and unrelated work
 remain intact. Run pm-lint, pm-export check and, if installed, the docs
 site check/build. Reconcile unresolved mappings and confirm pm-resume
-reports the correct next action without losing the open question.
+would report the correct next action without losing the open question.
+Inspect its inputs read-only; invoke pm-resume only when the owner elects
+to resume (it may consume a pause file).
 Record the migration commits and validation outcomes. Do not claim
 verification if commands are unavailable or failed.
 
@@ -98,11 +145,13 @@ verification if commands are unavailable or failed.
 
 Stop before further PM edits if validation fails. For unapplied work,
 leave files untouched. For uncommitted migration-only changes, inspect
-the diff and restore only the explicitly approved migration paths from
-the recorded baseline; preserve unrelated changes and new files.
-Ask before removing newly created files. Never run a broad reset, clean,
+the migration-only diff against the exact pre-write snapshots, not HEAD.
+Restore only migration-owned hunks or pre-write bytes and configuration
+when the post-write state is unchanged; if concurrent edits occurred,
+stop and agree an inverse patch. Preserve the index, unrelated edits and
+new files. Ask before removing newly created migration files. Never run a broad reset, clean,
 stash, or force-push. For committed migration, review and revert the
-specific commits in reverse dependency order using the configured Git
+specific migration-only commits in reverse dependency order using the configured Git
 workflow, then regenerate derived exports and restore a compatible skill
 and docs-site version. Never revert unrelated or subsequent user changes.
 If later edits depend on the migration, plan a forward repair instead.
