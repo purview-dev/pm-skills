@@ -1,6 +1,6 @@
 # Product specification
 
-Optional PM state, created by pm-specify. Product decisions are durable
+Optional standalone or managed PM state, created by pm-specify. Product decisions are durable
 requirements, distinct from strategy (sequencing), ADRs (technical choices),
 and delivery designs/plans (implementation). Existing installations do not
 need to create these files unless they use product discovery.
@@ -36,7 +36,7 @@ need to create these files unless they use product discovery.
 `specification/DISCOVERY.md` has an H1 and the following fields:
 
 - Status: active | paused | complete (choose one)
-- Session: the owning branch/worktree
+- Session: the owning branch/worktree (managed) or stable session identifier (standalone)
 - Area: the current area path or none
 - Open question: exact outstanding question or none
 - Next action: specific action
@@ -54,8 +54,9 @@ there is no conflicting session. Do not create an item claim for discovery.
 
 A baseline is a dated index revision approved for a named scope and horizon,
 with unresolved decisions explicitly listed. Never claim completeness across
-the whole product because one area is reviewed. Git history is the audit
-trail; use the regular PM commit procedure. Product requirements stay in Markdown; pm-export projects the optional
+the whole product because one area is reviewed. In managed projects Git
+history is the audit trail; use regular PM commits. Standalone books retain
+the journal and dated baseline history without requiring Git. Product requirements stay in Markdown; pm-export projects the optional
 product book and its evidence, and the docs site renders it. Link PS IDs from briefs, item Done when checks and delivery
 specs; track verification against the approved wording. A changed requirement
 requires impact review of affected briefs, roadmap, designs, tests and

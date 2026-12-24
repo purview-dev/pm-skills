@@ -12,7 +12,15 @@ Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/wor
 first step, and follow its Shared definitions, Challenge protocol,
 Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`.
 
-For a user who wants product definition first, initialise only the minimum existing PM scaffold (vision and empty roadmap); route to pm-specify rather than inventing delivery items. For a disposable experiment, recommend pm-explore without setup.
+For product definition alone, route directly to pm-specify without PM
+initialization. For a disposable experiment, recommend pm-explore. If
+explicitly promoting an existing standalone book, identify and validate its
+root, checkpoint and journal first. Confirm the configured PM root matches
+the book before copying any templates; preserve every product file and ID.
+Verify ownership and resolve any outstanding answer before transfer. Apply
+the normal Git/commit guards; do not initialize Git without authority.
+Derive vision from already agreed scope, ask only for material missing
+delivery decisions, and leave the roadmap empty unless separately requested.
 
 ## Guard
 
@@ -108,7 +116,8 @@ For a user who wants product definition first, initialise only the minimum exist
    Write each answer to `VISION.md` before asking the next question, and
    show the line you wrote.
 
-   If the repository is empty or a scaffold, run `pm-purview` (new mode)
+   If the repository is empty or a scaffold and this is not promotion of
+   a standalone book, run `pm-purview` (new mode)
    after question 5. It asks what is being built, the runtime, and the
    expected scale. Its accepted recommendations (none, for a non-.NET
    project) join the roadmap seed in step 6.
@@ -128,7 +137,8 @@ For a user who wants product definition first, initialise only the minimum exist
    immediately. If the user keeps their wording, append to `## Decisions`
    in `STRATEGY.md`: `- <date> Kept vision wording "<line>". Why: <reason
    given, or "user choice">.`
-6. If the user chose product discovery first, leave Next and Later empty and proceed to step 7; do not propose items. Otherwise seed the roadmap. Ask with the question tool: "Which features or tasks
+6. If promoting a standalone book without a separately requested roadmap,
+   leave Next and Later empty and proceed to step 7. Otherwise seed the roadmap. Ask with the question tool: "Which features or tasks
    do you already have in mind?" Offer up to 3 drafted lists inferred from
    the repository and the v1 outcomes as options. Then:
    - Give each item an ID (`R-001` upwards), a `Serves:` line, an `Owner:`

@@ -62,7 +62,9 @@ as `18.x.y`, and a prerelease of rules 19 as `19.0.0-pre.N`.
 
 - `.github/workflows/release.yml` creates the `v{version}` tag and a GitHub
   release when `package.json` changes on `main`, and skips when the tag
-  already exists. A prerelease version (`19.0.0-pre.1`) becomes a GitHub
+  already exists. Stable releases require current two-host behavioural
+  evidence; see [Behavioural evaluations](../../../evaluations/README.md).
+  A prerelease version (`19.0.0-pre.1`) becomes a GitHub
   prerelease, never the latest release. Consumers who install from `main`
   get whatever `main` holds, prerelease or not.
 

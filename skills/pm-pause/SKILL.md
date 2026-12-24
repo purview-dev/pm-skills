@@ -19,8 +19,8 @@ state). PM root is its `PM state directory` setting (default `planning/`).
 
 ## Guard
 
-- If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
-  `No <PM root> state. Run pm-init.` Stop.
+- Without managed PM state, route a standalone discovery book to pm-specify
+  pause; otherwise report no saved state. Do not initialize PM to pause.
 - It runs mid-workflow only when the user asks to pause (Non-interruption
   rules 1 and 2): the user's pause ends the workflow at the step in
   progress. It never starts on its own.

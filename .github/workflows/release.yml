@@ -34,6 +34,16 @@ jobs:
           version="$(node -p 'require("./package.json").version')"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
+      - name: Set up Bun for stable discovery gate
+        if: ${{ !contains(steps.version.outputs.version, '-') }}
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Require revision-bound discovery evidence for stable release
+        if: ${{ !contains(steps.version.outputs.version, '-') }}
+        run: bun evaluations/release-gate.ts check
+
       - name: Create the tag and GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

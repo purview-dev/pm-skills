@@ -218,3 +218,7 @@ operations. Recoverable failures are diagnosed, repaired within scope,
 verified and resumed using existing checkpoints and interaction mode.
 No new mandatory skill, state file or export schema; prior policy and
 verification gates remain.
+
+In 26.0.0-pre.7, product discovery can start and resume in a standalone
+book without Git or PM initialization, then be promoted in place. Existing
+managed books and journal formats remain valid; no migration is required.
