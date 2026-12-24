@@ -102,6 +102,10 @@ limits. If safe context isolation or continuation is unavailable, persist
 the next action and stop rather than requiring the user to remember it
 or pretending the host keeps running.
 
+## Recover before returning control
+
+On blockers use recovery.md; verify repairs before re-evaluating the gate.
+
 ## Non-negotiable stops
 
 Each stage checks scope and ownership before writes. Record enough
@@ -120,7 +124,7 @@ deploy, spending, delegation or credentials.
 ## Boundary evaluation
 
 For consistency the shipped `scripts/gate.ts` takes the mode and observed
-boundary facts and returns continue, ask, stop, or report. It is a
+boundary facts and returns continue, recover, ask, stop, or report. It is a
 dependency-free deterministic policy helper; the agent must supply
 truthful observations, not use it as a permission token. Example:
 `bun <pm-setup skill>/scripts/gate.ts '{"mode":"hybrid","boundary":"stage","authorised":true}'`.

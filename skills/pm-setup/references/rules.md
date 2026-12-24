@@ -5,6 +5,8 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
 Every PM skill reads this file once per session, before its first step; a
 quick write reads only the sections it cites. The Non-interruption rules
 in the managed section override anything here.
+On blockers apply the indexed `recovery.md`: diagnose, repair, verify and
+resume within authority before returning control. All guards remain.
 
 ## Shared definitions
 

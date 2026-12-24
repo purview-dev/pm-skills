@@ -233,7 +233,7 @@ describe("land guards: error, nothing pushed", () => {
   test("a dirty worktree", () => {
     const r = repo("github", "auto");
     appendFileSync(join(r.work, "x.txt"), "more\n");
-    expect(land(opts(r.work), fakeRunner(github.cli()), undefined, noSleep).status).toBe("error");
+    expect(land(opts(r.work), fakeRunner(github.cli()), undefined, noSleep)).toMatchObject({ status: "error", blocker: "dirty-worktree" });
     unpushed(r);
   });
 
@@ -260,5 +260,6 @@ for (const openOnly of [false, true]) test(`rules 26 ${openOnly ? "PR-only publi
   const result=land({...opts(r.work),openOnly},run,undefined,noSleep);
   expect(result.status).toBe("error");
   expect(result.reason).toContain("committed receipt missing");
+  expect(result.blocker).toBe("missing-receipt");
   expect(git(r.work,"ls-remote","--heads","origin",BRANCH)).toBe("");
 });

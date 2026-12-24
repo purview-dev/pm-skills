@@ -31,7 +31,8 @@ against its PM base. Never declare a check passed without observed evidence.
    failed mandatory checks, missing required evidence and material
    requirement drift prevent completion. Route fixes to pm-execute,
    root-cause investigation to pm-debug, and scope changes to pm-revise.
-   Park explicitly deferred minor findings.
+   Apply shared recovery.md to authorised repairs and rerun verification;
+   park explicitly deferred minor findings.
 5. For a linked product item, append evidence records for the applicable
    criteria in the main worktree's specification/EVIDENCE.md using PM
    session ownership and commit rules. Use the precise current requirement

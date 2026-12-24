@@ -31,10 +31,11 @@ is a **PM commit**.
    (`<pm-setup skill>/references/branch.md`: Feature branches), put `Commit on
    <branch> (recommended)` first. Never open a pull request whose only change
    is PM state.
-4. **Stop, print, and commit nothing** when a merge, rebase, cherry-pick,
-   revert, or bisect is in progress, or when the commit fails. Show the git
-   output, put step 7's two commands in a `Note`, and finish. Repair a failed
-   pre-commit hook only inside the PM root, then retry once. Never
+4. **Commit nothing** when a merge, rebase, cherry-pick, revert, or
+   bisect is in progress. For a failed commit inspect the cause and apply
+   recovery.md within the PM root; repair a failed pre-commit hook only
+   inside that root, then retry once. Preserve foreign work and the index.
+   If still blocked, show the git output and exact next action. Never
    `--no-verify`, `stash`, or `reset` to force a commit.
 5. **Ask, unless the policy says otherwise.** On `ask`, ask `Commit the <n>
    changed PM files?` with `Commit them (recommended)` and `Leave them

@@ -20,8 +20,7 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
   authorised ID in RUN.md. Never claim automatically on a status query.
 
 - Before step 1, run the upgrade check: compare `Rules version` in
-  `config.md` with `<pm-setup skill>/version.txt` and ask as `pm-resume`
-  does. Do not claim an item while the rules are older than the skills,
+  `config.md` with `<pm-setup skill>/version.txt` and follow the recovery-aware upgrade check as `pm-resume` does. Do not claim an item while the rules are older than the skills,
   unless the user accepts `Continue on v<old>` and the `Upgrade debt` Note
   is written.
 - If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
@@ -34,9 +33,10 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
 - If the current branch has an unmerged completion (a `## Done` line in
   `LOG.md` whose `Result: branch <branch>` matches the current branch, and
   the branch is not merged) and the finish step has not pushed it (no
-  upstream, or `git rev-list --count @{upstream}..HEAD` is not 0), stop.
-  Reply `Branch <branch> has an unmerged completion for <ID> <title>. Run
-  the finish step, then pm-next.` A completion rides its branch, and a new
+  upstream, or `git rev-list --count @{upstream}..HEAD` is not 0), do not
+  claim. Use recovery.md: resume the authorised finish step for the owning
+  item, or offer that action when authority is missing; retry only when
+  the previous item's required terminal boundary is satisfied. A completion rides its branch, and a new
   item waits until it has. When it is pushed, it is a **Pending pull
   request**: continue, but do not switch to the PM branch. Step 6 cuts the
   new item's branch from the **PM base**, leaving this one to its review

@@ -20,7 +20,8 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 
 - Before step 1, run the upgrade check: compare `Rules version` in
   `config.md` with the number in `<pm-setup skill>/version.txt`. If they
-  differ, or the start marker is missing, ask `Run pm-setup now?` with
+  differ, or the marker is missing, report only for status requests. Otherwise
+  follow recovery.md and the upgrade protocol; ask if needed: `Run pm-setup now?` with
   `Run pm-setup now (recommended)` and `Continue on v<old> for this
   session`; on `Continue`, put `Upgrade debt: rules v<old>, skills
   v<new>.` in the `Note`. If `version.txt` is missing, the skills predate
@@ -32,7 +33,9 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 - If a workflow is active and this is not a post-compaction resume, apply
   Non-interruption rule 4 and stop. After compaction, run the steps
   silently, report only the `## Now` section, and continue the workflow
-  step recorded in the checkpoint.
+  step recorded in the checkpoint. If it records recovery, reconcile the
+  postconditions and carry forward the attempt count before retrying;
+  verify the repair and return to the original failed step.
 - If `NOW.md` lacks the fields `Status`, `Item`, `Session`, `Stage`,
   `Spec`, `Plan`, `Started`, or the `## Done when` and `## Checkpoint`
   headings, reply: `NOW.md is malformed: missing <field>. Fix it by hand or
