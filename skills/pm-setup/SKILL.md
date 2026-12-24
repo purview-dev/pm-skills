@@ -1,6 +1,6 @@
 ---
 name: pm-setup
-description: Use only when the user explicitly asks to assess migration, set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
+description: Use when the user asks or an authorised upgrade gate needs to assess migration, set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
 ---
 
 # pm-setup

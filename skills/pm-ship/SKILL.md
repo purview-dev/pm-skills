@@ -49,11 +49,14 @@ default:
 - Run only in the session that owns the item, on its branch, after
   `pm-checkpoint` (`done`) wrote its `## Done` line (Non-interruption rules
   2 and 11). The script refuses the PM branch, a branch with no `## Done`
-  line, and uncommitted changes; report its reason and stop.
+  line, and uncommitted changes; never bypass preflight. For a classified
+  failure follow shared recovery.md: classify exact dirty paths, offer
+  or perform an authorised scoped verified commit, preserve foreign work,
+  repeat verification/completion for a changed revision, then retry preflight.
 - `gh` or `az` (with the `azure-devops` extension) must be installed and
   signed in. When the script reports one missing or signed out, name the
-  command that fixes it (`gh auth login`, `az login`) as the next action,
-  for the user to run with `!`.
+  available approved alternative first. If sign-in is necessary, ask only
+  for the missing authentication action; never expose credentials.
 
 ## Steps (`land` or `auto`)
 
@@ -79,10 +82,14 @@ default:
    `Done when` line no longer passes, or the attempts run out, stop: reply
    `<ID> <title>: checks still fail after <n> fixes. <url>` and run
    `pm-revise` (`fix-in-place`), which reopens the item.
-3. On `pending` or `auto-set`, report it with one next action: run
-   `pm-ship land` again, or wait for the host to merge.
-4. On `opened` (`Merge: manual`), `awaiting-review`, `conflict`, `blocked`,
-   or `error`, report the line and one next action. Stay on the branch
+3. On `pending` or `auto-set`, continue monitoring within the approved
+   timeout and scope. At the timeout, persist the PR, verified head and
+   exact polling action; resume that action when the host supports it.
+   Never claim another item on a pending PR in a bounded landing run.
+4. On `conflict`, `blocked` or `error`, classify the returned blocker
+   code or observed cause through recovery.md; repair and retry only within
+   scope. On `opened` (`Merge: manual`), `awaiting-review`, or a remaining
+   blocker, report the line and exact next action. Stay on the branch
    (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 5. On `merged`, report it and its notes (a linked worktree to remove, a
    branch not deleted), and name the next claimable item as the next

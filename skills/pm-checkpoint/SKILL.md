@@ -113,7 +113,7 @@ and `Explain <ID>`.
 5. **done:** require pm-verify evidence for the current item and revision.
    For rules 26+, apply `<pm-verify skill>/references/receipt.md` before closing; the
    committed receipt rides the completion record. For product-linked items run the product gate for the exact item branch
-   revision; stop on errors or stale evidence. For historical/unlinked items
+   revision; apply recovery.md on errors or stale evidence before stopping. For historical/unlinked items
    verify Done when without inventing product links. Then check every line under `## Done when` against evidence (test
    output, file existence, command output). If any is unproven, stay in
    `pause` and list them. If the plan file has any `- [ ]` box, stay in

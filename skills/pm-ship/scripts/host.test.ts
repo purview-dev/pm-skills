@@ -51,6 +51,7 @@ describe.each(["github", "azure-devops"] as const)("drive on %s", (host) => {
   test("an optional check fails after auto was set: auto is cancelled, checks-failed", () => {
     const { run, result } = go([...f.state({ autoSet: true, checks: ["failed", "passed"] }), f.disableAuto()]);
     expect(result.status).toBe("checks-failed");
+    expect(result.blocker).toBe("checks-failed");
     expect(result.failures?.map((c) => c.name)).toEqual(["check0"]);
     expect(run.calls.some(isAutoOff)).toBe(true);
   });

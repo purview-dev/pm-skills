@@ -22,7 +22,7 @@ context, parallel work and independent reviewers.
    random changes. Do not disable tests or weaken acceptance criteria to pass.
 3. Record evidence and tick a plan checkbox only after its check succeeds.
    Preserve progress on interruption; use pm-checkpoint pause on request
-   or before compaction. Report blockage rather than ticking an unverified step.
+   or before compaction. Apply shared recovery.md before reporting blockage; never tick an unverified step.
 4. If the plan proves inaccurate, update implementation steps within the
    approved scope and record why. For material requirement or design
    changes, stop and use pm-revise; never silently expand the scope.

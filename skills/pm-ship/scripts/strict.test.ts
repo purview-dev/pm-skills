@@ -11,6 +11,7 @@ test("strict landing blocks remote heads other than verified local HEAD",()=>{
   const run=fakeRunner(github.state({checks:["passed"]}));
   const result=drive(githubAdapter(run,"."),pr,{...opts,expectedHead:"different"},()=>{});
   expect(result.status).toBe("blocked");
+  expect(result.blocker).toBe("stale-receipt");
   expect(run.calls.some(c=>c.includes("--match-head-commit")||c.includes("--auto"))).toBe(false);
 });
 test("strict pending check does not enable autonomous host merge",()=>{

@@ -240,9 +240,9 @@ Remaining objects:
    in the field-map order with `references/format-rules.md`.
 2. **Read its result.** It validates the document against the schema
    before it writes. On exit 1 it has written nothing: show the first
-   `invalid:` line and stop without committing. The fix is in the Markdown
-   (an item with `Size: XL` is fixed with `pm-item edit`), never in the
-   export or the schema.
+   `invalid:` line; use recovery.md to correct authorised Markdown through
+   its owning writer and recheck. Never commit an invalid export or alter
+   the schema to bypass validation.
 3. It copies `references/planning.schema.json` to
    `<PM root>/planning.schema.json` when that file is missing or differs,
    and prints `schema: <written | refreshed | unchanged>`.
@@ -280,9 +280,9 @@ Remaining objects:
    than `HEAD` is expected: the PM commit that carried the export comes
    after it. Without Bun, compare `now.item`, the `roadmap.next` and
    `roadmap.later` ID order, `risks.open`, `counts`, and `checks` by hand.
-5. If the export is stale and no workflow is active, ask one choice question
-   `Regenerate the export?` with `Regenerate it (recommended)` (run `write`)
-   and `Leave it`. During a workflow, report and resume the step in progress.
+5. For a stale export, report only if this is a read-only check. If it
+   blocks an authorised write, the owning controller uses recovery.md
+   and the permitted export refresh, verifies it and resumes.
 
 ## Steps (query)
 

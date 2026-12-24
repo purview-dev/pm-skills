@@ -18,6 +18,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
+import type { BlockerCode } from "../../pm-setup/scripts/recovery.ts";
 import { checkReceipt, receiptRequired } from "../../pm-verify/scripts/receipt.ts";
 import { parseOptions, pull } from "../../pm-next/scripts/sync.ts";
 import { azureAdapter } from "./azure.ts";
@@ -52,6 +53,7 @@ export interface LandResult {
   status: Status;
   url?: string;
   reason?: string;
+  blocker?: BlockerCode;
   failures?: Array<Check & { log?: string }>;
   notes: string[];
 }
@@ -178,7 +180,7 @@ export function land(
   sleep: (ms: number) => void = (ms) => Bun.sleepSync(ms),
 ): LandResult {
   const notes: string[] = [];
-  const fail = (reason: string): LandResult => ({ status: "error", reason, notes });
+  const fail = (reason: string, blocker: BlockerCode = "unknown"): LandResult => ({ status: "error", reason, blocker, notes });
   try {
     const top = gitOk(opts.root, ["rev-parse", "--show-toplevel"]);
     const pm = pmDir(opts.pmRoot);
@@ -192,7 +194,7 @@ export function land(
     const log = existsSync(logPath) ? readFileSync(logPath, "utf8").replace(/\r\n/g, "\n") : "";
     const doneLine = log.split("\n").find((l) => l.startsWith("- ") && l.includes(`Result: branch ${branch}`));
     if (!doneLine) return fail(`no ## Done line for ${branch} in ${pm}/LOG.md: run pm-checkpoint done first.`);
-    if (gitOk(top, ["status", "--porcelain"]) !== "") return fail(`${branch} has uncommitted changes; commit them first.`);
+    if (gitOk(top, ["status", "--porcelain"]) !== "") return fail(`${branch} has uncommitted changes; inspect ownership before any commit.`, "dirty-worktree");
 
     let landing: Landing;
     try {
@@ -207,7 +209,7 @@ export function land(
     if (!host) return fail(`cannot tell the host from ${remote}'s URL; set Host in ${pm}/config.md ## Landing.`);
     const adapter = adapterFor(host, run, top, remoteUrl);
     const cliProblem = adapter.ensureCli();
-    if (cliProblem) return fail(cliProblem);
+    if (cliProblem) return fail(cliProblem, "missing-tool");
 
     let found = adapter.findPr(branch);
     if (found?.merged) {
@@ -222,9 +224,9 @@ export function land(
     if (verifiedHead) {
       const id=parseDone(doneLine).id;
       const receipt=git(top,["show",`HEAD:${pm}/assurance/${id}.md`]);
-      if(receipt.status!==0) return fail("Assurance gate: committed receipt missing for "+id+".");
+      if(receipt.status!==0) return fail("Assurance gate: committed receipt missing for "+id+".", "missing-receipt");
       const errors = checkReceipt(top, pm, id, receipt.out);
-      if (errors.length) return fail("Assurance gate: " + errors.join(" "));
+      if (errors.length) return fail("Assurance gate: " + errors.join(" "), "stale-receipt");
       if(found && adapter.state(found).autoSet) adapter.disableAuto(found);
     }
     if (!opts.noMerge) {
@@ -247,7 +249,7 @@ export function land(
       });
     }
     if ((landing.merge === "manual" || opts.openOnly) && !opts.noMerge) {
-      if(verifiedHead && adapter.state(pr).headSha!==verifiedHead) return fail("PR head differs from locally verified revision.");
+      if(verifiedHead && adapter.state(pr).headSha!==verifiedHead) return fail("PR head differs from locally verified revision.", "stale-receipt");
       return { status: "opened", url: pr.url, notes: [...adapter.notes, ...notes] };
     }
 
@@ -302,7 +304,7 @@ export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (
       if (g === "merged") return done("merged");
       if (o.expectedHead && s.headSha !== o.expectedHead) {
         if(s.autoSet && !o.noMerge) adapter.disableAuto(pr);
-        return done("blocked",{reason:"PR head differs from locally verified revision; verify again."});
+        return done("blocked",{reason:"PR head differs from locally verified revision; verify again.",blocker:"stale-receipt"});
       }
       // Strict mode cannot delegate the future merge decision to a host that
       // may observe a different head. Keep the merge explicitly SHA-pinned.
@@ -310,10 +312,10 @@ export function drive(adapter: HostAdapter, pr: PrRef, o: DriveOptions, sleep: (
       if (g === "checks-failed") {
         if (!o.expectedHead && (s.autoSet || autoOn) && !o.noMerge) adapter.disableAuto(pr);
         const failures = s.checks.filter((c) => c.state === "failed").map((c) => ({ ...c, log: adapter.failureLog(c) }));
-        return done("checks-failed", { failures });
+        return done("checks-failed", { failures, blocker: "checks-failed" });
       }
       if (g === "conflict" || g === "awaiting-review") return done(g);
-      if (g === "blocked") return done("blocked", { reason: s.blockedBy ?? (s.draft ? "draft" : s.state === "closed" ? "closed" : "blocked by the host") });
+      if (g === "blocked") return done("blocked", { blocker: "policy-denied", reason: s.blockedBy ?? (s.draft ? "draft" : s.state === "closed" ? "closed" : "blocked by the host") });
       if (o.noMerge) return done("pending");
       const ciNotStarted = s.checks.length === 0 && Date.now() < settleUntil;
       if (g === "merge" && !ciNotStarted) {

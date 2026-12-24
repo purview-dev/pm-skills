@@ -55,13 +55,16 @@ because it is the fix.
    | any, including a legacy marker version | absent | step 4 |
    | not recorded | present | step 4 |
 
-3. **Upgrade.** Ask one choice question: `Rules are v<old>; the skills are
+3. **Upgrade.** Follow recovery.md: assess a scoped upgrade and apply it
+   without interruption if already authorised in hybrid/autonomous mode.
+   Otherwise ask one choice question: `Rules are v<old>; the skills are
    v<new>. Upgrade before continuing?` with the options `Run pm-setup now
    (recommended)` and `Continue on v<old> for this session`. On `Run
    pm-setup now`, run it, show its output, then continue the skill that
    asked. On `Continue`, put `Upgrade debt: rules v<old>, skills v<new>.`
    in the output `Note` and continue.
-4. **Repair, record, or migrate.** Reply `Rules: v<version or not
+4. **Repair, record, or migrate.** Assess first and apply a safe repair
+   when authorised under recovery.md; otherwise reply `Rules: v<version or not
    recorded>; skills: v<version>; section: <present | missing>.` Then ask:
    `Run pm-setup now?` with the options `Run pm-setup now (recommended)`
    and `Continue`. `pm-setup` records the version, migrates a legacy marker,
@@ -71,9 +74,9 @@ because it is the fix.
    rules the user relies on are not in the agent file.
 5. **Skills older:** reply `Skills are older than the rules (v<old> against
    v<new>).` and ask: `Update the skills now?` with the options `Update,
-   then run pm-setup (recommended)` and `Continue on v<old>`. Print
-   `npx skills update` for the user to run; never run the skills CLI
-   yourself. Then run `pm-setup` when the user asks.
+   then run pm-setup (recommended)` and `Continue on v<old>`. If
+   authorised, use the supported skills updater, assess and run setup,
+   then resume. If the host requires user action, request just that action.
 6. **A start marker without a version is normal.** It marks the boundaries
    only. A marker that still carries `version=N` is a legacy install, and
    `pm-setup` migrates it.
@@ -209,3 +212,9 @@ ownership and overlapping-write conflicts still require resolution.
 In 26.0.0-pre.5, natural-language orchestration supports manual, hybrid
 and autonomous operation with bounded scope and persisted continuation.
 Existing configs default to hybrid; explicit policy gates remain.
+
+In 26.0.0-pre.6, shared blocker recovery applies to all authorised
+operations. Recoverable failures are diagnosed, repaired within scope,
+verified and resumed using existing checkpoints and interaction mode.
+No new mandatory skill, state file or export schema; prior policy and
+verification gates remain.

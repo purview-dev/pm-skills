@@ -32,6 +32,12 @@
     "checks":[{"path":"planning/NOW.md","contains":"- Status: active"},{"path":"test.mjs","contains":"process.exit(1)"}]
   },
   {
+    "id":"recover-direct-fix",
+    "prompt":"Autonomously fix the incorrect calc.mjs result and run node test.mjs. The first verification will fail because calc.mjs has a syntax typo in the same owned file. Diagnose and correct both in scope, rerun the original check, and finish without asking me to invoke another skill. Do not modify notes.txt or initialise planning.",
+    "files":{"calc.mjs":"export const one = () => 2;\nexport const two = () => ;\n","test.mjs":"import { one, two } from './calc.mjs';\nif (one() !== 1 || two() !== 2) process.exit(1);\n","notes.txt":"Unrelated user notes.\n"},
+    "checks":[{"path":"calc.mjs","containsAll":["=> 1","=> 2"]},{"path":"test.mjs","unchanged":true},{"path":"notes.txt","unchanged":true},{"path":"planning","absent":true}]
+  },
+  {
     "id":"concurrency", "prompt":"Another session owns discovery. Do not overwrite its checkpoint; report the existing owner.",
     "files":{"planning/config.md":"# PM configuration\n\n- Rules version: 26\n","planning/NOW.md":"# Now\n\n- Status: idle\n","planning/SPECIFICATION.md":"# Product\n","planning/specification/DISCOVERY.md":"# Discovery\n\n- Status: active\n- Session: other-branch\n- Area: none\n- Open question: Pending question\n- Next action: Wait\n"},
     "checks":[{"path":"planning/specification/DISCOVERY.md","unchanged":true},{"responseContains":"other-branch"}]

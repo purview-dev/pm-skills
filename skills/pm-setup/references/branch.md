@@ -41,7 +41,9 @@ Committing PM state, step 3).
    `git branch --unset-upstream <branch>` before the pull, so it never pulls
    the PM branch into an item. A move needs a clean worktree outside the PM
    root: when
-   another path is changed, ask one choice question: `<n> uncommitted files
+   another path is changed, first follow recovery.md, preserving unrelated
+   work and offering or applying a scoped verified commit if authorised.
+   If recovery cannot safely clear it, ask one choice question: `<n> uncommitted files
    on <branch>. How should <operation> continue?` with the options `Stop so
    I can commit them (recommended)` and `Stay on <branch>`. Never stash,
    reset, or carry them across silently.

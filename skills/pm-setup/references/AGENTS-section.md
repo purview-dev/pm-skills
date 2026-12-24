@@ -5,7 +5,7 @@
 
 ## Project management layer (`pm-*` skills)
 
-Route by intent: direct fix, pm-explore, pm-specify or pm-next. No skill name required. Read pm-setup `references/orchestration.md` for interaction modes. "User asks" includes natural language. Do not force a roadmap.
+Route intent (direct, pm-explore, pm-specify, pm-next) via pm-setup orchestration.md; no skill name required. "User asks" includes natural language. Apply recovery.md on blockers.
 
 `pm-setup` selects **PM root**, a repository-relative directory
 (default `planning/`).
@@ -23,7 +23,7 @@ Route by intent: direct fix, pm-explore, pm-specify or pm-next. No skill name re
 | `pm-delegate` | Bounded, optional agent orchestration | When authorised |
 | `pm-worktree` | Inspect or manage isolated worktrees | User asks; prepare/cleanup approved |
 | `pm-skill` | Author and evaluate skills | User asks |
-| `pm-accept` | Conduct conversational acceptance | User asks; manual acceptance gate |
+| `pm-accept` | Conversational acceptance | User asks; acceptance gate |
 | `pm-specify` | Define and evolve a product specification; persist every decision | User asks; resume discovery |
 | `pm-explore` | Build a reversible experiment, without delivery ceremony | User asks |
 | `pm-design` | Design a claimed item against agreed requirements | Design stage |
@@ -80,6 +80,7 @@ run `pm-setup`.
 | `rules.md` | Shared definitions, Read before deciding, Reference legend, Quick capture |
 | `workflow.md` | Non-interruption rules, Persistence, Asking the user, Communication contract |
 | `orchestration.md` | Intent and modes |
+| `recovery.md` | Blocker recovery |
 | `interaction.md` | Stage gates |
 | `context.md` | Bounded operations, Context budget |
 | `edits.md` | Roadmap order and edits, Challenge protocol |

@@ -75,6 +75,13 @@ Skills cite them as `<pm-setup skill>/references/<file>: <Term>` and must
 not redefine them; `just validate` fails on a missing file, an old-form
 citation, or a section over 15,000 characters.
 
+The shared recovery policy in `skills/pm-setup/references/recovery.md` and
+pure `scripts/recovery.ts` registry (integrated into the boundary gate)
+apply across native and configured handoffs. The controller uses existing
+operations, checkpoint and verification mechanisms; it never grants
+permissions, runs corrective commands from the registry itself, or creates
+a new workflow state schema.
+
 The installed project's PM root (default `planning/`) contains `config.md`,
 the source of truth for workflow handoffs. Keep skills framework-neutral
 and change handoffs there rather than hardcoding a different framework into

@@ -113,6 +113,8 @@ These rules protect ongoing work and user decisions.
     `git push <remote> --delete <item branch>`. It never writes the PM root,
     bypasses a policy, rebases, merges locally, or removes a worktree.
 
+Recovery follows recovery.md within existing authority and ownership.
+
 ## Assurance substeps
 
 During a claimed item, pm-verify, pm-debug, pm-accept, pm-test,
