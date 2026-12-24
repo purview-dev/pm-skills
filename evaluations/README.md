@@ -46,7 +46,6 @@ adapters can ignore those fields; multi-phase adapters must start a fresh
 agent context while preserving the fixture. No provider is configured by
 default, so list and deterministic tests do not prove a model passes.
 
-
 ## Stable release gate
 
 Run `bun evaluations/release-gate.ts run <host A> <adapter A> <host B> <adapter B>`
