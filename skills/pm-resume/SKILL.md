@@ -18,6 +18,9 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 
 ## Guard
 
+- Before checking versions, assess discovery entry if PM state is absent.
+  Route a standalone book to pm-specify status or resume, as requested;
+  do not require initialization. Report a collision without edits.
 - Before step 1, run the upgrade check: compare `Rules version` in
   `config.md` with the number in `<pm-setup skill>/version.txt`. If they
   differ, or the marker is missing, report only for status requests. Otherwise
@@ -29,7 +32,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
   update.` and continue on the recorded rules. A workflow is never
   interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
-  `No <PM root> state. Run pm-init.` Stop.
+  `No managed PM state. Start product discovery or initialize delivery planning as needed.` Stop.
 - If a workflow is active and this is not a post-compaction resume, apply
   Non-interruption rule 4 and stop. After compaction, run the steps
   silently, report only the `## Now` section, and continue the workflow

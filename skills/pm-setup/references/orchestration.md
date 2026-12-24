@@ -1,44 +1,36 @@
 # Intent routing and interaction policy
 
-The managed rules route ordinary language to native skills. The user
-never needs to know a skill or command name. A host with no skill loader
-reads the relevant installed SKILL.md and follows it directly. Commands
-are optional aliases, not prerequisites.
+Route ordinary language to skills, without requiring their names. Hosts
+without a loader read the installed SKILL.md directly.
 
 ## Route each request
 
-Read the user's latest intent, repository instructions and relevant PM
-state (if present), including active owner, stage, discovery question and
-pause. Use the requested outcome, not keywords alone. Do not initialise
-PM state or claim work solely because the repository has pm-skills.
-If there is an active claim, continue its authorised work, capture
-unrelated ideas, or offer a safe pause for a requested new operation.
-Read-only questions do not interrupt or launch a delivery workflow.
+Read intent, repository instructions and PM state if present (owner, stage,
+question, pause). Route by outcome, not keywords. Installation alone does
+not authorize setup or claims. Continue authorised claims, capture unrelated
+ideas or offer safe pause. Read-only questions never launch delivery.
 
 | Intent | Default route |
 | --- | --- |
 | Small, understood fix | Direct implementation and proportionate verification |
 | Experiment, spike, prototype | pm-explore; no claim or implicit promotion |
-| Product definition, sustained Q&A | pm-specify; lean pm-init if needed and authorised |
+| Product definition, sustained Q&A | pm-specify, including standalone without PM or Git |
 | Existing product analysis | pm-discover |
 | Change a product decision | pm-specify revise; inspect impact |
 | Shape an unclear delivery idea | pm-shape; do not code before scope is agreed |
 | Implement an agreed feature | pm-next for tracked work; native handoffs |
-| Resume or continue | pm-resume; diagnose drift with pm-rejoin |
-| Status only, where were we? | pm-status or read-only pm-resume inspection; do not consume pauses or trigger writes |
+| Resume or continue | pm-specify for standalone discovery; otherwise pm-resume |
+| Status only, where were we? | pm-specify status for standalone; else pm-status or read-only pm-resume; no writes |
 | Investigate unexpected behaviour | pm-debug; capture durable follow-up as appropriate |
 | Review or verify | pm-code-review or pm-verify; read-only until fixes authorised |
 | Capture an unrelated idea or risk | pm-park or pm-risk |
-| Pause or switch | pm-pause or pm-checkpoint; preserve exact next action |
+| Pause or switch | pm-specify pause for standalone; else pm-pause or pm-checkpoint |
 | Land current verified work | pm-ship, within landing and host policies |
 | Upgrade installed rules | pm-setup; migration at a safe boundary |
 
-If two materially different routes remain plausible, ask one focused
-question. Do not ask the user to pick a skill when the intent is clear.
-Prefer the smallest appropriate workflow and adjust the assurance profile
-to risk. Announce a substantial route in a short sentence; do not display
-an internal skill chain unless helpful. Explicit commands override routing
-but not ownership, approval, Git or verification guards.
+Ask one focused question only for materially ambiguous routes. Prefer the
+smallest suitable workflow and risk-based assurance; announce substantial
+work briefly. Commands override routing, not ownership or policy guards.
 
 ## Interaction modes
 
@@ -52,8 +44,7 @@ the user asks; on an explicit preference change, the controller may edit
 only the Interaction Mode field under PM commit policy, validate it and
 leave other settings unchanged. A later stop or pause always wins.
 
-Mode is independent of workflow depth and assurance. Manual is not
-forced full ceremony; autonomous is not permission to weaken checks.
+Mode does not change assurance or workflow depth.
 
 | Boundary | manual | hybrid | autonomous |
 | --- | --- | --- | --- |
@@ -64,10 +55,8 @@ forced full ceremony; autonomous is not permission to weaken checks.
 | Shipping | Ask before push/PR and merge unless specifically authorised | Follow requested landing scope and policy | Land automatically only within requested landing scope and policy |
 | Following roadmap item | Ask before starting | Stop unless continuation requested | Continue only within an explicit bounded batch |
 
-Never ask merely to invoke the next skill. Ask for missing decisions or
-permissions. A manual stage approval is not a request to reapprove every
-known fact; obey the user's chosen granularity. A user may switch mode at
-any boundary, including between discovery and implementation.
+Ask for missing decisions or permissions, not skill invocation or repeated
+approvals. Honour the chosen granularity; mode may change at any boundary.
 
 ## Unattended scope and handoff
 

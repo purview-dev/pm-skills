@@ -1,6 +1,6 @@
 # Behavioural evaluations
 
-These opt-in scenarios exercise an actual agent against disposable git
+These opt-in scenarios exercise an actual agent against disposable Git or non-Git
 fixtures. They are separate from fast deterministic unit tests and do
 not call any provider automatically.
 
@@ -45,3 +45,23 @@ The adapter input includes phase and freshContext. Existing single-phase
 adapters can ignore those fields; multi-phase adapters must start a fresh
 agent context while preserving the fixture. No provider is configured by
 default, so list and deterministic tests do not prove a model passes.
+
+## Stable release gate
+
+Run `bun evaluations/release-gate.ts run <host A> <adapter A> <host B> <adapter B>`
+with two independently configured, trusted agent hosts. Required cases cover
+greenfield without Git, unmanaged code, legacy import, managed evolution,
+adaptive multi-phase discovery, and a 100-answer stress interview with a
+fresh context on every turn. The stress test checks the pending question
+and exact answer, application count, journal prefix, coverage, and no
+implicit PM/Git setup. It deliberately sequences topics; the adaptive
+scenario tests branching and corrections.
+
+Review the actual transcripts for one question at a time, faithful
+semantics and meaningful challenges. Commit the generated
+`evaluations/release-evidence.json` only after review. The stable release
+workflow checks complete passing evidence from two labelled hosts and a
+digest of the exact skills and evaluation inputs. Evidence is a trusted
+maintainer attestation, not cryptographic proof of provider identity.
+Prereleases remain available for testing without provider credentials.
+Do not create evidence manually or substitute a scripted mock.

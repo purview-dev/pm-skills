@@ -11,10 +11,12 @@ Use no fixed number of sections, questions, or pages.
 
 Read `<pm-setup skill>/references/rules.md`, `<pm-setup skill>/references/workflow.md`,
 and `<pm-setup skill>/references/specification.md`.
-Read `references/discovery.md` for the durable interview protocol. Apply the upgrade gate and PM git/commit rules. If not initialised, offer
-pm-init with the lean entry route; do not invent a roadmap to start discovery.
-Use the main worktree; respect another session's claim and open discovery.
-Never operate on another session's files. Do not require code to exist.
+Read `references/discovery.md` for the durable interview protocol. Assess
+entry with `bun <pm-specify skill>/scripts/entry.ts --root .` (optional
+`--pm-root <directory>`). Follow its route and the entry rules in discovery.md.
+A standalone book needs neither Git nor PM initialization. For managed
+projects apply the upgrade and PM ownership/commit gates in the main
+worktree. Never operate on another session's files.
 Follow `<pm-setup skill>/references/orchestration.md`. In unattended mode
 research and draft proposed requirements from evidence and delegated
 constraints; use agreed status only for actual authorised decisions.
@@ -33,6 +35,8 @@ regardless of the configured preference.
   material. Never treat an agent's prior suggestion as user approval.
 - **revise:** locate the affected requirement, present relevant existing
   wording and consequences, agree the change, then update all affected areas.
+- **pause / resume:** preserve or recover the exact pending turn, transferring
+  ownership explicitly when required; never create a delivery claim.
 - **status:** read the index and current discovery checkpoint; show coverage,
   unresolved conflicts and the next question without writing.
 - **reconcile:** record actual implementation or release evidence from a
@@ -42,8 +46,8 @@ regardless of the configured preference.
   contradictions, constraints and outstanding research. Get explicit approval
   before marking a baseline; a baseline is not permission to implement.
 
-Before assigning new IDs, run the product tool next-id in the main worktree
-under the PM ownership guard. Use status/impact to check existing IDs and
+Before assigning new IDs, run the product tool next-id in the selected
+workspace with explicit --pm-root, under the applicable ownership guard. Use status/impact to check existing IDs and
 transitive dependencies; never allocate concurrently from a stale snapshot.
 Use structured acceptance and delivery fields in specification.md.
 For baseline and material revisions validate the journal and invoke pm-analyse; retain the results
@@ -70,8 +74,9 @@ and ask only about material unresolved issues.
    scope and status in the relevant file. Update the active requirement,
    affected areas and discovery checkpoint before asking the next question.
    Append its application decision and affected requirement IDs; validate the journal.
-   Use the configured PM commit procedure; if persistence fails, stop asking
-   questions, report the failure, and preserve the unsaved answer visibly.
+   Use configured PM commits only for managed projects. On persistence
+   failure preserve the answer visibly and follow recovery.md; do not ask
+   another question until the transaction is verified.
 5. Challenge contradictions, feasibility, risks, and assumptions without
    steering the user into a predetermined answer. Research evidence when
    needed; record source, date, applicability and uncertainty. Never weaken
@@ -83,7 +88,9 @@ and ask only about material unresolved issues.
 7. On pause, interruption or compaction, keep the exact pending question,
    options and next action in DISCOVERY.md. On resume, validate the journal; recover an answered-but-unapplied turn before asking again. Use the files, not
    reconstructed chat memory. Do not repeat answered questions.
-8. When the user wants delivery, hand the approved subset to pm-strategy
+8. When the user wants delivery from a standalone book, offer explicit
+   promotion in place through pm-init first. For managed delivery hand the
+   approved subset to pm-strategy
    or pm-shape with requirement IDs and scope. Do not generate implementation
    tasks automatically, mark future vision as v1, or claim a roadmap item.
 

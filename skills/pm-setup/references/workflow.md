@@ -53,9 +53,10 @@ These rules protect ongoing work and user decisions.
    finishes (recommended)` and `Pause now and run it`; on pause run
    `pm-checkpoint` (pause) then the skill, otherwise continue.
 5. **Unrelated new ideas during delivery go to `pm-park`.**
-   Outside delivery, explicit product discovery uses pm-specify; experiments use pm-explore; a delivery idea uses pm-shape.
+   Otherwise use pm-specify, pm-explore or pm-shape as appropriate.
 6. **PM state skills write only inside the PM root**, in the main worktree,
-   except a Completion record in the worktree holding the item's branch
+   except standalone pm-specify (book only, no Git), or a Completion record
+   in the worktree holding the item's branch
    (`<pm-setup skill>/references/commit.md`: Completion rides the branch).
    `pm-setup` may also edit only the managed section, the `Rules version`
    line, missing Commits settings and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields

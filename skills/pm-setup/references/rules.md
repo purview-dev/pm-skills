@@ -2,15 +2,14 @@
 
 Part of the pm-skills rules, installed with `pm-setup`. The version of record is `Rules version` in `<PM root>/config.md`.
 
-Every PM skill reads this file once per session, before its first step; a
-quick write reads only the sections it cites. The Non-interruption rules
-in the managed section override anything here.
-On blockers apply the indexed `recovery.md`: diagnose, repair, verify and
-resume within authority before returning control. All guards remain.
+Read once per session before the first step; quick writes read only cited
+sections. Managed Non-interruption rules override this file. On blockers
+apply recovery.md within authority; all guards remain.
 
 ## Shared definitions
 
 Every `pm-*` skill uses these definitions. The skills do not redefine them.
+Standalone pm-specify uses book ownership, not delivery/Git state.
 
 - **Limits:** read them from the Limits list in `<PM root>/config.md`
   every time. Never hard-code them. If a limit is missing (older installs),

@@ -11,7 +11,16 @@ Use the smallest process that preserves the decisions and evidence you need.
 
 ## Sustained discovery
 
-Start pm-specify with your vision, existing artefacts and intended users.
+Say what you want to define, explore or change; no skill name is necessary
+when the host exposes the installed skills. Start with nothing, an existing
+unmanaged project, legacy documents, or an existing PM specification.
+
+Without PM or Git, discovery creates only a standalone Markdown book
+(default planning/). It does not change source, install project management
+or generate a roadmap. If the default folder contains unrelated material,
+agree a different root. On a managed project, existing ownership and
+commit policy apply. Promote a standalone book in place only when delivery
+or PM setup is requested; its IDs and decisions remain intact.
 
 New discovery writes a question/answer/application journal and validates it before the next question. See [Native engineering lifecycle](Engineering-Lifecycle.md).
 The agent proposes a coverage map and proceeds one meaningful decision at
@@ -27,7 +36,7 @@ requirement and dependent areas change immediately, rather than leaving an
 old decision in the specification and a new one in chat.
 
 The agent saves each answer with context and rationale before asking the
-next question. If interrupted, pm-resume points to the saved open question.
+next question. If interrupted, resume from the saved open question in the book.
 An imported transcript or document is evidence, not blanket approval.
 Revising a requirement preserves its history and identifies downstream impact.
 

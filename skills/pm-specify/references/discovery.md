@@ -3,8 +3,34 @@
 Applies to new interviews and continuing older product specifications.
 A user need not know skill names. Route requests to define the product,
 work through its direction step by step, capture decisions, or build a
-specification to pm-specify. Offer lean initialization if needed, never
-force delivery, a sprint or architecture prematurely.
+specification to pm-specify. Never force delivery or architecture.
+
+## Entry and ownership
+
+Assess before writes. Use the reported book root explicitly for all tools.
+
+- **New / unmanaged workspace:** create only SPECIFICATION.md and the
+  specification directory (checkpoint, journal, areas) under the safe book
+  root. No Git initialization, agents file, config, vision, roadmap or
+  implementation is implied. Inspect supplied material and relevant code
+  read-only; distinguish observed behaviour, intended behaviour, proposals
+  and actual agreement, with source and date. Existing code is not approval.
+- **Standalone book:** resume or revise in place, preserving IDs, journal,
+  and history. Use a stable session identifier in the checkpoint; do not
+  infer sole ownership from a directory. Verify no competing editor before
+  taking ownership; re-read the checkpoint/journal before each write.
+- **Managed:** use the configured root and existing main-worktree,
+  upgrade, ownership and commit policy. Do not interrupt an active claim.
+- **Blocked / legacy collision:** inspect existing material without edits,
+  resolve partial state or agree an alternate empty book root. Import
+  original artefacts additively; never overwrite a foreign planning folder.
+- **No writable workspace:** conduct a clearly provisional conversation;
+  offer a writable destination before claiming any answer was saved. Do not
+  promise durable resume until the book exists.
+
+Record custom book roots in handover and supply them on resume. On PM
+setup/delivery requests offer pm-init promotion in place, preserving IDs,
+answers and open issues. No repeated interview or automatic roadmap.
 
 ## Agree the conversation contract
 
@@ -52,7 +78,8 @@ clarification. Include the affected PS IDs for substantive decisions;
 clarification may have no IDs but needs a reason. One answer can affect
 multiple areas. For an explicit skip, record the deferred or excluded
 requirement and reason. A withdrawal is only for an unanswered question.
-If persistence fails, report the unwritten answer and stop the interview.
+If persistence fails, preserve the answer visibly and use shared recovery;
+verify the repaired transaction before continuing, otherwise stop.
 
 Run `bun <pm-specify skill>/scripts/journal.ts --root .` after each
 transaction and before the next question; pass --pm-root for custom roots.
@@ -62,8 +89,9 @@ sequence, and refuses to treat an unapplied answer as complete. PM lint
 also checks the journal and checkpoint. A pending answer is a recoverable
 state; never ask another question until its application is complete.
 On application set Open question and Question ID to none, or record the
-next question atomically before presenting it. Use configured PM commits;
-no additional commit prompts if the user has already chosen policy.
+next question atomically before presenting it. For managed projects use
+configured PM commits; standalone writes need no Git. Validate both
+product and journal; re-read persisted state before presenting the question.
 
 ## Meaningful change, not an append-only specification
 

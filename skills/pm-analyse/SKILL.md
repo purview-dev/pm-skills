@@ -12,7 +12,9 @@ design, engineering principles, ADRs, risks and tests in bounded slices.
 Do not interrupt an active workflow except as its named read-only check.
 
 1. Run `bun <pm-specify skill>/scripts/product.ts analyse --root <main worktree>`
-   for deterministic findings and coverage. If assessing a change, run
+   for deterministic findings and coverage. For a standalone book use
+   `--root <workspace> --pm-root <book root>`; absent delivery state is not
+   a finding. If assessing a change, run
    `impact PS-NNN` too; inspect referencing files and real code/contracts.
 2. Check for ambiguous actors, triggers, terms, edge cases, contradictory
    rules, untestable acceptance, unsupported assumptions, missing error
