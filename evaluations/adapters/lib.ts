@@ -91,7 +91,7 @@ export function runHost(command: string, args: string[], options: { cwd: string;
 // an agent may also stop with "once you answer, I will record it" while listing
 // the choices: both are a request for the answer.
 const asksForAnswer =
-  /\b(?:once|after|when) you (?:answer|choose|confirm|decide|reply|tell me)\b|\bawaiting (?:your )?(?:answer|reply|input|decision|response)\b|\blet me know\b|\btell me which\b|\breply with\b/i;
+  /\b(?:once|after|when) you (?:answer|choose|confirm|decide|reply|tell me)\b|\bawaiting (?:your )?(?:answer|reply|input|decision|response)\b|\blet me know\b|\btell me which\b|\breply with\b|\b(?:saved choices|available options|the (?:options|choices) are)\b|\bchoose (?:one|an option)\b/i;
 export function asksQuestion(reply: string): boolean {
   const text = reply.trim();
   if (!text) return false;
