@@ -58,10 +58,13 @@ capture its current bytes (including absence), index entry, and mode;
 keep snapshots outside the checkout in a private temporary location.
 For dirty targets review the proposed patch against the current working
 copy, not HEAD; preserve existing edits outside the approved hunks.
-Routine explicit setup authorises a refresh of unchanged managed rules.
-If a pre-existing user edit inside managed rules or a config field would be replaced,
-show it and obtain specific approval; unresolved overlap blocks that
-write. Do not change the index or sweep unrelated staged work. Recheck
+Routine explicit setup authorises a refresh of the managed rules: text between
+the markers is managed content, never a user edit, so a difference there is a
+stale copy and is replaced without asking. A pre-existing user edit outside the
+markers, or a config field setup does not own, that the migration would
+replace is different: show it and obtain specific approval; unresolved overlap
+blocks that write. Do not change the index or sweep unrelated staged work.
+Recheck
 HEAD, ownership, target snapshots and relevant Git configuration before
 writing; if changed, stop and re-assess. For a new install without a
 committed baseline follow normal setup; migration assessment requires

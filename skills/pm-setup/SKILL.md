@@ -208,8 +208,11 @@ Rules for this step:
    - If a setting existed, preserve its current value.
    - Write the start marker as `<!-- pm-skills:start -->`, with no version.
      The version of record is written to `config.md` in item 3.
-   - Upgrade: replace everything from `<!-- pm-skills:start` through
-     `<!-- pm-skills:end -->`, inclusive. Change nothing else.
+   - Upgrade and refresh: text between the markers is managed content, never a
+     user edit. Run `bun <pm-setup skill>/scripts/section.ts apply --root .`:
+     it replaces only that block and reports `current` when unchanged. By
+     hand, replace `<!-- pm-skills:start` through `<!-- pm-skills:end -->`
+     and change nothing else.
    - Repair: when the section heading exists without a start marker, wrap
      the existing section instead of appending. Insert the start marker
      before the heading `## Project management layer` and the end marker
@@ -302,9 +305,8 @@ compatible, preserving unrelated state. Otherwise report the blocker.
    Check that `NOW.md`, if changed, differs only in the five item fields
    backfilled in Step 5, item 5, and that `.gitattributes`, if changed,
    differs only by the merge driver line from Step 5, item 6.
-3. If the repository has a markdownlint config, run
-   `npx markdownlint-cli2 <files>` (or `bunx markdownlint-cli2 <files>`) on
-   the changed files and report the result.
+3. With a markdownlint config, run `npx markdownlint-cli2 <files>` (or
+   `bunx markdownlint-cli2 <files>`) on the changed files and report it.
 
 ## Output
 
@@ -341,5 +343,4 @@ permission is needed, ask for the outcome, not the command.
 ## Upgrading later
 
 1. `npx skills update` updates the skill files.
-2. Run `pm-setup` again. It replaces only the section between the markers
-   when the managed section or version has changed.
+2. Run `pm-setup` again; it replaces the marked section when it changed.
