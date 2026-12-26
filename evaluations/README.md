@@ -132,9 +132,10 @@ turn 83 failed with `Historical discovery events changed or removed` while every
 state check of that phase passed. The agent patched the journal to normalise
 earlier questions' option labels, so `journal.ts` accepted the file — its CLI
 compares against a `--previous` snapshot only when the caller supplies one, and
-nothing supplies the committed file. That is the next fix: the journal check
-should compare against the committed journal on its own, so a rewrite is refused
-where it happens rather than only by the harness.
+nothing supplied the committed file. `committedJournal` now reads the journal at
+`HEAD` and passes it, so the check a transaction runs refuses the rewrite itself;
+an untracked or uncommitted journal has no snapshot and validates as before. The
+101 phases are not repeated here.
 
 A commit in a cell is the revision the run started at: the facts are the ones
 the case checks, and the fixes each failure produced are listed next.
