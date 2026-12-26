@@ -25,14 +25,16 @@ guard; `references/build.md` step 9 holds the verification both share.
    dependency at `latest` (spec rule 8). On failure, report the command's first
    line: a registry, network or scope failure changes nothing and is not a
    reason to plan anything.
-5. **Compatibility.** When the export's `schemaVersion` is above the site's
-   `schemaVersions`, run `<pm-export skill>/scripts/export.ts write` to refresh
-   `<PM root>/planning.json` — a derived artefact, regenerated rather than
-   hand-edited — then re-run `check`. When the installed package cannot read the
-   export even at `latest`, reply `The export is schemaVersion <k> and
-   @purview-dev/pm-docs-site <version> reads <list>. The site needs a package
-   release that reads <k>.` and stop: that is a genuine downstream
-   incompatibility, reported as such.
+5. **Compatibility.** The export is a derived artefact: regenerate it rather
+   than reporting it. Run `<pm-export skill>/scripts/export.ts write` when
+   `<PM root>/planning.json` is missing, when its `schemaVersion` is below or
+   above the site's `schemaVersions`, or when `export.ts check` reports it
+   stale, then re-run `check`. Report `Build: needs <PM root>planning.json` only
+   when generating it fails, with the exporter's first line. When the installed
+   package cannot read the export even at `latest`, reply `The export is
+   schemaVersion <k> and @purview-dev/pm-docs-site <version> reads <list>. The
+   site needs a package release that reads <k>.` and stop: that is a genuine
+   downstream incompatibility, reported as such.
 6. **Validate** as in `build.md` step 9: `bun run check`, then `bun run build`
    in the site root; confirm `dist/pagefind/pagefind-entry.json` and report its
    `page_count`. A failed build is investigated once: read the first error, fix

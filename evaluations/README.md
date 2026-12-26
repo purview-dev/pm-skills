@@ -101,7 +101,11 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `explicit-setup-current` | pass at `2a4efee` | pass at `2a4efee` |
 | `explicit-strategy-during-execute` | pass at `cbe1f2f` | provider usage limit before the reply |
 | `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run |
-| `hundred-turn-discovery` (101 fresh phases) | opening question and turns 1–13 pass at `e9c45ea`; turn 14 hit the host's question tool and stalled | not run |
+| `hundred-turn-discovery` (101 fresh phases) | 23 phases pass (`bc36a08`); phase 23 stops on the standalone session id | not run |
+| `docs-site-maintenance-during-item` | pass at `e3f8268` | pass at `e3f8268` |
+| `maintenance-item-reconciled` (R-044, R-030 active) | see below | pass at `3442aeb` |
+| `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run |
+| `immediate-execution-not-backlog` | pass at `e3f8268` | pass at `e3f8268` |
 
 The 100-turn run is the useful long test it was written to be: at turn 14 the
 agent switched from plain prose to the host's question tool, which answered
@@ -148,6 +152,24 @@ What the runs changed, each with a regression test:
   `- B1: ...` / `- A1: ...` with their status lines, or `pm-lint` rejects them.
 - `skills/pm-setup/scripts/gate.ts`: a rejected fact now names its accepted
   values.
+- `skills/pm-setup/references/workflow.md`: a headless host cancels the question
+  tool with "continue and make reasonable assumptions"; the asking rules now
+  fall back to prose and never to an invented answer.
+- `skills/pm-setup/references/specification.md` and `pm-specify`: a standalone
+  book recorded the agent's own session id, so the next fresh context read it as
+  a rival editor and stopped. The value is the constant `standalone`.
+- `skills/pm-setup/references/proportionality.md`, `pm-next` and `pm-docs-site
+  maintain`: an existing maintenance item (R-044) is a record, not a claim — it
+  runs on the current branch, never switches branch, never needs a clean tree,
+  and closes with `pm-item done` when its `Done when` is met. A run that asked
+  whether to pause R-030, then whether to fix the dirty file, produced this rule.
+- `skills/pm-docs-site/references/maintain.md`: a missing export is regenerated
+  with `pm-export write`, not reported as a blocker.
+
+Timeouts are part of the harness, not the verdict: a phase that runs past
+`PM_EVAL_TIMEOUT_MS` exits with `exit: null`. Both hosts needed more than the
+300 s default for `maintenance-item-reconciled` (a package install, a full
+export and an Astro build), so those runs used 600 s.
 
 Host limits seen on this machine (not framework defects):
 
