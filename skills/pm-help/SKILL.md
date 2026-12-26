@@ -154,10 +154,9 @@ push/pop to suspend).
 2. **Recommend.** The recommendation is the fix for the first failing
    check. If nothing fails, it is the next action from `pm-resume`'s
    rules (usually `pm-next`, or continuing the active item).
-3. Show the output. Then ask one choice question: `Run <recommended
-   skill> now?` with the options `Run it (recommended)` and `Explain
-   another skill`. On `Explain another skill`, ask which, offering the 3
-   skills most relevant to the findings as options.
+3. Show the output; diagnosis is read-only. If the user requested a fix,
+   route the authorised remedy via recovery; otherwise report the next
+   action without a confirmation prompt.
 
 ## Steps (explain)
 

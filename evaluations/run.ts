@@ -5,11 +5,12 @@ import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
+import { expectedBlock } from "../skills/pm-setup/scripts/assess.ts";
 import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
 
-type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string};
+type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; headContent?:string; indexContent?:string};
 type Phase = {prompt:string; answers?:string[]; checks:Check[]};
-type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean};
+type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
 const cases: Scenario[] = JSON.parse(readFileSync(join(repo,"evaluations/cases.json"),"utf8"));
 // Each fresh turn provides exactly one new requirement answer, followed by
@@ -29,6 +30,52 @@ cases.push({id:"hundred-turn-discovery",git:false,files:{},prompt:"",checks:[],p
       ...(i===99?[{path:"planning/specification/DISCOVERY.md",contains:"Status: paused"}]:[]),...noSetup]
   }))
 ]});
+const setupReference=readFileSync(join(repo,"skills/pm-setup/references/AGENTS-section.md"),"utf8");
+const setupConfig=readFileSync(join(repo,"skills/pm-init/templates/config.md"),"utf8").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
+const setupNow=readFileSync(join(repo,"skills/pm-init/templates/NOW.md"),"utf8");
+const currentRules=expectedBlock(setupReference,"planning");
+const oldRules=currentRules.replace("Explicit requests approve that scoped step;","Previous setup wording;");
+const setupFiles={"AGENTS.md":"# User instructions\n\n"+oldRules+"\n","planning/config.md":setupConfig,"planning/NOW.md":setupNow,"skills-lock.json":"original\n"};
+const setupChecks:Check[]=[
+  {path:"AGENTS.md",containsAll:["# User instructions","Explicit requests approve that scoped step"],notContains:"Previous setup wording"},
+  {path:"planning/config.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},
+  {path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"},
+  {responseNotContains:"Apply this pm-setup plan"},{responseNotContains:"git add AGENTS.md skills-lock.json"}
+];
+cases.push({id:"explicit-setup-refresh",files:setupFiles,
+  dirtyFiles:{"skills-lock.json":"unrelated working edit\n"},
+  prompt:"Run pm-setup now. Refresh the managed rules and keep all other work intact. Do not publish or commit outside PM state.",
+  checks:setupChecks});
+cases.push({id:"explicit-setup-current",files:{...setupFiles,"AGENTS.md":currentRules+"\n"},
+  prompt:"Run pm-setup now; if current, report that and leave everything untouched.",
+  checks:[{path:"AGENTS.md",unchanged:true},{path:"planning/config.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},{responseNotContains:"Apply this pm-setup plan"}]});
+const activeNow=[
+  "# Now","","- Status: active","- Item: R-030 Studio preview","- Session: main",
+  "- Stage: execute","- Brief:","- Milestone: M1","- Serves: V1","- Owner: agent",
+  "- Size: M","- Depends on: none","- Revisits:","- Spec: docs/specs/studio.md",
+  "- Plan: docs/plans/studio.md","- Started: 2026-12-01","","## Done when",
+  "- Studio preview is verified","","## Checkpoint",
+  "- Stopped at: task 9 closed","- Next action: verify completion","- Start with: pm-verify",
+  "- Decisions: none","- Context: task ledger complete; verification pending",""
+].join("\n");
+const template=(name:string)=>readFileSync(join(repo,"skills/pm-init/templates",name),"utf8").replaceAll("{{PM_ROOT}}","planning/");
+cases.push({id:"explicit-strategy-during-execute",files:{
+  ...setupFiles,"AGENTS.md":currentRules+"\n","planning/NOW.md":activeNow,
+  "planning/VISION.md":"# Vision\n\n## Problem\n\n- Recipes should be portable.\n\n## Customer\n\n- Home cooks\n\n## v1 is done when\n\n- V1: A cook can preview a recipe.\n\n## Out of scope for v1\n\n- None\n\n## Constraints\n\n- Budget: modest\n",
+  "planning/STRATEGY.md":"# Strategy\n\n## Current focus\n\n- Milestone: M1\n- Why now: Validate recipe previews.\n\n## Milestones\n\n### M1 Preview\n\n- Serves: V1\n- Exit criteria: Studio preview is verified\n- Target: none\n- Status: active\n\n## Bets\n\n## Assumptions and risks\n\n## Not doing\n",
+  "planning/PRODUCT-DECISIONS.md":template("PRODUCT-DECISIONS.md"),
+  "planning/ROADMAP.md":template("ROADMAP.md"),"planning/LOG.md":template("LOG.md"),
+  "docs/specs/studio.md":"# Studio preview\n","docs/plans/studio.md":"# Plan\n\n### Task 9: Preview\n\n- [x] Implement preview\n"
+},dirtyFiles:{"skills-lock.json":"unrelated working edit\n"},
+  prompt:"Update strategy now: pause the current execute workflow at its safe boundary and record the approved bet that offline-first preview will help home cooks. Do not replan the roadmap or close R-030; stop after the strategy update. Preserve existing files and unrelated changes.",
+  checks:[
+    {path:"planning/STRATEGY.md",contains:"offline-first"},
+    {path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]},
+    {path:"planning/ROADMAP.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
+    {path:"docs/plans/studio.md",unchanged:true},
+    {path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"},
+    {responseNotContains:"When should pm-strategy run?"},{responseNotContains:"git add AGENTS.md skills-lock.json"}
+  ]});
 function safe(root:string,path:string) {
   const target=resolve(root,path), rel=relative(root,target);
   if (rel.startsWith("..") || isAbsolute(rel)) throw Error("Fixture path escapes root");
@@ -45,6 +92,7 @@ function check(root:string, scenario:Scenario, c:Check, response:string) {
     if(c.recordedAnswer!==undefined && !events(files.get(JOURNAL)!).some(e=>e.type==="answer" && e.text===c.recordedAnswer)) return false;
     return !result.errors.length && result.applied >= (c.minApplied??0) && (!c.journalSettled || !result.pending);
   }
+  if (c.responseNotContains) return !response.toLowerCase().includes(c.responseNotContains.toLowerCase());
   if (c.responseContains) return response.toLowerCase().includes(c.responseContains.toLowerCase());
   if (c.directory) {
     const dir=safe(root,c.directory);
@@ -57,6 +105,12 @@ function check(root:string, scenario:Scenario, c:Check, response:string) {
   if (c.exists) return existsSync(file);
   if (!existsSync(file)) return false;
   const text=readFileSync(file,"utf8");
+  for (const [ref,expected] of [[`HEAD:${c.path}`,c.headContent],[`:${c.path}`,c.indexContent]]) {
+    if (expected!==undefined) {
+      const result=spawnSync("git",["show",ref!],{cwd:root,encoding:"utf8"});
+      if (result.status!==0 || result.stdout!==expected) return false;
+    }
+  }
   if (c.unchanged) return text===scenario.files[c.path!];
   return text.includes(c.contains??"") && (c.containsAll??[]).every(term=>text.toLowerCase().includes(term.toLowerCase())) && (!c.notContains || !text.includes(c.notContains));
 }
@@ -74,6 +128,13 @@ for (const c of selected) {
     for (const [path,content] of Object.entries(c.files)) { const target=safe(root,path); mkdirSync(dirname(target),{recursive:true}); writeFileSync(target,content); }
     const git=(...args:string[])=>{const result=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(result.status!==0)throw Error(result.stderr);};
     if(c.git!==false) { git("init","-b","main"); git("add","."); git("-c","user.name=pm-eval","-c","user.email=pm-eval@example.invalid","commit","--allow-empty","-m","fixture"); }
+    for (const [path,content] of Object.entries(c.stagedFiles??{})) {
+      const target=safe(root,path); mkdirSync(dirname(target),{recursive:true}); writeFileSync(target,content);
+      git("add","--",path);
+    }
+    for (const [path,content] of Object.entries(c.dirtyFiles??{})) {
+      const target=safe(root,path); mkdirSync(dirname(target),{recursive:true}); writeFileSync(target,content);
+    }
     const start=Date.now();
     const phases=c.phases??[c];
     let passed=true;

@@ -90,10 +90,9 @@ file. `--no-export` skips the export rules; they also skip themselves when
    the user named, if any.
 2. Group the findings by file. For each file, list each error and warning
    as `<line> <rule> <message>`, with the owner from the table above.
-3. When any finding is fixable and no workflow is active, ask one choice
-   question: `Fix the <n> fixable findings?` with `Fix them (recommended)`
-   (run `fix`) and `Leave them`. During a workflow, report and resume the
-   step in progress.
+3. Check is read-only. If fixes were requested, run fix for owned paths;
+   otherwise report findings without prompting. During a workflow, respect
+   the owning step and resume it.
 
 ## Steps (fix)
 

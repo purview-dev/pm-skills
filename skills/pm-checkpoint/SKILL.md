@@ -107,9 +107,9 @@ and `Explain <ID>`.
    agreed, ruled out, or discovered that would otherwise be lost on
    compaction. Write only what the next session needs, never a transcript
    (`<pm-setup skill>/references/context.md`: Context budget). If the item has a brief, also append agreed scope changes
-   to its `## Decision` with the date. List changed files outside the PM
-   root as a Note, with one command that would commit them; do not run
-   it. Step 9 commits the PM root.
+   to its `## Decision` with the date. Report changed files outside the
+   PM root as preserved; never suggest staging/committing them. Step 9
+   commits only owned PM paths.
 5. **done:** require pm-verify evidence for the current item and revision.
    For rules 26+, apply `<pm-verify skill>/references/receipt.md` before closing; the
    committed receipt rides the completion record. For product-linked items run the product gate for the exact item branch

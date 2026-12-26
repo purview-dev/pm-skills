@@ -63,5 +63,8 @@ semantics and meaningful challenges. Commit the generated
 workflow checks complete passing evidence from two labelled hosts and a
 digest of the exact skills and evaluation inputs. Evidence is a trusted
 maintainer attestation, not cryptographic proof of provider identity.
+The gate also tests same-version refresh and current setup without
+redundant questions, plus an explicit strategy interruption at a safe
+execution boundary; they preserve an unrelated dirty lock file.
 Prereleases remain available for testing without provider credentials.
 Do not create evidence manually or substitute a scripted mock.

@@ -32,6 +32,20 @@ Ask one focused question only for materially ambiguous routes. Prefer the
 smallest suitable workflow and risk-based assurance; announce substantial
 work briefly. Commands override routing, not ownership or policy guards.
 
+## Authority and execution
+
+An explicit request (including a skill invocation) authorises its normal,
+scoped operation, not adjacent work. Treat the requested boundary as
+approved even in manual mode; honour manual confirmation at subsequent
+unapproved boundaries. This policy governs every skill's question/output
+template: ask only for missing authority, a material undecided choice,
+overlap, or a requested manual boundary. Never reconfirm known answers.
+Perform authorised local work and handoffs; report actual results, not
+commands for the user to execute. Ask only for a genuinely necessary
+user action. No blanket permission for source edits, external effects,
+new scope, destructive operations, or changes to another session's work.
+Read-only requests remain read-only. Respect explicit commit policy.
+
 ## Interaction modes
 
 Optional `## Interaction` in config.md: `- Mode: hybrid` (default),

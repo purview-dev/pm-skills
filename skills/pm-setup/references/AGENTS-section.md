@@ -5,7 +5,7 @@
 
 ## Project management layer (`pm-*` skills)
 
-Route intent (direct, pm-explore, pm-specify, pm-next) via pm-setup orchestration.md; no skill name required. "User asks" includes natural language. Apply recovery.md on blockers.
+Route intent via orchestration.md. Explicit requests approve that scoped step; interaction policy overrides prompt templates. Do authorised work, preserve unrelated edits, apply recovery.md on blockers.
 
 `pm-setup` selects **PM root**, a repository-relative directory
 (default `planning/`).

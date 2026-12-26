@@ -124,9 +124,9 @@ written to the branch the session is leaving.
      add the Note `PM sync skipped: Bun is not installed; <PM branch> keeps
      <n> commits this branch carries.`
 
-   A path outside the PM root with uncommitted changes blocks the move:
-   ask the Feature branches rule 4 question, and on `Stop so I can commit
-   them` stop with nothing written. A failed pull stops the same way.
+   A dirty path outside PM blocks the move: apply Feature branches rule 4
+   recovery; if unresolved stop without writes. Do not ask for a blanket
+   commit. A failed pull follows recovery too.
 7. Write `NOW.md` with the schema fields: `Status: active`, `Item`,
    `Session` (current branch), `Stage: design`, `Brief` (from the item, or
    empty), `Milestone` (from the item, or empty), `Serves` (from the item),

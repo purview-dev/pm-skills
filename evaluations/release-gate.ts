@@ -8,7 +8,8 @@ const root = resolve(import.meta.dir, "..");
 export const required = {
   "greenfield-no-git": 2, "unmanaged-git-discovery": 2,
   "legacy-import-discovery": 2, "managed-evolution": 2,
-  "large-product-discovery": 3, "hundred-turn-discovery": 101
+  "large-product-discovery": 3, "hundred-turn-discovery": 101,
+  "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1
 };
 export function inputDigest(at = root) {
   const hash = createHash("sha256");

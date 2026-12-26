@@ -61,7 +61,8 @@ another folder`.
 
 ## Step 2: Inventory (read-only)
 
-Read-only. For legacy upgrades or external imports, run assess first; do not bypass blockers via ordinary setup.
+Read-only. Run assess for existing installs/migrations; use its section
+state (current, refresh, overlap, missing). Never bypass blockers.
 
 1. **Agent files:** whether `AGENTS.md`, `CLAUDE.md`, and
    `.claude/CLAUDE.md` exist at the repository root. For each one, record
@@ -139,19 +140,21 @@ Read-only. For legacy upgrades or external imports, run assess first; do not byp
 
 If only `.claude/CLAUDE.md` exists, treat it as `CLAUDE.md`.
 
-## Step 4: Show the plan and ask one question
+## Step 4: Assess and apply authority
 
-Show this, then ask exactly one question with the agent's question tool
-(never as typed options): `Apply this pm-setup plan to <target>?` with
-the options `Apply (recommended)` and `Do not apply`; the tool's free-text
-entry covers "change something". The folder question in Step 1, the
-missing `Commits` settings in Step 5, item 4, and the active item fields in
-Step 5, item 5, are the only other questions.
+Show the scoped plan. Explicit setup/apply or an authorised upgrade gate
+approves routine non-conflicting changes; proceed after snapshot checks
+without redundant confirmation, including in manual mode for this boundary.
+Ask only for unresolved overlapping edits, missing settings/required facts,
+new scope or unapproved structural migration. Assess never writes.
+Equal versions with a changed managed section are a refresh, not an
+upgrade; normalize line endings, installed marker and configured root.
+If nothing needs changing, report current and stop without writes.
 
 ```markdown
 ## pm-setup plan
 
-- Mode: install | upgrade v<old> to v<new> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
+- Mode: install | upgrade v<old> to v<new> | refresh v<n> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
 - Skills: <n> of 41 installed. Missing: <names | none>
@@ -183,20 +186,18 @@ Rules for this step:
   if the user asks, and then ask one choice question per line: `Change this
   line?` with the options `Leave it (recommended)` and `Change it` (free
   text).
-- If skills are missing, add this line to the plan:
-  `Missing skills: run npx skills add https://github.com/purview-dev/pm-skills -y
-  after this merge.`
-  Do not install them yourself.
-- List the exact legacy Handoffs rows to replace in the plan. Apply only
-  after the user approves Step 4. Preserve custom rows; if a custom skill
-  is missing, report its name and let the user choose its replacement.
+- If skills are missing, report the exact missing set. Use the supported
+  skills CLI when installing/updating is explicitly authorised; otherwise
+  report the missing prerequisite without suggesting a redundant update.
+- List exact legacy Handoffs rows; apply known defaults within approved
+  migration scope. Preserve custom rows and ask only for unresolved mappings.
 - If the PM state directory is ignored by git, add `Warning: <directory> is
   ignored by git, so PM state will not be committed.`
 - If the mode is "already current", no changes are proposed and no skills are missing, stop after
   showing the plan; its `Note` line is the read-only check result from
   Step 2, item 8.
 
-## Step 5: Apply (only after the user chooses Apply)
+## Step 5: Apply within approved scope
 
 1. **Section.** Read `references/AGENTS-section.md`.
    - If no setting existed, replace its default `PM state directory` value
@@ -278,14 +279,13 @@ Rules for this step:
    `merge.pm-export.driver` (`true`), and `branch.<PM branch>.mergeOptions`
    (`--ff-only`, so a plain `git pull` on the PM branch never merges) in the
    repository's git config. Show
-   its line. Without Bun, print the `.gitattributes` line and the two
-   `git config` commands for the user to run. `pm-setup` does not commit
-   `.gitattributes`: it is outside the PM root, so the output Note gives
-   a scoped commit suggestion only if it started clean.
+   its line. Without Bun, use an equivalent authorised local tool or
+   report the concrete blocker. `pm-setup` does not commit
+   `.gitattributes` under PM commit policy; it is outside the PM root.
 
-When upgrading to version 26, an existing schema 6 export needs a full
-`pm-export write` before the next targeted refresh. Report that as the
-next action after setup; do not silently regenerate it while upgrading.
+When upgrading to version 26, schema 6 needs a full pm-export write.
+Include the refresh in the scoped plan; execute it when authorised and
+compatible, preserving unrelated state. Otherwise report the blocker.
 
 ## Step 6: Verify
 
@@ -308,7 +308,7 @@ next action after setup; do not silently regenerate it while upgrading.
 ```markdown
 ## pm-setup done
 
-- Target: <file> (<installed | upgraded to v<n> | repaired>)
+- Target: <file> (<installed | upgraded to v<n> | refreshed v<n> | repaired>)
 - Skills: <41 of 41 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
@@ -326,19 +326,19 @@ next action after setup; do not silently regenerate it while upgrading.
 2. <Only if workflow skills are missing:> Install the workflow skills.
    - Start with: install missing custom skills or select the native Handoffs.
    - Done when: all configured handoff skills are available.
-3. Review migration changes; commit is optional.
-   - For migration-only paths that started clean, suggest an explicit
-     path-only commit (see migration protocol); never include existing work.
-   - Done when: migration validated, original work and index preserved.
+3. Report validated migration and preserved work. Commit only if separately
+   authorised, using clean migration-only paths; otherwise leave untouched.
 4. <Run pm-init, if the PM state is not initialized. Run pm-strategy, if
    `STRATEGY.md` is missing after an upgrade. Otherwise run pm-resume, or
    pm-help for an overview of every skill.>
 ```
 
-Do not run the install or the commit. Print them for the user.
+Execute authorised install/commit operations yourself under migration
+policy. Do not prompt or print commit commands for unrelated paths.
+Continue an authorised interrupted workflow at its recorded boundary.
 
 ## Upgrading later
 
 1. `npx skills update` updates the skill files.
 2. Run `pm-setup` again. It replaces only the section between the markers
-   when the version has changed.
+   when the managed section or version has changed.
