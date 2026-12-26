@@ -54,7 +54,10 @@ if (import.meta.main) {
     if (!hostA.trim() || !hostB.trim() || hostA===hostB || realpathSync(adapterA)===realpathSync(adapterB)) throw Error("Supply two distinct trusted host adapters.");
     const hosts:Host[]=[];
     for (const [host,adapter] of [[hostA,adapterA],[hostB,adapterB]]) {
-      const run=spawnSync(process.execPath,[join(root,"evaluations/run.ts"),resolve(adapter),...Object.keys(required)],{cwd:root,encoding:"utf8",maxBuffer:32*1024*1024});
+      // Transcripts of both hosts are kept beside the evidence for review; they
+      // are gitignored, and the digest above ties the run to the exact inputs.
+      const transcripts=process.env.PM_EVAL_TRANSCRIPT_DIR??join(root,"evaluations/transcripts",host);
+      const run=spawnSync(process.execPath,[join(root,"evaluations/run.ts"),resolve(adapter),...Object.keys(required)],{cwd:root,encoding:"utf8",maxBuffer:32*1024*1024,env:{...process.env,PM_EVAL_TRANSCRIPT_DIR:transcripts}});
       if(run.status!==0) { console.error(run.stdout,run.stderr); process.exit(1); }
       const results=run.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
       hosts.push({host,results});

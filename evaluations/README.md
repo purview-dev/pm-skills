@@ -6,15 +6,51 @@ not call any provider automatically.
 
 Run `bun evaluations/run.ts --list` for cases. To run, supply a trusted
 local executable adapter: `bun evaluations/run.ts /path/to/adapter`.
-The runner sends JSON on stdin containing the scenario prompt, ordered
-user answers, repository path and skills path. The adapter installs or
-exposes the skills, runs the chosen agent in that fixture and feeds the
-answers only as questions are asked. Its stdout is the agent transcript
+A `.ts` or `.js` adapter path runs under the same Bun runtime, so one adapter
+file works on every platform. The runner sends JSON on stdin containing the
+scenario prompt, ordered user answers, repository path, skills path and, when
+`PM_EVAL_TRANSCRIPT_DIR` is set, the transcript file to append to. The adapter
+installs or exposes the skills, runs the chosen agent in that fixture and feeds
+the answers only as questions are asked. Its stdout is the agent transcript
 (or final reply); nonzero exit is failure. The adapter may use the
 user-authorised provider credentials; the runner does not send them itself.
 Use an isolated agent environment with no access to other workspaces,
 production services or personal data. The temporary directory is not a
 security sandbox for an untrusted adapter.
+
+## Shipped adapters
+
+Two adapters run a real agent host; each reads its own environment overrides:
+
+| Adapter | Host | Model variable | Binary variable |
+| --- | --- | --- | --- |
+| `evaluations/adapters/opencode.ts` | OpenCode (`opencode run`) | `PM_EVAL_OPENCODE_MODEL` | `PM_EVAL_OPENCODE_BIN` |
+| `evaluations/adapters/codex.ts` | Codex CLI (`codex exec`) | `PM_EVAL_CODEX_MODEL` | `PM_EVAL_CODEX_BIN` |
+
+Each adapter installs every shipped skill into the fixture's `.agents/skills/`
+and `.claude/skills/`, which OpenCode and Codex read, and excludes those paths
+through `.git/info/exclude` so installing skills never looks like the agent
+changing the working tree. The Codex adapter gives each fixture its own
+`CODEX_HOME` outside the repository (skills plus the user's authorised
+`auth.json`), so no session or credential state is shared between cases. The
+OpenCode adapter starts a new `ses_` session per phase and resumes it for each
+answer. Both keep the host's own output, including tool calls, as the
+transcript.
+
+Their contract is unit-tested in `evaluations/adapters/lib.test.ts` and
+`evaluations/checks.test.ts`: when an answer is fed, when a reply counts as a
+question, that installing skills leaves a Git fixture clean, and that the
+harness's own assertions match letter case, detect a changed file, detect a
+stray untracked file and reject a command handoff.
+
+Runner environment variables:
+
+- `PM_EVAL_TRANSCRIPT_DIR` appends what the host printed, turn by turn, to one
+  file per case and phase, so a reviewer reads the human-facing transcript.
+- `PM_EVAL_KEEP` keeps each fixture instead of deleting it and prints its path
+  and the final reply in the result line.
+- `PM_EVAL_TIMEOUT_MS` sets the per-phase timeout (default 300000; a real host
+  needs minutes for a multi-turn phase).
 
 The harness checks actual files, unchanged state and response references,
 emits one JSON result per case with elapsed time and exit status, and

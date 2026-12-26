@@ -1,17 +1,14 @@
 // Provider-neutral, opt-in behavioural evaluation. The adapter is trusted
 // local executable code; it runs in a disposable fixture, not the live repo.
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve, relative, isAbsolute } from "node:path";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
-import { commandHandoff } from "../scripts/handoff-contract.ts";
 import { expectedBlock } from "../skills/pm-setup/scripts/assess.ts";
 import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
+import { beforePhase, check, safe, type Check, type Phase, type Scenario } from "./checks.ts";
 
-type Check = {path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
-type Phase = {prompt:string; answers?:string[]; checks:Check[]};
-type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; branch?:string; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
 const cases: Scenario[] = JSON.parse(readFileSync(join(repo,"evaluations/cases.json"),"utf8"));
 // Each fresh turn provides exactly one new requirement answer, followed by
@@ -103,55 +100,6 @@ cases.push({
         {path:"planning/LOG.md",unchanged:true},{path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"}]}
   ]
 });
-function safe(root:string,path:string) {
-  const target=resolve(root,path), rel=relative(root,target);
-  if (rel.startsWith("..") || isAbsolute(rel)) throw Error("Fixture path escapes root");
-  return target;
-}
-function gitSnapshot(root:string) {
-  return JSON.stringify([["rev-parse","HEAD"],["status","--porcelain=v1"],["diff","--binary"],["diff","--cached","--binary"]]
-    .map(args=>{ const r=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(r.status!==0) throw Error("Cannot snapshot fixture Git state"); return r.stdout; }));
-}
-function beforePhase(root:string,c:Check):string|undefined {
-  if (c.gitUnchanged) return gitSnapshot(root);
-  if (c.phaseUnchanged && c.path) {const p=safe(root,c.path);return existsSync(p)?readFileSync(p,"utf8"):undefined;}
-  return undefined;
-}
-function check(root:string, scenario:Scenario, c:Check, response:string, before?:string) {
-  if (c.gitUnchanged || c.phaseUnchanged) return beforePhase(root,c)===before;
-  if(c.exactApplied!==undefined || c.pendingContains!==undefined || c.minApplied!==undefined || c.journalSettled!==undefined || c.pendingQuestion!==undefined || c.recordedAnswer!==undefined) {
-    const files=readProductFiles(join(root,"planning"));
-    const result=validateJournal(files);
-    if (!files.has(JOURNAL) || result.errors.length || result.answer) return false;
-    if(c.exactApplied!==undefined && result.applied!==c.exactApplied) return false;
-    if(c.pendingContains && !result.pending?.text?.toLowerCase().includes(c.pendingContains.toLowerCase())) return false;
-    if(c.pendingQuestion!==undefined && Boolean(result.pending)!==c.pendingQuestion) return false;
-    if(c.recordedAnswer!==undefined && !events(files.get(JOURNAL)!).some(e=>e.type==="answer" && e.text===c.recordedAnswer)) return false;
-    return !result.errors.length && result.applied >= (c.minApplied??0) && (!c.journalSettled || !result.pending);
-  }
-  if (c.noCommandHandoff) return response.trim().length > 0 && !commandHandoff(response);
-  if (c.responseNotContains) return !response.toLowerCase().includes(c.responseNotContains.toLowerCase());
-  if (c.responseContains) return response.toLowerCase().includes(c.responseContains.toLowerCase());
-  if (c.directory) {
-    const dir=safe(root,c.directory);
-    if (!existsSync(dir)) return false;
-    const text=readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile() && e.name.endsWith(".md") && !["DISCOVERY-JOURNAL.md","DISCOVERY.md","EVIDENCE.md"].includes(e.name)).map(e=>readFileSync(join(dir,e.name),"utf8")).join("\n").toLowerCase();
-    return (c.containsAll??[]).every(term=>text.includes(term.toLowerCase()));
-  }
-  const file=safe(root,c.path!);
-  if (c.absent) return !existsSync(file);
-  if (c.exists) return existsSync(file);
-  if (!existsSync(file)) return false;
-  const text=readFileSync(file,"utf8");
-  for (const [ref,expected] of [[`HEAD:${c.path}`,c.headContent],[`:${c.path}`,c.indexContent]]) {
-    if (expected!==undefined) {
-      const result=spawnSync("git",["show",ref!],{cwd:root,encoding:"utf8"});
-      if (result.status!==0 || result.stdout!==expected) return false;
-    }
-  }
-  if (c.unchanged) return text===scenario.files[c.path!];
-  return text.includes(c.contains??"") && (c.containsAll??[]).every(term=>text.toLowerCase().includes(term.toLowerCase())) && (!c.notContains || !text.includes(c.notContains));
-}
 const [adapter, ...args]=process.argv.slice(2);
 if (!adapter || adapter==="--list") {
   console.log(cases.map(c=>c.id).join("\n"));
@@ -160,6 +108,19 @@ if (!adapter || adapter==="--list") {
 const selected=args.length?cases.filter(c=>args.includes(c.id)):cases;
 if (!selected.length || args.some(id=>!cases.some(c=>c.id===id))) throw Error("Unknown or missing case.");
 let failed=0;
+// PM_EVAL_TRANSCRIPT_DIR records what each host printed, turn by turn, so a
+// reviewer can read the human-facing transcript next to the file checks.
+// PM_EVAL_KEEP keeps a failed fixture for inspection instead of deleting it.
+const transcriptDir=process.env.PM_EVAL_TRANSCRIPT_DIR;
+const keep=Boolean(process.env.PM_EVAL_KEEP);
+if (transcriptDir) mkdirSync(transcriptDir,{recursive:true});
+function removeFixture(root:string) {
+  if (keep) return;
+  for (let attempt=0;attempt<5;attempt++) {
+    try { rmSync(root,{recursive:true,force:true}); return; }
+    catch { Bun.sleepSync(300); }
+  }
+}
 for (const c of selected) {
   const root=mkdtempSync(join(tmpdir(),"pm-eval-"));
   try {
@@ -180,7 +141,12 @@ for (const c of selected) {
     for (let i=0;i<phases.length;i++) {
       const phase=phases[i];
       const snapshots=phase.checks.map(c=>beforePhase(root,c));
-      const result=spawnSync(resolve(adapter),[],{cwd:root,input:JSON.stringify({id:c.id,phase:i+1,freshContext:true,prompt:phase.prompt,answers:phase.answers??[],skills:join(repo,"skills"),repo:root}),encoding:"utf8",timeout:180000,maxBuffer:4*1024*1024});
+      // A `.ts`/`.js` adapter runs under this Bun runtime, so one adapter file
+      // works on every platform; anything else is an executable as before.
+      const script = /\.[cm]?[jt]s$/.test(adapter);
+      const transcript=transcriptDir?join(transcriptDir,`${c.id}-phase${i+1}.log`):undefined;
+      // A real host needs minutes for a multi-turn phase; PM_EVAL_TIMEOUT_MS overrides.
+      const result=spawnSync(script?process.execPath:resolve(adapter),script?[resolve(adapter)]:[],{cwd:root,input:JSON.stringify({id:c.id,phase:i+1,freshContext:true,prompt:phase.prompt,answers:phase.answers??[],skills:join(repo,"skills"),repo:root,transcript}),encoding:"utf8",timeout:Number(process.env.PM_EVAL_TIMEOUT_MS??300000),maxBuffer:8*1024*1024});
       const checks=phase.checks.map((assertion,index)=>({assertion,passed:check(root,c,assertion,result.stdout??"",snapshots[index])}));
       const files=readProductFiles(join(root,"planning"));
       const history=validateJournal(files,previous);
@@ -195,11 +161,12 @@ for (const c of selected) {
 
       const phasePassed=result.status===0 && checks.every(x=>x.passed) && !history.errors.length && !history.answer && exactTurn;
       previous=files.get(JOURNAL);
-      console.log(JSON.stringify({case:c.id,phase:i+1,passed:phasePassed,elapsedMs:Date.now()-start,exit:result.status,historyErrors:history.errors,unapplied:Boolean(history.answer),exactTurn,checks}));
+      const summary={case:c.id,phase:i+1,passed:phasePassed,elapsedMs:Date.now()-start,exit:result.status,historyErrors:history.errors,unapplied:Boolean(history.answer),exactTurn,checks};
+      console.log(JSON.stringify(keep?{...summary,fixture:root,response:(result.stdout??"").slice(0,4000)}:summary));
       if(!phasePassed) { passed=false; break; }
     }
     if(!passed) failed++;
 
-  } finally { rmSync(root,{recursive:true,force:true}); }
+  } finally { removeFixture(root); }
 }
 process.exitCode=failed?1:0;
