@@ -87,9 +87,10 @@ of proposed product requirements or drop existing scope without authority.
    (recommended)`, the next most plausible milestone, and `Explain M<n>`
    plus `Show the roadmap`.
 3. **Bets and assumptions.** For the focus milestone, write each bet as
-   `We believe <change> will <result> for <who>`, with its evidence and
-   the signal that settles it. List the assumptions it rests on, each
-   with a test.
+   `- B1: We believe <change> will <result> for <who>.` with `Evidence:`,
+   `We will know when:` and `Status: open` on its indented lines, and each
+   assumption as `- A1: <assumption>.` with `Test:` and `Status: untested`
+   (`pm-init` template; `pm-lint` rejects a bet or assumption without its ID).
 4. **Not doing.** Propose items, inbox ideas, or areas to stop or defer,
    with a reason and a revisit condition. Ask one multi-select question:
    `Which of these go on the Not doing list?`
