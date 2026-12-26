@@ -191,6 +191,10 @@ PM files are the only memory that survives compaction and new sessions.
 - Do not print lettered or numbered choices to type unless the user has explicitly chosen that convention; and never ask for
   `yes`, `ok`, `approve`, `a`, or another keyword to continue. Without a
   question tool, ask one plain-language question with descriptive options and accept a free-form answer.
+- If the question tool is missing, fails or is cancelled (a headless host
+  answers `This non-interactive run cannot ask the user questions`), ask the
+  same question in plain prose, with its options, and wait for the reply. Never
+  treat that error as permission to assume an answer or to carry on without one.
 
 ## Communication contract (all `pm-*` output)
 
