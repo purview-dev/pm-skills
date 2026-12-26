@@ -254,3 +254,9 @@ diagrams: the guide and wiki index new pages, `pm-help`'s skill guide and the
 README name `pm-docs-site maintain` and pm-setup's update, migration, repair and
 verify lifecycle, and the LikeC4 model gains a maintenance view. No rules or
 format change.
+
+In 26.0.0-pre.14, the discovery journal check compares against the committed
+journal itself, so rewriting an earlier question, answer or applied decision is
+refused by the check that runs after every transaction, not only by a caller
+that passes a previous snapshot. Journal format, PM files and export schema are
+unchanged; a journal that is not committed yet validates as before.

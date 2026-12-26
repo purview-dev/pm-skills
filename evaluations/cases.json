@@ -57,7 +57,7 @@
     "prompt": "Multi-phase discovery regression",
     "files": {
       "planning/config.md": "# PM configuration\n\n- Rules version: 26\n\n## Commits\n\n- PM state commit: always\n- PM branch: main\n- Export on commit: never\n",
-      "planning/NOW.md": "# Now\n\n- Status: idle\n"
+      "planning/NOW.md": "# Now\n\n- Status: idle\n- Item:\n- Session:\n- Stage:\n- Brief:\n- Milestone:\n- Serves:\n- Owner:\n- Size:\n- Depends on:\n- Revisits:\n- Spec:\n- Plan:\n- Started:\n\n## Done when\n\n## Checkpoint\n"
     },
     "checks": [],
     "phases": [

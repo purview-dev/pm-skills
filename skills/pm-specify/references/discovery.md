@@ -87,7 +87,10 @@ Run `bun <pm-specify skill>/scripts/journal.ts --root .` after each
 transaction and before the next question; pass --pm-root for custom roots.
 Exit 0 means consistent state, 1 invalid journal, 2 unapplied answer.
 It reports open and unapplied events, validates options, references and
-sequence, and refuses to treat an unapplied answer as complete. PM lint
+sequence, and refuses to treat an unapplied answer as complete. Earlier
+events are append-only: never edit, reorder or relabel a recorded question,
+answer or applied decision, and when the journal is committed the check
+compares it with the committed file and refuses the rewrite itself. PM lint
 also checks the journal and checkpoint. A pending answer is a recoverable
 state; never ask another question until its application is complete.
 On application set Open question and Question ID to none, or record the

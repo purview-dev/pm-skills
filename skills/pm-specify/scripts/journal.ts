@@ -1,7 +1,8 @@
 // Read-only validation of the append-only discovery journal.
 import { readFileSync, existsSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import { prose } from "../../pm-export/scripts/product.ts";
 
 export const JOURNAL = "specification/DISCOVERY-JOURNAL.md";
@@ -57,6 +58,17 @@ export function validateJournal(files: Map<string,string>, previous?: string) {
       (pending && field("Status")==="complete")) errors.push("Discovery checkpoint disagrees with journal.");
   return {errors,pending,answer,applied,withdrawn,events:rows.length};
 }
+// The journal is append-only, so the check compares against the committed file
+// on its own: a rewrite of earlier events is refused here, not only by a caller
+// that remembers to pass a previous snapshot. An untracked or uncommitted
+// journal has no snapshot and validates as before (standalone books need no Git).
+export function committedJournal(root: string, dir: string): string | undefined {
+  const path = relative(root, join(dir, JOURNAL)).replace(/\\/g, "/");
+  try {
+    const shown = execFileSync("git", ["-C", root, "show", `HEAD:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return shown.trim() ? shown : undefined;
+  } catch { return undefined; }
+}
 if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const args=process.argv.slice(2), get=(flag:string)=>args[args.indexOf(flag)+1];
   const root=resolve(args.includes("--root")?get("--root"):".");
@@ -65,6 +77,7 @@ if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToP
   const recorded=ruleFiles.flatMap(p=>existsSync(join(root,p))?[...readFileSync(join(root,p),"utf8").matchAll(/^- PM state directory: `([^`]+)`/gm)].map(m=>m[1]):[]);
   const dir=resolve(root,args.includes("--pm-root")?get("--pm-root"):recorded[0]??"planning");
   const {readProductFiles}=await import("../../pm-export/scripts/product.ts");
-  const result=validateJournal(readProductFiles(dir));
+  const files=readProductFiles(dir);
+  const result=validateJournal(files,committedJournal(root,dir));
   console.log(JSON.stringify(result,null,2)); process.exitCode=result.errors.length?1:result.answer?2:0;
 }

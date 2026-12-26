@@ -32,6 +32,11 @@ const setupReference=readFileSync(join(repo,"skills/pm-setup/references/AGENTS-s
 const setupConfig=readFileSync(join(repo,"skills/pm-init/templates/config.md"),"utf8").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
 const setupNow=readFileSync(join(repo,"skills/pm-init/templates/NOW.md"),"utf8");
 const currentRules=expectedBlock(setupReference,"planning");
+// The adaptive discovery fixture is a managed repository: a fresh context that
+// finds a valid idle checkpoint but no managed section stops to ask for setup
+// instead of resuming the interview.
+const adaptive=cases.find(c=>c.id==="large-product-discovery");
+if (adaptive && !adaptive.files["AGENTS.md"]) adaptive.files["AGENTS.md"]=currentRules+"\n";
 const oldRules=currentRules.replace("Explicit requests approve that scoped step.","Previous setup wording;");
 const setupFiles={"AGENTS.md":"# User instructions\n\n"+oldRules+"\n","planning/config.md":setupConfig,"planning/NOW.md":setupNow,"skills-lock.json":"original\n"};
 const setupChecks:Check[]=[
