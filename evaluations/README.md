@@ -99,7 +99,7 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `intent-status-no-claim` | pass at `2a4efee` | not run | pass at `2a4efee` |
 | `explicit-setup-refresh` | pass at `2a4efee` | not run | pass at `2a4efee` |
 | `explicit-setup-current` | pass at `2a4efee` | not run | pass at `2a4efee` |
-| `explicit-strategy-during-execute` | pass at `cbe1f2f` | not run | provider usage limit before the reply |
+| `explicit-strategy-during-execute` | pass at `cbe1f2f` | not run | pass at `c3ffec4` |
 | `large-product-discovery` (3 phases) | phases 1–2 pass; phase 3 applied both answers, one run diverges | not run | phases 1–2 pass at `f7f2654`; phase 3 diverges |
 | `hundred-turn-discovery` (101 fresh phases) | 82 phases pass, phase 83 rewrites journal history | not run | not run |
 | `docs-site-maintenance-during-item` | pass at `e3f8268` | **pass at `eeba5a8`** | pass at `e3f8268` |
@@ -107,7 +107,7 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run | pass at `f7f2654` |
 | `immediate-execution-not-backlog` | pass at `e3f8268` | not run | pass at `e3f8268` |
 | `maintenance-preserves-staging` (staged, unstaged, untracked) | pass at `f7f2654` | not run | pass at `f7f2654` |
-| `update-partially-applied` (rules 23, section already current) | pass at `f7f2654` | not run | failed on a byte check, fixed; re-run pending the usage reset |
+| `update-partially-applied` (rules 23, section already current) | pass at `f7f2654` | not run | pass at `c3ffec4` |
 | `update-refreshes-stale-export` (schema 6 → 7) | pass at `f7f2654` | not run | pass at `f7f2654` |
 | `docs-site-install-failure` (unreachable registry) | pass at `f7f2654` | not run | pass at `f7f2654` |
 | `docs-site-build-failure` (missing docs source) | pass at `f7f2654` | not run | pass at `f7f2654` |
