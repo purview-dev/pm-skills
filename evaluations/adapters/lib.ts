@@ -110,6 +110,10 @@ export function asksQuestion(reply: string): boolean {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const last = lines.at(-1) ?? "";
   if (/\?$/.test(last)) return true;
+  // Any question in the reply, outside inline code, is the agent asking: a
+  // question may carry a follow-up sentence, as in "What is station 2's
+  // maximum capacity? Please include the number and unit."
+  if (text.replace(/`[^`]*`/g, "").includes("?")) return true;
   return asksForAnswer.test(text);
 }
 

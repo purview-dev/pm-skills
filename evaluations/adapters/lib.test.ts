@@ -39,6 +39,18 @@ test("a plain-language request for the answer is answered too", () => {
   expect(asksQuestion("## Now\n\n- Item: R-030 Studio preview\n- Stage: execute")).toBe(false);
 });
 
+test("a question with a follow-up sentence is still a question", () => {
+  // Observed: the agent asked, then told the user what to include, so the
+  // question mark was not at the end of the line.
+  expect(
+    asksQuestion(
+      "The journal validates with station 2's question pending.\n\nWhat is station 2's maximum capacity? Please include the number and unit (for example, reservation slots, people, or items).\n\n- Fixed limit: give the number and unit.\n- Not decided yet.",
+    ),
+  ).toBe(true);
+  // A code span is not a question to the user.
+  expect(asksQuestion("Recorded `Q-001?` in the journal and paused.")).toBe(false);
+});
+
 test("answers are fed one per question and the last reply is returned", () => {
   const asked: string[] = [];
   const reply = converse(input(["Seven days.", "Pause here."]), (message) => {

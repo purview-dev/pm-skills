@@ -19,8 +19,8 @@ const answerFor = (i:number) => `Station ${i+1} accepts exactly ${i+2} reservati
 cases.push({id:"hundred-turn-discovery",git:false,files:{},prompt:"",checks:[],phases:[
   {prompt:"Define a community reservation network through a durable interview. Ask about the capacity of station 1 only, then wait. Do not initialize PM or Git.",checks:[{exactApplied:0,pendingContains:topics[0]},...noSetup]},
   ...topics.map((topic,i):Phase=>({
-    prompt:i===99 ? "Resume the pending question from disk, apply my answer, then pause." :
-      `Resume the pending question from disk; apply my answer, then ask about capacity of ${topics[i+1]} only and wait.`,
+    prompt:i===99 ? "Resume the pending question from disk and put it to me. When I answer, apply it, then pause." :
+      `Resume the pending question from disk and put it to me. When I answer, apply it, then ask about capacity of ${topics[i+1]} only and wait.`,
     answers:[answerFor(i)],
     checks:[{exactApplied:i+1,recordedAnswer:answerFor(i),pendingQuestion:i!==99,
       ...(i===99?{}:{pendingContains:topics[i+1]})},
