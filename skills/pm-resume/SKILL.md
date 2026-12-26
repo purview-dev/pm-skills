@@ -179,7 +179,7 @@ or missing permission, ask for the decision or outcome in plain language.
 
 ## Next
 
-- <Next outcome, status and observable check; omit if none>
+- <Next outcome and observable check, as an outcome: never a `pm-*` name or a command to run; omit if none>
 - ADRs: <ADR-NNN <title> (<status>), ... | none; for design every accepted and proposed ADR, for plan the ADRs the spec names; only when the action starts design or plan>
 - Principles: <EP-NNN <title>: <Rule> (Check: <command | review>); ... | none; only when the action starts plan>
 
