@@ -16,7 +16,7 @@ setting (default `planning/`).
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If a workflow is active, apply Non-interruption rule 4 and stop.
 - Do not change the active item in `NOW.md`.
@@ -54,7 +54,7 @@ setting (default `planning/`).
      brief, set `Brief:` and update the brief's `Status`. Recommend `Shape
      it` instead for size `M` or `L`, or an unclear problem.
    - `Merge into <ID> <title>`: append the idea as a `Note:` line on that item.
-   - `Shape it`: set `Discuss: yes`. It is listed in "Do this next" and
+   - `Shape it`: set `Discuss: yes`. It is listed in "Next" and
      shaped after the review, not during it.
    - `Keep it parked`: set `Reviewed:` to today. Use for inspiration and
      ideas that are not yet actionable.
@@ -76,7 +76,7 @@ setting (default `planning/`).
    For each, name the item as `R-NNN <title>`, propose one fix, and ask a
    choice question with the fix first plus `Explain <ID>`. Risks are not
    changed here: name them as `RK-NNN <title> (<RAG>)` and recommend
-   `pm-risk review` in "Do this next".
+   `pm-risk review` in "Next".
 
    **Stale proposed ADRs.** When `<PM root>/decisions/` exists, list the
    ADRs with `Status: proposed` and a `Date` at least the review cadence
@@ -103,7 +103,7 @@ setting (default `planning/`).
    `Show the roadmap`.
 6. **Strategy check.** If the focus milestone's items are all done, or the
    findings contradict a bet or assumption in `STRATEGY.md`, recommend
-   `pm-strategy` in "Do this next" and say why. Vision changes are made
+   `pm-strategy` in "Next" and say why. Vision changes are made
    only with `pm-strategy` (vision mode).
 7. Set `Last review` Date in `config.md` to today. Append to `## Reviews`
    in `LOG.md`: `- <date> Inbox <n> to <m>. <one-line summary>.`
@@ -124,9 +124,8 @@ setting (default `planning/`).
 - Challenges: <n> raised, <n> applied
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <Run pm-shape on <title> | Run pm-risk review | Run pm-strategy: <reason> | Run pm-next>
-   - Start with: <skill name>
-   - Done when: <brief written | STRATEGY.md updated | NOW.md shows the claimed item>
+- <Next outcome, status and observable check; omit if none>
+
 ```

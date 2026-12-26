@@ -10,5 +10,5 @@ push/merge. Publish and merge need separately authorised scope and
 landing policy. Continue another item only within the persisted bounded
 run, after the requested terminal stage and required sync. Keep each
 item context fresh. Persist next action and report if continuation is
-blocked after applying recovery.md. Read only the relevant orchestration section if anything is
-unclear; commands are not mandatory.
+blocked after applying recovery.md. Apply the completion contract in orchestration.md at every return;
+never hand a skill invocation back to the user.

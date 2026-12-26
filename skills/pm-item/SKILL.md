@@ -34,7 +34,7 @@ If the user's request fits no mode, ask one choice question with the 2 or
 
 ## Guard
 
-- If `<PM root>/ROADMAP.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/ROADMAP.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If a workflow is active, apply Non-interruption rule 4 and stop. A new
   idea mid-workflow goes to `pm-park` instead of `add`.
@@ -102,7 +102,8 @@ add `Explain <ID>` to the question (Asking the user).
 - <ID Title>: <what changed>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <Run pm-board to see the board | Run pm-up-next to see the queue | Run pm-next: <ID> <title> is now claimable | continue the current task>
+- <Next outcome, status and observable check; omit if none>
+
 ```

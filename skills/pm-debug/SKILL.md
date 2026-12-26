@@ -5,6 +5,8 @@ description: Use when a defect, unexpected result, failing test, regression or i
 
 # pm-debug
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Follow `<pm-setup skill>/references/assurance.md`.
 
 Preserve user changes and scope. In tracked execution this is a workflow

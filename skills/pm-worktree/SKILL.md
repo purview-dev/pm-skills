@@ -5,6 +5,8 @@ description: Use when the user requests isolated Git worktrees, parallel branch 
 
 # pm-worktree
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Modes: **inspect** (read-only), **prepare**, **cleanup** (explicit approval
 for exact branch and path). Separate from PM-root ownership; read
 `<pm-setup skill>/references/branch.md` and git.md. Never move a live claim

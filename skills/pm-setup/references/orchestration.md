@@ -14,9 +14,11 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | --- | --- |
 | Small, understood fix | Direct implementation and proportionate verification |
 | Experiment, spike, prototype | pm-explore; no claim or implicit promotion |
+| Maintenance: dependency, tooling, CI, docs, generated artefacts | Direct execution; no roadmap item, milestone, plan or branch (proportionality rule file) |
 | Product definition, sustained Q&A | pm-specify, including standalone without PM or Git |
 | Existing product analysis | pm-discover |
 | Change a product decision | pm-specify revise; inspect impact |
+| Reconcile vision, strategy and roadmap with agreed product direction | pm-strategy; apply required modes, preserve active work |
 | Shape an unclear delivery idea | pm-shape; do not code before scope is agreed |
 | Implement an agreed feature | pm-next for tracked work; native handoffs |
 | Resume or continue | pm-specify for standalone discovery; otherwise pm-resume |
@@ -26,7 +28,8 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | Capture an unrelated idea or risk | pm-park or pm-risk |
 | Pause or switch | pm-specify pause for standalone; else pm-pause or pm-checkpoint |
 | Land current verified work | pm-ship, within landing and host policies |
-| Upgrade installed rules | pm-setup; migration at a safe boundary |
+| Upgrade installed rules | pm-setup; independent maintenance, any branch or stage |
+| Docs site out of date, or its package below the minimum | pm-docs-site `maintain`; independent of any item |
 
 Ask one focused question only for materially ambiguous routes. Prefer the
 smallest suitable workflow and risk-based assurance; announce substantial
@@ -40,11 +43,44 @@ approved even in manual mode; honour manual confirmation at subsequent
 unapproved boundaries. This policy governs every skill's question/output
 template: ask only for missing authority, a material undecided choice,
 overlap, or a requested manual boundary. Never reconfirm known answers.
+"Do this now", "fix it", "upgrade it", "make it work", "go" are execution
+intent: run the operation and report it, never a roadmap entry, a
+recommendation or a request for the user to run something (the proportionality
+rule file).
 Perform authorised local work and handoffs; report actual results, not
 commands for the user to execute. Ask only for a genuinely necessary
 user action. No blanket permission for source edits, external effects,
 new scope, destructive operations, or changes to another session's work.
 Read-only requests remain read-only. Respect explicit commit policy.
+
+## Completion contract (mandatory for every skill and host)
+
+Before returning, evaluate the next outcome with scripts/gate.ts
+(`boundary: "complete"`, plus `operationComplete` and
+`requestedContinuation`; for example
+`{"mode":"hybrid","boundary":"complete","authorised":true,"operationComplete":true,"requestedContinuation":false}`).
+Continue/recover: invoke the skill or read its SKILL.md directly and
+perform the work now. Ask: request the actual decision/permission, then
+dispatch on approval. Stop/report: state results and the reason work
+stopped. Status-only never prompts, claims, repairs or writes.
+A report's `## Next` section names the outcome and its observable check
+(`Studio preview verification is pending`), never a `pm-*` name or a command
+to run: `Run pm-verify` there is a handoff to the user, which this contract
+forbids. A skill finishes when its outcome is validated, not when its own step
+ends: a migration continues into its compatibility checks, a dependency update
+into the tests and build it affects, an implementation into verification.
+
+Internal Start with fields are checkpoint data, not user instructions.
+Never prescribe a skill invocation, command or keyword as the next user
+action. Commands are allowed as evidence or requested CLI help. Only
+genuinely human-only actions (e.g. authentication) belong under For you;
+check alternative tools before declaring a capability missing.
+
+Standalone setup or strategy does not authorise delivery. Continue only
+within approved scope, ownership, verification, pause and landing gates.
+Manual means decision/stage approval, not human dispatch. No artificial
+next action is needed when the requested operation is complete. A final
+response is not an agent handoff; report only observed work.
 
 ## Interaction modes
 
@@ -129,7 +165,9 @@ deploy, spending, delegation or credentials.
 For consistency the shipped `scripts/gate.ts` takes the mode and observed
 boundary facts and returns continue, recover, ask, stop, or report. It is a
 dependency-free deterministic policy helper; the agent must supply
-truthful observations, not use it as a permission token. Example:
-`bun <pm-setup skill>/scripts/gate.ts '{"mode":"hybrid","boundary":"stage","authorised":true}'`.
+truthful observations, not use it as a permission token. The boundary is one
+of `read`, `operation`, `switch`, `stage`, `task`, `decision`, `complete`,
+`publish`, `merge`, or `next`; a rejected fact names the values it accepts.
+Example: `bun <pm-setup skill>/scripts/gate.ts '{"mode":"hybrid","boundary":"stage","authorised":true}'`.
 An unavailable script does not waive the policy. The caller reports an
 actual blocker and next action, not a simulated success.

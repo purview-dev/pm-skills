@@ -11,6 +11,7 @@ skills/
     references/AGENTS-section.md   the managed section (skill table, rule index, performance budgets)
     references/rules.md            the shared rules: definitions, order, challenge, persistence
     references/workflow.md, edits.md   non-interruption, persistence, asking; roadmap order and edits
+    references/proportionality.md  work classes, maintenance during a workflow, execution intent
     references/upgrade.md, formats.md, git.md, commit.md, branch.md, sync.md, definitions.md   the rest
   pm-init/
     SKILL.md
@@ -48,6 +49,7 @@ skills/
   pm-docs-site/
     SKILL.md                 the package rules, modes, and guard
     references/plan.md       steps: plan and check
+    references/maintain.md   steps: maintain (upgrade, repair, export refresh, reconcile)
     references/build.md      steps: scaffold, extend, upgrade
     references/aspire.md     step: the AppHost resource
     references/outputs.md    the fixed reply for each mode
@@ -79,7 +81,14 @@ packages/
     LICENSE.md             a copy of the root licence, checked by validate
 docs/wiki/                 this documentation, published on purview.dev
   contributing/            this repository's instructions, indexed from AGENTS.md
+  guide/                   user guides: installation, the loop, proportionate work, docs site
 docs/specs/ and docs/plans/  new delivery designs and plans (historical paths retained)
+evaluations/               behavioural evaluations against real agent hosts
+  run.ts                   the runner: fixtures, phases, checks, transcripts
+  checks.ts                the assertions (file, git, journal, response) and their tests
+  adapters/                opencode.ts, codex.ts, lib.ts: install the skills and drive a host
+  cases.json               the single-phase cases; run.ts adds the generated ones
+  release-gate.ts          stable-release evidence bound to a digest of the inputs
 examples/demo/             the demo site's invented plan
 planning/                  this repository's own PM state
 docs-site/                 this repository's own project site: four files, on

@@ -1,7 +1,11 @@
 import { expect, test } from "bun:test";
-import { JOURNAL, validateJournal } from "./journal.ts";
+import { JOURNAL, committedJournal, validateJournal } from "./journal.ts";
 import { parseProduct } from "../../pm-export/scripts/product.ts";
 import { checkSpecification } from "../../pm-lint/scripts/specification.ts";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const render=(events:unknown[])=>"# Discovery journal\n\n```jsonl\n"+events.map(e=>JSON.stringify(e)).join("\n")+"\n```\n";
 const q=(id:string,area="ownership",text="Who owns the content?")=>({type:"question",id,area,text,options:[{key:"A",label:"Platform"},{key:"B",label:"Creator"},{key:"C",label:"Context-dependent"}],recommended:"C"});
@@ -15,6 +19,30 @@ function files(rows:unknown[], pending?:{id:string;text:string}) {
     [JOURNAL,render(rows)]
   ]);
 }
+test("the committed journal is the snapshot, so a relabelled earlier question is refused",()=>{
+  const root=mkdtempSync(join(tmpdir(),"pm-journal-"));
+  const git=(...args:string[])=>execFileSync("git",args,{cwd:root,stdio:"ignore"});
+  try {
+    mkdirSync(join(root,"planning/specification"),{recursive:true});
+    const dir=join(root,"planning"), question=q("Q-001");
+    writeFileSync(join(dir,JOURNAL),render([question,a(question.id)]));
+    expect(committedJournal(root,dir)).toBeUndefined();
+    git("init","-q");
+    expect(committedJournal(root,dir)).toBeUndefined();
+    git("add","-A");
+    git("-c","user.email=t@t","-c","user.name=T","commit","-qm","journal");
+    expect(committedJournal(root,dir)).toContain('"type":"answer"');
+    // Relabelling the committed question's options is a rewrite of history.
+    const relabelled={...question,options:[{key:"A",label:"Platform only"},{key:"B",label:"Creator"}]};
+    writeFileSync(join(dir,JOURNAL),render([relabelled,a(question.id)]));
+    const snapshot=committedJournal(root,dir);
+    expect(snapshot).toContain("Platform");
+    expect(validateJournal(files([relabelled,a(question.id)]),snapshot).errors)
+      .toContain("Historical discovery events changed or removed.");
+  } finally {
+    rmSync(root,{recursive:true,force:true});
+  }
+});
 test("exact terse hybrid and caveat persist through interruption before apply",()=>{
   const question=q("Q-001"), answer=a(question.id);
   const before=files([question,answer],question);

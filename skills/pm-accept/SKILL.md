@@ -5,6 +5,8 @@ description: Use when a user wants to accept delivered functionality or manual a
 
 # pm-accept
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Follow `<pm-setup skill>/references/assurance.md`.
 
 Read the current approved user journeys, criteria and applicable revision.

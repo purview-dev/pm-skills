@@ -9,6 +9,13 @@ the moment it is made, so a new or compacted session resumes from the
 files. Output is literal and predictable: one next action, an explicit
 "done when", and fixed templates.
 
+Process is proportionate to the work: a dependency bump, a docs-site or
+pm-skills update, a CI repair or a documentation fix is maintenance and runs
+directly on your branch, beside an active item, without a roadmap item,
+milestone, plan or feature branch. You describe what you want; the agent
+picks the skills. See
+[Proportionate work and independent maintenance](docs/wiki/guide/Proportionate-Work.md).
+
 The full documentation starts at [`docs/wiki/Home.md`](docs/wiki/Home.md).
 
 **Documentation:** [PM Skills documentation](https://purview.dev/docs/pm-skills/)
@@ -21,8 +28,10 @@ Run this from the root of the target repository:
 npx skills add https://github.com/purview-dev/pm-skills -y
 ```
 
-Then, in your agent, `run pm-setup` to merge the rules into your
-`AGENTS.md` or `CLAUDE.md`, and `run pm-init` to create the planning files.
+Then ask your agent to set up project planning. It merges the managed rules
+into `AGENTS.md` or `CLAUDE.md` and initializes delivery planning only if
+requested. For product discovery or an exploratory build, simply describe
+your goal; no planning setup or named invocation is mandatory.
 `pm-help` explains every skill and recommends the next one. Other install options and the first run are in
 [Installation](docs/wiki/guide/Installation.md).
 
@@ -30,7 +39,7 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 
 | Skill | Purpose | When it runs |
 | --- | --- | --- |
-| [`pm-setup`](skills/pm-setup/SKILL.md) | Merge the rules into the agent file; check the install | User asks |
+| [`pm-setup`](skills/pm-setup/SKILL.md) | Install, update, migrate, repair or verify pm-skills: merge the rules into the agent file, record the rules version, check the components against each other | User asks; upgrade gate; any branch, beside active work |
 | [`pm-analyse`](skills/pm-analyse/SKILL.md) | Analyse specification quality and impact | User asks; review gate |
 | [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation and record evidence | Before tracked completion |
 | [`pm-debug`](skills/pm-debug/SKILL.md) | Investigate defect root cause | User asks; execution substep |
@@ -70,7 +79,7 @@ Then, in your agent, `run pm-setup` to merge the rules into your
 | [`pm-status`](skills/pm-status/SKILL.md) | Summary or your queue (read-only) | User asks |
 | [`pm-export`](skills/pm-export/SKILL.md) | Write the whole plan as `planning.json` plus its schema with a bundled Bun script, check them, or query one value or ID (read-only) | User asks, or a tool needs the plan as JSON |
 | [`pm-lint`](skills/pm-lint/SKILL.md) | Check every PM file against its format and schema rules, fix the layout ones, or print a pre-commit hook (lefthook, husky, git) | User asks; every PM commit runs it |
-| [`pm-docs-site`](skills/pm-docs-site/SKILL.md) | Plan, build, extend, upgrade, or check the local, searchable site that renders `planning.json`, built on the `@purview-dev/pm-docs-site` package, with milestone and feature pages by default; upgrade migrates a template-built site onto the package | User asks; builds run inside the site item's workflow |
+| [`pm-docs-site`](skills/pm-docs-site/SKILL.md) | Plan, build, extend, maintain, or check the local, searchable site that renders `planning.json`, built on the `@purview-dev/pm-docs-site` package, with milestone and feature pages by default; `maintain` upgrades or repairs an existing site in place, and `upgrade` migrates a template-built site onto the package | User asks; `maintain` runs on any branch beside active work; builds run inside the site item's workflow |
 | [`pm-help`](skills/pm-help/SKILL.md) | Explain each skill, find what is missing, recommend the next skill (read-only) | Any time you are unsure |
 
 ## Choose the depth

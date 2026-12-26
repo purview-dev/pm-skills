@@ -14,15 +14,52 @@ position, `pm-help` may explain a skill, and `pm-export` (`check`, `query`),
 ask. None of them may move, add, insert, or close anything mid-workflow.
 `pm-revise` may interrupt to correct built work when you say it is wrong: it
 records the scope and pauses the item before anything else runs.
-A requested `pm-setup` upgrade may run at a safe boundary of the owning
-workflow without closing or parking it. Dirty files and staged changes
-are preserved; see [Migration](Migration.md). Assessment is read-only.
+A requested `pm-setup` upgrade runs beside the owning workflow without closing
+or parking it: on the current branch, at any point that is not mid-write.
+Dirty files and staged changes are preserved; see [Migration](Migration.md).
+Assessment is read-only.
+Maintenance — a pm-skills or docs-site update, a dependency or tooling
+upgrade, a CI or documentation repair, an unrelated defect — runs at once,
+beside the active item, on the branch you are on; see
+[Proportionate work](Proportionate-Work.md).
 In-scope handoffs continue automatically according to the interaction mode.
 User intent in ordinary language counts; naming a skill is not required.
-Unrelated PM work waits until the workflow finishes; the agent asks
-whether to run it after the workflow or pause now.
+New product work unrelated to the item waits until the workflow finishes; the
+agent asks whether to run it after the workflow or pause now.
 
 On purview.dev each diagram below is an interactive LikeC4 sequence: select a step to read its notes.
+
+## Maintenance during an active item
+
+A docs-site upgrade, a pm-skills update, a dependency bump, a CI fix or a
+documentation correction runs beside the item: on the current branch, in its own
+files, with no roadmap item, no branch switch and no `NOW.md` write. The item,
+its checkpoint and your own staged, unstaged and untracked work stay as they
+were, and the workflow resumes at its recorded step. Only a genuine conflict, a
+safety gate, a missing permission or a real dependency blocks it — the agent
+names that conflict rather than asking you to finish the item.
+
+<!-- purview:likec4 file="../diagrams/pm-skills.c4" view="maintenanceFlow" title="Maintenance beside an active item" description="A docs-site upgrade runs on the current branch; the item and your own work stay untouched" height="620" -->
+```mermaid
+sequenceDiagram
+  actor U as You
+  participant E as execute
+  participant DS as pm-docs-site
+  participant S as Docs site
+  participant X as pm-export
+  participant I as pm-item
+  U->>E: R-030 Studio preview is running step 4 of the plan
+  U->>DS: the docs site is out of date, fix it now
+  DS->>S: maintain: the dependency and its lockfile, to a release that reads the export
+  DS->>X: regenerates a missing or stale planning.json
+  DS->>S: bun run check, then bun run build
+  DS->>I: pm-item done R-044 once its Done when is met
+  DS->>U: what changed, and what still blocks it if anything
+  E->>U: the Studio preview workflow resumes at its recorded step
+```
+
+[LikeC4 model](../diagrams/pm-skills.c4)
+<!-- /purview:likec4 -->
 
 ## Capture mid-workflow
 
@@ -109,9 +146,11 @@ PM state skills write only to the configured planning directory (default
 the one PM write that happens outside the main worktree: the workflow runs
 it at the end of the `execute` stage, and it is committed on the item's
 branch so it rides the item's pull request, before CI runs.
-The other exception is `pm-docs-site`'s build modes: the site is code, so
-they run as a step of the site item's `execute` stage, on
-its branch, and leave committing to the workflow.
+The other exception is `pm-docs-site`: the site is code, so its build modes run
+as a step of the site item's `execute` stage, on its branch, and its `maintain`
+mode runs as maintenance on any branch beside an active item; both leave
+committing to the workflow or to you. An update of pm-skills itself writes only
+the managed section, `Rules version` and the files its own migration lists.
 
 ## What the skills change in git
 

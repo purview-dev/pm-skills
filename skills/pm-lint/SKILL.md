@@ -50,7 +50,7 @@ file. `--no-export` skips the export rules; they also skip themselves when
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If `bun --version` fails: reply `Bun is required: https://bun.sh.` Then,
   for `check`, review the files by hand against `references/rules.md`
@@ -136,11 +136,10 @@ file. `--no-export` skips the export rules; they also skip themselves when
 | --- | --- | --- | --- | --- |
 | <path> | <n> | <rule> | <message> | <pm-lint fix or owner> |
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <skill or command>
-   - Done when: `bun <skill>/scripts/lint.ts check` prints `pm-lint: clean`
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 Omit `## Findings` when there are none.

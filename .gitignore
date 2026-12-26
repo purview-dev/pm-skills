@@ -672,3 +672,7 @@ sketch
 # Per-agent folders (including .claude/) are local too - never commit a copy.
 .agents/skills/
 .claude/
+
+# Behavioural evaluation transcripts (PM_EVAL_TRANSCRIPT_DIR): evidence a reviewer reads, too large
+# and too environment-specific to commit.
+evaluations/transcripts/

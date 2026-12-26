@@ -171,9 +171,12 @@ The dependency is the `latest` tag, never a version, so a site follows new
 releases; `bun.lock` records what a checkout built. Two moves bring a site up to
 date, and both end with the four files and a passing check:
 
-- **Updating a package site.** `bun update @purview-dev/pm-docs-site` in the site
-  root (or `bun install` in a fresh clone), then `bun run check`. Nothing pins a
-  version, so `bun install --frozen-lockfile` stays repeatable until you update.
+- **Updating a package site.** Ask your agent: "upgrade the docs site". The skill's
+  `maintain` mode runs `bun update @purview-dev/pm-docs-site` in the site root
+  (or `bun install` in a fresh clone), refreshes a missing or stale
+  `planning.json`, then `bun run check` and `bun run build` — on any branch,
+  beside an active item, without a roadmap item. Nothing pins a version, so
+  `bun install --frozen-lockfile` stays repeatable until you update.
   `pm-docs-site check` warns when a site is pinned instead, and the fix is to set
   the dependency back to `latest`. `latest` and `prerelease` both point at the
   newest prerelease until a stable version exists, and

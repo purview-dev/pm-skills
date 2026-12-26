@@ -16,8 +16,7 @@ root is its `PM state directory` setting (default `planning/`).
 
 ## Guard
 
-- If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
-  pm-init.` Stop.
+- If `<PM root>/config.md` or `NOW.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.` Stop.
 - If a workflow is active, render the view when the user explicitly asked
   for it (Non-interruption rule 3), then resume the step in progress. Do
   not claim, move, or add anything.
@@ -46,13 +45,13 @@ root is its `PM state directory` setting (default `planning/`).
    continuation apply interaction/ownership gates and run the authorised
    action; otherwise ask only if the user requested a choice:
    - Idle with a stacked operation: `Resume <stacked ID> <title>?` with the
-     options `Pop it (recommended)` (run `pm-checkpoint` pop) and
+     options `Resume it (recommended)` (run `pm-checkpoint` pop) and
      `Show the board` (run `pm-board`).
    - Idle: `Start <ID> <title> now?` with the options `Start it
      (recommended)` (run `pm-next`) and `Show the board` (run `pm-board`).
    - Active: `Continue <ID> <title>?` with the options `Continue
      (recommended)` (run `pm-resume`) and `Show the board` (run `pm-board`).
-   - No claimable item: `Run pm-review?` with the options `Run it
+   - No claimable item: `Review and prioritise the backlog?` with the options `Review it
      (recommended)` and `Show the roadmap` (run `pm-roadmap`).
 
 ## Output
@@ -78,11 +77,9 @@ root is its `PM state directory` setting (default `planning/`).
 
 - <ID> <title>: Done when <check>, unblocks <ID> <title>, ... | nothing
 
-## Do this next
+## Next
 
-1. <Run pm-next to start <ID> <title> | Continue <ID> <title> with <stage skill> | Do <user task title> | Run pm-review>
-   - Start with: <skill name or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

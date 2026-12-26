@@ -43,18 +43,23 @@ resolved before applying. Dirty files, an owned active item, and paused
 or suspended checkpoints are supported. Stay on your current branch in
 the main worktree; do not commit, stash, finish, or park work just to upgrade.
 
-For an upgrade during delivery or discovery, stop at a safe boundary of
-the owning session. Review the exact write targets. Snapshot pre-existing
-working bytes and staged state; explicitly resolve any overlapping edits.
-Apply only approved setup changes, refresh the export if necessary, and
-validate against that snapshot. Resume the same item, stage, next task
-or open question. No structural imports occur implicitly.
+An update during delivery or discovery is maintenance and runs in place: on
+the current branch, beside the active item, at any point that is not
+mid-write. Review the exact write targets and keep snapshots of pre-existing
+working bytes and staged state; overlapping edits inside the managed markers
+are stale managed content, while your own edits outside them are preserved.
+Apply only the approved setup changes, refresh the export if the update moves
+its schema, move a docs site the new schema invalidates to a compatible
+release, and validate against that snapshot. The workflow resumes the same
+item, stage, next task or open question. No structural imports occur
+implicitly.
 
 ## Existing pm-skills installations
 
 ### v24 or earlier to v26
 
-1. Reach a safe boundary with the owning session; preserve its checkpoints.
+1. Keep the owning session's item and checkpoints; the update runs in place on
+   your current branch, so the workflow does not have to stop.
 2. Record the current commit, rules and installed skills versions.
 3. Update skills, then run the assessment again.
 4. Run pm-setup and review its exact managed-section and config changes.

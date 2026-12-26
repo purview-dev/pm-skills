@@ -39,7 +39,7 @@ likely modes as options.
 
 ## Guard
 
-- If `<PM root>/` does not exist, reply: `No <PM root> folder. Run pm-init.
+- If `<PM root>/` does not exist, reply: `No managed PM state at <PM root>. Delivery planning is not initialized.
   ADR (not saved): <the decision, verbatim>`. Stop.
 - Write in the main worktree, not the current feature worktree, except
   `accept` applied by `pm-checkpoint` (`done`), which writes in the
@@ -215,11 +215,9 @@ line from step 6 and nothing else.
 - Path: <PM root>/decisions/ADR-NNN-<slug>.md
 - Changed: <ADR-NNN <title> is now superseded by ADR-NNN | none>
 
-## Do this next
+## Next
 
-1. <Run pm-adr accept ADR-NNN | name ADR-NNN in the spec | continue the current task>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 
@@ -239,11 +237,10 @@ Omit `Changed` for `new`, `accept`, and `deprecate`.
 | --- | --- | --- | --- | --- | --- |
 | <every ADR, grouped by category, then status: accepted, proposed, superseded, deprecated> | | | | | |
 
-## Do this next
+## Next
 
-1. <Run pm-adr accept ADR-NNN for the oldest proposed ADR | continue the current task>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 The table lists every ADR; it is exempt from the 5-bullet limit.
@@ -260,11 +257,10 @@ The table lists every ADR; it is exempt from the 5-bullet limit.
 | --- | --- | --- | --- | --- |
 | <every finding> | | | | |
 
-## Do this next
+## Next
 
-1. <the fix for the first finding | continue the current task>
-   - Start with: <skill or command>
-   - Done when: `pm-adr check` reports no findings
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 Omit the table when there are no findings.
@@ -280,11 +276,9 @@ Omit the table when there are no findings.
 | --- | --- | --- | --- |
 | <every imported file, in source order> | ADR-NNN <title> | | |
 
-## Do this next
+## Next
 
-1. Run pm-adr check
-   - Start with: `pm-adr check`
-   - Done when: it reports no findings
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

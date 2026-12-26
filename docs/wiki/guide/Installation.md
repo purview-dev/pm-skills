@@ -25,17 +25,32 @@ a new PM root.
 
 ## First run
 
-Then, in your agent:
+Then, in your agent, say what you want in plain language; the agent runs the
+skill it needs, asks only for decisions, and commits the planning files
+itself. Naming a skill (`pm-setup`, `pm-init`, `pm-resume`) still works, as an
+optional shorthand.
 
-1. `run pm-setup` merges the rules into your existing `AGENTS.md` or
-   `CLAUDE.md`, between `<!-- pm-skills:start -->` and
-   `<!-- pm-skills:end -->` markers. Nothing outside the markers changes.
-2. Commit, using the command `pm-setup` prints.
-3. `run pm-init` writes `planning/VISION.md` by default and seeds the
-   roadmap. `pm-setup` asks where to store the planning files before its
-   other setup questions; choose a different repository-relative directory
-   if needed.
-4. Not sure what to run? `pm-help` explains every skill, lists what is
-   missing in your setup, and recommends the next skill.
+1. "Set up the pm-skills rules here" merges the rules into your existing
+   `AGENTS.md` or `CLAUDE.md`, between `<!-- pm-skills:start -->` and
+   `<!-- pm-skills:end -->` markers. Nothing outside the markers changes. A
+   dirty worktree or an item in progress does not block it: setup runs in
+   place and leaves the active item exactly as it was.
+2. "Create the planning files" writes `planning/VISION.md` by default and
+   seeds the roadmap. Setup asks where to store the planning files first;
+   choose a different repository-relative directory if needed.
+3. "What should I do next?" shows your own queue and the one next action. The
+   agent can explain, diagnose or recommend anything else the same way.
+4. "Upgrade the docs site", "update pm-skills" or "fix the planning tools" are
+   maintenance: they run in place, beside an active item. See
+   [Proportionate work and independent maintenance](Proportionate-Work.md).
 
 The files `pm-init` creates are listed in [Planning files](../reference/Planning-Files.md).
+
+## Hosts
+
+Every host reads the installed skills; the difference is how it finds them.
+Hosts with native skill loading (Claude Code, Codex CLI) list them to the
+model. Hosts that load a project skill by name (OpenCode) use the managed
+section in `AGENTS.md` as the index, so run setup once before asking for
+standalone product discovery in such a host. A model the provider has disabled
+for your region is a host setting, not a pm-skills failure.

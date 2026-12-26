@@ -5,6 +5,8 @@ description: Use when the user wants a small experiment, prototype, spike, proof
 
 # pm-explore
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Optimise for learning and reversibility, not release readiness. A quick
 ordinary fix may be done directly; no PM setup or skill ceremony is required.
 

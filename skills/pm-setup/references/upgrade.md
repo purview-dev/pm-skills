@@ -67,23 +67,20 @@ because it is the fix.
 3. **Upgrade.** Follow recovery.md: assess a scoped upgrade and apply it
    without interruption if already authorised in hybrid/autonomous mode.
    Otherwise ask one choice question: `Rules are v<old>; the skills are
-   v<new>. Upgrade before continuing?` with the options `Run pm-setup now
-   (recommended)` and `Continue on v<old> for this session`. On `Run
-   pm-setup now`, run it, show its output, then continue the skill that
-   asked. On `Continue`, put `Upgrade debt: rules v<old>, skills v<new>.`
+   v<new>. Upgrade before continuing?` with the options `Refresh rules (recommended)` and `Continue on v<old> for this session`. On approval, perform setup internally, report its outcome, then resume
+   the authorised operation. On `Continue`, put `Upgrade debt: rules v<old>, skills v<new>.`
    in the output `Note` and continue.
 4. **Repair, record, or migrate.** Assess first and apply a safe repair
    when authorised under recovery.md; otherwise reply `Rules: v<version or not
    recorded>; skills: v<version>; section: <present | missing>.` Then ask:
-   `Run pm-setup now?` with the options `Run pm-setup now (recommended)`
+   `Repair the installed rules?` with the options `Repair rules (recommended)`
    and `Continue`. `pm-setup` records the version, migrates a legacy marker,
    and re-installs a missing section. On `Continue`, put `Upgrade debt:
    rules <version or not recorded>, skills v<new>.` in the output `Note`
    and continue, except when the section is missing: then stop, because the
    rules the user relies on are not in the agent file.
 5. **Skills older:** reply `Skills are older than the rules (v<old> against
-   v<new>).` and ask: `Update the skills now?` with the options `Update,
-   then run pm-setup (recommended)` and `Continue on v<old>`. If
+   v<new>).` and ask: `Update the skills now?` with the options `Update and refresh rules (recommended)` and `Continue on v<old>`. If
    authorised, use the supported skills updater, assess and run setup,
    then resume. If the host requires user action, request just that action.
 6. **A start marker without a version is normal.** It marks the boundaries
@@ -235,3 +232,31 @@ managed books and journal formats remain valid; no migration is required.
 In 26.0.0-pre.8, explicit scoped requests and interaction policy override
 redundant confirmations. Same-version managed drift is a refresh; preserve
 pre-existing edits and perform authorised handoffs and commits directly.
+
+In 26.0.0-pre.9, all public workflow outputs distinguish agent-owned
+continuation, human decisions and stopped/status results. Internal
+checkpoint commands remain compatible. Same-version setup refreshes the
+managed section; no PM format or export schema change.
+
+In 26.0.0-pre.12, process is proportionate to the work: work classes, the
+maintenance that needs no roadmap item, milestone, plan or branch, maintenance
+during an active item, immediate execution intent and continuing into
+validation live in the new proportionality rule file. `pm-docs-site maintain`
+upgrades or repairs a site in place beside an active item and reconciles an
+existing upgrade item instead of planning one; pm-setup's Lifecycle rules cover
+install, update, migration, repair and verify as one installation, with a
+coordinated compatibility check across skills, rules, export schema and docs
+site, idempotency and transactional recovery. No PM file or export schema
+change.
+
+In 26.0.0-pre.13, the same behaviour is reflected in the documentation and
+diagrams: the guide and wiki index new pages, `pm-help`'s skill guide and the
+README name `pm-docs-site maintain` and pm-setup's update, migration, repair and
+verify lifecycle, and the LikeC4 model gains a maintenance view. No rules or
+format change.
+
+In 26.0.0-pre.14, the discovery journal check compares against the committed
+journal itself, so rewriting an earlier question, answer or applied decision is
+refused by the check that runs after every transaction, not only by a caller
+that passes a previous snapshot. Journal format, PM files and export schema are
+unchanged; a journal that is not committed yet validates as before.

@@ -17,7 +17,7 @@ setting (default `planning/`).
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If a workflow is active, do not shape. Run `pm-park` in capture mode with
   `Discuss: yes` and reply with its one line (Non-interruption rule 5).
@@ -154,11 +154,9 @@ it continues from there.
 - Size: <S | M | L, sliced into n>. Serves: <V lines>. Milestone: <M | none>.
 - Challenges: <n> raised, <n> changed the idea
 
-## Do this next
+## Next
 
-1. <one action, for example run pm-next, or answer the open question>
-   - Start with: <skill name, file, or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

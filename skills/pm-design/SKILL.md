@@ -5,6 +5,8 @@ description: Use at the design stage of a claimed delivery item or when its appr
 
 # pm-design
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Read the PM rules and workflow, owning NOW.md, brief, Done when, relevant
 product requirements, engineering principles and ADRs. Follow **Every
 design handoff** in pm-setup's rules.md. Respect the item branch and

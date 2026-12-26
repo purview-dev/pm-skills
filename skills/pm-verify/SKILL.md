@@ -5,6 +5,8 @@ description: Use before tracked completion or when asked to independently verify
 
 # pm-verify
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Follow `<pm-setup skill>/references/assurance.md`.
 
 Read the PM rules, owning NOW.md, approved spec, plan, product requirements

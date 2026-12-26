@@ -8,6 +8,7 @@ import { specDrift } from "./package-docs.ts";
 import { ruleFileErrors } from "./rule-files.ts";
 import { sectionBudgetErrors } from "./section-budget.ts";
 import { compare as compareVersions, parse as parseVersion } from "./semver.ts";
+import { handoffContractErrors } from "./handoff-contract.ts";
 import { skillCountDrift } from "./skill-counts.ts";
 
 const root = join(import.meta.dir, "..");
@@ -59,9 +60,19 @@ for (const name of shipped) {
   if (name !== "pm-setup" && !setup.includes(`\`${name}\``)) fail(`pm-setup/SKILL.md: ${name} not in inventory`);
   if (!help.includes(`| \`${name}\` |`)) fail(`pm-help/SKILL.md: ${name} not in skill guide`);
 }
-for (const message of skillCountDrift("pm-setup/SKILL.md", setup, shipped.filter((name) => name !== "pm-setup").length)) {
+for (const message of skillCountDrift("pm-setup/SKILL.md", setup, shipped.length)) {
   fail(message);
 }
+
+// Check all shipped skill instructions and their references, not a hand-picked
+// list of legacy output templates. State templates are intentionally excluded.
+const instructionFiles = [ ...shipped.flatMap(name => {
+  const dir = join(skillsDir,name,"references");
+  return [`skills/${name}/SKILL.md`, ...(existsSync(dir) ?
+    (readdirSync(dir,{recursive:true}) as string[]).filter(p=>p.endsWith(".md"))
+      .map(p=>`skills/${name}/references/${p}`) : [])];
+}) ];
+for (const message of handoffContractErrors(instructionFiles.map(path=>({path,text:read(path)})))) fail(message);
 
 // Every way back into design passes the ADR instruction (R-039).
 for (const name of ["pm-next", "pm-checkpoint", "pm-revise", "pm-rejoin", "pm-resume"]) {
@@ -99,7 +110,7 @@ if (!checkpoint.includes("**Record the Purview package**")) {
 // pm-setup checks for an outside ADR folder before pm-init too (R-057), and shows the result in the plan,
 // so an already current install that stops after the plan still prints it (R-059).
 const setupSkill = read("skills", "pm-setup", "SKILL.md");
-if (!setupSkill.includes("After pm-init, run pm-adr import <folder>") || !setupSkill.includes("**Outside ADR folder (read-only).**")) {
+if (!setupSkill.includes("import available after initialization") || !setupSkill.includes("**Outside ADR folder (read-only).**")) {
   fail("skills/pm-setup/SKILL.md: the outside ADR check does not run before pm-init");
 }
 const setupPlan = setupSkill.split("## pm-setup plan")[1]?.split("```")[0] ?? "";

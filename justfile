@@ -19,9 +19,9 @@ setup-skills *args:
 validate:
     bun scripts/validate.ts
 
-# Test the skills' scripts (pm-export's exporter, pm-lint, pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, and pm-docs-site's consumer script). Fast; pm-next's and pm-ship's slow git tests are separate.
+# Test the skills' scripts (pm-export's exporter, pm-lint, pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, pm-docs-site's consumer script, and the behavioural-evaluation harness). Fast; pm-next's and pm-ship's slow git tests are separate.
 test:
-    bun test scripts/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
+    bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
 
 # Test pm-next's PM branch sync against real git remotes. Slow (minutes); run on demand and in CI, not on every push.
 test-pm-sync:

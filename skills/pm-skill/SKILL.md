@@ -5,6 +5,8 @@ description: Use when the user asks to create, improve, audit or behaviourally e
 
 # pm-skill
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Create original, focused, host-neutral skills; do not copy external skill
 text or enforce unnecessary ceremony. Inspect the repository's skill
 conventions and existing overlapping guidance before authoring.

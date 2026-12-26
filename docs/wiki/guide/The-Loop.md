@@ -62,10 +62,11 @@ sequenceDiagram
 | `pm-bug` | A defect needs the facts a fix needs; it routes to a fix or the roadmap |
 | `pm-revise` | Built work is wrong; it may interrupt to correct |
 | `pm-export` | A tool needs the plan as JSON, or the export needs checking |
-| `pm-docs-site` | Plan the site as an item; its build modes run in execute |
+| `pm-docs-site` | `maintain` for a site upgrade or repair, any time, any branch; `plan` for a new site; its build modes run in execute |
+| `pm-setup` | Update, migrate, repair or verify the installation; any time, any branch |
 
-Captures, emergencies, and pauses during a workflow have their own diagrams in
-[Non-interruption guarantee](Non-Interruption.md).
+Captures, emergencies, pauses, and maintenance during a workflow have their own
+diagrams in [Non-interruption guarantee](Non-Interruption.md).
 
 ## Ideas
 

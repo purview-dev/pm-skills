@@ -9,15 +9,13 @@ steps are in `references/plan.md` and `references/build.md`.
 ## Docs site: <ID> <title>
 
 - Site: <site root> (modules: <list | none>)
-- Export: <PM root>planning.json <present | missing: run pm-export first>
+- Export: <PM root>planning.json <present | missing: generation needed>
 - Roadmap: <ID> <title> at <section> <position>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <Run pm-export | Claim <ID> <title>>
-   - Start with: <pm-export | pm-next <ID>>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 
@@ -34,11 +32,10 @@ steps are in `references/plan.md` and `references/build.md`.
 - Modules: <list | none>. Views: <all | list | none>
 - Result: <current | package below minimum (<installed> < <minimum>) | schema unsupported | template site (run upgrade) | first pm-docs-site check line>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 ## Output (scaffold, extend, upgrade)
@@ -53,11 +50,9 @@ steps are in `references/plan.md` and `references/build.md`.
 - Search: <n pages indexed | not built>
 - Aspire: <added to <path> | left alone | already in <path> | no AppHost found>
 
-## Do this next
+## Next
 
-1. <Continue the plan at its next step | Fix the first failure>
-   - Start with: <the plan step or failing command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

@@ -36,7 +36,7 @@ need to create these files unless they use product discovery.
 `specification/DISCOVERY.md` has an H1 and the following fields:
 
 - Status: active | paused | complete (choose one)
-- Session: the owning branch/worktree (managed) or stable session identifier (standalone)
+- Session: the owning branch/worktree (managed) or `standalone` for a book without Git — one constant, never the agent's own session id
 - Area: the current area path or none
 - Open question: exact outstanding question or none
 - Next action: specific action

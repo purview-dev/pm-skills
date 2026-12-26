@@ -1,13 +1,13 @@
 ---
 name: pm-resume
-description: Use at the start of a session, after the context has been compacted, or when the user asks where work stopped or what to do next. Reads the PM state and any pause left by pm-pause, and reports the next action for the agent, the user's own queue, and anything waiting for discussion. Read-only, except that it deletes the pause file once that pause resumes.
+description: Use at the start of a session, after the context has been compacted, or when the user asks where work stopped or what to do next. Reads the PM state and any pause left by pm-pause, and reports the next action for the agent, the user's own queue, and anything waiting for discussion. Status-only is read-only; explicit continuation dispatches the owned workflow after evaluating authority.
 ---
 
 # pm-resume
 
 Report where work stopped, the one next action, and what is waiting for
-the user. Read-only, except for the **Pause file**: when this session
-resumes a pause, `pm-resume` deletes the file and commits the deletion.
+the user. Status-only is read-only. On authorised continuation, route to the owning
+workflow and clear its **Pause file** under the PM commit policy.
 After compaction, this is how the session gets its memory back: the PM
 files win over anything recalled from the conversation.
 
@@ -25,25 +25,25 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
   `config.md` with the number in `<pm-setup skill>/version.txt`; check
   managed drift per upgrade.md even when equal. For discrepancies, report
   only for status requests; otherwise
-  follow recovery.md and the upgrade protocol; ask if needed: `Run pm-setup now?` with
-  `Run pm-setup now (recommended)` and `Continue on v<old> for this
+  follow recovery.md and the upgrade protocol; ask if needed: `Refresh installed planning rules now?` with
+  `Refresh rules (recommended)` and `Continue on v<old> for this
   session`; on `Continue`, put `Upgrade debt: rules v<old>, skills
   v<new>.` in the `Note`. If `version.txt` is missing, the skills predate
-  it: reply `Skills version unknown: update the skills with npx skills
-  update.` and continue on the recorded rules. A workflow is never
+  it: report `Skills version unknown; installed skills predate version tracking.` and continue on the recorded rules. A workflow is never
   interrupted by it.
 - If `<PM root>/config.md` or `<PM root>/NOW.md` is missing, reply:
   `No managed PM state. Start product discovery or initialize delivery planning as needed.` Stop.
-- If a workflow is active and this is not a post-compaction resume, apply
-  Non-interruption rule 4 and stop. After compaction, run the steps
+- If a workflow is active, a status request reports without interruption.
+  Explicit resume of the owning workflow continues its checkpoint; only
+  an unrelated operation applies Non-interruption rule 4. After compaction, run the steps
   silently, report only the `## Now` section, and continue the workflow
   step recorded in the checkpoint. If it records recovery, reconcile the
   postconditions and carry forward the attempt count before retrying;
   verify the repair and return to the original failed step.
 - If `NOW.md` lacks the fields `Status`, `Item`, `Session`, `Stage`,
   `Spec`, `Plan`, `Started`, or the `## Done when` and `## Checkpoint`
-  headings, reply: `NOW.md is malformed: missing <field>. Fix it by hand or
-  restore it with git.` Stop. Do not repair it. `Brief` and `Milestone` are
+  headings, reply: `NOW.md is malformed: missing <field>. Recovery is required.` Stop writes; inspect authoritative history and
+  offer the scoped recovery under recovery.md; never guess fields. `Brief` and `Milestone` are
   optional.
 
 ## Steps
@@ -52,26 +52,25 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    milestone only). Read `STACK.md` when it exists and count its entries.
    Read `PAUSE.md` when it exists (`<pm-setup skill>/references/formats.md`: Pause file). If
    `NOW.md` has a `Brief`, read its `## Decision` and `## Open questions`.
-   If NOW is idle, no stack or pause takes precedence, and specification/DISCOVERY.md is active or paused, report its owning session, area, exact pending question and next action. Read the journal summary via pm-specify scripts/journal.ts; on an unapplied answer, recover it before asking anything. Recommend pm-specify continue rather than claiming an item. On another session, report read-only until explicit transfer.
+   If NOW is idle, no stack or pause takes precedence, and specification/DISCOVERY.md is active or paused, report its owning session, area, exact pending question and next action. Read the journal summary via pm-specify scripts/journal.ts; on an unapplied answer, recover it only on authorised continuation before asking anything. On explicit continuation, dispatch pm-specify internally rather than claiming an item. Status-only must not recover or apply journal writes. On another session, report read-only until explicit transfer.
 2. Count the open inbox (`<pm-setup skill>/references/rules.md`: Shared definitions) and the inbox files with
    `Discuss: yes`. List briefs with `Status: shaping`. Count the
    **Uncommitted PM state** files for the `Note` section.
 3. Evaluate **Review due** (`<pm-setup skill>/references/rules.md`: Shared definitions).
-4. **Remote.** Run `git fetch <remote> --prune` (`<pm-setup skill>/references/sync.md`:
+4. **Remote.** Status-only uses existing local refs and reports their freshness; no fetch. Otherwise run `git fetch <remote> --prune` (`<pm-setup skill>/references/sync.md`:
    Remote); it moves remote refs only and writes no file. When the current
-   branch is behind its upstream, add the Note `<branch> is <n> commits
-   behind <upstream>. Pull: git pull --ff-only`. When the current branch
+   branch is behind its upstream, add the Note `<branch> is <n> commits behind <upstream>; synchronization pending.`. When the current branch
    is not the PM branch and the local PM branch is behind `<remote>/<PM
    branch>`, name the count only; `pm-next` branches from the **PM base**,
    so the PM branch needs no checkout. When the current branch is a
    **Pending pull request** and `git rev-list --count @{upstream}..HEAD`
    is not 0, add the Note `<branch> has <n> commits not in its pull
-   request. Push it before it merges.`
+   request; publication of those commits is pending.`
 5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/sync.md`: Drift). When the
    current branch is a **Pending pull request** whose `## Done` line is
-   written, it is not drift: the next action is `pm-next`, which starts
-   from the **PM base**, with the Note `Stay on <branch> until its pull
-   request merges.` Otherwise the state has drifted when the current branch
+   written, it is not drift: the next action is to await the pull request or resume
+   authorised landing. Do not claim the next item before the required
+   terminal stage and sync. Otherwise the state has drifted when the current branch
    matches the `Branch name pattern` in `config.md`, because then the
    branch names an item that `NOW.md` does not record. The next action is
    then `pm-rejoin`, not `pm-next`. When the
@@ -84,7 +83,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    - **Session match** (`<pm-setup skill>/references/rules.md`: Shared definitions): a mismatch means another
      session owns the item. Report it read-only, unless the current branch
      matches the `Branch name pattern` in `config.md` for this item's ID:
-     then the work moved to this branch and the next action is `pm-rejoin`.
+     then the work moved to this branch and the next action is reconciliation via pm-rejoin.
      Otherwise the next action is `pm-next` only if Next has a claimable
      item, which would claim a different item. Otherwise it is
      `wait, or ask the owner of <Session>`.
@@ -97,10 +96,10 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
      (`<pm-setup skill>/references/sync.md`):  add the Note `Branch <branch> is merged but <ID> <title>
      is still active.` and make the next action `pm-rejoin`. Never close it
      after the merge.
-   - If total > 0 and open = 0, the next action is `pm-checkpoint` (`done`)
-     on this branch, and then the finish skill from the Handoffs table. The
-     completion record must be committed before the finish step opens the
-     pull request.
+   - If total > 0 and open = 0, inspect the current verification receipt.
+     Checked tasks alone are not verification. If missing/stale, dispatch
+     pm-verify within authority before pm-checkpoint done. Dispatch finish
+     only after a verified completion commit and separate landing authority.
    - Otherwise the next action is the `Next action` in the checkpoint. If
      there is no checkpoint, it is the skill for the `Stage` in the
      Handoffs table.
@@ -122,8 +121,7 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
      those made it `pm-rejoin`, which wins. Its `Open question` goes first
      in "For you", and its `Context` lines go under "Decisions so far".
    - Its `Session` is another branch: keep the next action from steps 5
-     and 6 and add the Note `Paused on <Session> at <Paused>. To resume it:
-     git switch <Session>, then pm-resume.` Do not delete it.
+     and 6 and add the Note `Paused on <Session> at <Paused>; ownership transfer or resume in that session is required.` Do not delete it.
 8. **For you:** collect, in this order, up to 5 of: the pause's or the
    checkpoint's `Open question`; `Owner: user` items in Next with
    `Status: ready`, in roadmap order, flagging those that block agent
@@ -139,11 +137,11 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    autonomous mode continue the owned stage without repetitive consent.
    Never consume another session's pause or auto-claim on status. For
    explicit resume of this owned boundary, do not ask again in manual mode.
-   Only when a real unapproved decision remains, ask one choice question: `Start "<next action>"
+   Only when a real unapproved decision remains, ask one choice question: `Continue with <plain-language outcome>
    now?` with the options `Start it (recommended)` and `Show the board
    first` (run `pm-board`, then ask again). If a "For you" item blocks the
    next action, put `Do <user item> first` as the recommended option
-   instead. With a matching pause, the question is `Resume "<next action>"
+   instead. With a matching pause, the question is `Resume <plain-language outcome>
    from the pause of <Paused>?` with `Resume it (recommended)` and `Show
    the board first`.
 10. **Clear the pause.** When the user resumes a matching pause (`Resume
@@ -153,6 +151,14 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
     with`. This is the only file `pm-resume` writes. After compaction, the
     silent resume in the Guard clears a matching pause the same way before
     it continues the workflow step.
+
+## Final handoff
+
+Execute the authorised persisted action in the current turn, using the
+loader or reading the target skill directly. Preserve its exact internal
+`Start with` in state, not as a user instruction. Status-only reports the
+next outcome without executing or prompting. For a necessary human task
+or missing permission, ask for the decision or outcome in plain language.
 
 ## Output
 
@@ -171,13 +177,11 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
 
 - <from the checkpoint and the brief's Decision, only if any>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <exact command, file, or skill name>
-   - Done when: <observable check>
-   - ADRs: <ADR-NNN <title> (<status>), ... | none; for design every accepted and proposed ADR, for plan the ADRs the spec names; only when the action starts design or plan>
-   - Principles: <EP-NNN <title>: <Rule> (Check: <command | review>); ... | none; only when the action starts plan>
+- <Next outcome and observable check, as an outcome: never a `pm-*` name or a command to run; omit if none>
+- ADRs: <ADR-NNN <title> (<status>), ... | none; for design every accepted and proposed ADR, for plan the ADRs the spec names; only when the action starts design or plan>
+- Principles: <EP-NNN <title>: <Rule> (Check: <command | review>); ... | none; only when the action starts plan>
 
 ## For you
 

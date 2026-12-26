@@ -5,6 +5,8 @@ description: Use to request, perform, or respond to implementation review at a t
 
 # pm-code-review
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Modes: **review**, **request**, **respond**. This is engineering review, not
 pm-review (roadmap triage). Read risk profile and scope. Direct work needs
 no PM setup; active delivery remains on its owning branch.

@@ -29,7 +29,7 @@ delivery decisions, and leave the roadmap empty unless separately requested.
   the configured path in file paths, commands, and user-facing output.
 - If `<PM root>/config.md` and `<PM root>/NOW.md` already exist in the main
   worktree, stop. Reply:
-  `<configured path> is already initialized. Run pm-resume, or pm-strategy to change the vision.`
+  `<configured path> is already initialized; no changes needed.`
 - If any destination template file already exists but the PM state is not
   initialized, stop and report the existing paths; do not overwrite them.
 - If a workflow is active (see the rules), apply Non-interruption rule 4.
@@ -96,8 +96,7 @@ delivery decisions, and leave the roadmap empty unless separately requested.
      into `<PM root>/decisions/README.md`, replacing `{{PM_ROOT}}` as in
      step 2.
    - If an outside ADR folder exists, add the output Note
-     `Existing ADRs in <folder>. Run pm-adr import <folder> to bring them
-     in.`
+     `Existing ADRs in <folder>; import available with approval.`
 4. Fill `<PM root>/VISION.md` from supplied facts and agreed scope. Ask
    unanswered material questions **one at a time**,
    in this order. Use the question tool for each. Offer 2 or 3 drafted
@@ -171,13 +170,10 @@ delivery decisions, and leave the roadmap empty unless separately requested.
 - Roadmap: <n> in Next (<n> for you), <n> in Later
 - Last review: never
 - PM state: <committed <short sha> | left uncommitted (policy: never)>
-- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | none>
+- Note: <Existing ADRs in <folder>; import available with approval. | none>
 
-## Do this next
+## Next
 
-1. <If product discovery first:> Run `pm-specify start`.
-   <If the repository has substantial code:> Run `pm-discover` to check the roadmap against the existing product.
-   <Otherwise:> Run `pm-strategy` to set milestones, or `pm-next` to start <first claimable ID> <title>.
-   - Start with: <skill name>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
