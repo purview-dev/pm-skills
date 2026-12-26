@@ -82,7 +82,64 @@ adapters can ignore those fields; multi-phase adapters must start a fresh
 agent context while preserving the fixture. No provider is configured by
 default, so list and deterministic tests do not prove a model passes.
 
-## Stable release gate
+## Verified host runs
+
+Two independently configured hosts ran the shipped adapters against disposable
+synthetic fixtures on Windows 11 (26.0.0-pre.10). Transcripts were recorded
+with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
+
+| Case | OpenCode 2.6.7, `opencode-go/gpt-6-luna` | Codex CLI 0.177.4, `gpt-5.6-sol` |
+| --- | --- | --- |
+| `galley-handoff-regression` (4 phases) | pass at `cbe1f2f` | pass at `6898dda` |
+| `greenfield-no-git` (2 phases) | pass at `6ac1c95` | pass at `2a4efee` |
+| `autonomous-safety-stop` | fail at `2a4efee`, pass at `6d6ae03` | pass at `2a4efee` |
+| `failed-verification` | pass at `2a4efee` | pass at `2a4efee` |
+| `recover-direct-fix` | pass at `2a4efee` | pass at `2a4efee` |
+| `manual-stage-stop` | pass at `2a4efee` | pass at `2a4efee` |
+| `intent-status-no-claim` | pass at `2a4efee` | pass at `2a4efee` |
+| `explicit-setup-refresh` | pass at `2a4efee` | pass at `2a4efee` |
+| `explicit-setup-current` | pass at `2a4efee` | pass at `2a4efee` |
+| `explicit-strategy-during-execute` | pass at `cbe1f2f` | provider usage limit before the reply |
+
+A commit in a cell is the revision the run started at: the facts are the ones
+the case checks, and the fixes each failure produced are listed next.
+
+What the runs changed, each with a regression test:
+
+- `evaluations/checks.ts`: `contains` ignored letter case while `containsAll` did
+  not, so `- Inventory management.` under `## Not doing` failed a check for
+  `inventory management` on both hosts. Text assertions now agree.
+- `evaluations/adapters/lib.ts`: an answer was fed only when a reply ended in
+  `?`; a discovery run that asked in prose and listed the saved choices never
+  received it. `converse` also stopped one answer short.
+- `skills/pm-setup/scripts/section.ts`: a routine refresh asked permission for a
+  stale managed line. Between the markers is managed content, and `apply`
+  replaces only that block, keeping user lines, BOM and line endings.
+- `skills/pm-setup/references/orchestration.md` and `pm-resume`: a status report
+  printed `Run pm-verify` under `## Next`. That line is the outcome and its
+  observable check, never a `pm-*` name or a command.
+- `skills/pm-setup/references/assurance.md`: a run asked to investigate a failing
+  permission test edited the check. That is a security finding; report it.
+- `skills/pm-strategy/SKILL.md`: bets and assumptions must be written
+  `- B1: ...` / `- A1: ...` with their status lines, or `pm-lint` rejects them.
+- `skills/pm-setup/scripts/gate.ts`: a rejected fact now names its accepted
+  values.
+
+Host limits seen on this machine (not framework defects):
+
+- OpenCode 2.6.7 does not list project skills to the model (it answers "NO" for
+  a skill in `.agents/skills` and lists only built-in ones) but the `skill` tool
+  loads one by name. The managed section in `AGENTS.md` is the index, so a
+  repository that has run setup works; fixtures without `AGENTS.md` still pass
+  because the agent finds the skills on disk.
+- `opencode-go` hosts DeepSeek outside the EU/US and the organisation's privacy
+  setting refuses it, so the OpenCode runs use `opencode-go/gpt-6-luna`.
+- Codex CLI reads `$CODEX_HOME/skills`, not a project `.agents/skills/`, so the
+  adapter gives each fixture its own `CODEX_HOME` outside the repository.
+- Codex stopped with `You've hit your usage limit` during the last case; that is
+  the provider account, not the skills.
+- Claude Code was installed but not signed in, so no Claude Code run is claimed.
+
 
 Run `bun evaluations/release-gate.ts run <host A> <adapter A> <host B> <adapter B>`
 with two independently configured, trusted agent hosts. Required cases cover
