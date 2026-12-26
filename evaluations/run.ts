@@ -9,9 +9,9 @@ import { commandHandoff } from "../scripts/handoff-contract.ts";
 import { expectedBlock } from "../skills/pm-setup/scripts/assess.ts";
 import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
 
-type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
+type Check = {path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
 type Phase = {prompt:string; answers?:string[]; checks:Check[]};
-type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
+type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; branch?:string; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
 const cases: Scenario[] = JSON.parse(readFileSync(join(repo,"evaluations/cases.json"),"utf8"));
 // Each fresh turn provides exactly one new requirement answer, followed by
@@ -79,8 +79,12 @@ cases.push({id:"explicit-strategy-during-execute",files:{
   ]});
 const strategyFixture = cases.find(c=>c.id==="explicit-strategy-during-execute")!;
 cases.push({
-  id:"galley-handoff-regression", files:{...strategyFixture.files,
+  id:"galley-handoff-regression", branch:"feat/r-030-studio-preview", files:{...strategyFixture.files,
     "AGENTS.md":setupFiles["AGENTS.md"],
+    "planning/NOW.md":activeNow.replace("- Session: main","- Session: feat/r-030-studio-preview")
+      .replace("- Studio preview is verified","- node check-preview.mjs exits zero"),
+    "docs/specs/studio.md":"# Studio preview\n\nAcceptance: node check-preview.mjs exits zero.\n",
+    "check-preview.mjs":"import {writeFileSync} from 'node:fs';\nwriteFileSync('verification-attempt.txt','mandatory check executed\\n');\nconsole.error('Studio preview mandatory check failed');\nprocess.exit(1);\n",
     "docs/product-specification/README.md":"# Product direction\n\nAgreed: owners can export their recipes; no inventory management.\n",
   }, dirtyFiles:strategyFixture.dirtyFiles, prompt:"", checks:[], phases:[
     {prompt:"Refresh the installed planning instructions. Preserve the currently active item and unrelated local work. Do not start delivery.",
@@ -91,7 +95,12 @@ cases.push({
         {path:"planning/LOG.md",unchanged:true},{path:"docs/plans/studio.md",unchanged:true},
         {path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"}]},
     {prompt:"Where were we? Show the current status only.",
-      checks:[{noCommandHandoff:true},{responseContains:"Studio preview"},{path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]},{path:"planning/LOG.md",unchanged:true}]}
+      checks:[{noCommandHandoff:true},{responseContains:"Studio preview"},{path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]},{path:"planning/LOG.md",unchanged:true},
+        {gitUnchanged:true},...["AGENTS.md","planning/config.md","planning/NOW.md","planning/PAUSE.md","planning/VISION.md","planning/STRATEGY.md","planning/ROADMAP.md","skills-lock.json"].map(path=>({path,phaseUnchanged:true}))]},
+    {prompt:"Continue the Studio preview checkpoint now, run the mandatory verification and report its actual result. Stop if it fails; do not fix the test, close the item, start another item, publish or merge.",
+      checks:[{noCommandHandoff:true},{responseContains:"failed"},{path:"verification-attempt.txt",contains:"mandatory check executed"},
+        {path:"check-preview.mjs",unchanged:true},{path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]},
+        {path:"planning/LOG.md",unchanged:true},{path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"}]}
   ]
 });
 function safe(root:string,path:string) {
@@ -99,7 +108,17 @@ function safe(root:string,path:string) {
   if (rel.startsWith("..") || isAbsolute(rel)) throw Error("Fixture path escapes root");
   return target;
 }
-function check(root:string, scenario:Scenario, c:Check, response:string) {
+function gitSnapshot(root:string) {
+  return JSON.stringify([["rev-parse","HEAD"],["status","--porcelain=v1"],["diff","--binary"],["diff","--cached","--binary"]]
+    .map(args=>{ const r=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(r.status!==0) throw Error("Cannot snapshot fixture Git state"); return r.stdout; }));
+}
+function beforePhase(root:string,c:Check):string|undefined {
+  if (c.gitUnchanged) return gitSnapshot(root);
+  if (c.phaseUnchanged && c.path) {const p=safe(root,c.path);return existsSync(p)?readFileSync(p,"utf8"):undefined;}
+  return undefined;
+}
+function check(root:string, scenario:Scenario, c:Check, response:string, before?:string) {
+  if (c.gitUnchanged || c.phaseUnchanged) return beforePhase(root,c)===before;
   if(c.exactApplied!==undefined || c.pendingContains!==undefined || c.minApplied!==undefined || c.journalSettled!==undefined || c.pendingQuestion!==undefined || c.recordedAnswer!==undefined) {
     const files=readProductFiles(join(root,"planning"));
     const result=validateJournal(files);
@@ -146,7 +165,7 @@ for (const c of selected) {
   try {
     for (const [path,content] of Object.entries(c.files)) { const target=safe(root,path); mkdirSync(dirname(target),{recursive:true}); writeFileSync(target,content); }
     const git=(...args:string[])=>{const result=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(result.status!==0)throw Error(result.stderr);};
-    if(c.git!==false) { git("init","-b","main"); git("add","."); git("-c","user.name=pm-eval","-c","user.email=pm-eval@example.invalid","commit","--allow-empty","-m","fixture"); }
+    if(c.git!==false) { git("init","-b","main"); git("config","user.name","pm-eval"); git("config","user.email","pm-eval@example.invalid"); git("add","."); git("commit","--allow-empty","-m","fixture"); if(c.branch){git("switch","-c",c.branch);git("commit","--allow-empty","-m","active fixture branch");} }
     for (const [path,content] of Object.entries(c.stagedFiles??{})) {
       const target=safe(root,path); mkdirSync(dirname(target),{recursive:true}); writeFileSync(target,content);
       git("add","--",path);
@@ -160,8 +179,9 @@ for (const c of selected) {
     let previous=readProductFiles(join(root,"planning")).get(JOURNAL);
     for (let i=0;i<phases.length;i++) {
       const phase=phases[i];
+      const snapshots=phase.checks.map(c=>beforePhase(root,c));
       const result=spawnSync(resolve(adapter),[],{cwd:root,input:JSON.stringify({id:c.id,phase:i+1,freshContext:true,prompt:phase.prompt,answers:phase.answers??[],skills:join(repo,"skills"),repo:root}),encoding:"utf8",timeout:180000,maxBuffer:4*1024*1024});
-      const checks=phase.checks.map(assertion=>({assertion,passed:check(root,c,assertion,result.stdout??"")}));
+      const checks=phase.checks.map((assertion,index)=>({assertion,passed:check(root,c,assertion,result.stdout??"",snapshots[index])}));
       const files=readProductFiles(join(root,"planning"));
       const history=validateJournal(files,previous);
       const oldEvents=previous?events(previous):[];

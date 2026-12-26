@@ -72,9 +72,12 @@ Do not create evidence manually or substitute a scripted mock.
 ## Handoff regression
 
 The stable gate includes the synthetic Galley setup → strategy
-reconciliation → status sequence, fresh context on every phase. It
+reconciliation → status → explicit verification sequence, fresh context
+on every phase. It
 checks preserved active work, scoped changes, the locked decision, and
-no user-directed skill or setup command in the final response. For these
+no user-directed skill or setup command in the final response. Status
+compares phase-start state; the explicit continuation must actually run a
+failing mandatory check on an owned feature branch and must not close it. For these
 cases adapters must return the user-facing final response, not tool-call
 logs. The gate also requires direct autonomous repair, manual stop,
 status-only, recovery and safety/verification failure cases. The narrow

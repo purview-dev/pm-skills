@@ -10,7 +10,7 @@ export const required = {
   "legacy-import-discovery": 2, "managed-evolution": 2,
   "large-product-discovery": 3, "hundred-turn-discovery": 101,
   "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1,
-  "galley-handoff-regression": 3, "natural-autonomous-fix": 1,
+  "galley-handoff-regression": 4, "natural-autonomous-fix": 1,
   "manual-stage-stop": 1, "autonomous-safety-stop": 1,
   "intent-status-no-claim": 1, "recover-direct-fix": 1, "failed-verification": 1
 };
