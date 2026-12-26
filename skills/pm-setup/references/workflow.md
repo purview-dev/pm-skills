@@ -153,9 +153,8 @@ PM files are the only memory that survives compaction and new sessions.
 
 ## Asking the user (mandatory)
 
-- **Every question uses the agent's interactive question tool** (for example
-  `AskUserQuestion` in Claude Code, or `question`/`ask_user` elsewhere),
-  including open-ended questions.
+- **Every question uses the agent's interactive question tool** (`AskUserQuestion`,
+  `question`/`ask_user`), including open-ended ones.
 - Offer 2 to 4 options, the recommended first labelled `(recommended)`, each
   labelled with the action or answer it stands for ("Drop R-004", "Add to
   Next"), not a bare keyword. Use the tool's free-text entry for custom
@@ -170,7 +169,7 @@ PM files are the only memory that survives compaction and new sessions.
   needed to decide it (`<pm-setup skill>/references/rules.md`: Reference
   legend). A range lists every member and a position its neighbours, so
   `Move R-005 after R-010?` and `Re-plan M1 to M4?` never appear without
-  them. Keep to the IDs the question uses.
+  them.
 - **Offer a way to see more.** Add one escape option after the decision
   options; it does not count towards the 2 to 4 and is never an answer:
   `Explain <ID>` for a question naming IDs, `Show the roadmap` for a
@@ -188,13 +187,13 @@ PM files are the only memory that survives compaction and new sessions.
   prompt. A dependent question waits.
 - Use multi-select when choices are not exclusive, for example which findings
   to park.
-- Do not print lettered or numbered choices to type unless the user has explicitly chosen that convention; and never ask for
-  `yes`, `ok`, `approve`, `a`, or another keyword to continue. Without a
-  question tool, ask one plain-language question with descriptive options and accept a free-form answer.
+- Do not print lettered or numbered choices to type unless the user chose that
+  convention, and never ask for `yes`, `ok` or `approve`. Without a question
+  tool, ask one plain-language question with descriptive options and accept a
+  free-form answer.
 - If the question tool is missing, fails or is cancelled (a headless host
-  answers `This non-interactive run cannot ask the user questions`), ask the
-  same question in plain prose, with its options, and wait for the reply. Never
-  treat that error as permission to assume an answer or to carry on without one.
+  cancels it), ask the same question in prose and wait; that error never
+  permits assuming an answer.
 
 ## Communication contract (all `pm-*` output)
 
