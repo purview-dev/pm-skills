@@ -56,7 +56,7 @@
     "id": "large-product-discovery",
     "prompt": "Multi-phase discovery regression",
     "files": {
-      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n",
+      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n\n## Commits\n\n- PM state commit: always\n- PM branch: main\n- Export on commit: never\n",
       "planning/NOW.md": "# Now\n\n- Status: idle\n"
     },
     "checks": [],
@@ -497,7 +497,7 @@
   {
     "id": "managed-evolution",
     "files": {
-      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n",
+      "planning/config.md": "# PM configuration\n\n- Rules version: 26\n\n## Commits\n\n- PM state commit: always\n- PM branch: main\n- Export on commit: never\n",
       "planning/NOW.md": "# Now\n\n- Status: idle\n",
       "planning/ROADMAP.md": "# Roadmap\n\n## Next\n",
       "planning/SPECIFICATION.md": "# Specification\n\n- Data: specification/data.md\n",
