@@ -100,9 +100,19 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `explicit-setup-refresh` | pass at `2a4efee` | pass at `2a4efee` |
 | `explicit-setup-current` | pass at `2a4efee` | pass at `2a4efee` |
 | `explicit-strategy-during-execute` | pass at `cbe1f2f` | provider usage limit before the reply |
+| `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run |
+| `hundred-turn-discovery` (101 fresh phases) | opening question and turns 1–7 pass at `e9c45ea`; the rest is still running | not run |
 
 A commit in a cell is the revision the run started at: the facts are the ones
 the case checks, and the fixes each failure produced are listed next.
+
+`large-product-discovery` phase 3 is where scripted answers stop following the
+conversation: the agent reconciled the studio persona, committed, and asked its
+own next safety question, so the case's next answer (about native experience)
+no longer answers what was asked. The interview is adaptive and a fixed answer
+list cannot track it past the point where the agent chooses its own order; the
+phase-1 and phase-2 coverage, the journal invariants and the pause checkpoint
+are what the case can check deterministically.
 
 What the runs changed, each with a regression test:
 
@@ -111,7 +121,13 @@ What the runs changed, each with a regression test:
   `inventory management` on both hosts. Text assertions now agree.
 - `evaluations/adapters/lib.ts`: an answer was fed only when a reply ended in
   `?`; a discovery run that asked in prose and listed the saved choices never
-  received it. `converse` also stopped one answer short.
+  received it. `converse` also stopped one answer short. A question that
+  continues past the question mark now counts and inline code does not.
+- `evaluations/cases.json` and `run.ts`: the two multi-phase managed discovery
+  fixtures had a stub `config.md` with no `## Commits`, so a run stopped to ask
+  whether to commit; they now carry the settings `pm-init` writes, and the
+  100-turn prompts say to put the pending question to the user before applying
+  the answer.
 - `skills/pm-setup/scripts/section.ts`: a routine refresh asked permission for a
   stale managed line. Between the markers is managed content, and `apply`
   replaces only that block, keeping user lines, BOM and line endings.
