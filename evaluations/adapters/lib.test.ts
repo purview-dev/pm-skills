@@ -22,15 +22,21 @@ test("an agent's plain-language question is answered, a final report is not", ()
 });
 
 test("a plain-language request for the answer is answered too", () => {
-  // Observed in a standalone discovery run: the agent did not use a question
-  // mark, it listed the saved choices and stopped for the answer.
+  // Observed in standalone discovery runs: the agent asked without a question
+  // mark, in three different phrasings, and stopped for the answer.
   expect(
     asksQuestion(
       "Discovery is paused at Q-001, \"Who owns donated seeds?\" The answer was not applied because this run could not collect a response.\n\nThe saved choices are: library owns accepted donations (recommended), donor retains ownership in trust, or ownership agreed per donation.",
     ),
   ).toBe(true);
   expect(asksQuestion("Once you answer, I will record and apply it, then pause discovery.")).toBe(true);
+  expect(
+    asksQuestion(
+      "Discovery is paused in `planning/specification/DISCOVERY.md`. The question tool could not collect an answer in this run.\n\nWhen you resume, answer the pending seed-ownership question; then I can record and apply it.",
+    ),
+  ).toBe(true);
   expect(asksQuestion("Verification failed. R-030 remains active at execute; nothing else was changed.")).toBe(false);
+  expect(asksQuestion("## Now\n\n- Item: R-030 Studio preview\n- Stage: execute")).toBe(false);
 });
 
 test("answers are fed one per question and the last reply is returned", () => {

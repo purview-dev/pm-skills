@@ -88,10 +88,21 @@ export function runHost(command: string, args: string[], options: { cwd: string;
 
 // The agent ended its turn on a question, so the next supplied answer applies.
 // Hosts without an interactive question tool ask in plain language instead, and
-// an agent may also stop with "once you answer, I will record it" while listing
-// the choices: both are a request for the answer.
-const asksForAnswer =
-  /\b(?:once|after|when) you (?:answer|choose|confirm|decide|reply|tell me)\b|\bawaiting (?:your )?(?:answer|reply|input|decision|response)\b|\blet me know\b|\btell me which\b|\breply with\b|\b(?:saved choices|available options|the (?:options|choices) are)\b|\bchoose (?:one|an option)\b/i;
+// an agent may also stop with "after your answer, I will record it" while naming
+// the question or its choices: both are a request for the answer.
+const asksForAnswer = new RegExp(
+  [
+    "\\b(?:once|after|when)\\s+(?:you|your)\\s+(?:answer|choose|choice|confirm|decide|decision|reply|response|tell)\\b",
+    "\\bawaiting\\s+(?:your\\s+)?(?:answer|reply|input|decision|response)\\b",
+    "\\blet me know\\b",
+    "\\btell me which\\b",
+    "\\breply with\\b",
+    "\\b(?:saved choices|available options|the (?:options|choices) are)\\b",
+    "\\bchoose (?:one|an option)\\b",
+    "\\b(?:answer|confirm|choose|select|pick)\\b[^.\\n]{0,60}\\b(?:question|option|choice|one of|which)\\b",
+  ].join("|"),
+  "i",
+);
 export function asksQuestion(reply: string): boolean {
   const text = reply.trim();
   if (!text) return false;
