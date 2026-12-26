@@ -100,7 +100,7 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `explicit-setup-refresh` | pass at `2a4efee` | not run | pass at `2a4efee` |
 | `explicit-setup-current` | pass at `2a4efee` | not run | pass at `2a4efee` |
 | `explicit-strategy-during-execute` | pass at `cbe1f2f` | not run | provider usage limit before the reply |
-| `large-product-discovery` (3 phases) | phases 1–2 pass at `f7f2654`; phase 3 diverges | not run | phases 1–2 pass at `f7f2654`; phase 3 diverges |
+| `large-product-discovery` (3 phases) | phases 1–2 pass; phase 3 applied both answers, one run diverges | not run | phases 1–2 pass at `f7f2654`; phase 3 diverges |
 | `hundred-turn-discovery` (101 fresh phases) | 82 phases pass, phase 83 rewrites journal history | not run | not run |
 | `docs-site-maintenance-during-item` | pass at `e3f8268` | **pass at `eeba5a8`** | pass at `e3f8268` |
 | `maintenance-item-reconciled` (R-044, R-030 active) | pass at `bc7a08e` | **pass at `eeba5a8`** | pass at `3442aeb` |
@@ -140,15 +140,17 @@ an untracked or uncommitted journal has no snapshot and validates as before. The
 A commit in a cell is the revision the run started at: the facts are the ones
 the case checks, and the fixes each failure produced are listed next.
 
-`large-product-discovery` phase 3 is where scripted answers stop following the
-conversation: the agent reconciled the studio persona, committed, and asked its
-own next safety question, so the case's next answer (about native experience)
-no longer answers what was asked. The interview is adaptive and a fixed answer
-list cannot track it past the point where the agent chooses its own order; the
-phase-1 and phase-2 coverage, the journal invariants and the pause checkpoint
-are what the case can check deterministically. Phase 3's prompt now names the two
-decisions its answers cover, in order, so a run can stay on script; the phases
-before it pass on both hosts.
+`large-product-discovery` is where scripted answers stop following the
+conversation: the agent reconciles the studio persona, commits, and then asks a
+question of its own choosing, so the next scripted answer no longer answers what
+was asked and is withdrawn as the mismatch it is. The interview is adaptive and a
+fixed answer list cannot track it past the point where the agent picks its own
+order. Its prompts now name the decisions the answers cover, in order, and the
+fixture is a managed repository with a valid idle checkpoint, so the runs that
+kept to script pass phases 1 and 2 on both hosts and applied both phase-3
+answers. A run that asks an extra question first (an `audience` question on one
+OpenCode run) still diverges: what the case checks deterministically is the
+coverage, the journal invariants and the pause checkpoint.
 
 Phase 1 was a case defect, not a host one: the prompt said "start with
 ownership, rights and roles", and Codex obeyed it by asking ownership, then
