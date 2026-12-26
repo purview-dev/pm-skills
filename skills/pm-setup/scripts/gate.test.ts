@@ -68,3 +68,11 @@ test("unknown or unsafe gate facts fail closed",()=>{
     code:"owned-dirty",safe:true,scoped:true,capable:true,authorised:true,attempts:0,limit:2
   }}).action).toBe("stop");
 });
+
+test("a rejected fact names the values a caller may send",()=>{
+  // Observed in a behavioural run: a host agent sent boundary "final" and got
+  // only "Invalid mode, boundary or authorisation.", then guessed again.
+  expect(()=>gate({...base,boundary:"final" as never})).toThrow(/expected read, operation, switch, stage, task, decision, complete, publish, merge or next/);
+  expect(()=>gate({...base,mode:"auto" as never})).toThrow(/expected manual, hybrid or autonomous/);
+  expect(()=>gate({...base,authorised:"yes" as never})).toThrow(/authorised must be a boolean/);
+});

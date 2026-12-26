@@ -50,11 +50,17 @@ Read-only requests remain read-only. Respect explicit commit policy.
 ## Completion contract (mandatory for every skill and host)
 
 Before returning, evaluate the next outcome with scripts/gate.ts
-(operationComplete and requestedContinuation at final boundaries).
+(`boundary: "complete"`, plus `operationComplete` and
+`requestedContinuation`; for example
+`{"mode":"hybrid","boundary":"complete","authorised":true,"operationComplete":true,"requestedContinuation":false}`).
 Continue/recover: invoke the skill or read its SKILL.md directly and
 perform the work now. Ask: request the actual decision/permission, then
 dispatch on approval. Stop/report: state results and the reason work
 stopped. Status-only never prompts, claims, repairs or writes.
+A report's `## Next` section names the outcome and its observable check
+(`Studio preview verification is pending`), never a `pm-*` name or a command
+to run: `Run pm-verify` there is a handoff to the user, which this contract
+forbids.
 
 Internal Start with fields are checkpoint data, not user instructions.
 Never prescribe a skill invocation, command or keyword as the next user
@@ -151,7 +157,9 @@ deploy, spending, delegation or credentials.
 For consistency the shipped `scripts/gate.ts` takes the mode and observed
 boundary facts and returns continue, recover, ask, stop, or report. It is a
 dependency-free deterministic policy helper; the agent must supply
-truthful observations, not use it as a permission token. Example:
-`bun <pm-setup skill>/scripts/gate.ts '{"mode":"hybrid","boundary":"stage","authorised":true}'`.
+truthful observations, not use it as a permission token. The boundary is one
+of `read`, `operation`, `switch`, `stage`, `task`, `decision`, `complete`,
+`publish`, `merge`, or `next`; a rejected fact names the values it accepts.
+Example: `bun <pm-setup skill>/scripts/gate.ts '{"mode":"hybrid","boundary":"stage","authorised":true}'`.
 An unavailable script does not waive the policy. The caller reports an
 actual blocker and next action, not a simulated success.

@@ -6,7 +6,11 @@ export type Boundary = "read" | "operation" | "switch" | "stage" | "task" | "dec
 export type Facts = { mode: Mode; boundary: Boundary; authorised: boolean; userApproved?: boolean; explicit?: boolean; safeBoundary?: boolean; blocked?: boolean; foreign?: boolean; paused?: boolean; unresolved?: boolean; batch?: boolean; taskApproval?: boolean; recovery?: RecoveryFacts };
 export type Result = { action: "continue" | "ask" | "stop" | "report"; reason: string } | RecoveryResult;
 export function gate(f: Facts): Result {
-  if (!["manual","hybrid","autonomous"].includes(f.mode) || !["read","operation","switch","stage","task","decision","complete","publish","merge","next"].includes(f.boundary) || typeof f.authorised!=="boolean") throw new Error("Invalid mode, boundary or authorisation.");
+  if (!["manual","hybrid","autonomous"].includes(f.mode))
+    throw new Error("Invalid mode: expected manual, hybrid or autonomous.");
+  if (!["read","operation","switch","stage","task","decision","complete","publish","merge","next"].includes(f.boundary))
+    throw new Error("Invalid boundary: expected read, operation, switch, stage, task, decision, complete, publish, merge or next.");
+  if (typeof f.authorised!=="boolean") throw new Error("Invalid authorisation: authorised must be a boolean.");
   for (const key of ["userApproved","explicit","safeBoundary","blocked","foreign","paused","unresolved","batch","taskApproval"] as const)
     if (f[key] !== undefined && typeof f[key] !== "boolean") throw new Error("Invalid boundary fact: "+key);
   if (f.boundary==="read") return {action:"report",reason:"Read-only; no workflow writes."};
