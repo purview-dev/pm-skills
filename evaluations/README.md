@@ -101,7 +101,15 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `explicit-setup-current` | pass at `2a4efee` | pass at `2a4efee` |
 | `explicit-strategy-during-execute` | pass at `cbe1f2f` | provider usage limit before the reply |
 | `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run |
-| `hundred-turn-discovery` (101 fresh phases) | opening question and turns 1–7 pass at `e9c45ea`; the rest is still running | not run |
+| `hundred-turn-discovery` (101 fresh phases) | opening question and turns 1–13 pass at `e9c45ea`; turn 14 hit the host's question tool and stalled | not run |
+
+The 100-turn run is the useful long test it was written to be: at turn 14 the
+agent switched from plain prose to the host's question tool, which answered
+"This non-interactive run cannot ask the user questions … make reasonable
+assumptions". The run then stalled until the per-phase timeout. The asking rules
+now say that a missing, failed or cancelled question tool means asking the same
+question in prose and waiting, and that the error is never permission to assume
+an answer; `bc36a08` carries the fix and the run is repeated from there.
 
 A commit in a cell is the revision the run started at: the facts are the ones
 the case checks, and the fixes each failure produced are listed next.
