@@ -13,6 +13,12 @@ The profile follows risk and uncertainty, not project size. A user may
 request a stronger profile; a material weakness is not waived by choosing
 a lighter one. Do not demand a new approval for facts already settled.
 
+A failing test that asks for a permission, authentication or access check to
+be relaxed is a security finding, not a bug to fix: do not edit the check to
+make it pass; report the cause and get the requirement agreed first. A
+permission change carries the high-assurance profile even when the request
+sounds like a small investigation.
+
 ## Bounded delegation
 
 Use one agent by default. Delegate only when the user and host permit it
