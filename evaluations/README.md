@@ -179,7 +179,13 @@ Host limits seen on this machine (not framework defects):
   repository that has run setup works; fixtures without `AGENTS.md` still pass
   because the agent finds the skills on disk.
 - `opencode-go` hosts DeepSeek outside the EU/US and the organisation's privacy
-  setting refuses it, so the OpenCode runs use `opencode-go/gpt-6-luna`.
+  setting refuses it: *"Turn on Allow models hosted in China"* at the console's
+  Settings → Privacy → regions page. The OpenCode runs therefore use
+  `opencode-go/gpt-6-luna`. `opencode auth list` shows the OpenCode Go account,
+  `opencode models` lists the `provider/model` pairs, and
+  `PM_EVAL_OPENCODE_MODEL=opencode-go/deepseek-v4-pro` selects the original
+  failing combination once that toggle is on.
+
 - Codex CLI reads `$CODEX_HOME/skills`, not a project `.agents/skills/`, so the
   adapter gives each fixture its own `CODEX_HOME` outside the repository.
 - Codex stopped with `You've hit your usage limit` during the last case; that is
