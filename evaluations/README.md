@@ -140,6 +140,7 @@ Host limits seen on this machine (not framework defects):
   the provider account, not the skills.
 - Claude Code was installed but not signed in, so no Claude Code run is claimed.
 
+## Stable release gate
 
 Run `bun evaluations/release-gate.ts run <host A> <adapter A> <host B> <adapter B>`
 with two independently configured, trusted agent hosts. Required cases cover
