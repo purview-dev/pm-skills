@@ -16,9 +16,11 @@ Assess before writes. Use the reported book root explicitly for all tools.
   read-only; distinguish observed behaviour, intended behaviour, proposals
   and actual agreement, with source and date. Existing code is not approval.
 - **Standalone book:** resume or revise in place, preserving IDs, journal,
-  and history. Use a stable session identifier in the checkpoint; do not
-  infer sole ownership from a directory. Verify no competing editor before
-  taking ownership; re-read the checkpoint/journal before each write.
+  and history. Write `Session: standalone` in the checkpoint — one constant,
+  never the agent's own session id, so a later context continues the same
+  book rather than looking like a rival editor. Do not infer sole ownership
+  from a directory. Verify no competing editor before taking ownership;
+  re-read the checkpoint/journal before each write.
 - **Managed:** use the configured root and existing main-worktree,
   upgrade, ownership and commit policy. Do not interrupt an active claim.
 - **Blocked / legacy collision:** inspect existing material without edits,
