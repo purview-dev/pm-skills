@@ -1,9 +1,9 @@
 # Stage gates
 
-Apply the effective mode and approved scope recorded by the router. Manual
-confirms each stage (each task if requested); hybrid continues settled
-work; autonomous continues authorised work and delegated reversible
-choices. Never ask just to invoke a skill. Stop for foreign ownership,
+Apply mode and scope from the router. Explicit requests approve that
+boundary; manual confirms subsequent unapproved stages/tasks; hybrid
+continues settled work; autonomous executes delegated reversible choices.
+No redundant prompts or manual commands for authorised work. Stop for foreign ownership,
 pause, material unresolved decisions, policy/verification failure or
 missing authority; verify in every mode. Completion does not authorise
 push/merge. Publish and merge need separately authorised scope and

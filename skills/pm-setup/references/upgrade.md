@@ -10,9 +10,10 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
   of the agent instructions file.
 - **Skills version:** the number in `version.txt` in the installed
   `pm-setup` skill folder (locations: `pm-setup` step 2, item 4). The rules
-  and the skills ship together, so equal numbers mean a current install.
-  This one small file is why the upgrade check costs a session almost
-  nothing: it never loads `AGENTS-section.md` or this file to compare.
+  and the skills ship together, so equal numbers normally mean current rules. During prereleases, an
+  explicit pm-setup compares the managed section for same-version drift.
+  At normal resume/claim gates use the cheap section check below; do not
+  load the full template into model context.
 - **Legacy version:** an install made before version 6 carries `version=N`
   in its start marker instead. Treat it as the **Rules version** when
   `config.md` has none; `pm-setup` migrates it and rewrites the marker
@@ -50,10 +51,18 @@ because it is the fix.
 
    | Rules version | Start marker in the agent file | Action |
    | --- | --- | --- |
-   | equal to the skills version | present | continue |
+   | equal to the skills version | present | check managed section (below) |
    | older than the skills version | present | step 3 |
+   | newer than the skills version | present | step 5 |
    | any, including a legacy marker version | absent | step 4 |
    | not recorded | present | step 4 |
+
+   For equal versions, run `bun <pm-setup skill>/scripts/section.ts --root .`
+   from the main worktree. Current means continue; refresh means routine
+   scoped pm-setup through step 3, not a version change. Missing/malformed
+   means repair through step 4. If Bun is unavailable, compare only the
+   managed block against the shipped reference, accounting for the root
+   and marker. Status-only reports drift without writing.
 
 3. **Upgrade.** Follow recovery.md: assess a scoped upgrade and apply it
    without interruption if already authorised in hybrid/autonomous mode.
@@ -222,3 +231,7 @@ verification gates remain.
 In 26.0.0-pre.7, product discovery can start and resume in a standalone
 book without Git or PM initialization, then be promoted in place. Existing
 managed books and journal formats remain valid; no migration is required.
+
+In 26.0.0-pre.8, explicit scoped requests and interaction policy override
+redundant confirmations. Same-version managed drift is a refresh; preserve
+pre-existing edits and perform authorised handoffs and commits directly.

@@ -51,14 +51,15 @@ park, push/pop, mark verified, or re-claim work to enable migration.
 Structural imports or product decisions are separate operations and must
 wait for their normal ownership and approval gates.
 
-Before approval, record HEAD, branch, Git status, staged changes and
+Before writes, record HEAD, branch, Git status, staged changes and
 unstaged changes, including untracked paths. Identify the exact files
 and Git configuration keys the migration will write. For every target
 capture its current bytes (including absence), index entry, and mode;
 keep snapshots outside the checkout in a private temporary location.
 For dirty targets review the proposed patch against the current working
 copy, not HEAD; preserve existing edits outside the approved hunks.
-If a user edit inside managed rules or a config field would be replaced,
+Routine explicit setup authorises a refresh of unchanged managed rules.
+If a pre-existing user edit inside managed rules or a config field would be replaced,
 show it and obtain specific approval; unresolved overlap blocks that
 write. Do not change the index or sweep unrelated staged work. Recheck
 HEAD, ownership, target snapshots and relevant Git configuration before
@@ -77,8 +78,8 @@ old executor at the boundary, check the existing plan and completed tasks
 against native execution prerequisites, and continue from the first
 incomplete task. Do not repeat completed work or fabricate new receipts.
 
-A commit is not required for setup or resume. If the user wants a
-migration-only commit and every listed path started clean, suggest
+A commit is not required for setup or resume. If authorised and every
+listed path started clean, execute
 `git commit --only -m "chore: upgrade pm-skills" -- <exact tracked paths>`
 (after explicitly adding any new migration-only files). Do not stage or
 commit paths with pre-existing edits automatically, or use a bare
@@ -114,8 +115,9 @@ or released. Do not fabricate user answers or acceptance criteria.
 
 ## 4. Apply only the approved scope
 
-Ask for approval of the exact plan. Run ordinary pm-setup for managed
-rules and legacy handoff migration; retain custom rows and historic paths.
+For structural imports or unresolved overlap, obtain exact plan approval.
+Routine explicitly requested refreshes need no second approval. Run
+pm-setup for scoped rules/handoff changes; retain custom rows and paths.
 Known legacy execution alternatives (including executing-plans in the
 execute row) are native migration candidates, not automatically approved.
 Run pm-init only if the target lacks PM state and the user wants it.

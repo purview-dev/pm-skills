@@ -40,7 +40,8 @@ into?` with the options `Analyse the product for opportunities
 
 ## Steps
 
-1. **Scope.** For `analyse`, ask one multi-select question: `Which sources
+1. **Scope.** For `analyse`, use requested sources; ask only if material
+   scope remains unclear: `Which sources
    should I analyse?` with the options `Codebase`, `Git history`, `PM
    history` (all three recommended) and `Usage data, feedback, or issues`.
    If the user picks the last one, ask for the path or source as a

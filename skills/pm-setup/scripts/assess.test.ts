@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, symlinkSync, readFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { assess } from "./assess.ts";
+import { assess, expectedBlock, managedBlock, sectionState } from "./assess.ts";
+const reference=readFileSync(join(import.meta.dir,"../references/AGENTS-section.md"),"utf8");
 
 function fixture(run: (root: string, put: (path: string, content: string) => void, git: (...args: string[]) => string) => void) {
   const root = mkdtempSync(join(tmpdir(), "pm-assess-"));
@@ -88,7 +89,7 @@ test("blocks unknown ownership, wrong root and newer versions, not dirty files",
 
 test("current installation needs no rule or export migration",()=>{
   fixture((root,put,git)=>{
-    put("AGENTS.md",marker());
+    put("AGENTS.md",expectedBlock(reference,"planning")+"\n");
     put("planning/config.md","- Rules version: 26\n");
     put("planning/NOW.md",idle);
     put("planning/planning.json",'{"schemaVersion":7}');
@@ -233,4 +234,31 @@ test("real unmerged index entries are blockers even if unrelated to migration",(
     expect(result.canApply).toBe(false);
     expect(result.issues.some(i=>i.severity==="blocker" && i.message.includes("Unmerged index"))).toBe(true);
   });
+});
+
+test("same-version drift is a refresh, not a version upgrade; dirty managed edits need approval",()=>{
+  fixture((root,put,git)=>{
+    const old=marker();
+    put("AGENTS.md",old);
+    put("planning/config.md","- Rules version: 26\n");
+    put("planning/NOW.md",idle);
+    commit(git);
+    put("skills-lock.json","unrelated");
+    put("AGENTS.md","# Personal notes\n"+old);
+    let result=assess(root);
+    expect(result.section).toBe("refresh");
+    expect(result.proposals.some(p=>p.action.includes("same-version"))).toBe(true);
+    expect(result.proposals.some(p=>p.path==="planning/config.md")).toBe(false);
+    put("AGENTS.md",old.replace("<!-- pm-skills:end -->","Custom managed edit\n<!-- pm-skills:end -->"));
+    result=assess(root);
+    expect(result.section).toBe("overlap");
+    expect(result.issues.some(i=>i.message.includes("specific approval"))).toBe(true);
+    expect(readFileSync(join(root,"skills-lock.json"),"utf8")).toBe("unrelated");
+  });
+});
+test("managed comparison preserves root and ignores line ending/BOM differences",()=>{
+  const expected=expectedBlock(reference,"custom/planning/");
+  expect(managedBlock(expected)?.includes("custom/planning/")).toBe(true);
+  expect(sectionState("\uFEFF# Outside\r\n"+expected.replace(/\n/g,"\r\n"),reference,"custom/planning")).toBe("current");
+  expect(sectionState(marker(),reference,"planning")).toBe("refresh");
 });

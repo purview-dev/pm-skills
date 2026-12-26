@@ -47,11 +47,11 @@ These rules protect ongoing work and user decisions.
    except a user-requested or upgrade-gate pm-setup upgrade at a safe
    boundary of the owning workflow. Follow `migration.md` for scoped
    writes, export refresh, preservation and resume; no structural imports.
-   In-scope workflow substeps and approved handoffs continue per interaction
-   mode. For unrelated work, ask
-   `<skill> is at <step>. When should <pm-skill> run?` with `After <skill>
-   finishes (recommended)` and `Pause now and run it`; on pause run
-   `pm-checkpoint` (pause) then the skill, otherwise continue.
+   For an explicit new operation requested now, checkpoint the owning
+   item at a safe boundary, execute on its branch, and preserve the resume
+   action; the checkpoint authorises this transition, not another pause. If timing is unclear, ask whether to finish
+   or pause. Never interrupt in-flight writes, take foreign ownership or
+   mark an item done without verification.
 5. **Unrelated new ideas during delivery go to `pm-park`.**
    Otherwise use pm-specify, pm-explore or pm-shape as appropriate.
 6. **PM state skills write only inside the PM root**, in the main worktree,
@@ -133,9 +133,8 @@ Follow assurance.md; delegation is optional and requires host/user authority.
 
 PM files are the only memory that survives compaction and new sessions.
 
-- **Write-through:** write every decision, answer, and status change to its
-  PM file in the same turn, before replying. Never keep PM decisions only in
-  conversation or batch them to the end.
+- **Write-through:** snapshot status/index before writes, record owned paths.
+  Persist decisions, answers and status in the same turn, before replying.
 - **Every durable PM discussion has a file.** Shaping writes the brief after each
   answer; discovery writes research as findings arrive; strategy writes
   `STRATEGY.md` after each approved section; pm-specify writes the canonical
@@ -182,9 +181,9 @@ PM files are the only memory that survives compaction and new sessions.
   criteria and items, then ask again with the same options. On the other two,
   run that read-only view, then ask again. Neither changes state. Where the
   tool caps the count, keep two decision options and the escape option.
-- Apply the interaction policy before asking; never demand approval of a
-  settled or delegated reversible choice. Manual mode honours the requested
-  stage/task granularity; discovery asks one meaningful question at a time.
+- Interaction policy overrides question templates: no repeated approval
+  of explicit, settled or delegated choices. Manual honours its granularity;
+  discovery asks one meaningful question at a time.
 - Ask one decision at a time; up to 4 independent questions may share one
   prompt. A dependent question waits.
 - Use multi-select when choices are not exclusive, for example which findings
@@ -198,8 +197,8 @@ PM files are the only memory that survives compaction and new sessions.
 Output must be literal, predictable, and immediately actionable.
 
 - Lead with the answer or the action. No preamble, no praise, no recap.
-- Give **one** next action; offer at most 2 alternatives only when a decision
-  is required, one marked recommended.
+- Execute the authorised next action; report one remaining action only
+  when stopped, with alternatives only for a real decision.
 - Every task states **Done when** as observable checks (a test passes, an
   endpoint returns 200, a file exists).
 - Use exact paths, commands, and IDs. No vague verbs ("look into",
@@ -209,10 +208,8 @@ Output must be literal, predictable, and immediately actionable.
   milestone, bet, or `V` line. A bare ID is never a description: the words
   that identify it go beside it in the same line, table row, option, or change
   line.
-- Use the skill's fixed template with the same headings in the same order;
-  omit empty optional sections and do not invent new ones.
-- Keep to the Context budget: output the template only, without restating the
-  plan, brief, or conversation.
+- Use the skill template and heading order; omit empty optional sections.
+  Keep context lean; do not repeat the plan, brief or conversation.
 - Before a question that names IDs, print the `## For this question` legend
   (Asking the user); it is the only section a question adds.
 - **Show before discussing.** When output discusses, compares, challenges, or

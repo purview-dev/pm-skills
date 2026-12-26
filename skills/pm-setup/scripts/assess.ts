@@ -28,6 +28,27 @@ const legacy: Record<string, string[]> = {
   finish: ["superpowers:finishing-a-development-branch","finishing-a-development-branch"]
 };
 
+// Compare the managed block, not the surrounding user instructions or
+// checkout line endings. Legacy marker versions remain visible as drift.
+export function managedBlock(text:string):string|null {
+  const normalized=text.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n");
+  return /<!-- pm-skills:start(?: version=\d+)?\s*-->[\s\S]*?<!-- pm-skills:end\s*-->/.exec(normalized)?.[0]??null;
+}
+export function expectedBlock(reference:string,pmRoot:string):string {
+  const block=managedBlock(reference);
+  if (!block) throw Error("Shipped managed section missing");
+  return block.replace(/<!-- pm-skills:start(?: version=\d+)?\s*-->/,"<!-- pm-skills:start -->")
+    .replace(/^- PM state directory: `[^`]+`$/m,()=>`- PM state directory: \`${pmRoot.replace(/\/+$/,"")}/\``);
+}
+export function sectionState(current:string,reference:string,pmRoot:string,baseline?:string,index?:string) {
+  const actual=managedBlock(current), expected=expectedBlock(reference,pmRoot);
+  if (actual===expected) return "current";
+  if (!actual) return "missing";
+  if ((baseline!==undefined && managedBlock(baseline)!==actual) ||
+      (index!==undefined && managedBlock(index)!==actual)) return "overlap";
+  return "refresh";
+}
+
 export function assess(root: string, options: { pmRoot?: string; sources?: string[]; home?: string } = {}) {
   root = realpathSync(resolve(root));
   const issues: Issue[] = [];
@@ -214,7 +235,8 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
     else if (!exists(path)) issue("warning",path,"Explicit source not found.");
     else inventory("explicit-source",path);
   }
-  const expected=[...new Set([...readFileSync(join(own,"references","AGENTS-section.md"),"utf8").matchAll(/^\| `(pm-[a-z-]+)` \|/gm)].map(m=>m[1]))].sort();
+  const reference=readFileSync(join(own,"references","AGENTS-section.md"),"utf8");
+  const expected=[...new Set([...reference.matchAll(/^\| `(pm-[a-z-]+)` \|/gm)].map(m=>m[1]))].sort();
   const localRoots=[".agents/skills",".claude/skills",".github/skills","skills"];
   const home=options.home??homedir();
   const installed=expected.filter(name=>localRoots.some(dir=>existsSync(join(root,dir,name,"SKILL.md"))) ||
@@ -222,7 +244,14 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const missingSkills=expected.filter(name=>!installed.includes(name));
   if (missingSkills.length) issue("warning",".agents/skills","Some skills were not found in known locations; confirm with the skills CLI (plugin or isolated agent installations may differ).");
   if (!agents.length || !markers.length) proposals.push({path:agents[0]??"AGENTS.md",action:"Run approved pm-setup to install managed instructions."});
-  else if (rulesVersion!==shipped) proposals.push({path:markers[0].path,action:"Replace managed section only; record rules version after approval."});
+  const target=markers[0]?.path;
+  const section=target?sectionState(read(target),reference,pmRoot,
+    dirtyPaths.has(target)?gitRaw("show",`HEAD:${target}`)??"":undefined,
+    dirtyPaths.has(target)?gitRaw("show",`:${target}`)??"":undefined):"missing";
+  if (target && section==="overlap") issue("warning",target,"Pre-existing edits inside managed section require specific approval before replacement.");
+  if (target && section!=="current") proposals.push({path:target,action:section==="overlap"?
+    "Resolve overlapping managed edits before replacing section.":
+    rulesVersion===shipped?"Refresh same-version managed section only.":"Replace managed section only; record rules version."});
   if (exists(cfgPath) && rulesVersion!==shipped) proposals.push({path:cfgPath,action:"Update Rules version and review missing setup settings after approval."});
   if (schemaVersion!==null && schemaVersion<TARGET_SCHEMA) proposals.push({path:pmRoot+"/planning.schema.json",action:"Refresh derived schema with a full pm-export write."});
   if (handoffs.length) proposals.push({path:cfgPath,action:"Migrate only listed legacy default handoff rows; keep custom rows and existing output paths."});
@@ -241,7 +270,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const dirtyTargets=[...dirtyPaths].filter(path=>targets.has(path)).sort();
   for (const path of dirtyTargets) issue("warning",path,"Potential migration target has existing edits; review exact overlapping changes and snapshot worktree/index before approval.");
   for (const path of targets) if (!safe(path)) issue("blocker",path,"Potential migration target is unsafe or linked.");
-  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,skillInventory:{expected:expected.length,installed,missing:missingSkills,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
+  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
 }
 
 if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

@@ -4,9 +4,8 @@ Part of the pm-skills rules, installed with `pm-setup`. Read when a step commits
 
 ## Committing PM state (mandatory)
 
-PM files are the memory, so they are committed as part of the work: no skill
-leaves them loose for the user to add and commit later. A commit made this way
-is a **PM commit**.
+A **PM commit** persists owned PM state per policy; never hand routine
+commit work to the user.
 
 1. **Read the policy** from `config.md`'s `Commits` section: `PM state commit:
    always | ask | never`, `PM branch: <branch>`, and `Export on commit:
@@ -16,12 +15,15 @@ is a **PM commit**.
    the user's standing answer: on `always`, never ask.
 2. **Check the changes** in the **commit worktree**: the main worktree, or
    the one holding the item's branch for a Completion record. Read
-   **Uncommitted PM state** (`<pm-setup skill>/references/git.md`). No output
-   means nothing to commit; say nothing. Otherwise continue.
+   **Uncommitted PM state** (`<pm-setup skill>/references/git.md`). Compare
+   to pre-write status/index snapshots; select only owned changed paths
+   plus explicitly authorised captures. Preserve pre-existing edits.
 3. **Choose the branch.** The target is the item's session branch when an
    item is active and checked out, including a Completion record in another
    worktree; otherwise the PM branch. Run `git -C "<commit worktree>" branch
-   --show-current`. If empty (detached) or not the expected branch, ask `The
+   --show-current`. Honour a requested stay/pending PR. If the expected
+   move is already authorised and safely possible under branch.md, perform
+   it; otherwise ask `The
    worktree is on <branch>. How should the PM state be committed?` with
    `Switch to <PM branch> and commit (recommended)`, `Commit on <branch>`,
    and `Leave it uncommitted`. Offer the switch only when every changed path
@@ -40,7 +42,7 @@ is a **PM commit**.
 5. **Ask, unless the policy says otherwise.** On `ask`, ask `Commit the <n>
    changed PM files?` with `Commit them (recommended)` and `Leave them
    uncommitted`; free text is the message. On `always`, commit without
-   asking. On `never`, put the commands in a `Note` and run nothing.
+   asking. On `never`, report uncommitted per policy; do not suggest commands.
 6. **Lint, then refresh the export**, after the last PM file and before step
    7, or before the `Note` on `never`. Skip both on `Leave them uncommitted`
    or `Leave it uncommitted`.
@@ -58,21 +60,21 @@ is a **PM commit**.
      **Export schema**. With `targeted`, run `pm-export` (`write`) with
      `--changed <those changed PM paths>`: it writes only the keys they feed,
      writes nothing when they are unchanged, and refuses a change that
-     reaches beyond them. On a refusal the run touched more PM files than it
-     reported: rerun `write` without `--changed` and name the extra paths in
-     the `Note`. Otherwise run its steps 1 to 5, without its commit or output;
-     reading every PM file is its scope. If its verify fails, leave the
-     **Export file** as it was, add `Export not refreshed: <first failure>`
-     to the `Note`, and commit the rest.
+     reaches beyond them. On refusal, diagnose ownership rather than widen
+     to a full refresh. Full refresh only if all affected PM input changes
+     and export paths are owned; otherwise preserve the export and apply
+     recovery.md. If required refresh cannot be safely verified, stop the
+     commit; never embed unrelated edits in the derived export.
 7. **Run these two commands, in this order:**
 
    ```bash
-   git -C "<commit worktree>" add -A -- "<PM root>"
-   git -C "<commit worktree>" commit -m "<message>" -- "<PM root>"
+   git -C "<commit worktree>" --literal-pathspecs add -A -- <exact owned PM paths>
+   git -C "<commit worktree>" --literal-pathspecs commit --only -m "<message>" -- <exact owned PM paths>
    ```
 
-   The pathspec keeps another session's staged work out. Then rerun step 2's
-   check and confirm it prints nothing.
+   Use literal exact paths; reject overlap with pre-existing edits unless
+   separately approved. Verify other index entries and working files are
+   unchanged; owned paths are committed. Never sweep the whole root.
 
 8. **Message:** `docs(pm): <verb> <what changed>`, at most 72 characters, for
    example `docs(pm): close R-007 tenant billing` or `docs(pm): pause R-007
@@ -83,9 +85,8 @@ Rules:
 
 - One commit per skill run, after the last PM write, and none for a skill
   that wrote nothing.
-- Leftovers are swept in: PM files an earlier session left uncommitted belong
-  here. When `NOW.md` belongs to another session (Non-interruption rule 7),
-  commit only the paths this run changed.
+- Preserve leftovers from earlier sessions. Explicitly handed-off captures
+  from the owning workflow may join its commit; never include foreign work.
 - Commit the PM root only. Source, specs, plans, and agent instruction files
   are never included.
 - `pm-park` never commits, `pm-risk` never commits in capture mode, and
@@ -144,11 +145,9 @@ The commit worktree:
   the PM base version, which drops the item's ADRs, captures, and export
   refresh.
 - Stop when the PM branch and its remote have diverged, or when either
-  worktree has an uncommitted PM path other than a capture: the record must
-  start from committed state. A capture (an uncommitted inbox file,
-  decisions-folder file, or `RISKS.md`) never stops it: in the item's
-  worktree it is swept into the record's commit; in the main worktree, when
-  that is another worktree, name it in a `Note` for the next PM commit there.
+  worktree has uncommitted PM changes except explicitly owned captures.
+  Include those only on the item worktree; preserve foreign captures and
+  report them. Never silently sweep an inbox, decisions folder or risks file.
 - A completion that did not ride its branch is **Merged-unclosed**:
   `pm-rejoin` closes it on the PM branch, with a `Note` that the next branch
   carries it when the PM branch is protected. Never its own pull request.

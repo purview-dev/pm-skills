@@ -22,8 +22,9 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
   Route a standalone book to pm-specify status or resume, as requested;
   do not require initialization. Report a collision without edits.
 - Before step 1, run the upgrade check: compare `Rules version` in
-  `config.md` with the number in `<pm-setup skill>/version.txt`. If they
-  differ, or the marker is missing, report only for status requests. Otherwise
+  `config.md` with the number in `<pm-setup skill>/version.txt`; check
+  managed drift per upgrade.md even when equal. For discrepancies, report
+  only for status requests; otherwise
   follow recovery.md and the upgrade protocol; ask if needed: `Run pm-setup now?` with
   `Run pm-setup now (recommended)` and `Continue on v<old> for this
   session`; on `Continue`, put `Upgrade debt: rules v<old>, skills
@@ -136,8 +137,9 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    When explicit continue/resume intent and the persisted scope authorise
    it, apply `<pm-setup skill>/references/orchestration.md`; in hybrid or
    autonomous mode continue the owned stage without repetitive consent.
-   Never consume another session's pause or auto-claim on status. Otherwise
-   ask one choice question: `Start "<next action>"
+   Never consume another session's pause or auto-claim on status. For
+   explicit resume of this owned boundary, do not ask again in manual mode.
+   Only when a real unapproved decision remains, ask one choice question: `Start "<next action>"
    now?` with the options `Start it (recommended)` and `Show the board
    first` (run `pm-board`, then ask again). If a "For you" item blocks the
    next action, put `Do <user item> first` as the recommended option

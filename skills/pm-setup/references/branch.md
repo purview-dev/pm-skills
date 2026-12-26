@@ -43,10 +43,9 @@ Committing PM state, step 3).
    root: when
    another path is changed, first follow recovery.md, preserving unrelated
    work and offering or applying a scoped verified commit if authorised.
-   If recovery cannot safely clear it, ask one choice question: `<n> uncommitted files
-   on <branch>. How should <operation> continue?` with the options `Stop so
-   I can commit them (recommended)` and `Stay on <branch>`. Never stash,
-   reset, or carry them across silently.
+   If recovery cannot safely clear it, report the blocking paths and ask
+   about an authorised isolated route or staying on the branch where safe.
+   Never suggest committing foreign edits, stash, reset or carry them.
 5. **Stay on a pending pull request.** After the finish step pushes the
    **Item branch**, it is a **Pending pull request**. Do not switch to the
    PM branch while it is pending, and never recommend it: the next

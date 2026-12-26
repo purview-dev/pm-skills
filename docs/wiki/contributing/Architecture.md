@@ -185,3 +185,12 @@ hardlinks a `file:` dependency, so a rebuilt package file would otherwise
 never reach the site. A package change is verified by `just package-test`
 (the package's tests, its browser tests, and the demo site) and
 `just docs-check`.
+
+## Explicit operation authority
+
+Every skill applies the interaction policy before question templates.
+Explicit setup, pause, resume, or scoped local operations already approve
+that boundary; manual mode retains subsequent unapproved checkpoints.
+A same-version managed-section refresh is not a structural migration.
+Protect pre-existing staged and working edits, including PM paths, and
+commit exact owned paths only. Read-only commands stay read-only.

@@ -33,7 +33,9 @@ roadmap`, and `The v1 vision`.
 
 - If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
   Stop.
-- If a workflow is active, apply Non-interruption rule 4 and stop.
+- If a workflow is active, apply rule 4; once checkpointed for this
+  requested operation, proceed on its branch without a second pause.
+  Keep the existing claim and resume action intact.
 - Never change the active item in `NOW.md`. If it does not serve the new
   focus, say so as a Note; the user decides with `pm-checkpoint` (switch).
 - If `STRATEGY.md` is missing, create it from the `pm-init` template
@@ -65,6 +67,13 @@ facts:
 
 ## Mode: strategy
 
+Apply interaction policy to all questions below. Reuse agreed product
+decisions and canonical specification requirements, with IDs/provenance;
+do not re-interview known facts. Apply requested or delegated reversible
+planning changes directly, including roadmap refresh when included in the
+request. Ask only for material unresolved choices; never infer approval
+of proposed product requirements or drop existing scope without authority.
+
 1. **Milestones.** Propose milestones as checkable outcomes that group `V`
    lines, ordered so each unlocks the next. Prefer the order that tests
    the riskiest assumption soonest. Show the milestone legend
@@ -94,9 +103,9 @@ facts:
    approved. Append one line per decision to `## Decisions` in
    `PRODUCT-DECISIONS.md`:
    `- <date> <decision>. Why: <reason>. Rejected: <alternatives>.`
-7. Ask: `Re-plan the roadmap for this strategy now?` with the options
-   `Re-plan it (recommended)` and `Leave the roadmap as is`. On re-plan,
-   continue with Mode: roadmap.
+7. If roadmap refresh is within the requested strategy update, continue
+   with Mode: roadmap. Otherwise report the proposed handoff; ask only if
+   the choice is material to the requested result.
 
 ## Mode: roadmap
 

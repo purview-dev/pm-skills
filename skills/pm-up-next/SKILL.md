@@ -42,7 +42,9 @@ root is its `PM state directory` setting (default `planning/`).
    the first claimable item in `Next`; the user task that unblocks the
    most items; `pm-review` when review is due; `pm-rejoin` when the state
    has drifted.
-5. Render the template. Then ask one choice question:
+5. Render the template. Status-only requests stop here. For explicit
+   continuation apply interaction/ownership gates and run the authorised
+   action; otherwise ask only if the user requested a choice:
    - Idle with a stacked operation: `Resume <stacked ID> <title>?` with the
      options `Pop it (recommended)` (run `pm-checkpoint` pop) and
      `Show the board` (run `pm-board`).
