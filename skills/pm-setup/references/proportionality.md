@@ -77,6 +77,12 @@ claimed and is not a second active item: when its `Done when` is met, close it
 with `pm-item done <ID>` and leave `NOW.md` alone. Never answer "do this now"
 with a question about which item to pause.
 
+"Do R-044 now" for such an item means running the maintenance on the current
+branch: not `pm-next`, no claim, no feature branch, no branch switch, and no
+`NOW.md` write. A dirty tree does not block it; only a file the operation
+itself writes does. Close the item with `pm-item done <ID>` when its
+`Done when` is met, and say what remains if it is not.
+
 ## Immediate execution intent
 
 "Do this now", "fix it", "upgrade it", "apply it", "make it work",

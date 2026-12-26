@@ -18,6 +18,9 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
 - Apply `<pm-setup skill>/references/orchestration.md`: route ordinary
   requests, enforce scope, and for a batch select only the next eligible
   authorised ID in RUN.md. Never claim automatically on a status query.
+- A maintenance item — a dependency, tooling, CI, documentation or docs-site
+  upgrade — is not claimed here: it runs in place, on the current branch, with
+  no `NOW.md` write (the proportionality rule file).
 
 - Before step 1, run the upgrade check: compare `Rules version` in
   `config.md` with `<pm-setup skill>/version.txt` and follow the recovery-aware upgrade check as `pm-resume` does. Do not claim an item while the rules are older than the skills,
