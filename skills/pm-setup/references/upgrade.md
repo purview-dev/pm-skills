@@ -248,3 +248,9 @@ install, update, migration, repair and verify as one installation, with a
 coordinated compatibility check across skills, rules, export schema and docs
 site, idempotency and transactional recovery. No PM file or export schema
 change.
+
+In 26.0.0-pre.13, the same behaviour is reflected in the documentation and
+diagrams: the guide and wiki index new pages, `pm-help`'s skill guide and the
+README name `pm-docs-site maintain` and pm-setup's update, migration, repair and
+verify lifecycle, and the LikeC4 model gains a maintenance view. No rules or
+format change.

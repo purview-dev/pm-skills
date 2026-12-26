@@ -42,7 +42,7 @@ Explain the row; read the skill only when details are needed.
 
 | Skill | Use it when | Say for example | Writes |
 | --- | --- | --- | --- |
-| `pm-setup` | Assess migration, install or upgrade managed instructions | "assess migration", "set up the pm skills" | The managed section only |
+| `pm-setup` | Install, update, migrate, repair or verify the installation | "set up the pm skills", "update pm-skills", "assess migration" | The managed section and `Rules version` |
 | `pm-analyse` | Analyse specification quality and impact | "pm-analyse" | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | "pm-verify" | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | "pm-debug" | User asks; execution substep |
@@ -82,7 +82,7 @@ Explain the row; read the skill only when details are needed.
 | `pm-up-next` | Seeing the ordered queue and the one next action without starting anything | "what's next?", "up next" | Nothing |
 | `pm-export` | Write, check or query the JSON planning export | "export the plan", "update the status JSON", "what does the export say about R-012?" | `<PM root>/planning.json` and `planning.schema.json` (write); nothing (check, query) |
 | `pm-lint` | You want the PM files checked or fixed against their format rules, or a pre-commit hook that checks them | "lint the planning files", "fix the PM formatting", "add a pre-commit hook for the plan" | Nothing (check, rules, hook); the PM files it fixes (fix) |
-| `pm-docs-site` | Create, extend, upgrade or check the generated planning docs site | "add a docs site", "add the features page", "is the docs site current?" | `ROADMAP.md` (plan); the site folder, inside the item's workflow (build modes) |
+| `pm-docs-site` | Maintain, create, extend or check the generated planning docs site | "add a docs site", "upgrade the docs site", "is the docs site current?" | `ROADMAP.md` (plan); the site folder, inside the item's workflow (build modes) or beside it (`maintain`) |
 | `pm-help` | Not sure which skill to use, or what is missing in the setup and how much context each session loads | "pm help" | Nothing |
 
 Concepts to explain on request, from the pm-skills section and

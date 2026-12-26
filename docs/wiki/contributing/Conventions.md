@@ -39,7 +39,10 @@ site, bounded PM actions, and Markdown.
   branches only as *Feature branches* in `git.md` allows: pull
   first with `--ff-only`, and stay put when the user asks, during an
   interruption, or while a pull request is pending.
-  `pm-docs-site`'s build modes are the only skill steps that write code;
-  keep them bounded by Non-interruption rule 9.
+  `pm-docs-site`'s build modes and its `maintain` mode are the only skill steps
+  that write code; keep them bounded by Non-interruption rule 9, and keep
+  maintenance (dependencies, tooling, CI, docs, updates) proportionate as
+  `proportionality.md` defines rather than adding a roadmap item or a plan to
+  every change.
 - Markdown follows the repository's configured markdownlint defaults.
   Long lines are allowed (`MD013` is disabled).

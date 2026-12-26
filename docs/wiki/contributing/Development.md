@@ -52,9 +52,21 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   major, and
   `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
   after a demo PM edit.
-- Test the skills' scripts (`pm-export`'s exporter, `pm-lint`, and
-  `pm-docs-site`'s consumer script): `just test` (fast, seconds; part of
-  `just verify`).
+- Test the skills' scripts (`pm-export`'s exporter, `pm-lint`,
+  `pm-docs-site`'s consumer script) and the behavioural-evaluation harness:
+  `just test` (fast, seconds; part of `just verify`).
+- Run the behavioural evaluations against a real agent host: `bun
+  evaluations/run.ts evaluations/adapters/opencode.ts [case-id]` (or
+  `evaluations/adapters/codex.ts`). Each adapter installs the shipped skills
+  into a disposable fixture, feeds the case's answers only as the agent asks for
+  them, and prints the user-facing reply; the runner checks the fixture's files
+  and git state, not the wording. `PM_EVAL_TRANSCRIPT_DIR` records what the host
+  printed turn by turn, `PM_EVAL_KEEP` keeps a fixture, and
+  `PM_EVAL_TIMEOUT_MS` raises the per-phase timeout (default 300 s; a package
+  install plus a build needs more). Transcripts are gitignored. The cases and
+  the two-host results are in [`evaluations/README.md`](../../../evaluations/README.md);
+  a stable release needs `bun evaluations/release-gate.ts check` to pass against
+  two hosts' recorded evidence.
 - Test `pm-next`'s PM branch sync against real git remotes:
   `just test-pm-sync` (slow, minutes; CI runs it, every push does not).
 - Test `pm-ship land` against real git (push, pull request title and

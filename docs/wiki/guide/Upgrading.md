@@ -1,23 +1,27 @@
 # Upgrading
 
-How to update the installed skills and the rules they share, and how the skills remind you when the two
-are out of step.
+How to update the installed skills and the rules they share, and how the skills
+remind you when the two are out of step.
 
 ```bash
 npx skills update
 ```
 
-First run `pm-setup assess` for a read-only inventory and resolve any
-blockers. A dirty worktree or owned active item is not a blocker; upgrade
-at a safe boundary on the current branch, then resume the same work.
-See [Migration](Migration.md) for existing workflows, schema
-changes and rollback.
+Then tell your agent: "update pm-skills". It runs `pm-setup` itself, replaces
+only the section between the markers (which now carry no version), records the
+new `Rules version` in `config.md`, and checks the installation as a whole. An
+older marker that still carries `version=N` is migrated on that run.
 
-Then ask your agent to refresh the rules; it runs `pm-setup` itself and
-replaces only the section between the markers, which now carry no version, and
-records the new `Rules version` in `config.md`. An older marker that still
-carries `version=N` is migrated on that run. Setup never needs a clean
-worktree and never closes the item you are working on.
+An update is maintenance: it needs no clean worktree, no `main` checkout, no
+idle `NOW.md` and no finished item, and it never closes the item you are
+working on. An update of the framework does not have to wait for a product
+item, and a product item does not have to wait for an update. See
+[Proportionate work and independent maintenance](Proportionate-Work.md).
+
+`pm-setup assess` is always available as a read-only inventory first; a dirty
+worktree or an owned active item is not a blocker, and overlapping edits inside
+the managed markers are stale managed content rather than your work. See
+[Migration](Migration.md) for existing workflows, schema changes and rollback.
 
 You do not have to remember the order. The next `pm-resume`, `pm-rejoin`, or
 `pm-next` compares the rules version with the installed skills version and asks
@@ -41,6 +45,7 @@ sequenceDiagram
   participant CF as config.md
   participant AF as AGENTS.md or CLAUDE.md
   participant ST as pm-setup
+  participant DOCS as Docs site
   U->>CLI: npx skills update
   CLI->>REF: installs the v18 skills
   U->>R: start a session
@@ -48,10 +53,11 @@ sequenceDiagram
   R->>REF: skills version: 18
   R->>AF: start marker present
   R->>U: Rules are v17, the skills are v18. Upgrade before continuing?
-  U->>R: Run pm-setup now
+  U->>R: update pm-skills
   R->>ST: runs pm-setup
   ST->>AF: replaces the managed section between the markers
   ST->>CF: Rules version: 18, plus any new setting
+  ST->>DOCS: moves a docs site the new export invalidates to a compatible release
   R->>U: continues with the next action
 ```
 

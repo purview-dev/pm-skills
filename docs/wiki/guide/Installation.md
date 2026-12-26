@@ -33,8 +33,8 @@ optional shorthand.
 1. "Set up the pm-skills rules here" merges the rules into your existing
    `AGENTS.md` or `CLAUDE.md`, between `<!-- pm-skills:start -->` and
    `<!-- pm-skills:end -->` markers. Nothing outside the markers changes. A
-   dirty worktree or an item in progress does not block it: setup runs at a
-   safe boundary and leaves the active item exactly as it was.
+   dirty worktree or an item in progress does not block it: setup runs in
+   place and leaves the active item exactly as it was.
 2. "Create the planning files" writes `planning/VISION.md` by default and
    seeds the roadmap. Setup asks where to store the planning files first;
    choose a different repository-relative directory if needed.

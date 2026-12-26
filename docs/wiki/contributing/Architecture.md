@@ -46,8 +46,16 @@ snapshot from `https://purview.dev/llms.txt` when Purview releases change.
 `pm-adr` records, supersedes, accepts, or imports the architecture decision
 records in the decisions folder, and `pm-engineering` records the technologies
 and principles (`EP-NNN`) in `ENGINEERING.md`; every design and plan handoff
-cites them. `pm-docs-site` plans, builds, extends, and checks the local site
-described in [The docs site](#the-docs-site).
+cites them. `pm-docs-site` plans, builds, extends, maintains, and checks the
+local site described in [The docs site](#the-docs-site).
+
+Which of these a request needs — a lifecycle item, or maintenance that runs
+beside one — is decided by the work class in
+`skills/pm-setup/references/proportionality.md`: maintenance (dependency and
+tooling upgrades, CI, generated artefacts, documentation, a pm-skills update, a
+docs-site package upgrade) runs directly on the current branch without a
+roadmap item, a milestone, a plan or a feature branch, and leaves an active item
+and its checkpoint untouched.
 
 `pm-item` edits single roadmap items; `pm-board` and `pm-roadmap` are the
 task-board and full-roadmap views with move, add, and insert operations;
@@ -70,7 +78,8 @@ Non-interruption detail. Every PM skill reads that file once per session (a
 quick write reads only the sections it cites). The definitions only some
 skills need live in `definitions.md`; the file formats, the git and commit
 rules, and the upgrade rules live beside it in `formats.md`, `git.md`, and
-`upgrade.md`.
+`upgrade.md`; what counts as maintenance, and how it runs during an active
+workflow, is `proportionality.md`.
 Skills cite them as `<pm-setup skill>/references/<file>: <Term>` and must
 not redefine them; `just validate` fails on a missing file, an old-form
 citation, or a section over 15,000 characters.
@@ -174,7 +183,8 @@ package version and the export `schemaVersion`s it reads, and
 `pm-docs-site --help` prints the commands. The skill is the one exception to
 the PM-root-only boundary: its build modes write the site, as a step of the
 site item's `execute` stage (Non-interruption rule 9 in `rules.md`), and
-never commit.
+`maintain` writes it as maintenance — any branch, with or without an active
+item (`references/maintain.md`). Neither commits.
 
 `docs-site/` is this repository's package site: its dependency is
 `"@purview-dev/pm-docs-site": "file:../packages/pm-docs-site"`, and its

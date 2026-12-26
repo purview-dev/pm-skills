@@ -77,12 +77,18 @@ See [Product discovery and delivery](guide/Product-Discovery.md).
   feed (`Export on commit: targeted`).
 - **Questions use the agent's question UI:** choices with a recommended
   option and free text. You are never asked to type `yes` or `a`/`b`/`c`.
+- **Process proportionate to the work:** a dependency bump, a docs-site or
+  pm-skills update, a CI repair or a documentation fix is maintenance. It runs
+  directly — on your branch, beside an active item, without a roadmap item,
+  milestone, plan or feature branch — and "do this now" is executed, not filed.
+  See [Proportionate work and independent maintenance](guide/Proportionate-Work.md).
 
 ## Where to go next
 
 | Page | Answers |
 | -- | -- |
 | [Installation](guide/Installation.md) | How to install the skills and run them the first time |
+| [Proportionate work and independent maintenance](guide/Proportionate-Work.md) | Work classes, maintenance beside an active item, interaction modes |
 | [The loop](guide/The-Loop.md) | How one item moves from claim to merge, and when every other skill runs |
 | [Non-interruption guarantee](guide/Non-Interruption.md) | What a PM skill may do during an active workflow |
 | [Using a different workflow framework](guide/Other-Workflow-Frameworks.md) | How to configure optional custom handoffs |

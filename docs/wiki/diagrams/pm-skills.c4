@@ -139,7 +139,7 @@ model {
   }
   setup = skill 'pm-setup' {
     technology 'pm skill'
-    description 'Replaces only the managed section, records Rules version, and writes any setting the new version adds'
+    description 'Installs, updates, migrates, repairs and verifies the installation: replaces only the managed section, records Rules version, writes any new setting, and checks the components against each other'
     link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-setup/SKILL.md
   }
   item = skill 'pm-item' {
@@ -159,7 +159,7 @@ model {
   }
   docsSite = skill 'pm-docs-site' {
     technology 'pm skill'
-    description 'Plans the site as a roadmap item, writes it as four files on @purview-dev/pm-docs-site in that item execute stage, and checks it'
+    description 'Maintains an existing site in place (dependency, lockfile, export, build, no roadmap item), plans a new one as a roadmap item, writes it as four files on @purview-dev/pm-docs-site in that item execute stage, and checks it'
     link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-docs-site/SKILL.md
   }
   adr = skill 'pm-adr' {
@@ -615,6 +615,33 @@ views {
     }
   }
 
+  dynamic view maintenanceFlow {
+    title 'Maintenance: a docs-site upgrade beside an active item'
+    description 'It runs on the current branch, keeps to the files it writes, and leaves the item, its checkpoint and your own work untouched.'
+    variant sequence
+
+    user -> execute 'R-030 Studio preview is running step 4 of the plan'
+    user -> docsSite 'the docs site is out of date, fix it now' {
+      notes '
+        Execution intent (proportionality.md): not a roadmap item, not a plan,
+        not a question about pausing R-030. A pm-skills update, a dependency
+        bump, a CI fix or a docs correction takes the same path.
+      '
+    }
+    docsSite -> astro 'moves @purview-dev/pm-docs-site to a release that reads the export' {
+      notes 'maintain: the dependency and its lockfile, on any branch, with or without an item, no branch switch, no claim.'
+    }
+    docsSite -> export 'regenerates a missing or stale planning.json' {
+      notes 'The export is derived: regenerate it rather than report it as a blocker.'
+    }
+    docsSite -> astro 'bun run check, then bun run build; reports the real result'
+    docsSite -> item 'pm-item done R-044 once its Done when is met' {
+      notes 'A record, not a claim: no NOW.md write, and the active item is untouched. No roadmap item is created for maintenance.'
+    }
+    docsSite -> user 'what changed, and what still blocks it if anything'
+    execute -> user 'the Studio preview workflow resumes at its recorded step'
+  }
+
   dynamic view suspendResume {
     title 'Interruptions: suspend an item for an emergency'
     description 'push frees the session without losing the item; pop restores it at its checkpoint on the same branch.'
@@ -714,13 +741,18 @@ views {
       '
     }
     resume -> user 'Rules are v17, the skills are v18. Upgrade before continuing?' {
-      notes 'Mid-workflow this question waits for the workflow to finish. pm-checkpoint and pm-park never run the check.'
+      notes 'The question is a decision, not a command: answering yes runs the update. A maintenance request during a workflow runs it in place instead (view maintenanceFlow). pm-checkpoint and pm-park never run the check.'
     }
-    user -> resume 'Run pm-setup now'
+    user -> resume 'update pm-skills' {
+      notes 'Plain language: the agent picks install, update, migration, repair or verify from the repository, and checks the installation as a whole.'
+    }
     resume -> setup 'runs pm-setup'
     setup -> agentFile 'replaces the managed section between the markers'
     setup -> pmRoot.config 'Rules version: 18, plus any new setting' {
       notes 'Version 5 added the Commits section and version 14 Export on commit; each missing setting is one question.'
+    }
+    setup -> astro 'a docs site the new export invalidates is moved to a compatible release' {
+      notes 'Coordinated compatibility (migration.md, Lifecycle): skills, rules, file formats, export schema and docs site are checked together.'
     }
     resume -> user 'continues with the next action' {
       notes 'Continue on v17 instead records Upgrade debt: rules v17, skills v18 in the output Note.'
@@ -758,12 +790,12 @@ views {
     }
     user -> astro 'just docs'
     astro -> pmRoot.json 'reads planning.json' {
-      notes 'The package reads only the schemaVersions it lists; any other export fails check and the build until pm-docs-site upgrade runs.'
+      notes 'The package reads only the schemaVersions it lists; any other export fails check and the build until pm-docs-site maintain moves the site to a compatible release.'
     }
     astro -> user 'Board, Roadmap, Log, Risks, and the plan views'
     user -> docsSite 'is the site current?'
     docsSite -> astro 'check: the export, its schemaVersion, and the docs sources' {
-      notes 'Read-only, and prints the package version, the export path, the schema it reads, and the docs source count. pm-docs-site version answers what a site installs. scaffold, extend, and upgrade run only in the execute stage of the site item (Non-interruption rule 9).'
+      notes 'Read-only, and prints the package version, the export path, the schema it reads, and the docs source count. pm-docs-site version answers what a site installs. scaffold, extend, and upgrade run only in the execute stage of the site item (Non-interruption rule 9); maintain runs on any branch, beside an active item (view maintenanceFlow).'
     }
   }
 
