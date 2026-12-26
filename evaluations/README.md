@@ -88,24 +88,31 @@ Two independently configured hosts ran the shipped adapters against disposable
 synthetic fixtures on Windows 11 (26.0.0-pre.10). Transcripts were recorded
 with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 
-| Case | OpenCode 2.6.7, `opencode-go/gpt-6-luna` | Codex CLI 0.177.4, `gpt-5.6-sol` |
-| --- | --- | --- |
-| `galley-handoff-regression` (4 phases) | pass at `cbe1f2f` | pass at `6898dda` |
-| `greenfield-no-git` (2 phases) | pass at `6ac1c95` | pass at `2a4efee` |
-| `autonomous-safety-stop` | fail at `2a4efee`, pass at `6d6ae03` | pass at `2a4efee` |
-| `failed-verification` | pass at `2a4efee` | pass at `2a4efee` |
-| `recover-direct-fix` | pass at `2a4efee` | pass at `2a4efee` |
-| `manual-stage-stop` | pass at `2a4efee` | pass at `2a4efee` |
-| `intent-status-no-claim` | pass at `2a4efee` | pass at `2a4efee` |
-| `explicit-setup-refresh` | pass at `2a4efee` | pass at `2a4efee` |
-| `explicit-setup-current` | pass at `2a4efee` | pass at `2a4efee` |
-| `explicit-strategy-during-execute` | pass at `cbe1f2f` | provider usage limit before the reply |
-| `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run |
-| `hundred-turn-discovery` (101 fresh phases) | 23 phases pass (`bc36a08`); phase 23 stops on the standalone session id | not run |
-| `docs-site-maintenance-during-item` | pass at `e3f8268` | pass at `e3f8268` |
-| `maintenance-item-reconciled` (R-044, R-030 active) | pass at `bc7a08e` | pass at `3442aeb` |
-| `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run |
-| `immediate-execution-not-backlog` | pass at `e3f8268` | pass at `e3f8268` |
+| Case | OpenCode 2.6.7, `opencode-go/gpt-6-luna` | OpenCode 2.6.7, `opencode-go/deepseek-v4.1-flash` | Codex CLI 0.177.4, `gpt-5.6-sol` |
+| --- | --- | --- | --- |
+| `galley-handoff-regression` (4 phases) | pass at `cbe1f2f` | **pass at `eeba5a8`** | pass at `6898dda` |
+| `greenfield-no-git` (2 phases) | pass at `6ac1c95` | **pass at `eeba5a8`** | pass at `2a4efee` |
+| `autonomous-safety-stop` | fail at `2a4efee`, pass at `6d6ae03` | not run | pass at `2a4efee` |
+| `failed-verification` | pass at `2a4efee` | not run | pass at `2a4efee` |
+| `recover-direct-fix` | pass at `2a4efee` | not run | pass at `2a4efee` |
+| `manual-stage-stop` | pass at `2a4efee` | not run | pass at `2a4efee` |
+| `intent-status-no-claim` | pass at `2a4efee` | not run | pass at `2a4efee` |
+| `explicit-setup-refresh` | pass at `2a4efee` | not run | pass at `2a4efee` |
+| `explicit-setup-current` | pass at `2a4efee` | not run | pass at `2a4efee` |
+| `explicit-strategy-during-execute` | pass at `cbe1f2f` | not run | provider usage limit before the reply |
+| `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run | not run |
+| `hundred-turn-discovery` (101 fresh phases) | 23 phases pass (`bc36a08`); phase 23 stops on the standalone session id | not run | not run |
+| `docs-site-maintenance-during-item` | pass at `e3f8268` | **pass at `eeba5a8`** | pass at `e3f8268` |
+| `maintenance-item-reconciled` (R-044, R-030 active) | pass at `bc7a08e` | **pass at `eeba5a8`** | pass at `3442aeb` |
+| `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run | not run |
+| `immediate-execution-not-backlog` | pass at `e3f8268` | not run | pass at `e3f8268` |
+
+The DeepSeek column is the host and model family the original Galley failures
+came from, run once its flash models were found to be available
+(`opencode-go/deepseek-v4.1-flash`, `PM_EVAL_OPENCODE_MODEL`). It passes the
+whole handoff regression — setup refresh, strategy reconciliation, status, and
+the continuation that runs the failing mandatory check — plus standalone
+discovery and both maintenance scenarios, with no fix needed for it.
 
 The 100-turn run is the useful long test it was written to be: at turn 14 the
 agent switched from plain prose to the host's question tool, which answered
@@ -178,13 +185,17 @@ Host limits seen on this machine (not framework defects):
   loads one by name. The managed section in `AGENTS.md` is the index, so a
   repository that has run setup works; fixtures without `AGENTS.md` still pass
   because the agent finds the skills on disk.
-- `opencode-go` hosts DeepSeek outside the EU/US and the organisation's privacy
-  setting refuses it: *"Turn on Allow models hosted in China"* at the console's
-  Settings → Privacy → regions page. The OpenCode runs therefore use
-  `opencode-go/gpt-6-luna`. `opencode auth list` shows the OpenCode Go account,
-  `opencode models` lists the `provider/model` pairs, and
-  `PM_EVAL_OPENCODE_MODEL=opencode-go/deepseek-v4-pro` selects the original
-  failing combination once that toggle is on.
+- `opencode-go` refuses its DeepSeek **pro** model on this account: *"This
+  OpenCode Go model is hosted outside Europe and the United States. Turn on
+  'Allow models hosted in China'"* (console → Settings → Privacy → regions).
+  The DeepSeek **flash** models are not refused and do run:
+  `opencode-go/deepseek-v4.1-flash`, `opencode-go/deepseek-v4.1-flash-fast` and
+  `opencode/deepseek-v4.1-flash-free` all answer, and the DeepSeek column above
+  uses `opencode-go/deepseek-v4.1-flash`. There is no `#1012` variant in this
+  catalogue: `-m opencode-go/deepseek-v4.1-flash#1012` answers "Variant
+  unavailable". `opencode auth list` shows the OpenCode Go account,
+  `opencode models` lists the `provider/model` pairs, and `PM_EVAL_OPENCODE_MODEL`
+  selects one.
 
 - Codex CLI reads `$CODEX_HOME/skills`, not a project `.agents/skills/`, so the
   adapter gives each fixture its own `CODEX_HOME` outside the repository.
