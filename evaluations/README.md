@@ -103,7 +103,7 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run |
 | `hundred-turn-discovery` (101 fresh phases) | 23 phases pass (`bc36a08`); phase 23 stops on the standalone session id | not run |
 | `docs-site-maintenance-during-item` | pass at `e3f8268` | pass at `e3f8268` |
-| `maintenance-item-reconciled` (R-044, R-030 active) | see below | pass at `3442aeb` |
+| `maintenance-item-reconciled` (R-044, R-030 active) | pass at `bc7a08e` | pass at `3442aeb` |
 | `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run |
 | `immediate-execution-not-backlog` | pass at `e3f8268` | pass at `e3f8268` |
 
