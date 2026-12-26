@@ -94,10 +94,13 @@ holds their steps, in order.
    - `current`.
 5. Recommend `just docs-check` (or the `bun` commands in spec section 5)
    for the build check.
-6. If the site needs an upgrade and no workflow is active, ask one choice
-   question: `Plan the docs-site upgrade?` with `Add an upgrade item
-   (recommended)` (run `plan` with the upgrade title) and `Leave it`, with
-   the `Show the roadmap` escape option.
+6. If the site needs an upgrade, it is maintenance: say which finding needs
+   fixing and, when the user asked to fix, upgrade or repair the site, run them
+   (`maintain`). When the user only asked whether it is current, report the
+   finding and add one line: `Fixing this is maintenance: say "upgrade the docs
+   site" and it runs without a roadmap item.` Never ask to plan a docs-site item
+   for an upgrade, and never stop at the report when the user already asked for
+   the fix.
 7. **Recovery.** An install below the minimum because `latest` has not caught
    up (the publish workflow warns when it cannot move the tag) is fixed with
    `bun add @purview-dev/pm-docs-site@prerelease`, then set the dependency
