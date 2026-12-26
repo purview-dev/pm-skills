@@ -13,14 +13,16 @@ at a safe boundary on the current branch, then resume the same work.
 See [Migration](Migration.md) for existing workflows, schema
 changes and rollback.
 
-Then `run pm-setup` again. It replaces only the section between the
-markers, which now carry no version, and records the new `Rules version` in
-`config.md`; `pm-setup` reports when it is missing. An older marker that
-still carries `version=N` is migrated on that run.
+Then ask your agent to refresh the rules; it runs `pm-setup` itself and
+replaces only the section between the markers, which now carry no version, and
+records the new `Rules version` in `config.md`. An older marker that still
+carries `version=N` is migrated on that run. Setup never needs a clean
+worktree and never closes the item you are working on.
 
-You do not have to remember the order. The next `pm-resume`, `pm-rejoin`,
-or `pm-next` compares the rules version with the installed skills version
-and asks before work resumes; `pm-help` reports the same finding.
+You do not have to remember the order. The next `pm-resume`, `pm-rejoin`, or
+`pm-next` compares the rules version with the installed skills version and asks
+before work resumes; `pm-help` reports the same finding. Answering yes is a
+decision, not a command: the agent does the upgrade.
 
 <!-- purview:likec4 file="../diagrams/pm-skills.c4" view="upgradeCheck" title="The upgrade check" description="Before work resumes, the rules and the skills are compared" height="600" -->
 ```mermaid
