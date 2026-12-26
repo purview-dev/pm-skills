@@ -43,15 +43,16 @@ These rules protect ongoing work and user decisions.
    10, rule 2's stage update and `done`, and `pm-pause` on request, which ends
    the workflow at its step and writes the **Pause file**. Rule 9's docs site
    is not PM state.
-4. **If the user requests unrelated work mid-workflow**, do not start it,
-   except a user-requested or upgrade-gate pm-setup upgrade at a safe
-   boundary of the owning workflow. Follow `migration.md` for scoped
-   writes, export refresh, preservation and resume; no structural imports.
-   For an explicit new operation requested now, checkpoint the owning
-   item at a safe boundary, execute on its branch, and preserve the resume
-   action; the checkpoint authorises this transition, not another pause. If timing is unclear, ask whether to finish
-   or pause. Never interrupt in-flight writes, take foreign ownership or
-   mark an item done without verification.
+4. **Maintenance and unrelated requests mid-workflow** follow the
+   proportionality rule file. Independent maintenance —
+   a pm-skills update, a dependency or docs-site upgrade, tooling, CI or
+   documentation repair, an unrelated defect — runs at once: it keeps to its own
+   paths and commits, leaves the active item, its checkpoint and its files
+   untouched, and the workflow resumes at its recorded step in the same turn.
+   Do not ask the user to finish or park the item first. A new product feature is
+   not maintenance: park it (`pm-park`) or ask whether to pause. Never interrupt
+   in-flight writes, take foreign ownership, or mark an item done without
+   verification.
 5. **Unrelated new ideas during delivery go to `pm-park`.**
    Otherwise use pm-specify, pm-explore or pm-shape as appropriate.
 6. **PM state skills write only inside the PM root**, in the main worktree,
@@ -87,15 +88,17 @@ These rules protect ongoing work and user decisions.
    the scope, `pm-checkpoint` (pause), correct. The step never resumes
    silently; the user chooses `rewind`, `fix-in-place`, `new item`, or `park`.
    Other edit skills follow rule 4.
-9. **`pm-docs-site` build modes are a workflow step, not a PM skill.**
+9. **`pm-docs-site` writes are a workflow step, not a PM skill.**
    `scaffold`, `extend`, and `upgrade` write the **Docs site**, which is code.
-   They run only in the `execute` stage of the active item whose `Note` names
+   They run in the `execute` stage of the active item whose `Note` names
    `pm-docs-site`, in the owning session, on a non-PM branch, when the plan or
-   user requests them; rule 4 does not apply. They write only the site's four
-   files, the `Docs` group in the `justfile`, and AppHost files the Aspire step
-   edits on the user's yes, and run `bun add` there. They never write the PM
-   root or stage, commit, push, or create branches: the workflow commits their
-   files. `plan` and `check` are PM skills and follow rules 2 to 6.
+   user requests them; `maintain` is independent maintenance under
+   proportionality.md: any branch, with or without an active item. They write
+   only the site's four files, the `Docs` group in the `justfile`, and AppHost
+   files the Aspire step edits on the user's yes, and run `bun add` there. They
+   never write the PM root or stage, commit, push, or create branches: the
+   workflow commits their files. `plan` and `check` are PM skills and follow
+   rules 2 to 6.
 10. **`pm-checkpoint` push and pop suspend and restore an operation.** On a
     stack, suspend, pause-and-restore, or emergency request, `push` writes one
     stack entry and idles `NOW.md`; it may run mid-workflow. `pop` restores
@@ -167,25 +170,22 @@ PM files are the only memory that survives compaction and new sessions.
   `V` line, brief, or inbox file by ID alone. Print a `## For this question`
   legend (Communication contract) above it, listing each ID with the words
   needed to decide it (`<pm-setup skill>/references/rules.md`: Reference
-  legend). A range lists every member and a position its neighbours, so
-  `Move R-005 after R-010?` and `Re-plan M1 to M4?` never appear without
-  them.
+  legend): a range lists every member and a position its neighbours, so
+  `Move R-005 after R-010?` never appears without them.
 - **Offer a way to see more.** Add one escape option after the decision
-  options; it does not count towards the 2 to 4 and is never an answer:
-  `Explain <ID>` for a question naming IDs, `Show the roadmap` for a
-  milestone, focus, or ordering question, `Show the board` for an owner,
-  column, or "what is in progress" question. On `Explain <ID>`, print that
-  item's, risk's, or milestone's full block (`ROADMAP.md`, `RISKS.md`,
-  `STRATEGY.md`, `LOG.md`, or the brief), every field, and a milestone's exit
-  criteria and items, then ask again with the same options. On the other two,
-  run that read-only view, then ask again. Neither changes state. Where the
-  tool caps the count, keep two decision options and the escape option.
-- Interaction policy overrides question templates: no repeated approval
-  of explicit, settled or delegated choices. Manual honours its granularity;
-  discovery asks one meaningful question at a time.
+  options; it is never an answer: `Explain <ID>` for a question naming IDs,
+  `Show the roadmap` for a milestone or ordering question, `Show the board`
+  for an owner or column question. On `Explain <ID>`, print that item's,
+  risk's, or milestone's full block (`ROADMAP.md`, `RISKS.md`, `STRATEGY.md`,
+  `LOG.md`, or the brief) and ask again; on the other two, run the read-only
+  view, then ask again. Neither changes state. Where the tool caps the count,
+  keep two decision options and the escape option.
+- Interaction policy overrides these templates: no repeated approval of
+  settled choices; manual honours its granularity; discovery asks one
+  meaningful question at a time.
 - Ask one decision at a time; up to 4 independent questions may share one
-  prompt. A dependent question waits.
-- Use multi-select when choices are not exclusive, for example which findings
+  prompt.
+- Use multi-select when choices are not exclusive, such as which findings
   to park.
 - Do not print lettered or numbered choices to type unless the user chose that
   convention, and never ask for `yes`, `ok` or `approve`. Without a question

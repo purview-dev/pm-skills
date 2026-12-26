@@ -24,6 +24,13 @@ You do not have to remember the order. The next `pm-resume`, `pm-rejoin`, or
 before work resumes; `pm-help` reports the same finding. Answering yes is a
 decision, not a command: the agent does the upgrade.
 
+An update is maintenance: it runs on the branch you are on, with an active item
+or uncommitted work, and checks the installation as a whole — rules, PM file
+formats, the export schema and the docs-site package. A docs site the update
+invalidates is moved to a compatible release in the same operation, or named as
+an explicit blocker. See
+[Proportionate work and independent maintenance](Proportionate-Work.md).
+
 <!-- purview:likec4 file="../diagrams/pm-skills.c4" view="upgradeCheck" title="The upgrade check" description="Before work resumes, the rules and the skills are compared" height="600" -->
 ```mermaid
 sequenceDiagram

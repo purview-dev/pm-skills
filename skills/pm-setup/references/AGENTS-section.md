@@ -1,11 +1,11 @@
 <!-- pm-skills:start version=26 -->
 <!-- Managed by pm-setup. Edit outside these markers; content inside is replaced on upgrade.
-     Installed copies keep this marker without a version. The version of record is
-     `Rules version` in the PM root config.md, so editing or merging this file cannot lose it. -->
+     Installed copies keep this marker without a version: the version of record is
+     `Rules version` in the PM root config.md. -->
 
 ## Project management layer (`pm-*` skills)
 
-Route via orchestration.md. Explicit requests approve that scoped step. Dispatch authorised handoffs yourself; never tell users to invoke skills. Ask for decisions, not commands. Preserve edits; apply recovery.md on blockers.
+Route via orchestration.md. Explicit requests approve that scoped step. Dispatch authorised handoffs yourself; never tell users to invoke skills. Ask for decisions, not commands. Preserve edits; apply recovery.md on blockers. Match process to the work (`proportionality.md`): maintenance runs directly, on any branch, beside an active item.
 
 `pm-setup` selects **PM root**, a repository-relative directory
 (default `planning/`).
@@ -14,7 +14,7 @@ Route via orchestration.md. Explicit requests approve that scoped step. Dispatch
 
 | Skill | Purpose | When it may run |
 | --- | --- | --- |
-| `pm-setup` | Assess migration, install or upgrade | User asks; upgrade gate; safe workflow boundary |
+| `pm-setup` | Assess migration, install or upgrade | User asks; upgrade gate |
 | `pm-analyse` | Analyse specification quality and impact | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | User asks; execution substep |
@@ -33,10 +33,10 @@ Route via orchestration.md. Explicit requests approve that scoped step. Dispatch
 | `pm-resume` | Resume work or discovery from persisted state | Session start, after compaction, or user asks |
 | `pm-rejoin` | Reconcile git and PM state; rejoin the lifecycle | Drift or user asks |
 | `pm-next` | Pick and claim the next claimable item on its own feature branch, hand off to design | No active item; user intent or authorised batch |
-| `pm-park` | Capture an idea, bug, question, or inspiration without derailing | Any time (capture mode only during a workflow) |
+| `pm-park` | Capture an idea, bug, question, or inspiration without derailing | Any time (capture only in a workflow) |
 | `pm-bug` | Capture reproducible defects and evidence | Any time (capture only during a workflow), user asks |
 | `pm-risk` | Manage risks and mitigations | Any time (capture and view only during a workflow), user asks |
-| `pm-adr` | Manage architecture decisions | Any time (new, supersede, accept, view, and check during a workflow), user asks |
+| `pm-adr` | Manage architecture decisions | Any time (new, supersede, accept, view, check in a workflow), user asks |
 | `pm-engineering` | Manage technologies, principles and imported ADRs | User asks (view only during a workflow) |
 | `pm-shape` | Discuss, challenge, and flesh out one idea; decide park, roadmap, build, or drop | No active workflow, user asks |
 | `pm-discover` | Analyse the existing product, its history and usage, or answer a product question | No active workflow, user asks |
@@ -52,8 +52,8 @@ Route via orchestration.md. Explicit requests approve that scoped step. Dispatch
 | `pm-roadmap` | Show the full roadmap; move, add, or insert one item | User asks |
 | `pm-status` | Show the summary or the user's queue (read-only) | User asks |
 | `pm-export` | Export, validate or query the delivery plan | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
-| `pm-lint` | Validate PM files, fix layout or print hooks | User asks (check, rules, and hook only during a workflow); every PM commit runs it (`commit.md`, step 6) |
-| `pm-docs-site` | Manage the searchable delivery docs site | User asks (check only during a workflow); its build modes run in the execute stage of a docs-site item (rule 9) |
+| `pm-lint` | Validate PM files, fix layout or print hooks | User asks (check, rules, hook in a workflow); every PM commit runs it (`commit.md`, step 6) |
+| `pm-docs-site` | Manage the searchable delivery docs site | User asks (check and maintain in a workflow); build modes run in a docs-site item's execute stage (rule 9) |
 | `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
 | `pm-help` | Explain, diagnose and recommend (read-only) | User asks (explain mode only during a workflow) |
 
@@ -62,14 +62,14 @@ handoffs there, not in skills. "The rules" means this section and **Rule files**
 
 ## Rule files
 
-These rules live in `pm-setup`'s `references/` folder (`<pm-setup skill>`;
-`pm-setup` step 2, item 4). Every skill reads `rules.md` once per session;
-read another file when a step cites it. A missing file is a broken install:
-run `pm-setup`.
+These rules live in `pm-setup`'s `references/` folder (`<pm-setup skill>`).
+Every skill reads `rules.md` once per session; read another file when a step
+cites it. A missing file is a broken install: run `pm-setup`.
 
 | File | Holds |
 | --- | --- |
 | `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
+| `proportionality.md` | Work classes, proportionate process, maintenance during a workflow, execution intent, continuing into validation |
 | `assurance.md` | Risk-based verification and bounded delegation |
 | `specification.md` | Optional product book, requirements, and discovery checkpoint |
 | `formats.md` | Inbox file, Brief, Stack file, Pause file, Bug, Risk register, ADR, Engineering file |

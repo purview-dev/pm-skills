@@ -40,6 +40,9 @@ optional shorthand.
    choose a different repository-relative directory if needed.
 3. "What should I do next?" shows your own queue and the one next action. The
    agent can explain, diagnose or recommend anything else the same way.
+4. "Upgrade the docs site", "update pm-skills" or "fix the planning tools" are
+   maintenance: they run in place, beside an active item. See
+   [Proportionate work and independent maintenance](Proportionate-Work.md).
 
 The files `pm-init` creates are listed in [Planning files](../reference/Planning-Files.md).
 

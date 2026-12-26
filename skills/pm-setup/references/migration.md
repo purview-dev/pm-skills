@@ -4,6 +4,55 @@ Use for upgrades, external workflow imports, and existing projects. A
 migration is not delivery, a specification baseline, or approval of a
 legacy decision. Keep the original files and history.
 
+## 0. Lifecycle: install, update, migrate, repair, verify
+
+"Update pm-skills", "upgrade everything", "fix the planning tools" and the
+upgrade gate all arrive here. Decide which of these the repository actually
+needs; the user never names one.
+
+| Operation | What it means |
+| --- | --- |
+| Install | pm-skills is not in the repository yet: agent file section, skills, PM root |
+| Update | installed skills, scripts, managed section, packages or adapters move to a newer release |
+| Migrate | PM state, configuration or artefacts change shape between incompatible versions |
+| Repair | a managed component is missing, stale, inconsistent or half-applied |
+| Verify | the installation is complete, consistent and compatible end to end |
+
+One request may need several. Do them in dependency order — skills, then the
+managed section, then `Rules version`, then PM files, then the export, then the
+docs site — and validate each transition before the next.
+
+**Coordinated compatibility.** The framework is one installation, not a set of
+independent files. After the skills, check the whole set together: managed
+section and `Rules version`; PM files against the current file format
+(`pm-lint`); the export's `schemaVersion` against `${PM root}/planning.json`
+(`pm-export check`); the installed `@purview-dev/pm-docs-site` against that
+schema (`pm-docs-site check`); `.gitattributes` and the merge driver; installed
+packages. When an update moves the export schema, refresh the export and bring
+a docs site to a compatible release in the same operation. Never report an
+update complete while a component it just invalidated is left incompatible and
+unresolved: finish it, or name that component, why it cannot move and the
+smallest step that would fix it.
+
+**Idempotent.** Running it twice changes nothing the second time. A
+same-version refresh happens only for genuinely different managed content —
+not for line endings, formatting, version metadata drift or a half-applied
+run, which are each repaired for their own reason. When nothing needs
+changing, say `current` and write nothing; never propose a same-version update
+that would rewrite the same bytes.
+
+**Transactional.** Assess before writing; identify the exact target files;
+snapshot their bytes outside the checkout; apply in dependency order; validate
+after each consequential step; on a partial failure restore only the paths this
+operation wrote and leave unrelated work alone. Broad resets, `git checkout .`,
+`clean`, `stash` and force pushes are never the recovery. Record what was
+written so a retry can resume instead of restarting.
+
+**Preserve the user's.** Keep instructions outside the markers, repository
+configuration, specifications, ADRs, requirements, planning history, active
+items and checkpoints. Do not keep an obsolete framework default because an
+older install wrote it: inside the markers is managed content.
+
 ## 1. Assess (read-only)
 
 Run the bundled inventory from the repository root:

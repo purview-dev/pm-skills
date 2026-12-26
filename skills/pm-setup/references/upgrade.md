@@ -237,3 +237,14 @@ In 26.0.0-pre.9, all public workflow outputs distinguish agent-owned
 continuation, human decisions and stopped/status results. Internal
 checkpoint commands remain compatible. Same-version setup refreshes the
 managed section; no PM format or export schema change.
+
+In 26.0.0-pre.12, process is proportionate to the work: work classes, the
+maintenance that needs no roadmap item, milestone, plan or branch, maintenance
+during an active item, immediate execution intent and continuing into
+validation live in the new proportionality rule file. `pm-docs-site maintain`
+upgrades or repairs a site in place beside an active item and reconciles an
+existing upgrade item instead of planning one; pm-setup's Lifecycle rules cover
+install, update, migration, repair and verify as one installation, with a
+coordinated compatibility check across skills, rules, export schema and docs
+site, idempotency and transactional recovery. No PM file or export schema
+change.

@@ -14,6 +14,7 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | --- | --- |
 | Small, understood fix | Direct implementation and proportionate verification |
 | Experiment, spike, prototype | pm-explore; no claim or implicit promotion |
+| Maintenance: dependency, tooling, CI, docs, generated artefacts | Direct execution; no roadmap item, milestone, plan or branch (proportionality rule file) |
 | Product definition, sustained Q&A | pm-specify, including standalone without PM or Git |
 | Existing product analysis | pm-discover |
 | Change a product decision | pm-specify revise; inspect impact |
@@ -27,7 +28,8 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | Capture an unrelated idea or risk | pm-park or pm-risk |
 | Pause or switch | pm-specify pause for standalone; else pm-pause or pm-checkpoint |
 | Land current verified work | pm-ship, within landing and host policies |
-| Upgrade installed rules | pm-setup; migration at a safe boundary |
+| Upgrade installed rules | pm-setup; independent maintenance, any branch or stage |
+| Docs site out of date, or its package below the minimum | pm-docs-site `maintain`; independent of any item |
 
 Ask one focused question only for materially ambiguous routes. Prefer the
 smallest suitable workflow and risk-based assurance; announce substantial
@@ -41,6 +43,10 @@ approved even in manual mode; honour manual confirmation at subsequent
 unapproved boundaries. This policy governs every skill's question/output
 template: ask only for missing authority, a material undecided choice,
 overlap, or a requested manual boundary. Never reconfirm known answers.
+"Do this now", "fix it", "upgrade it", "make it work", "go" are execution
+intent: run the operation and report it, never a roadmap entry, a
+recommendation or a request for the user to run something (the proportionality
+rule file).
 Perform authorised local work and handoffs; report actual results, not
 commands for the user to execute. Ask only for a genuinely necessary
 user action. No blanket permission for source edits, external effects,
@@ -60,7 +66,9 @@ stopped. Status-only never prompts, claims, repairs or writes.
 A report's `## Next` section names the outcome and its observable check
 (`Studio preview verification is pending`), never a `pm-*` name or a command
 to run: `Run pm-verify` there is a handoff to the user, which this contract
-forbids.
+forbids. A skill finishes when its outcome is validated, not when its own step
+ends: a migration continues into its compatibility checks, a dependency update
+into the tests and build it affects, an implementation into verification.
 
 Internal Start with fields are checkpoint data, not user instructions.
 Never prescribe a skill invocation, command or keyword as the next user

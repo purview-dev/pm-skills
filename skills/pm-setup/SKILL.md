@@ -1,6 +1,6 @@
 ---
 name: pm-setup
-description: Use when the user asks or an authorised upgrade gate needs to assess migration, set up, add, or upgrade the pm-* project-management skills in a repository, including merging their rules into an existing AGENTS.md or CLAUDE.md.
+description: Use when the user asks to set up pm-skills, or to update, upgrade, migrate, repair or verify it — including "update pm-skills", "upgrade everything" or "fix the planning tools" — or when an upgrade gate needs to assess migration and merge the rules into AGENTS.md or CLAUDE.md.
 ---
 
 # pm-setup
@@ -11,7 +11,7 @@ Merge managed rules into agent instructions; preserve content outside
 managed markers and check installed skills.
 
 - Source repository: `https://github.com/purview-dev/pm-skills`
-- Rules to merge: `references/AGENTS-section.md` in this skill's folder.
+- Rules to merge: `references/AGENTS-section.md`.
 - The agent uses the supported `skills` CLI for authorised installation:
   `npx skills add <source> -y` (or `bunx skills add <source> -y`)
 
@@ -24,7 +24,7 @@ managed markers and check installed skills.
 - **migration** (alias **migrate**): assess first, read `references/migration.md`, and show the
   plan; proceed with explicitly approved routine migration, ask before
   new structural imports or unresolved mappings. Preserve originals.
-- **apply** (default): ordinary setup or upgrade below; no implicit import.
+- **apply** (default): the operations below; no implicit import.
 
 Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 
@@ -32,7 +32,10 @@ Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 
 - A requested upgrade may run at a safe boundary of the owning workflow.
   Follow the scoped snapshot, ownership and resume contract in
-  `references/migration.md` (also for ordinary upgrades).
+  `references/migration.md` (also for ordinary upgrades): its Lifecycle rules
+  cover install, update, migration, repair, verify and the compatibility check
+  across skills, rules, export schema and docs site. An update needs no clean
+  tree, `main`, idle `NOW.md` or finished item.
 - This skill is the fix for the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes), so it never runs that check.
 - The only PM state this skill writes is the `Rules version` line and the
@@ -172,7 +175,7 @@ If nothing needs changing, report current and stop without writes.
 
 | File:line | Text (short) | Rule | Proposed |
 | --- | --- | --- | --- |
-| AGENTS.md:42 | "Brainstorm every new idea" | 5 | Leave it. The pm section states that pm-park comes first. |
+| AGENTS.md:42 | "Always brainstorm" | 5 | Leave it: the pm section puts pm-park first. |
 
 ## Not changed
 
@@ -189,16 +192,15 @@ Rules for this step:
   if the user asks, and then ask one choice question per line: `Change this
   line?` with the options `Leave it (recommended)` and `Change it` (free
   text).
-- If skills are missing, report the exact missing set. Use the supported
-  skills CLI when installing/updating is explicitly authorised; otherwise
-  report the missing prerequisite without suggesting a redundant update.
+- If skills are missing, report the exact set. Install or update them with the
+  supported skills CLI when authorised; otherwise report the prerequisite
+  without suggesting a redundant update.
 - List exact legacy Handoffs rows; apply known defaults within approved
   migration scope. Preserve custom rows and ask only for unresolved mappings.
 - If the PM state directory is ignored by git, add `Warning: <directory> is
   ignored by git, so PM state will not be committed.`
-- If the mode is "already current", no changes are proposed and no skills are missing, stop after
-  showing the plan; its `Note` line is the read-only check result from
-  Step 2, item 8.
+- If the mode is "already current" and no skills are missing, stop after the
+  plan; its `Note` line is the Step 2, item 8 result.
 
 ## Step 5: Apply within approved scope
 
@@ -270,11 +272,11 @@ Rules for this step:
    and write them to `NOW.md` after `Milestone`, defaulting any field the
    block itself lacks (`Owner` `agent`, `Depends on` `none`, `Revisits`
    empty) rather than asking. When the claim commit or the item's block
-   cannot be found, ask one choice question per missing required value
-   (`Owner`: `agent`, `user`, `both`; `Size`: `S`, `M`, `L`; `Serves`: the
-   `V` lines in `VISION.md`), and set `Depends on: none` and `Revisits:`
-   empty. Show the five values written. `pm-setup` does not commit this:
-   the next PM commit carries `NOW.md`, like the `Rules version` line.
+   cannot be found, ask one choice question per missing value (`Owner`:
+   `agent`, `user`, `both`; `Size`: `S`, `M`, `L`; `Serves`: the `V` lines in
+   `VISION.md`), set `Depends on: none` and `Revisits:` empty, and show the
+   five values. `pm-setup` does not commit this: the next PM commit carries
+   `NOW.md`, like the `Rules version` line.
 6. **Merge driver (version 21).** If `<PM state directory>/planning.json`
    exists, or `Export on commit` is `always` or `targeted`, register the merge driver
    that keeps the derived export from conflicting in local merges
@@ -336,9 +338,8 @@ skills implicitly. Setup alone does not authorise initialisation, product
 strategy, item completion or publication. When setup is a dependency of
 an ongoing authorised operation, return directly to its recorded boundary.
 For standalone setup, report completion (or the concrete blocker) and any
-preserved paused item; no next skill or command for the user. Do not prompt
-or print commit commands for unrelated paths. If a genuine separate
-permission is needed, ask for the outcome, not the command.
+preserved paused item. If a genuine separate permission is needed, ask for the
+outcome, not the command.
 
 ## Upgrading later
 
