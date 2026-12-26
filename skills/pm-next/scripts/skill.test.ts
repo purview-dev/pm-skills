@@ -21,8 +21,10 @@ describe("pm-next branch moves", () => {
     expect(branch).toContain("git branch --unset-upstream <Item branch>");
   });
 
-  it("says the guard continues by cutting a new branch from the PM base", () => {
-    expect(skill).toContain("continue, but do not switch to the PM branch");
+  it("only explicitly authorised separate work can continue from the PM base while landing waits", () => {
+    expect(skill).toContain("an explicitly authorised separate item may continue");
+    expect(skill).toContain("a bounded landing run waits for its terminal stage and sync");
+    expect(skill).toContain("Do not switch to the PM branch");
     expect(skill).toContain("Step 6 cuts the new item's branch from the **PM base**");
     expect(skill).not.toContain("Pending pull request**: continue from this branch");
   });
