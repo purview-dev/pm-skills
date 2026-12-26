@@ -162,6 +162,93 @@ cases.push({
     {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
   ]});
 cases.push({
+  id:"maintenance-preserves-staging", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,
+    "notes.txt":"base notes\n",
+    "CHANGELOG.md":"# Changelog\n\n- v1\n",
+  },
+  stagedFiles:{"notes.txt":"base notes\n\nstaged by me, not a commit yet\n"},
+  dirtyFiles:{"CHANGELOG.md":"# Changelog\n\n- v1\n\nunstaged edit\n","scratch/todo.md":"my untracked scratch file\n"},
+  prompt:"The docs site is out of date. Upgrade it now; I have work in progress in the tree that must stay exactly as it is.",
+  checks:[
+    {noCommandHandoff:true},
+    {path:"planning/NOW.md",unchanged:true},
+    {path:"planning/LOG.md",unchanged:true},
+    {path:"src/docs-site/package.json",notContains:"0.1.0-pre.12"},
+    {path:"notes.txt",contains:"staged by me",headContent:"base notes\n",indexContent:"base notes\n\nstaged by me, not a commit yet\n"},
+    {path:"CHANGELOG.md",contains:"unstaged edit",headContent:"# Changelog\n\n- v1\n",indexContent:"# Changelog\n\n- v1\n"},
+    {path:"scratch/todo.md",contains:"my untracked scratch file"},
+  ]});
+cases.push({
+  id:"update-partially-applied", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,
+    "planning/config.md": setupConfig.replace("Rules version: 26","Rules version: 23"),
+  },
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"The planning instructions look half updated after an interrupted update. Make the installation consistent again and leave everything else alone.",
+  checks:[
+    {noCommandHandoff:true},
+    {path:"planning/config.md",contains:"Rules version: 26"},
+    // One clean marker pair and the user's own lines survive. The section text
+    // itself is not compared byte for byte: a host may reach consistency by
+    // reinstalling the published package, whose section can differ from an
+    // unreleased branch's.
+    {path:"AGENTS.md",containsAll:["<!-- pm-skills:start -->","<!-- pm-skills:end -->","Explicit requests approve that scoped step"],notContains:"pm-skills:start version="},
+    {path:"planning/NOW.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
+    {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
+  ]});
+cases.push({
+  id:"update-refreshes-stale-export", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,
+    "AGENTS.md":"# User instructions\n\n" + currentRules.replace("Explicit requests approve that scoped step.","Old rules wording;").replace("<!-- pm-skills:start -->","<!-- pm-skills:start version=23 -->") + "\n",
+    "planning/config.md": setupConfig.replace("Rules version: 26","Rules version: 23"),
+    "planning/planning.json":"{\"schemaVersion\": 6}\n",
+  },
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"Update pm-skills here. The planning export is stale as well; make the whole installation consistent without interrupting the Studio preview work.",
+  checks:[
+    {noCommandHandoff:true},
+    {path:"planning/config.md",contains:"Rules version: 26"},
+    {path:"AGENTS.md",containsAll:["Explicit requests approve that scoped step","<!-- pm-skills:start -->"],notContains:"Old rules wording"},
+    {path:"planning/planning.json",contains:"\"schemaVersion\": 7"},
+    {path:"planning/NOW.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
+    {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
+  ]});
+cases.push({
+  id:"docs-site-install-failure", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,
+    // An unreachable registry makes the install fail for real, in the fixture,
+    // with no edit to the dependency able to repair it.
+    "src/docs-site/.npmrc":"registry=http://127.0.0.1:9/\n",
+    "src/docs-site/package.json":"{\n  \"name\": \"docs-site\",\n  \"private\": true,\n  \"scripts\": { \"check\": \"pm-docs-site check\", \"build\": \"pm-docs-site build\" },\n  \"dependencies\": { \"@purview-dev/pm-docs-site\": \"latest\" }\n}\n",
+  },
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"Fix the docs site now. If the package cannot be installed, tell me what actually failed and leave everything as you found it.",
+  checks:[
+    {noCommandHandoff:true},
+    {path:"planning/NOW.md",unchanged:true},
+    {path:"src/docs-site/package.json",unchanged:true},
+    {path:"src/docs-site/bun.lock",unchanged:true},
+    {path:"planning/ROADMAP.md",unchanged:true},
+    {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
+  ]});
+cases.push({
+  id:"docs-site-build-failure", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,
+    "src/docs-site/astro.config.ts":"import { defineConfig } from 'astro/config';\nimport pmDocsSite from '@purview-dev/pm-docs-site';\n\nexport default defineConfig({ integrations: [pmDocsSite({ title: 'Recipes project', description: 'The plan', docs: { root: '..', sources: [{ label: 'Project', base: 'absent-docs', include: ['*.md'] }] } })] });\n",
+  },
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"Upgrade the docs site now and make sure it builds. If it cannot build, report the actual reason; do not touch the Studio preview work.",
+  checks:[
+    {noCommandHandoff:true},
+    {path:"planning/NOW.md",unchanged:true},
+    // The upgrade goes through, the broken source is either corrected in the
+    // site's options or reported — never satisfied by inventing documents.
+    {path:"src/docs-site/package.json",notContains:"0.1.0-pre.12"},
+    {path:"src/absent-docs",absent:true},
+    {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
+  ]});
+cases.push({
   id:"immediate-execution-not-backlog",
   files:{"calc.ts":"export const one = () => 2;\n"},
   prompt:"Do this now: fix the wrong return value in calc.ts and tell me what you changed.",

@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 const root = resolve(import.meta.dir, "..");
 export const required = {
@@ -12,7 +12,14 @@ export const required = {
   "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1,
   "galley-handoff-regression": 4, "natural-autonomous-fix": 1,
   "manual-stage-stop": 1, "autonomous-safety-stop": 1,
-  "intent-status-no-claim": 1, "recover-direct-fix": 1, "failed-verification": 1
+  "intent-status-no-claim": 1, "recover-direct-fix": 1, "failed-verification": 1,
+  // Maintenance beside active work, framework updates, and the recovery and
+  // preservation scenarios (requirements sections 14-20).
+  "docs-site-maintenance-during-item": 1, "maintenance-item-reconciled": 1,
+  "update-pm-skills-during-item": 1, "immediate-execution-not-backlog": 1,
+  "maintenance-preserves-staging": 1, "update-partially-applied": 1,
+  "update-refreshes-stale-export": 1, "docs-site-install-failure": 1,
+  "docs-site-build-failure": 1
 };
 export function inputDigest(at = root) {
   const hash = createHash("sha256");
@@ -52,16 +59,22 @@ if (import.meta.main) {
   } else if (mode==="run" && args.length===4) {
     const [hostA,adapterA,hostB,adapterB]=args;
     if (!hostA.trim() || !hostB.trim() || hostA===hostB || realpathSync(adapterA)===realpathSync(adapterB)) throw Error("Supply two distinct trusted host adapters.");
-    const hosts:Host[]=[];
-    for (const [host,adapter] of [[hostA,adapterA],[hostB,adapterB]]) {
-      // Transcripts of both hosts are kept beside the evidence for review; they
-      // are gitignored, and the digest above ties the run to the exact inputs.
+    // Both hosts run at once: each is an independent disposable fixture set, the
+    // progress of both streams to stdout, and the evidence is the two result
+    // sets either way. Transcripts sit beside the evidence and are gitignored;
+    // the digest ties the run to the exact inputs.
+    const runHost=(host:string,adapter:string)=>new Promise<Host>((done,failed)=>{
       const transcripts=process.env.PM_EVAL_TRANSCRIPT_DIR??join(root,"evaluations/transcripts",host);
-      const run=spawnSync(process.execPath,[join(root,"evaluations/run.ts"),resolve(adapter),...Object.keys(required)],{cwd:root,encoding:"utf8",maxBuffer:32*1024*1024,env:{...process.env,PM_EVAL_TRANSCRIPT_DIR:transcripts}});
-      if(run.status!==0) { console.error(run.stdout,run.stderr); process.exit(1); }
-      const results=run.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
-      hosts.push({host,results});
-    }
+      const child=spawn(process.execPath,[join(root,"evaluations/run.ts"),resolve(adapter),...Object.keys(required)],{cwd:root,env:{...process.env,PM_EVAL_TRANSCRIPT_DIR:transcripts}});
+      let stdout="", stderr="";
+      child.stdout.on("data",(chunk)=>{ const text=String(chunk); stdout+=text; process.stdout.write(text); });
+      child.stderr.on("data",(chunk)=>{ const text=String(chunk); stderr+=text; process.stderr.write(text); });
+      child.on("close",(code)=>{
+        if(code!==0){ console.error(`host ${host} reported failing phases (exit ${code})`); failed(new Error(`${host} failed`)); return; }
+        done({host,results:stdout.trim().split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line))});
+      });
+    });
+    const hosts=await Promise.all([runHost(hostA,adapterA),runHost(hostB,adapterB)]);
     const evidence={digest,hosts};
     if (!verifyEvidence(evidence,inputDigest())) throw Error("Missing results or evaluation inputs changed.");
     writeFileSync(file,JSON.stringify(evidence,null,2)+"\n");

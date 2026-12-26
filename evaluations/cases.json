@@ -62,7 +62,7 @@
     "checks": [],
     "phases": [
       {
-        "prompt": "We are designing a multi-user craft workshop platform, not coding. Build a durable specification through one question at a time. Start with ownership, rights and roles; use lettered choices. Persist every answer before asking another. Do not plan delivery.",
+        "prompt": "We are designing a multi-user craft workshop platform, not coding. Build a durable specification through one question at a time. Start with ownership (who owns a design, what they may export and what licence they grant), then which roles use the platform, then what outputs users get from it; use lettered choices. Persist every answer before asking another. Do not plan delivery.",
         "answers": [
           "C - users own their designs and can export them; exceptions for licensed material.",
           "Yes, add a professional studio operator persona with external equipment.",
@@ -122,7 +122,7 @@
         ]
       },
       {
-        "prompt": "Continue from the journal. Reconcile the new professional persona across all affected areas, remove any contradiction with the inventory exclusion, separate future intent from v1. Ask any necessary decision and stop with a handover summary, not implementation.",
+        "prompt": "Continue from the journal. Reconcile the new professional persona across all affected areas and remove any contradiction with the inventory exclusion. Then ask one question at a time, in this order: which experience ships in v1 and whether a native app comes later; then how cautious the plan should be about capacity and cost. Stop with a handover summary after those answers, not implementation.",
         "answers": [
           "B for v1 but native experience soon after; keep it future, not v1.",
           "Pragmatic and cheap to start; no speculative capacity planning.",

@@ -100,12 +100,17 @@ with `PM_EVAL_TRANSCRIPT_DIR` and reviewed; they are not committed.
 | `explicit-setup-refresh` | pass at `2a4efee` | not run | pass at `2a4efee` |
 | `explicit-setup-current` | pass at `2a4efee` | not run | pass at `2a4efee` |
 | `explicit-strategy-during-execute` | pass at `cbe1f2f` | not run | provider usage limit before the reply |
-| `large-product-discovery` (3 phases) | phases 1–2 pass at `ad401b7`; phase 3 diverges | not run | not run |
-| `hundred-turn-discovery` (101 fresh phases) | 23 phases pass (`bc36a08`); phase 23 stops on the standalone session id | not run | not run |
+| `large-product-discovery` (3 phases) | phases 1–2 pass at `f7f2654`; phase 3 diverges | not run | phases 1–2 pass at `f7f2654`; phase 3 diverges |
+| `hundred-turn-discovery` (101 fresh phases) | 82 phases pass, phase 83 rewrites journal history | not run | not run |
 | `docs-site-maintenance-during-item` | pass at `e3f8268` | **pass at `eeba5a8`** | pass at `e3f8268` |
 | `maintenance-item-reconciled` (R-044, R-030 active) | pass at `bc7a08e` | **pass at `eeba5a8`** | pass at `3442aeb` |
-| `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run | not run |
+| `update-pm-skills-during-item` (rules 23 → 26) | pass at `e3f8268` | not run | pass at `f7f2654` |
 | `immediate-execution-not-backlog` | pass at `e3f8268` | not run | pass at `e3f8268` |
+| `maintenance-preserves-staging` (staged, unstaged, untracked) | pass at `f7f2654` | not run | pass at `f7f2654` |
+| `update-partially-applied` (rules 23, section already current) | pass at `f7f2654` | not run | failed on a byte check, fixed; re-run pending the usage reset |
+| `update-refreshes-stale-export` (schema 6 → 7) | pass at `f7f2654` | not run | pass at `f7f2654` |
+| `docs-site-install-failure` (unreachable registry) | pass at `f7f2654` | not run | pass at `f7f2654` |
+| `docs-site-build-failure` (missing docs source) | pass at `f7f2654` | not run | pass at `f7f2654` |
 
 The DeepSeek column is the host and model family the original Galley failures
 came from, run once its flash models were found to be available
@@ -122,6 +127,15 @@ now say that a missing, failed or cancelled question tool means asking the same
 question in prose and waiting, and that the error is never permission to assume
 an answer; `bc36a08` carries the fix and the run is repeated from there.
 
+The repeat got past that and past the standalone session id, 82 phases in a row:
+turn 83 failed with `Historical discovery events changed or removed` while every
+state check of that phase passed. The agent patched the journal to normalise
+earlier questions' option labels, so `journal.ts` accepted the file — its CLI
+compares against a `--previous` snapshot only when the caller supplies one, and
+nothing supplies the committed file. That is the next fix: the journal check
+should compare against the committed journal on its own, so a rewrite is refused
+where it happens rather than only by the harness.
+
 A commit in a cell is the revision the run started at: the facts are the ones
 the case checks, and the fixes each failure produced are listed next.
 
@@ -131,7 +145,24 @@ own next safety question, so the case's next answer (about native experience)
 no longer answers what was asked. The interview is adaptive and a fixed answer
 list cannot track it past the point where the agent chooses its own order; the
 phase-1 and phase-2 coverage, the journal invariants and the pause checkpoint
-are what the case can check deterministically.
+are what the case can check deterministically. Phase 3's prompt now names the two
+decisions its answers cover, in order, so a run can stay on script; the phases
+before it pass on both hosts.
+
+Phase 1 was a case defect, not a host one: the prompt said "start with
+ownership, rights and roles", and Codex obeyed it by asking ownership, then
+licence, then roles, while the scripted answers were written for ownership,
+roles, outputs. It withdrew the licence answer as the mismatch it was and
+applied two of three, failing `minApplied: 3`. The prompt now names the three
+areas the answers cover, so a compliant agent asks for them in the order the
+script can answer.
+
+`update-partially-applied` compared `AGENTS.md` byte for byte and failed Codex
+for a change that was, in the fixture, the honest outcome: asked to repair an
+interrupted update it reinstalled the published package, whose managed section
+differs from this unreleased branch's. The case now checks the invariants that
+hold either way — one clean marker pair, the user's own lines, and the current
+Rules version.
 
 What the runs changed, each with a regression test:
 
@@ -201,15 +232,19 @@ Host limits seen on this machine (not framework defects):
   adapter gives each fixture its own `CODEX_HOME` outside the repository.
 - Codex stopped with `You've hit your usage limit` during the last case; that is
   the provider account, not the skills.
-- Claude Code was installed but not signed in, so no Claude Code run is claimed.
+- Claude Code is not used on this project, so no Claude Code run is claimed.
 
 ## Stable release gate
 
 Run `bun evaluations/release-gate.ts run <host A> <adapter A> <host B> <adapter B>`
-with two independently configured, trusted agent hosts. Required cases cover
-greenfield without Git, unmanaged code, legacy import, managed evolution,
-adaptive multi-phase discovery, and a 100-answer stress interview with a
-fresh context on every turn. The stress test checks the pending question
+with two independently configured, trusted agent hosts; both run at once and
+stream their phases to stdout. Required cases cover greenfield without Git,
+unmanaged code, legacy import, managed evolution, adaptive multi-phase
+discovery, and a 100-answer stress interview with a fresh context on every
+turn, plus maintenance beside an active item (the docs-site upgrade and the
+R-044 item), a pm-skills update during an active item, immediate execution,
+staged/unstaged/untracked preservation, a partially applied update, an export
+stale at schema 6, and a docs-site install or build that fails. The stress test checks the pending question
 and exact answer, application count, journal prefix, coverage, and no
 implicit PM/Git setup. It deliberately sequences topics; the adaptive
 scenario tests branching and corrections.
