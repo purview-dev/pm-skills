@@ -29,7 +29,7 @@ likely modes as options.
 ## Guard
 
 - If `<PM root>/config.md` or `ROADMAP.md` is missing: `No <PM root>
-  state. Run pm-init.` Stop.
+  state. Delivery planning is not initialized.` Stop.
 - If a workflow is active, only `view` may run, and only when the user
   asked for it (Non-interruption rule 3). Render the board, then resume the
   step in progress. Every edit mode applies Non-interruption rule 4.
@@ -106,11 +106,9 @@ likely modes as options.
 
 - <R-012: For you -> Next top | none>
 
-## Do this next
+## Next
 
-1. <Run pm-next to start <ID> <title> | Continue <ID> <title> at execute | Run pm-roadmap for the full roadmap>
-   - Start with: <skill name>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

@@ -40,8 +40,7 @@ contracts, tests, releases and designs, and agree the delivery scope.
 
 ## Guard
 
-- If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
-  pm-init.` Stop.
+- If `<PM root>/config.md` or `NOW.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.` Stop.
 - If `<PM root>/briefs/` does not exist and the item has a `Brief`, create
   the directory before writing the revision into it.
 - Never edit source code, specs, or plans. PM skills record the correction
@@ -186,11 +185,9 @@ contracts, tests, releases and designs, and agree the delivery scope.
 - ADR: <ADR-NNN <title> superseded by ADR-NNN <title> (<status>)>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <skill from the Handoffs table, or pm skill>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

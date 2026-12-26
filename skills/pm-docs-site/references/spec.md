@@ -30,7 +30,7 @@ site root `docs-site`.
    generated and from which branch and commit.
 5. **Fail loudly on a bad export.** A missing file, invalid JSON, or a
    `schemaVersion` the package does not read fails `check` and the build
-   with a message that names the file and says to run `pm-export`.
+   with a message that names the file and its missing export; regenerate only under authority.
 6. **Read in place.** Content outside the site folder (the PM root, `docs/`)
    is read where it lives, relative to the site root. Nothing is copied into
    the site, so a page can never drift from its source.

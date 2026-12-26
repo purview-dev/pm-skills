@@ -99,11 +99,9 @@ state). PM root is its `PM state directory` setting (default `planning/`).
 - Open question: <text | none>
 - Pause file: <PM root>/PAUSE.md
 
-## Do this next
+## Next
 
-1. Resume in the next session.
-   - Start with: `pm-resume` on `<branch>`
-   - Done when: `pm-resume` shows this pause and `<PM root>/PAUSE.md` is deleted after it resumes
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

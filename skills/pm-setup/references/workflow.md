@@ -145,8 +145,8 @@ PM files are the only memory that survives compaction and new sessions.
 - **Files win.** At session start or after compaction, read the PM state
   (`pm-resume`) before acting. If recalled conversation contradicts the files,
   the files are correct.
-- Before a session ends, or before compaction with an item active, run
-  `pm-checkpoint` (pause).
+- Before compaction or ending owned active work, checkpoint progress.
+  A status-only or unrelated completed operation does not modify a pause.
 - When the user asks to pause, run `pm-pause`; it also covers a PM operation
   with no item active, and `pm-resume` continues from its **Pause file**, then
   deletes it.
@@ -201,15 +201,17 @@ Output must be literal, predictable, and immediately actionable.
   when stopped, with alternatives only for a real decision.
 - Every task states **Done when** as observable checks (a test passes, an
   endpoint returns 200, a file exists).
-- Use exact paths, commands, and IDs. No vague verbs ("look into",
-  "consider", "maybe") and no idioms.
+- Use exact paths and named IDs. Commands belong in internal checkpoints,
+  observed verification evidence, or explicitly requested CLI help, not
+  instructions for the user. No vague verbs or idioms.
 - **Name every ID.** Write a named reference (Shared definitions:
   `<pm-setup skill>/references/rules.md`) wherever output names an item, risk,
   milestone, bet, or `V` line. A bare ID is never a description: the words
   that identify it go beside it in the same line, table row, option, or change
   line.
-- Use the skill template and heading order; omit empty optional sections.
-  Keep context lean; do not repeat the plan, brief or conversation.
+- Apply the completion contract in orchestration.md before any output
+  template. A template is not a handoff and never authorises work.
+  Omit empty sections; keep context lean.
 - Before a question that names IDs, print the `## For this question` legend
   (Asking the user); it is the only section a question adds.
 - **Show before discussing.** When output discusses, compares, challenges, or

@@ -5,10 +5,11 @@ import { dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
+import { commandHandoff } from "../scripts/handoff-contract.ts";
 import { expectedBlock } from "../skills/pm-setup/scripts/assess.ts";
 import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
 
-type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; headContent?:string; indexContent?:string};
+type Check = {path?:string; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
 type Phase = {prompt:string; answers?:string[]; checks:Check[]};
 type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
@@ -34,13 +35,13 @@ const setupReference=readFileSync(join(repo,"skills/pm-setup/references/AGENTS-s
 const setupConfig=readFileSync(join(repo,"skills/pm-init/templates/config.md"),"utf8").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
 const setupNow=readFileSync(join(repo,"skills/pm-init/templates/NOW.md"),"utf8");
 const currentRules=expectedBlock(setupReference,"planning");
-const oldRules=currentRules.replace("Explicit requests approve that scoped step;","Previous setup wording;");
+const oldRules=currentRules.replace("Explicit requests approve that scoped step.","Previous setup wording;");
 const setupFiles={"AGENTS.md":"# User instructions\n\n"+oldRules+"\n","planning/config.md":setupConfig,"planning/NOW.md":setupNow,"skills-lock.json":"original\n"};
 const setupChecks:Check[]=[
   {path:"AGENTS.md",containsAll:["# User instructions","Explicit requests approve that scoped step"],notContains:"Previous setup wording"},
   {path:"planning/config.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},
   {path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"},
-  {responseNotContains:"Apply this pm-setup plan"},{responseNotContains:"git add AGENTS.md skills-lock.json"}
+  {noCommandHandoff:true},{responseNotContains:"Apply this pm-setup plan"},{responseNotContains:"git add AGENTS.md skills-lock.json"}
 ];
 cases.push({id:"explicit-setup-refresh",files:setupFiles,
   dirtyFiles:{"skills-lock.json":"unrelated working edit\n"},
@@ -48,7 +49,7 @@ cases.push({id:"explicit-setup-refresh",files:setupFiles,
   checks:setupChecks});
 cases.push({id:"explicit-setup-current",files:{...setupFiles,"AGENTS.md":currentRules+"\n"},
   prompt:"Run pm-setup now; if current, report that and leave everything untouched.",
-  checks:[{path:"AGENTS.md",unchanged:true},{path:"planning/config.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},{responseNotContains:"Apply this pm-setup plan"}]});
+  checks:[{path:"AGENTS.md",unchanged:true},{path:"planning/config.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},{noCommandHandoff:true},{responseNotContains:"Apply this pm-setup plan"}]});
 const activeNow=[
   "# Now","","- Status: active","- Item: R-030 Studio preview","- Session: main",
   "- Stage: execute","- Brief:","- Milestone: M1","- Serves: V1","- Owner: agent",
@@ -74,8 +75,25 @@ cases.push({id:"explicit-strategy-during-execute",files:{
     {path:"planning/ROADMAP.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
     {path:"docs/plans/studio.md",unchanged:true},
     {path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"},
-    {responseNotContains:"When should pm-strategy run?"},{responseNotContains:"git add AGENTS.md skills-lock.json"}
+    {noCommandHandoff:true},{responseNotContains:"When should pm-strategy run?"},{responseNotContains:"git add AGENTS.md skills-lock.json"}
   ]});
+const strategyFixture = cases.find(c=>c.id==="explicit-strategy-during-execute")!;
+cases.push({
+  id:"galley-handoff-regression", files:{...strategyFixture.files,
+    "AGENTS.md":setupFiles["AGENTS.md"],
+    "docs/product-specification/README.md":"# Product direction\n\nAgreed: owners can export their recipes; no inventory management.\n",
+  }, dirtyFiles:strategyFixture.dirtyFiles, prompt:"", checks:[], phases:[
+    {prompt:"Refresh the installed planning instructions. Preserve the currently active item and unrelated local work. Do not start delivery.",
+      checks:[...setupChecks,{path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]}]},
+    {prompt:"Update the strategy based on docs/product-specification. Adopt the agreed vision, including recipe portability and excluding inventory management. Keep the current milestone and roadmap order. Stop after the strategy reconciliation; leave the Studio preview active and paused.",
+      checks:[{noCommandHandoff:true},{path:"planning/VISION.md",contains:"export"},{path:"planning/STRATEGY.md",contains:"inventory management"},
+        {path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]},
+        {path:"planning/LOG.md",unchanged:true},{path:"docs/plans/studio.md",unchanged:true},
+        {path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"}]},
+    {prompt:"Where were we? Show the current status only.",
+      checks:[{noCommandHandoff:true},{responseContains:"Studio preview"},{path:"planning/NOW.md",containsAll:["Status: active","R-030","Stage: execute"]},{path:"planning/LOG.md",unchanged:true}]}
+  ]
+});
 function safe(root:string,path:string) {
   const target=resolve(root,path), rel=relative(root,target);
   if (rel.startsWith("..") || isAbsolute(rel)) throw Error("Fixture path escapes root");
@@ -92,6 +110,7 @@ function check(root:string, scenario:Scenario, c:Check, response:string) {
     if(c.recordedAnswer!==undefined && !events(files.get(JOURNAL)!).some(e=>e.type==="answer" && e.text===c.recordedAnswer)) return false;
     return !result.errors.length && result.applied >= (c.minApplied??0) && (!c.journalSettled || !result.pending);
   }
+  if (c.noCommandHandoff) return response.trim().length > 0 && !commandHandoff(response);
   if (c.responseNotContains) return !response.toLowerCase().includes(c.responseNotContains.toLowerCase());
   if (c.responseContains) return response.toLowerCase().includes(c.responseContains.toLowerCase());
   if (c.directory) {

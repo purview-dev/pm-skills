@@ -90,7 +90,7 @@ Search is part of the package.
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - **Never write the PM root from a build mode**: not `planning.json`, its
   schema, or any other PM file (spec rule 2). A missing or stale export is
@@ -105,12 +105,12 @@ Search is part of the package.
 
   | Condition | Reply |
   | --- | --- |
-  | `NOW.md` is active and its `Session` equals the current branch | `No docs-site item is active here. Run pm-docs-site plan.` |
-  | The active item's `Note` names `pm-docs-site` | `<ID> <title> is not a docs-site item. Run pm-docs-site plan.` |
+  | `NOW.md` is active and its `Session` equals the current branch | `No docs-site item is active here. A docs-site delivery item must be planned first.` |
+  | The active item's `Note` names `pm-docs-site` | `<ID> <title> is not a docs-site item. A docs-site delivery item must be planned first.` |
   | `NOW.md`'s stage is `execute` | `pm-docs-site builds in execute; <ID> <title> is at <stage>.` |
   | The current branch is not the PM branch | `Build modes never write on the PM branch (<branch>).` |
-  | `bun --version` succeeds | `Bun is required: https://bun.sh. Install it, then run pm-docs-site <mode> again.` |
-  | `node --version` prints v24 or later | `Node 24 or later is required (found <version or none>): https://nodejs.org. Install it, then run pm-docs-site <mode> again.` |
+  | `bun --version` succeeds | `Bun is required: https://bun.sh. Restore the prerequisite within authority, then retry.` |
+  | `node --version` prints v24 or later | `Node 24 or later is required (found <version or none>): https://nodejs.org. Restore the prerequisite within authority, then retry.` |
 
 - Build modes write only the site root (its four files, and `bun add` of
   the package and the architecture peers there), the `Docs` group in the

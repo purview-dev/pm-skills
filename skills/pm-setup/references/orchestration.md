@@ -17,6 +17,7 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | Product definition, sustained Q&A | pm-specify, including standalone without PM or Git |
 | Existing product analysis | pm-discover |
 | Change a product decision | pm-specify revise; inspect impact |
+| Reconcile vision, strategy and roadmap with agreed product direction | pm-strategy; apply required modes, preserve active work |
 | Shape an unclear delivery idea | pm-shape; do not code before scope is agreed |
 | Implement an agreed feature | pm-next for tracked work; native handoffs |
 | Resume or continue | pm-specify for standalone discovery; otherwise pm-resume |
@@ -45,6 +46,27 @@ commands for the user to execute. Ask only for a genuinely necessary
 user action. No blanket permission for source edits, external effects,
 new scope, destructive operations, or changes to another session's work.
 Read-only requests remain read-only. Respect explicit commit policy.
+
+## Completion contract (mandatory for every skill and host)
+
+Before returning, evaluate the next outcome with scripts/gate.ts
+(operationComplete and requestedContinuation at final boundaries).
+Continue/recover: invoke the skill or read its SKILL.md directly and
+perform the work now. Ask: request the actual decision/permission, then
+dispatch on approval. Stop/report: state results and the reason work
+stopped. Status-only never prompts, claims, repairs or writes.
+
+Internal Start with fields are checkpoint data, not user instructions.
+Never prescribe a skill invocation, command or keyword as the next user
+action. Commands are allowed as evidence or requested CLI help. Only
+genuinely human-only actions (e.g. authentication) belong under For you;
+check alternative tools before declaring a capability missing.
+
+Standalone setup or strategy does not authorise delivery. Continue only
+within approved scope, ownership, verification, pause and landing gates.
+Manual means decision/stage approval, not human dispatch. No artificial
+next action is needed when the requested operation is complete. A final
+response is not an agent handoff; report only observed work.
 
 ## Interaction modes
 

@@ -193,11 +193,10 @@ push/pop to suspend).
 | --- | --- |
 | <every skill from the guide, one row each> | |
 
-## Do this next
+## Next
 
-1. <the recommendation>
-   - Start with: <skill name or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 Omit `What's missing` when every check passes. The Skills table lists
@@ -215,7 +214,7 @@ runs it.
 
 - What: <one sentence>
 - Use when: <one sentence>
-- Start with: "<example phrase>"
+- Example request: "<natural-language phrase>"
 - Writes: <files | nothing>
 - Never: <the main thing it will not do>
 - Right now: <applies | does not apply>, because <fact>

@@ -23,12 +23,11 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
   `config.md` with `<pm-setup skill>/version.txt` and follow the recovery-aware upgrade check as `pm-resume` does. Do not claim an item while the rules are older than the skills,
   unless the user accepts `Continue on v<old>` and the `Upgrade debt` Note
   is written.
-- If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
-  pm-init.` Stop.
+- If `<PM root>/config.md` or `NOW.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.` Stop.
 - If `NOW.md` lacks the schema fields (see pm-resume), say it is malformed
   and stop.
 - If `<PM root>/STACK.md` has an entry, continue: add the Note `Stacked:
-  <ID> (<stage>). It resumes with pm-checkpoint pop.` so the suspended
+  <ID> (<stage>); suspended work is preserved.` so the suspended
   work is not forgotten.
 - If the current branch has an unmerged completion (a `## Done` line in
   `LOG.md` whose `Result: branch <branch>` matches the current branch, and
@@ -38,7 +37,7 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
   item, or offer that action when authority is missing; retry only when
   the previous item's required terminal boundary is satisfied. A completion rides its branch, and a new
   item waits until it has. When it is pushed, it is a **Pending pull
-  request**: continue, but do not switch to the PM branch. Step 6 cuts the
+  request**: an explicitly authorised separate item may continue, but a bounded landing run waits for its terminal stage and sync. Do not switch to the PM branch. Step 6 cuts the
   new item's branch from the **PM base**, leaving this one to its review
   (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 - If a workflow is active, apply Non-interruption rule 4 and stop.
@@ -186,11 +185,9 @@ it. When it is `plan`, pass the principles and ADRs instead (`<pm-setup skill>/r
 
 - <user-owned item above it in Next: ID Title, Done when>
 
-## Do this next
+## Next
 
-1. Answer the design questions from <skill>.
-   - Start with: <skill name>
-   - Done when: a spec exists at the path in config.md
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

@@ -25,7 +25,7 @@ For the ordered queue without starting anything, run `pm-up-next`.
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If the user asks for the board, the roadmap, or the up-next queue, run
   the matching skill instead.
@@ -62,10 +62,10 @@ For the ordered queue without starting anything, run `pm-up-next`.
 
 - <ID Title: reason, since date>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <skill name>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 Omit the `ADRs` line when the decisions folder is missing or holds no ADR.
@@ -80,8 +80,8 @@ Omit the `ADRs` line when the decisions folder is missing or holds no ADR.
    - Unblocks: <ID> <title>, <ID> <title> | nothing
 2. <Open question from NOW.md or a brief, with its file>
 
-## Do this next
+## Next
 
-1. <the item that unblocks the most agent work>
-   - Close it with: `pm-item done <ID>`
+- <Next outcome, status and observable check; omit if none>
+
 ```

@@ -9,13 +9,17 @@ export const required = {
   "greenfield-no-git": 2, "unmanaged-git-discovery": 2,
   "legacy-import-discovery": 2, "managed-evolution": 2,
   "large-product-discovery": 3, "hundred-turn-discovery": 101,
-  "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1
+  "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1,
+  "galley-handoff-regression": 3, "natural-autonomous-fix": 1,
+  "manual-stage-stop": 1, "autonomous-safety-stop": 1,
+  "intent-status-no-claim": 1, "recover-direct-fix": 1, "failed-verification": 1
 };
 export function inputDigest(at = root) {
   const hash = createHash("sha256");
   const files = readdirSync(join(at, "skills"), { recursive: true, withFileTypes: true })
     .filter(e=>e.isFile()).map(e=>join(e.parentPath, e.name))
-    .concat(["run.ts","cases.json","release-gate.ts"].map(p=>join(at,"evaluations",p)));
+    .concat(["run.ts","cases.json","release-gate.ts"].map(p=>join(at,"evaluations",p)))
+    .concat(join(at,"scripts/handoff-contract.ts"));
   for (const path of files.map(file=>relative(at,file).replace(/\\/g,"/")).sort()) {
     const contents = readFileSync(join(at,path),"utf8").replace(/\r\n/g,"\n");
     hash.update(JSON.stringify([path,contents]));

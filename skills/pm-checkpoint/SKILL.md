@@ -37,24 +37,21 @@ and `Explain <ID>`.
 
 ## Guard
 
-- If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
-  pm-init.` Stop.
+- If `<PM root>/config.md` or `NOW.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.` Stop.
 - If `Status: idle` and the mode is not `pop`: commit **Uncommitted PM
-  state** if any (`<pm-setup skill>/references/commit.md`: Committing PM state), then reply `Nothing active.
-  Run pm-next.` when the stack is empty, or `Nothing active. Run
-  pm-checkpoint pop.` when `STACK.md` has an entry, and report the commit.
+  state** if any (`<pm-setup skill>/references/commit.md`: Committing PM state), then reply `Nothing active.` when the stack is empty, or `A suspended item is available.` when `STACK.md` has an entry, and report the commit.
   Stop.
 - If `Status: active` and the `Session` in `NOW.md` does not match the
   current session (`<pm-setup skill>/references/rules.md`: Shared definitions), stop. Reply: `<ID> <title> belongs
   to <Session>. Not changed.`
 - **`done`:** if the item's branch is already merged into the PM branch,
   stop. Reply `Branch <branch> is merged but <ID> <title> is still active.
-  Run pm-rejoin.` Never close an item after its branch has merged. If a
+  Reconciliation is needed.` Never close an item after its branch has merged. If a
   `## Done` line for `<ID>` already names this branch, reply `Completion for
-  <ID> <title> is already written. Run the finish step.` Stop.
+  <ID> <title> is already written. Landing remains pending.` Stop.
 - **`pop`:** if `STACK.md` is missing or empty, reply `Nothing stacked.`
   Stop. If a workflow is active, reply `A workflow is active. Finish or
-  pause it, then run pop.` Stop. If `NOW.md` is active, ask one choice
+  pause it before restoring the suspended item.` Stop. If `NOW.md` is active, ask one choice
   question: `R-NNN <title> is active. How should <stacked ID> <title> be
   restored?`
   with the options `Push the active item, then pop (recommended)` (run
@@ -88,7 +85,7 @@ and `Explain <ID>`.
    not the conversation that produced it (`<pm-setup skill>/references/context.md`: Context budget). When the
    next stage is `plan`, the handoff also passes the principles and ADRs
    (`<pm-setup skill>/references/rules.md`: **Every plan handoff**). In the
-   output, show the commit as a Note, not under "Do this next".
+   output, show the commit as a Note, not under "Next".
 4. **pause:** replace `## Checkpoint` with this block, using real values:
 
    ```markdown
@@ -228,16 +225,13 @@ and `Explain <ID>`.
 - Stack: <n suspended | none>
 - Commit target: <branch>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <exact command, file, or skill name>
-   - Done when: <observable check>
-2. <In done only: follow the mode-aware finish and next-item policy; for an authorised batch resume from its persisted scope.>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 
 - <commit result, changed files outside the PM root, assumptions, newly claimable items, the next stacked item, the principles check result, every deferred review capture path>
 ```
 
-Omit item 2 in every mode except `done`.
+After `done`, apply the finish and bounded next-item authority gates; never advance a paused or unverified item.

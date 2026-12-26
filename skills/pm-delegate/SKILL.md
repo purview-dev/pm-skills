@@ -5,6 +5,8 @@ description: Use when authorised independent review, research or parallel develo
 
 # pm-delegate
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Read `<pm-setup skill>/references/assurance.md`. One agent is the baseline.
 Only delegate when the user and host allow it. If unavailable, run the
 same sequence locally and distinguish self-review from independent review.

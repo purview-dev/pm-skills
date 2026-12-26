@@ -66,7 +66,7 @@ pm-skills repository).
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - Write in the main worktree, never in a feature worktree, except the
   refresh for a Completion record, which writes in the commit worktree.
@@ -265,7 +265,7 @@ Remaining objects:
 ## Steps (check)
 
 1. **Run** `bun <skill>/scripts/export.ts check`. It writes nothing. A
-   missing export or schema prints `No export at <path>. Run pm-export.`;
+   missing export or schema prints `No export at <path>; export generation is needed.`;
    stop.
 2. It **validates** both files: the schema copy equals this skill's
    reference, and the export matches the schema (every key, type, enum,
@@ -304,11 +304,9 @@ Remaining objects:
 - Checked: <current | first difference | validated by hand>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <skill name, command, or path>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

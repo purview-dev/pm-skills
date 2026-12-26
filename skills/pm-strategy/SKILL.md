@@ -25,13 +25,13 @@ agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its
 | `roadmap` | The user asks to generate, rebuild, or re-plan the roadmap; or after `strategy` | Regenerate `ROADMAP.md` from vision, strategy, inbox, research, and code |
 | `vision` | The user wants to change v1 outcomes, the customer, scope, or constraints | Revise `VISION.md` one line at a time |
 
-If the mode is unclear, ask one choice question: `What should change?`
+If the requested outcome requires multiple modes, perform them in order (vision, strategy, roadmap) under the same authority. Do not ask the user to choose a skill or mode. If the product outcome itself is unclear, ask one choice question: `What should change?`
 with the options `Milestones and focus (recommended)`, `Re-plan the
 roadmap`, and `The v1 vision`.
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If a workflow is active, apply rule 4; once checkpointed for this
   requested operation, proceed on its branch without a second pause.
@@ -180,6 +180,19 @@ of proposed product requirements or drop existing scope without authority.
 **Commit** the PM state at the end (`<pm-setup skill>/references/commit.md`: Committing PM state), with the
 message `docs(pm): update strategy`.
 
+## Completion and continuation
+
+Verify the reconciled vision, strategy, roadmap, decision record and export
+as applicable. Preserve an existing paused item and its resume action.
+A strategy-only request ends here: report the completed update and the
+recommended next outcome without asking the user to dispatch a skill.
+If delivery continuation was requested, evaluate the owned checkpoint,
+verify actual completion evidence (do not assume checked tasks suffice),
+and continue the authorised boundary yourself. If continuation was not
+requested and a decision is appropriate, ask whether to resume the named
+item or stop here. Do not close, ship or claim merely because strategy was
+approved. Do not issue commands for the user to run.
+
 ## Output
 
 ```markdown
@@ -190,11 +203,9 @@ message `docs(pm): update strategy`.
 - Next: <n>/<max> (<n> for you). Later: <n>. Dropped: <n>.
 - Decisions recorded: <n>
 
-## Do this next
+## Next
 
-1. <Run pm-next to start <ID> <title> | Do <user task title> | Run pm-shape on <idea>>
-   - Start with: <skill name or task>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

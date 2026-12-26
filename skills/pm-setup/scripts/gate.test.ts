@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { gate, type Facts } from "./gate.ts";
+import { gate, handoff, type Facts } from "./gate.ts";
 const base: Facts={mode:"hybrid",boundary:"stage",authorised:true};
 test("manual prompts; hybrid and autonomous continue known stages",()=>{
   expect(gate({...base,mode:"manual"}).action).toBe("ask");
@@ -41,5 +41,30 @@ test("explicit local operations and safe priorities do not ask twice",()=>{
     expect(gate({...base,mode,boundary:"switch",explicit:true,safeBoundary:false}).action).toBe("stop");
     expect(gate({...base,mode,boundary:"switch",safeBoundary:true}).action).toBe("ask");
   }
-  expect(gate({...base,mode:"manual",boundary:"publish",explicit:true}).action).toBe("ask");
+  expect(gate({...base,mode:"manual",boundary:"publish",explicit:true}).action).toBe("continue");
+  expect(gate({...base,mode:"manual",boundary:"publish",explicit:true,authorised:false}).action).toBe("ask");
+});
+
+test("completed setup or strategy reports without launching the paused item or asking for a command",()=>{
+  for (const mode of ["manual","hybrid","autonomous"] as const) {
+    const facts={...base,mode,boundary:"complete" as const,operationComplete:true,requestedContinuation:false,authorised:false,paused:true};
+    expect(handoff(facts).action).toBe("report");
+    expect(handoff({...facts,requestedContinuation:true}).action).toBe("stop");
+    expect(handoff({...facts,requestedContinuation:true,paused:false,authorised:true,explicit:true}).action).toBe("continue");
+    expect(handoff({...facts,boundary:"read",requestedContinuation:true}).action).toBe("report");
+  }
+});
+
+test("explicit single next item is not an unattended batch; no implicit next item",()=>{
+  expect(gate({...base,boundary:"next",explicit:true}).action).toBe("continue");
+  expect(gate({...base,boundary:"next"}).action).toBe("ask");
+  expect(gate({...base,mode:"manual",boundary:"stage",explicit:true}).action).toBe("continue");
+  expect(gate({...base,mode:"manual",boundary:"stage"}).action).toBe("ask");
+});
+
+test("unknown or unsafe gate facts fail closed",()=>{
+  expect(()=>gate({...base,explicit:"true" as unknown as boolean})).toThrow();
+  expect(gate({...base,boundary:"switch",safeBoundary:false,explicit:true,recovery:{
+    code:"owned-dirty",safe:true,scoped:true,capable:true,authorised:true,attempts:0,limit:2
+  }}).action).toBe("stop");
 });

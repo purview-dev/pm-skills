@@ -28,7 +28,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
 
 ## Guard
 
-- If `<PM root>/` does not exist: `No <PM root> folder. Run pm-init. Bug
+- If `<PM root>/` does not exist: `No managed PM state at <PM root>. Delivery planning is not initialized. Bug
   (not saved): <the bug, verbatim>`. Stop.
 - Write in the main worktree, not the current feature worktree.
 - Create `<PM root>/inbox/` if it is missing.
@@ -99,7 +99,7 @@ interrupts a workflow; only `pm-revise` may (rule 8).
    names the item it stops (Challenge protocol, scaled to the severity).
 7. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message
    `docs(pm): bug <slug>` or `docs(pm): merge bug into <ID>`.
-8. Show the output, then hand off to the skill named in `Do this next`.
+8. Apply the boundary gate; dispatch the authorised fix or delivery handoff yourself. Otherwise report the queued outcome.
 
 ## Output
 
@@ -112,11 +112,9 @@ interrupts a workflow; only `pm-revise` may (rule 8).
 - Routed: <Fix it now with pm-revise | <ID> <title> at the top of Next | <ID> <title> in Later | Shaped with pm-shape | Parked | Merged into <ID> <title>>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <one action>
-   - Start with: <skill name or file path>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

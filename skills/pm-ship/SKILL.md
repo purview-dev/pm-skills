@@ -44,7 +44,7 @@ default:
   publishing is authorised, use host.ts open, never land. If merge is
   authorised but config says manual, open and stop; do not override policy.
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - Run only in the session that owns the item, on its branch, after
   `pm-checkpoint` (`done`) wrote its `## Done` line (Non-interruption rules
@@ -111,11 +111,9 @@ PM root, bypasses a policy, rebases, merges locally, or removes a worktree.
 - Host: <GitHub | Azure DevOps>
 - Fixes: <n commits | none>
 
-## Do this next
+## Next
 
-1. <one action: pm-next, pm-ship land again, review the PR, resolve the conflict, or the fix for the error>
-   - Start with: <exact command, URL, or skill name>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
 
 ## Note
 

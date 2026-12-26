@@ -5,12 +5,14 @@ description: Use when the user asks or an authorised upgrade gate needs to asses
 
 # pm-setup
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Merge managed rules into agent instructions; preserve content outside
 managed markers and check installed skills.
 
 - Source repository: `https://github.com/purview-dev/pm-skills`
 - Rules to merge: `references/AGENTS-section.md` in this skill's folder.
-- Skills are installed by the `skills` CLI, not by this skill:
+- The agent uses the supported `skills` CLI for authorised installation:
   `npx skills add <source> -y` (or `bunx skills add <source> -y`)
 
 ## Modes
@@ -20,7 +22,8 @@ managed markers and check installed skills.
   `--source` paths and `--pm-root`. Follow `references/migration.md`.
   Report blockers, proposed mappings and rollback scope; no writes.
 - **migration** (alias **migrate**): assess first, read `references/migration.md`, and show the
-  plan for approval before apply/import. Preserve originals and mappings.
+  plan; proceed with explicitly approved routine migration, ask before
+  new structural imports or unresolved mappings. Preserve originals.
 - **apply** (default): ordinary setup or upgrade below; no implicit import.
 
 Assess precedes the guard; exit 1 means blocked, exit 2 means error.
@@ -46,8 +49,8 @@ Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 ## Step 1: Choose the PM state directory
 
 If an existing PM state-directory setting is present in a pm-skills
-section, preserve it and do not ask again. Otherwise ask this before any
-other question, as a choice question: `Which folder should hold the
+section, preserve it and do not ask again. Use an explicitly supplied root.
+When the root is genuinely undecided, ask this choice question: `Which folder should hold the
 planning files?` with the options `planning/ (recommended)` and `Type
 another folder`.
 
@@ -77,7 +80,7 @@ state (current, refresh, overlap, missing). Never bypass blockers.
    skills version); and `Rules version`
    in `<PM state directory>/config.md`, if that file exists. A legacy
    marker's `version=` counts only when `config.md` records none.
-4. **Installed skills:** for each of `pm-analyse`, `pm-verify`, `pm-debug`, `pm-test`, `pm-code-review`,
+4. **Installed skills:** for each of `pm-setup`, `pm-analyse`, `pm-verify`, `pm-debug`, `pm-test`, `pm-code-review`,
    `pm-delegate`, `pm-worktree`, `pm-skill`, `pm-accept`, `pm-specify`, `pm-explore`, `pm-design`, `pm-plan`, `pm-execute`, `pm-init`, `pm-resume`, `pm-rejoin`,
    `pm-next`, `pm-up-next`, `pm-park`, `pm-bug`, `pm-risk`, `pm-adr`, `pm-engineering`,
    `pm-shape`, `pm-discover`, `pm-strategy`, `pm-purview`, `pm-checkpoint`,
@@ -120,9 +123,9 @@ state (current, refresh, overlap, missing). Never bypass blockers.
    directory>/decisions/` does not exist and one of `docs/adr/`,
    `docs/decisions/`, `doc/adr/`, or `docs/architecture/decisions/` does,
    take the first that exists, in that order, and record the Note
-   `Existing ADRs in <folder>. Run pm-adr import <folder> to bring them
-   in.`, or, when `config.md` does not exist, `Existing ADRs in <folder>.
-   After pm-init, run pm-adr import <folder> to bring them in.` (ADR-001).
+   `Existing ADRs in <folder>; import available with approval.`, or, when
+   `config.md` does not exist, `Existing ADRs in <folder>; import available
+   after delivery planning is initialized.` (ADR-001).
    Otherwise the Note is `none`. The plan (Step 4) and the output show it,
    so an already current install, which stops after the plan, prints it
    too. No question, no write.
@@ -157,13 +160,13 @@ If nothing needs changing, report current and stop without writes.
 - Mode: install | upgrade v<old> to v<new> | refresh v<n> | repair (re-wrap the section) | reinstall (section missing, recorded v<n>) | already current (nothing to do)
 - Target: <file> (<append section | replace between markers | wrap the stranded section>)
 - Extra: <@AGENTS.md import added to CLAUDE.md | none>
-- Skills: <n> of 41 installed. Missing: <names | none>
+- Skills: <n> of 42 installed. Missing: <names | none>
 - Rules version: <v<n> recorded | not recorded | legacy v<n> in the marker | PM state not initialised>
 - Workflow framework: <native | custom | migration proposed | missing>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
 - PM state directory: <path>
 - Active item fields: <backfill R-NNN from <sha> | ask (claim commit not found) | none>
-- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in. | none>
+- Note: <Existing ADRs in <folder>; import available with approval. | Existing ADRs in <folder>; import available after initialization. | none>
 
 ## Conflicts in your existing instructions
 
@@ -174,7 +177,7 @@ If nothing needs changing, report current and stop without writes.
 ## Not changed
 
 - Everything outside the pm-skills markers.
-- <PM state directory> (run pm-init to create it), except NOW.md's active
+- <PM state directory> (not created by setup), except NOW.md's active
   item fields when Step 5, item 5 backfills them.
 ```
 
@@ -309,33 +312,31 @@ compatible, preserving unrelated state. Otherwise report the blocker.
 ## pm-setup done
 
 - Target: <file> (<installed | upgraded to v<n> | refreshed v<n> | repaired>)
-- Skills: <41 of 41 installed | missing: names>
+- Skills: <42 of 42 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
 - Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields
 - Commits: <PM state commit <value>, Export on commit <value> | PM state not initialised>
 - PM state: <not initialized | current | missing version 4 files: names>
 - Upgrade gate: <cleared, rules at v<n> | unchanged>
-- Note: <Existing ADRs in <folder>. Run pm-adr import <folder> to bring them in. | Existing ADRs in <folder>. After pm-init, run pm-adr import <folder> to bring them in.>; <.gitattributes changed: review its migration diff>; or none
+- Note: <Existing ADRs in <folder>; import available with approval. | Existing ADRs in <folder>; import available after initialization.>; <.gitattributes changed: review its migration diff>; or none
 
-## Do this next
+## Next
 
-1. <Only if skills are missing:> Install the missing skills.
-   - Start with: `npx skills add https://github.com/purview-dev/pm-skills -y`
-   - Done when: all 42 pm-* skills are listed by `npx skills list`
-2. <Only if workflow skills are missing:> Install the workflow skills.
-   - Start with: install missing custom skills or select the native Handoffs.
-   - Done when: all configured handoff skills are available.
-3. Report validated migration and preserved work. Commit only if separately
-   authorised, using clean migration-only paths; otherwise leave untouched.
-4. <Run pm-init, if the PM state is not initialized. Run pm-strategy, if
-   `STRATEGY.md` is missing after an upgrade. Otherwise run pm-resume, or
-   pm-help for an overview of every skill.>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 Execute authorised install/commit operations yourself under migration
-policy. Do not prompt or print commit commands for unrelated paths.
-Continue an authorised interrupted workflow at its recorded boundary.
+policy. If installation is authorised and missing shipped skills are found,
+install and re-inventory before declaring success; do not install custom
+skills implicitly. Setup alone does not authorise initialisation, product
+strategy, item completion or publication. When setup is a dependency of
+an ongoing authorised operation, return directly to its recorded boundary.
+For standalone setup, report completion (or the concrete blocker) and any
+preserved paused item; no next skill or command for the user. Do not prompt
+or print commit commands for unrelated paths. If a genuine separate
+permission is needed, ask for the outcome, not the command.
 
 ## Upgrading later
 

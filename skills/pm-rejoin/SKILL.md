@@ -29,8 +29,7 @@ ambiguous, ask which one is true.
 - First, in both modes, run the upgrade check as `pm-resume` does (compare
   `Rules version` in `config.md` with `<pm-setup skill>/version.txt`), then
   continue.
-- If `<PM root>/config.md` or `NOW.md` is missing: `No <PM root> state. Run
-  pm-init.` Stop.
+- If `<PM root>/config.md` or `NOW.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.` Stop.
 - If `NOW.md` lacks the fields `pm-resume` requires, reply `NOW.md is
   malformed: missing <field>.` Stop. A broken file is repaired by hand or
   with git, not by inference.
@@ -91,17 +90,17 @@ ambiguous, ask which one is true.
      `Pick a roadmap item first` (run `pm-next`), and `Explain <ID>`.
    - `merged-unclosed`: `Close <ID> <title>?` with `Close it on the PM branch
      (recommended)` (run `repair`), `Leave it active`, and `Explain <ID>`.
-   - `completed`: `Finish <ID> <title>?` with `Run the finish skill
+   - `completed`: `Finish <ID> <title>?` with `Complete landing
      (recommended)` (invoke the finish skill, no repair) and `Explain <ID>`.
      When the branch is already a **Pending pull request**, ask instead
      `<ID> <title> waits for its pull request. What next?` with `Stay here
-     and run pm-next (recommended)` and `Explain <ID>`; never recommend a
+     and start the next item (recommended)` and `Explain <ID>`; never recommend a
      switch to the PM branch (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
    - `stacked`: `Resume <ID> <title>?` with `Pop it (recommended)` (run
      `pm-checkpoint` pop) and `Explain <ID>`.
    - `recorded`: `Continue <ID> <title> at <stage>?` with
      `Continue (recommended)` (invoke the stage skill, no repair) and
-     `Run pm-resume`.
+     `Resume the recorded work` (dispatch pm-resume internally).
    - `another session's`: `Wait for <Session>?` with `Read only: show the
      board (recommended)` (run `pm-board`) and `Wait`.
 6. On `Pick a roadmap item first`, run `pm-next`. On `Continue` or `Run the
@@ -185,11 +184,10 @@ ambiguous, ask which one is true.
 
 - <what disagrees, with the file or command it came from>
 
-## Do this next
+## Next
 
-1. <Rejoin <ID> <title> at <stage> | Continue at <stage> | Show the board | Pick a roadmap item>
-   - Start with: <skill from the Handoffs table, or pm skill>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 Show `Unpushed` only for a **Pending pull request** with commits after

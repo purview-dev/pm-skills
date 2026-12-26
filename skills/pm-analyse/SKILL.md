@@ -5,6 +5,8 @@ description: Use when reviewing specification quality, completeness, cross-artif
 
 # pm-analyse
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Follow `<pm-setup skill>/references/assurance.md`.
 
 Read the PM rules, the product index and relevant areas, vision, roadmap,

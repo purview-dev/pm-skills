@@ -58,7 +58,7 @@ holds their steps, in order.
 ## Steps (check)
 
 1. **Find the site** as in plan step 1. If none exists, reply `No docs
-   site. Run pm-docs-site plan.` Stop. A template site (a
+   site. A docs-site delivery item must be planned first.` Stop. A template site (a
    `pm-docs-site.json`, or a `src/lib/planning.ts` without one) reports
    `template site (run upgrade)`; go to step 5.
 2. **Package version.** With `<site root>/node_modules/` present and `bun

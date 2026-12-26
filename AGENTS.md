@@ -37,7 +37,7 @@ directly.
 
 ## Project management layer (`pm-*` skills)
 
-Route intent via orchestration.md. Explicit requests approve that scoped step; interaction policy overrides prompt templates. Do authorised work, preserve unrelated edits, apply recovery.md on blockers.
+Route via orchestration.md. Explicit requests approve that scoped step. Dispatch authorised handoffs yourself; never tell users to invoke skills. Ask for decisions, not commands. Preserve edits; apply recovery.md on blockers.
 
 `pm-setup` selects **PM root**, a repository-relative directory
 (default `planning/`).

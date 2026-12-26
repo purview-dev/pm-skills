@@ -29,7 +29,7 @@ steps of the current plan.
 
 ## Guard
 
-- If `<PM root>/` does not exist, reply: `No <PM root> folder. Run pm-init.
+- If `<PM root>/` does not exist, reply: `No managed PM state at <PM root>. Delivery planning is not initialized.
   Idea (not saved): <the idea, verbatim>`. Stop.
 - Write in the main worktree, not the current feature worktree.
 - Create `<PM root>/inbox/` if it is missing.

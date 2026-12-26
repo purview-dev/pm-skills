@@ -5,6 +5,8 @@ description: Use at the plan stage of an active delivery item to translate an ap
 
 # pm-plan
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Read the PM rules, owning NOW.md, approved spec, relevant ADRs and
 engineering principles. Follow **Every plan handoff** in pm-setup rules.md.
 Work on the item branch only. Read `<pm-setup skill>/references/assurance.md`; include dependency-ordered

@@ -40,7 +40,7 @@ likely modes as options.
 
 ## Guard
 
-- If `<PM root>/` does not exist, reply: `No <PM root> folder. Run pm-init.
+- If `<PM root>/` does not exist, reply: `No managed PM state at <PM root>. Delivery planning is not initialized.
   Risk (not saved): <the risk, verbatim>`. Stop.
 - Write in the main worktree, not the current feature worktree.
 - If `<PM root>/RISKS.md` is missing, create it from `pm-init`'s
@@ -87,7 +87,7 @@ user).
    at its RAG position, and reply with exactly one line:
    - Workflow active: `Risk: RK-NNN <title> (<RAG>). Back to <current step>.`
    - Handed to a background task: `Recording risk "<title>" (<RAG>). Back to <current step>.`
-   - Otherwise: `Risk: RK-NNN <title> (<RAG>), unreviewed. Run pm-risk review RK-NNN to rate it.`
+   - Otherwise: `Risk: RK-NNN <title> (<RAG>), unreviewed; rating pending.`
 
    If a workflow is active, resume the step that was in progress. Stop.
 2. **add:** search `RISKS.md` (all sections), `ROADMAP.md`, and the inbox
@@ -152,11 +152,10 @@ user).
 - Roadmap: <R-NNN> <title> at <section> <position> | unchanged>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <Run pm-risk mitigate <RK-NNN> | Run pm-risk review | Run pm-export to refresh the site | continue the current task>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 ## Output (view)
@@ -171,11 +170,10 @@ user).
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | <every open risk, in register order> | | | | | | | |
 
-## Do this next
+## Next
 
-1. <Run pm-risk review | Run pm-risk mitigate <RK-NNN> for the first red risk without a mitigation | continue the current task>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 The table lists every open risk; it is exempt from the 5-bullet limit.

@@ -68,3 +68,15 @@ redundant questions, plus an explicit strategy interruption at a safe
 execution boundary; they preserve an unrelated dirty lock file.
 Prereleases remain available for testing without provider credentials.
 Do not create evidence manually or substitute a scripted mock.
+
+## Handoff regression
+
+The stable gate includes the synthetic Galley setup → strategy
+reconciliation → status sequence, fresh context on every phase. It
+checks preserved active work, scoped changes, the locked decision, and
+no user-directed skill or setup command in the final response. For these
+cases adapters must return the user-facing final response, not tool-call
+logs. The gate also requires direct autonomous repair, manual stop,
+status-only, recovery and safety/verification failure cases. The narrow
+command-instruction detector supplements, not replaces, actual transcript
+review. Do not treat the deterministic suite as provider evidence.

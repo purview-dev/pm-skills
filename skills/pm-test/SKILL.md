@@ -5,6 +5,8 @@ description: Use when planning, writing or reviewing tests for a change, or when
 
 # pm-test
 
+Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
+
 Use the risk profile in `<pm-setup skill>/references/assurance.md`.
 Use the project's test framework and existing conventions; do not require
 PM setup for direct work. In an active item this is an execute substep,

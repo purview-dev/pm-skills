@@ -36,7 +36,7 @@ likely modes as options.
 
 ## Guard
 
-- If `<PM root>/` does not exist, reply `No <PM root> folder. Run pm-init.`
+- If `<PM root>/` does not exist, reply `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - Write in the main worktree, not the current feature worktree. The one
   exception is `pm-checkpoint` (`done`), which applies the `add
@@ -244,11 +244,10 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
 - Source: <source>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <Run pm-adr new to record the reason | Run pm-engineering view | continue the current task>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 ## Output (view)
@@ -266,11 +265,10 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
 | --- | --- | --- | --- | --- |
 | <every principle, in file order> | | | | |
 
-## Do this next
+## Next
 
-1. <Run pm-engineering add technology <name> | Run pm-engineering add principle <title> | continue the current task>
-   - Start with: <skill or command>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 ## Output (import)
@@ -283,11 +281,10 @@ ADR, `ADR-NNN <title> (<status>)`. Add `Explain <ID>` to the question
 - ID rewrites: <n> (<old> -> <new> in <entry or ADR>, ...)
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. Run pm-engineering view to check the imported entries.
-   - Start with: pm-engineering view
-   - Done when: every imported entry shows its Decision and Source
+- <Next outcome, status and observable check; omit if none>
+
 ```
 
 The tables list every entry, and the import's lists name every skip,

@@ -21,8 +21,10 @@ Run this from the root of the target repository:
 npx skills add https://github.com/purview-dev/pm-skills -y
 ```
 
-Then, in your agent, `run pm-setup` to merge the rules into your
-`AGENTS.md` or `CLAUDE.md`, and `run pm-init` to create the planning files.
+Then ask your agent to set up project planning. It merges the managed rules
+into `AGENTS.md` or `CLAUDE.md` and initializes delivery planning only if
+requested. For product discovery or an exploratory build, simply describe
+your goal; no planning setup or named invocation is mandatory.
 `pm-help` explains every skill and recommends the next one. Other install options and the first run are in
 [Installation](docs/wiki/guide/Installation.md).
 

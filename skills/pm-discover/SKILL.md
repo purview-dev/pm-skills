@@ -27,7 +27,7 @@ into?` with the options `Analyse the product for opportunities
 
 ## Guard
 
-- If `<PM root>/config.md` is missing: `No <PM root> state. Run pm-init.`
+- If `<PM root>/config.md` is missing: `No managed PM state at <PM root>. Delivery planning is not initialized.`
   Stop.
 - If a workflow is active, apply Non-interruption rule 4 and stop.
 - Never modify code, run migrations, or run the product against production
@@ -163,9 +163,8 @@ into?` with the options `Analyse the product for opportunities
 - Roadmap challenges: <n>
 - PM state: <commit result>
 
-## Do this next
+## Next
 
-1. <Run pm-shape on <top parked idea> | Run pm-review to reorder Next | Run pm-strategy, the evidence changes the focus>
-   - Start with: <skill name>
-   - Done when: <observable check>
+- <Next outcome, status and observable check; omit if none>
+
 ```

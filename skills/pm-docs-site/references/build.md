@@ -10,7 +10,7 @@ files the user says yes to, and they never stage or commit.
 1. Confirm the build-mode guard. Read the site root, modules, and views
    from the active item's `Note`.
 2. If the site root exists and is not empty, reply `<site root> exists.
-   Run pm-docs-site check.` Stop.
+   A docs-site check is needed.` Stop.
 3. **Options.** Build the `pmDocsSite()` options:
    - `title`: `<Project name> project`, the name from the README's first
      heading, else the repository folder.
@@ -56,7 +56,7 @@ files the user says yes to, and they never stage or commit.
    that fails with a cross-drive error means the site root and its
    `node_modules/` are on different drives: reply `Astro cannot build
    across drives. Move <site root> beside the package, or link the package
-   onto the same drive, then run pm-docs-site check.`
+   onto the same drive, then validate the docs site.`
 9. **Aspire.** Run the Aspire step (`references/aspire.md`).
 10. Show the output (`references/outputs.md`). The workflow commits the files.
 
@@ -64,8 +64,8 @@ files the user says yes to, and they never stage or commit.
 
 1. Confirm the build-mode guard and that the site is a package site
    (`astro.config.ts` imports `@purview-dev/pm-docs-site`). A template site:
-   reply `<site root> is a template site. Run pm-docs-site upgrade.` No
-   site: reply `No docs site. Run pm-docs-site plan.` Stop.
+   reply `<site root> is a template site. A docs-site package upgrade is needed.` No
+   site: reply `No docs site. A docs-site delivery item must be planned first.` Stop.
 2. Apply the one change:
    - **A view:** set the `views` option to the views the item names, and
      remove it when that is every view.
