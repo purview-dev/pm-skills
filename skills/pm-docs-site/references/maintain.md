@@ -41,9 +41,11 @@ guard; `references/build.md` step 9 holds the verification both share.
 7. **Reconcile an existing item, never create one.** When `ROADMAP.md` holds a
    maintenance item for this work — its `Note` names `pm-docs-site` and the
    upgrade, or its title is the docs-site upgrade — and its `Done when` is now
-   met, close it with `pm-item done <ID>` (one PM commit) and say so. Leave the
-   active item, `NOW.md` and its checkpoint exactly as they were. When no such
-   item exists, create none: this is maintenance.
+   met, close it with `pm-item done <ID>` (one PM commit) and say so. That is a
+   record, not a claim: it needs no free `NOW.md` and no branch switch, so do
+   not ask whether to pause or finish the active item. Leave `NOW.md` and its
+   checkpoint exactly as they were. When no such item exists, create none: this
+   is maintenance.
 8. **Verify the boundary.** The paths changed are the site root, its lockfile
    and, when refreshed, the export. Nothing else changed; the active item is
    still active at its stage; staged changes are still staged. On a mistake,

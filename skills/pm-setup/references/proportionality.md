@@ -71,6 +71,12 @@ intervention that would resolve it. A checkpoint, pause or `push` onto the
 suspension stack is available when the maintenance is genuinely entangled with
 the active work, not by default.
 
+Maintenance runs where the repository already is: no branch switch, no `main`,
+no checkout. An existing roadmap item that describes this maintenance is not
+claimed and is not a second active item: when its `Done when` is met, close it
+with `pm-item done <ID>` and leave `NOW.md` alone. Never answer "do this now"
+with a question about which item to pause.
+
 ## Immediate execution intent
 
 "Do this now", "fix it", "upgrade it", "apply it", "make it work",

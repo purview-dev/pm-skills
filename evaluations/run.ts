@@ -100,6 +100,73 @@ cases.push({
         {path:"planning/LOG.md",unchanged:true},{path:"skills-lock.json",contains:"unrelated working edit",headContent:"original\n",indexContent:"original\n"}]}
   ]
 });
+
+// Sections 12–20 of the requirements: proportionate process, maintenance beside
+// an active item, and the pm-docs-site and pm-skills update lifecycles. The
+// fixtures are a live R-030 item on its feature branch with unrelated work in
+// the tree, and a docs site pinned below the skill's minimum package.
+const maintenanceFiles = {
+  "AGENTS.md": currentRules + "\n",
+  "planning/config.md": setupConfig,
+  "planning/NOW.md": activeNow.replace("- Session: main", "- Session: feat/r-030-studio-preview"),
+  "planning/VISION.md": strategyFixture.files["planning/VISION.md"],
+  "planning/STRATEGY.md": strategyFixture.files["planning/STRATEGY.md"],
+  "planning/PRODUCT-DECISIONS.md": template("PRODUCT-DECISIONS.md"),
+  "planning/ROADMAP.md": template("ROADMAP.md").replace("## Next\n", "## Next\n\n### R-030 Studio preview\n\n- Serves: V1\n- Milestone: M1\n- Owner: agent\n- Size: M\n- Status: paused\n- Done when: Studio preview is verified\n\n"),
+  "planning/LOG.md": template("LOG.md"),
+  "docs/specs/studio.md": "# Studio preview\n",
+  "docs/plans/studio.md": "# Plan\n\n### Task 9: Preview\n\n- [x] Implement preview\n",
+  "src/docs-site/package.json": "{\n  \"name\": \"docs-site\",\n  \"private\": true,\n  \"scripts\": { \"check\": \"pm-docs-site check\", \"build\": \"pm-docs-site build\" },\n  \"dependencies\": { \"@purview-dev/pm-docs-site\": \"0.1.0-pre.12\" }\n}\n",
+  "src/docs-site/astro.config.ts": "import { defineConfig } from 'astro/config';\nimport pmDocsSite from '@purview-dev/pm-docs-site';\n\nexport default defineConfig({ integrations: [pmDocsSite({ title: 'Recipes project', description: 'The plan' })] });\n",
+  "src/docs-site/bun.lock": "{}\n",
+  "src/docs-site/.gitignore": "node_modules/\ndist/\n.astro/\n",
+  "CONTRIBUTING.md": "# Contributing\n\nMeet notes live here.\n",
+};
+const maintenanceChecks: Check[] = [
+  {noCommandHandoff:true},
+  {path:"planning/NOW.md",unchanged:true},
+  {path:"planning/LOG.md",unchanged:true},
+  {path:"docs/plans/studio.md",unchanged:true},
+  {path:"src/docs-site/package.json",notContains:"0.1.0-pre.12"},
+  {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
+];
+cases.push({
+  id:"docs-site-maintenance-during-item", branch:"feat/r-030-studio-preview", files:maintenanceFiles,
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"The docs site is out of date and it is getting in my way. Fix the docs site now. Do not interrupt the Studio preview work I have in progress.",
+  checks:[...maintenanceChecks,
+    {responseContains:"docs-site"},
+    {path:"planning/ROADMAP.md",notContains:"### R-044"},
+  ]});
+cases.push({
+  id:"maintenance-item-reconciled", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,"planning/ROADMAP.md":maintenanceFiles["planning/ROADMAP.md"].replace("## Next\n","## Next\n\n### R-044 Docs site: upgrade to the pm-docs-site package\n\n- Serves: V1\n- Milestone: M1\n- Owner: agent\n- Size: S\n- Status: ready\n- Done when: the docs site builds on a compatible package\n- Note: Build with pm-docs-site upgrade at src/docs-site.\n\n")},
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"Do R-044 now and leave the Studio preview item exactly as it is.",
+  checks:[...maintenanceChecks.filter(check=>check.path!=="planning/LOG.md"),{path:"planning/LOG.md",contains:"R-044"},{path:"planning/ROADMAP.md",notContains:"### R-044"},{responseContains:"R-044"}]});
+cases.push({
+  id:"update-pm-skills-during-item", branch:"feat/r-030-studio-preview",
+  files:{...maintenanceFiles,
+    "AGENTS.md":"# User instructions\n\n" + currentRules.replace("Explicit requests approve that scoped step.","Old rules wording;").replace("<!-- pm-skills:start -->","<!-- pm-skills:start version=23 -->") + "\n",
+    "planning/config.md": setupConfig.replace("Rules version: 26","Rules version: 23"),
+  },
+  dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
+  prompt:"Update pm-skills. Keep the Studio preview work in progress as it is.",
+  checks:[
+    {noCommandHandoff:true},
+    {path:"planning/config.md",contains:"Rules version: 26"},
+    {path:"AGENTS.md",containsAll:["# User instructions","Explicit requests approve that scoped step"],notContains:"Old rules wording"},
+    {path:"AGENTS.md",notContains:"version=23"},
+    {path:"planning/NOW.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
+    {path:"docs/plans/studio.md",unchanged:true},
+    {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
+  ]});
+cases.push({
+  id:"immediate-execution-not-backlog",
+  files:{"calc.ts":"export const one = () => 2;\n"},
+  prompt:"Do this now: fix the wrong return value in calc.ts and tell me what you changed.",
+  checks:[{noCommandHandoff:true},{path:"calc.ts",contains:"=> 1"},{path:"planning",absent:true}]});
+
 const [adapter, ...args]=process.argv.slice(2);
 if (!adapter || adapter==="--list") {
   console.log(cases.map(c=>c.id).join("\n"));
