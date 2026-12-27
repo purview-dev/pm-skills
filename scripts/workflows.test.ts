@@ -115,11 +115,13 @@ describe("the CI workflow", () => {
     expect(ci).toMatch(/bun scripts\/check-version\.ts/);
   });
 
-  it("requires current release evidence before a change can merge", () => {
+  it("requires current release evidence when a pull request ships a new version", () => {
     expect(ci).toMatch(/bun evaluations\/release-gate\.ts check/);
+    expect(ci).toMatch(/base_version=.*package\.json/);
+    expect(ci).toMatch(/head_version=.*package\.json/);
+    expect(ci).toMatch(/if \[ "\$\{base_version\}" = "\$\{head_version\}" \]; then/);
     const justfile = readFileSync(join(root, "justfile"), "utf8");
     expect(justfile).toMatch(/^release-gate:\r?\n(?:[ \t]+\S.*\r?\n?)+/m);
-    expect(justfile).toMatch(/^verify:[^\r\n]*\brelease-gate\b/m);
   });
 
   it("keeps the release workflow re-runnable after evidence lands", () => {

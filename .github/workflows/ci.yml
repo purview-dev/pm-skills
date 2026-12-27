@@ -31,11 +31,6 @@ jobs:
       - name: Validate skills
         run: bun scripts/validate.ts
 
-      # Mirrors `just release-gate`: a stable release cannot merge without
-      # current two-host evaluation evidence for the exact skills and inputs.
-      - name: Require current release evidence
-        run: bun evaluations/release-gate.ts check
-
       # Mirrors `just test`: the fast tests for the version scripts, the behavioural-evaluation harness, pm-export's exporter, pm-help's context report, pm-lint, the pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, and pm-docs-site's consumer script.
       - name: Test scripts
         run: bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
@@ -193,3 +188,21 @@ jobs:
 
       - name: Check the version against main
         run: bun scripts/check-version.ts "${{ github.event.pull_request.base.sha }}"
+
+      # A pull request that ships a new version must carry complete passing
+      # evidence for the exact skills and evaluation inputs. `just verify`
+      # stays cheap; this runs only when package.json's version moves.
+      - name: Require release evidence when shipping a version
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_version="$(git show "${BASE}:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+          head_version="$(node -p 'require("./package.json").version')"
+          if [ "${base_version}" = "${head_version}" ]; then
+            echo "Version unchanged (v${head_version}); no release evidence required."
+            exit 0
+          fi
+          echo "Version moves v${base_version} -> v${head_version}; checking release evidence."
+          bun evaluations/release-gate.ts check
