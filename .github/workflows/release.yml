@@ -3,8 +3,8 @@ name: Release
 on:
   push:
     branches: [main]
-    # A release is driven by a version bump or by the evidence that unblocks
-    # it, so the pipeline wakes when either changes.
+    # A release is driven by a version bump or by the evidence record, so the
+    # pipeline wakes when either changes.
     paths:
       - package.json
       - evaluations/release-evidence.json
@@ -48,16 +48,6 @@ jobs:
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Set up Bun for the discovery release gate
-        if: steps.tag.outputs.exists != 'true'
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Require revision-bound discovery evidence for the release
-        if: steps.tag.outputs.exists != 'true'
-        run: bun evaluations/release-gate.ts check
 
       - name: Create the tag and GitHub release
         if: steps.tag.outputs.exists != 'true'

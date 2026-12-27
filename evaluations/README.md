@@ -254,13 +254,12 @@ scenario tests branching and corrections.
 
 Review the actual transcripts for one question at a time, faithful
 semantics and meaningful challenges. Commit the generated
-`evaluations/release-evidence.json` only after review. Pull request CI runs
-`bun evaluations/release-gate.ts check` when `package.json`'s version moves,
-and `just release-gate` runs it locally; the check requires complete passing
-evidence from two labelled hosts and a digest of the exact skills and
-evaluation inputs. The release workflow enforces the same check before
-tagging, so a new version cannot merge or publish without it. Evidence is a
-trusted maintainer attestation, not cryptographic proof of provider identity.
+`evaluations/release-evidence.json` only after review. `just release-gate`
+(`bun evaluations/release-gate.ts check`) verifies complete passing evidence
+from two labelled hosts and a digest of the exact skills and evaluation
+inputs. It is advisory and does not block pull requests or releases. Evidence
+is a trusted maintainer attestation, not cryptographic proof of provider
+identity.
 The gate also tests same-version refresh and current setup without
 redundant questions, plus an explicit strategy interruption at a safe
 execution boundary; they preserve an unrelated dirty lock file.

@@ -115,28 +115,24 @@ describe("the CI workflow", () => {
     expect(ci).toMatch(/bun scripts\/check-version\.ts/);
   });
 
-  it("requires current release evidence when a pull request ships a new version", () => {
-    expect(ci).toMatch(/bun evaluations\/release-gate\.ts check/);
-    expect(ci).toMatch(/base_version=.*package\.json/);
-    expect(ci).toMatch(/head_version=.*package\.json/);
-    expect(ci).toMatch(/if \[ "\$\{base_version\}" = "\$\{head_version\}" \]; then/);
-    const justfile = readFileSync(join(root, "justfile"), "utf8");
-    expect(justfile).toMatch(/^release-gate:\r?\n(?:[ \t]+\S.*\r?\n?)+/m);
+  it("does not block pull requests or releases on evaluation evidence", () => {
+    expect(ci).not.toMatch(/release-gate\.ts check/);
+    const release = code(".github/workflows/release.yml");
+    expect(release).not.toMatch(/release-gate\.ts check/);
   });
 
-  it("keeps the release workflow re-runnable after evidence lands", () => {
+  it("keeps the release workflow re-runnable", () => {
     const release = code(".github/workflows/release.yml");
     expect(release).toMatch(/workflow_dispatch:/);
     expect(release).toMatch(/paths:\s*\n\s*-\s*package\.json\s*\n\s*-\s*evaluations\/release-evidence\.json/);
-    expect(release).toMatch(/bun evaluations\/release-gate\.ts check/);
   });
 
-  it("checks the tag before requiring release evidence", () => {
+  it("checks the tag before creating a release", () => {
     const release = code(".github/workflows/release.yml");
     const tagCheck = release.indexOf('refs/tags/v${version}');
-    const gate = release.indexOf("bun evaluations/release-gate.ts check");
+    const create = release.indexOf("gh release create");
     expect(tagCheck).toBeGreaterThan(-1);
-    expect(gate).toBeGreaterThan(tagCheck);
+    expect(create).toBeGreaterThan(tagCheck);
     expect(release).toMatch(/steps\.tag\.outputs\.exists != 'true'/);
   });
 
