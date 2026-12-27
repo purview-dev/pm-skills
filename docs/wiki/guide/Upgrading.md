@@ -10,7 +10,12 @@ npx skills update
 Then tell your agent: "update pm-skills". It runs `pm-setup` itself, replaces
 only the section between the markers (which now carry no version), records the
 new `Rules version` in `config.md`, and checks the installation as a whole. An
-older marker that still carries `version=N` is migrated on that run.
+older marker that still carries `version=N` is migrated on that run. When a
+setting or Handoffs row is missing or invalid (for example a new setting), it
+asks the full configuration interview, offering current values and defaults;
+otherwise your configuration stays unchanged. Say "configure pm-skills",
+"change pm-skills settings" or "reset settings to defaults" to run the
+interview or reset on demand.
 
 An update is maintenance: it needs no clean worktree, no `main` checkout, no
 idle `NOW.md` and no finished item, and it never closes the item you are

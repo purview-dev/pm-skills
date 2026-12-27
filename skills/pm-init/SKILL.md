@@ -1,6 +1,6 @@
 ---
 name: pm-init
-description: Use only when the user explicitly asks to set up project management, create its state directory, or write the product vision for this repository. Creates the PM root, writes a challenged VISION.md, seeds the roadmap, and commits it.
+description: Use only when the user explicitly asks to set up project management, create its state directory, or write the product vision for this repository. Creates the PM root, asks the full configuration questions, writes a challenged VISION.md, seeds the roadmap, and commits it.
 ---
 
 # pm-init
@@ -75,28 +75,27 @@ delivery decisions, and leave the roadmap empty unless separately requested.
    with the skills that `pm-setup` merged; and when no agent file has the
    marker, leave the value empty and add the Note `Rules not installed. Run
    pm-setup.`
-   Respect `## Interaction` and any explicit current-request mode (see
-   `<pm-setup skill>/references/orchestration.md`). Use hybrid by default;
-   only persist another preference when the user requests it.
-   If commit policy is not already authorised, ask one choice question: `When a skill writes planning files, how
-   should they be committed?` with the options `Commit automatically
-   (recommended)`, `Ask me each time`, and `Never commit`; set `PM state
-   commit` to `always`, `ask`, or `never` to match. Keep the template's
-   `Export on commit: targeted`: no export exists yet, and once `pm-export`
-   creates one, every PM commit refreshes only the keys the files it changed
-   feed.
+   Leave the remaining settings at the template defaults until the
+   configuration interview in step 3 sets them.
 
-3. Read the repository for context before the vision questions: `README*`,
-   package or project manifests, top-level folders, and the last 20 lines
-   of `git log --oneline`. Record whether the repository already has
-   substantial code (more than a scaffold). Also check for an outside ADR
-   folder: `docs/adr/`, `docs/decisions/`, `doc/adr/`, or
+3. Read the repository for context before the configuration and vision
+   questions: `README*`, package or project manifests, top-level folders, and
+   the last 20 lines of `git log --oneline`. Record whether the repository
+   already has substantial code (more than a scaffold). Also check for an
+   outside ADR folder: `docs/adr/`, `docs/decisions/`, `doc/adr/`, or
    `docs/architecture/decisions/`.
    - If the repository has no substantial code, copy `decisions-README.md`
      into `<PM root>/decisions/README.md`, replacing `{{PM_ROOT}}` as in
      step 2.
    - If an outside ADR folder exists, add the output Note
      `Existing ADRs in <folder>; import available with approval.`
+   - Run the full configuration interview
+     (`<pm-setup skill>/references/configuration.md`: Configuration
+     interview) with the default values first. Write the answers to
+     `config.md`, including any custom Handoffs rows, validate it with
+     `pm-lint`, and report every skill named in Handoffs that is not
+     installed. Every setting is asked, not only commits; the user can accept
+     the recommended default for each.
 4. Fill `<PM root>/VISION.md` from supplied facts and agreed scope. Ask
    unanswered material questions **one at a time**,
    in this order. Use the question tool for each. Offer 2 or 3 drafted
@@ -167,6 +166,7 @@ delivery decisions, and leave the roadmap empty unless separately requested.
 
 - Created: `<PM root>/config.md`, `VISION.md`, `STRATEGY.md`, `PRODUCT-DECISIONS.md`, `NOW.md`, `ROADMAP.md`, `LOG.md`, `STACK.md`, `RISKS.md`, `ENGINEERING.md`, `inbox/`, `briefs/`, `research/`<, `decisions/`: when the repository has no substantial code>
 - Vision: <n> v1 outcomes, <n> out-of-scope items, <n> challenges raised
+- Configuration: <defaults | changed: <keys and values>>
 - Roadmap: <n> in Next (<n> for you), <n> in Later
 - Last review: never
 - PM state: <committed <short sha> | left uncommitted (policy: never)>

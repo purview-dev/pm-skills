@@ -20,10 +20,10 @@ describe("package docs dependency", () => {
   });
 
   it("reports a pinned version and names the policy", () => {
-    const pinned = snippet.replace('"latest"', '"0.1.0-pre.11"');
+    const pinned = snippet.replace('"latest"', '"0.1.0"');
 
     expect(specDrift("README.md", pinned)).toEqual([
-      'README.md: depends on @purview-dev/pm-docs-site "0.1.0-pre.11"; the policy is "latest"',
+      'README.md: depends on @purview-dev/pm-docs-site "0.1.0"; the policy is "latest"',
     ]);
   });
 

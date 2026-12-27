@@ -8,7 +8,7 @@ directory selected during `pm-setup`.
 
 | File | Holds |
 | --- | --- |
-| `planning/config.md` | Handoffs to workflow skills, limits, commit policy, rules version, last review date |
+| `planning/config.md` | Handoffs to workflow skills, limits, commit policy, interaction mode, landing policy, rules version, last review date |
 | `planning/VISION.md` | v1 outcomes, out of scope, constraints |
 | `planning/STRATEGY.md` | Focus, milestones, bets, assumptions, not doing |
 | `planning/PRODUCT-DECISIONS.md` | The product decisions log: date, decision, why, and what was rejected |
@@ -26,6 +26,23 @@ directory selected during `pm-setup`.
 
 Projects initialised before version 4 keep working. The new files are
 created on first use; run `pm-strategy` to create `STRATEGY.md`.
+
+## Configuration
+
+`planning/config.md` holds the user-editable settings `pm-init` asks for at
+initialisation and `pm-setup` can change later: the `Handoffs` table, `Limits`
+(max Next items, review cadence, inbox prompt, stale blocked items, board done
+window, branch pattern), `Commits` (`PM state commit`, `PM branch`,
+`Export on commit`), `Interaction` (`Mode`), and `Landing` (`Host`, `Merge`,
+`Merge method`, `Fix attempts`, `Check timeout`). `Rules version` is managed by
+`pm-setup`, and `Last review` records review state.
+
+Each setting has a default from the `pm-init` template. To set, update or
+reset settings, ask the agent to configure pm-skills (`pm-setup configure`):
+it asks the full configuration interview with current values offered first,
+and a reset-to-default option for each non-default setting. Ask for a single
+setting, or to "reset all settings to defaults", to change only that scope.
+`pm-setup` validates `config.md` after writing.
 
 ## Which skill writes which file
 

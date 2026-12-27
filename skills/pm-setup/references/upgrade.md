@@ -10,7 +10,7 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
   of the agent instructions file.
 - **Skills version:** the number in `version.txt` in the installed
   `pm-setup` skill folder (locations: `pm-setup` step 2, item 4). The rules
-  and the skills ship together, so equal numbers normally mean current rules. During prereleases, an
+  and the skills ship together, so equal numbers normally mean current rules. An
   explicit pm-setup compares the managed section for same-version drift.
   At normal resume/claim gates use the cheap section check below; do not
   load the full template into model context.
@@ -92,12 +92,13 @@ because it is the fix.
    a clean checkout or finished item. `pm-checkpoint` and `pm-park` never
    run this check: saving the state always comes first.
 
-After an upgrade, `pm-setup` checks `<PM root>/config.md` for the settings
-the new version adds; version 5 adds the `## Commits` section. When a
-`Commits` setting is missing it asks one choice question per setting and
-writes the answer, so every skill reads the policy from `config.md`
-instead of asking. If the user leaves `PM state commit` unset, PM commits
-ask before each commit.
+After an upgrade, `pm-setup` checks `<PM root>/config.md` against
+`<pm-setup skill>/references/configuration.md`. When any setting or Handoffs
+row is missing or invalid, it runs the full configuration interview, with
+current values and defaults offered, and writes the answers; otherwise it
+leaves `config.md` unchanged. Run `pm-setup configure` to set, update, or
+reset settings at any time, including `reset-all` to restore defaults. If the
+user leaves `PM state commit` unset, PM commits ask before each commit.
 
 The notes for versions 11 to 21 are in `references/upgrade-history.md`
 beside this file; read them when upgrading from a version older than 22.
@@ -135,10 +136,10 @@ package answer for itself:
   count.
 - `pm-docs-site`'s steps move into `plan.md`, `build.md`, `aspire.md`, and
   `outputs.md`, so no file it reads is above the 5,000-token budget; its
-  `Minimum package version` is `0.1.0-pre.10`. Its `check` and `upgrade` ask
+  `Minimum package version` is `0.1.0`. Its `check` and `upgrade` ask
   `pm-docs-site version` (falling back to `package.json` on an older package),
-  report a pinned dependency, retry with `@prerelease` when `latest` is
-  behind, and confirm the four files after a migrate.
+  report a pinned dependency, refuse prereleases, and confirm the four files
+  after a migrate.
 - `Export on commit: targeted` (default) refreshes the export with
   `pm-export write --changed <files>`: only the keys those files feed, nothing
   if unchanged, and it refuses a change beyond them.
@@ -260,3 +261,14 @@ journal itself, so rewriting an earlier question, answer or applied decision is
 refused by the check that runs after every transaction, not only by a caller
 that passes a previous snapshot. Journal format, PM files and export schema are
 unchanged; a journal that is not committed yet validates as before.
+
+In 26.0.0, `pm-init` and `pm-setup` ask the full configuration
+interview for Handoffs, Limits, Commits, Interaction, and Landing. `pm-setup`
+adds a `configure` mode and runs the interview when a setting or Handoffs row
+is missing or invalid; the user can keep current values, set new ones, or
+reset individual settings or all settings (`reset-all`) to defaults.
+`references/configuration.md` holds the questions, defaults, and validation,
+and `scripts/config.ts` reads and updates scalar settings deterministically.
+Releases are stable only: version scripts and workflows refuse prereleases,
+and `@purview-dev/pm-docs-site` `0.1.0` is the stable minimum package version.
+No PM file or export schema change.

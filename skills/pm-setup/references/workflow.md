@@ -60,8 +60,9 @@ These rules protect ongoing work and user decisions.
    in the worktree holding the item's branch
    (`<pm-setup skill>/references/commit.md`: Completion rides the branch).
    `pm-setup` may also edit only the managed section, the `Rules version`
-   line, missing Commits settings and explicitly approved legacy Handoffs migration in `config.md` on upgrade, an active `NOW.md`'s item fields
-   (`pm-setup` Step 5, item 5), and the merge driver: the
+   line, the settings confirmed in its configuration interview and approved
+   legacy Handoffs migration in `config.md`, an active `NOW.md`'s item
+   fields (`pm-setup` Step 5, item 5), and the merge driver: the
    `planning.json merge=pm-export` line in `.gitattributes` and its git
    config (`pm-setup` Step 5, item 6). Native design, plan and execute handoffs, and an explicitly authorised pm-explore, are workflow steps, not PM state skills. PM state skills never edit source, delivery spec, or plan
    files; create or remove worktrees, or branches other than the **Item

@@ -37,10 +37,17 @@ optional shorthand.
    place and leaves the active item exactly as it was.
 2. "Create the planning files" writes `planning/VISION.md` by default and
    seeds the roadmap. Setup asks where to store the planning files first;
-   choose a different repository-relative directory if needed.
+   choose a different repository-relative directory if needed. `pm-init` then
+   asks the full configuration questions (Handoffs, Limits, Commits,
+   Interaction, Landing), each offering its recommended default.
 3. "What should I do next?" shows your own queue and the one next action. The
    agent can explain, diagnose or recommend anything else the same way.
-4. "Upgrade the docs site", "update pm-skills" or "fix the planning tools" are
+4. "Change pm-skills settings", "reset settings to defaults" or
+   `pm-setup configure` sets, updates or resets any of the configuration
+   settings, individually or all at once. An upgrade asks the full interview
+   when a setting or Handoffs row is missing or invalid; otherwise it leaves
+   `config.md` unchanged.
+5. "Upgrade the docs site", "update pm-skills" or "fix the planning tools" are
    maintenance: they run in place, beside an active item. See
    [Proportionate work and independent maintenance](Proportionate-Work.md).
 

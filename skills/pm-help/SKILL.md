@@ -42,7 +42,7 @@ Explain the row; read the skill only when details are needed.
 
 | Skill | Use it when | Say for example | Writes |
 | --- | --- | --- | --- |
-| `pm-setup` | Install, update, migrate, repair or verify the installation | "set up the pm skills", "update pm-skills", "assess migration" | The managed section and `Rules version` |
+| `pm-setup` | Install, update, migrate, repair, verify or configure the installation | "set up the pm skills", "update pm-skills", "configure pm-skills", "assess migration" | The managed section, `Rules version`, and settings |
 | `pm-analyse` | Analyse specification quality and impact | "pm-analyse" | User asks; review gate |
 | `pm-verify` | Verify implementation and record evidence | "pm-verify" | Before tracked completion |
 | `pm-debug` | Investigate defect root cause | "pm-debug" | User asks; execution substep |
@@ -57,7 +57,7 @@ Explain the row; read the skill only when details are needed.
 | `pm-design` | Design a claimed item against agreed requirements | "pm-design" | Design stage |
 | `pm-plan` | Translate the design into verifiable tasks | "pm-plan" | Plan stage |
 | `pm-execute` | Implement and verify the approved plan | "pm-execute" | Execute stage |
-| `pm-init` | Starting project management in a repository, once | "initialise planning" | The PM root, `VISION.md`, a seeded roadmap |
+| `pm-init` | Starting project management in a repository, once, with configuration questions | "initialise planning" | The PM root, configured `config.md`, `VISION.md`, a seeded roadmap |
 | `pm-resume` | Recover the last persisted session or open discovery question | "where was I?" | Nothing, except deleting `PAUSE.md` once its pause resumes |
 | `pm-rejoin` | Recover lifecycle state after drift or a lost session | "where am I in the pm lifecycle?", "rejoin", "get back on track" | `NOW.md`, `ROADMAP.md` |
 | `pm-next` | Nothing is active and you want to start the next item on its own feature branch | "start R-007", "claim R-007" | `NOW.md`, `ROADMAP.md` |

@@ -8,9 +8,8 @@ optionally, the repository's Markdown, rendered by Astro and Starlight.
 on purview.dev (the *Docs-site package* guide page), part of the
 [PM Skills](https://purview.dev/projects/pm-skills/) project.
 
-Prerelease: builds are on npm, where `latest` and `prerelease` both point at the newest prerelease
-until a stable release exists (`bun install`). If `latest` is behind, install
-`bun add @purview-dev/pm-docs-site@prerelease`.
+Stable releases only: `latest` is the newest release and `bun install` takes it.
+Prereleases are not used.
 
 ## A consumer site
 
@@ -379,10 +378,9 @@ That is the whole process.
 `scripts/check-version.ts` runs on every pull request (and the pre-push
 hook) and fails when the package's version:
 
-- is not SemVer (`MAJOR.MINOR.PATCH`, optionally `-<prerelease>`),
-- is older than the version on `main`,
-- was bumped to a version whose `pm-docs-site-v<version>` tag exists, or
-- is a prerelease of an already released version.
+- is not stable SemVer (`MAJOR.MINOR.PATCH`), including a prerelease,
+- is older than the version on `main`, or
+- was bumped to a version whose `pm-docs-site-v<version>` tag exists.
 
 A bump is not required: a change that keeps the version merges, and the
 publish workflow then skips it (REL002).
@@ -397,19 +395,16 @@ the purview-dev release rules:
 | --- | --- | --- |
 | REL001 | the version is SemVer | fails |
 | REL002 | `pm-docs-site-v<version>` is not tagged | skips, green: the version is released |
-| REL003 | a stable version runs from `main` | fails |
+| REL003 | the version runs from `main` | fails |
 
 While `package.json` sets `"private": true` it also skips, green. Then it
 installs, tests, type-checks, builds `dist/`, and runs `scripts/check-exports.ts`.
 The `prepack` script runs the same build and check, so every pack and a local
 `npm publish` build first and cannot burn a version on a package whose entry points
-are missing or the wrong kind of file. It publishes a prerelease
-version (one with a `-pre` part) under the `prerelease` dist-tag and a stable version under
-`latest`, skips a version already on the registry, and keeps `latest` on the
-newest prerelease until a stable release exists. Only then does it create the
-tag and a GitHub release, never marked as the repository's latest release.
-Every step is idempotent, so re-run it from the Actions tab
-(`workflow_dispatch`).
+are missing or the wrong kind of file. It publishes the stable version under
+`latest`, skips a version already on the registry, then creates the tag and a
+GitHub release, never marked as the repository's latest release. Every step
+is idempotent, so re-run it from the Actions tab (`workflow_dispatch`).
 
 The tag is written only by the workflow. A hand-pushed
 `pm-docs-site-v<version>` tag makes the release of that version skip.
@@ -425,10 +420,9 @@ environment.
 A trusted publisher is configured on the package, so the package must exist
 on npm first. Once, from an account that can publish to `@purview-dev`:
 
-1. Remove `"private": true`, set a prerelease version, and
-   publish it locally: `npm publish --access public --tag prerelease`.
-2. Add the trusted publisher, with *Allow npm publish* and *Allow npm
-   dist-tag* ticked (the CLI grants only the first):
+1. Remove `"private": true`, set a stable version, and
+   publish it locally: `npm publish --access public --tag latest`.
+2. Add the trusted publisher, with *Allow npm publish* ticked:
 
    ```sh
    npm trust github @purview-dev/pm-docs-site \

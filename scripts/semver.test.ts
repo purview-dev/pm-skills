@@ -10,10 +10,10 @@ const v = (text: string) => {
   if (!parsed) throw new Error(`not a version: ${text}`);
   return parsed;
 };
-const next = (from: string, part: Part, preid?: string) => format(bump(v(from), part, preid));
+const next = (from: string, part: Part) => format(bump(v(from), part));
 
 describe("parse and format", () => {
-  it("reads stable and prerelease versions, and rejects the rest", () => {
+  it("reads stable versions and historical prerelease versions, and rejects the rest", () => {
     for (const text of ["2.4.2", "19.0.0-pre.1", "2.4.3-prerelease", "1.0.0-rc.1.2", "1.0.0-x-y.0"]) expect(format(v(text))).toBe(text);
     expect(format(v("v2.4.2"))).toBe("2.4.2");
     for (const text of ["2.4", "02.4.2", "2.4.2-", "2.4.2-pre.01", "2.4.2-pre..1", "2.4.2+build"]) expect(parse(text)).toBeNull();
@@ -30,49 +30,21 @@ describe("compare", () => {
 });
 
 describe("bump", () => {
-  it("bumps a stable version, stable or into a prerelease", () => {
+  it("bumps a stable version to a stable version", () => {
     expect(next("2.4.2", "patch")).toBe("2.4.3");
     expect(next("2.4.2", "minor")).toBe("2.5.0");
     expect(next("2.4.2", "major")).toBe("3.0.0");
-    expect(next("2.4.2", "prepatch")).toBe("2.4.3-pre.1");
-    expect(next("2.4.2", "preminor")).toBe("2.5.0-pre.1");
-    expect(next("2.4.2", "premajor")).toBe("3.0.0-pre.1");
-    expect(next("2.4.2", "prerelease")).toBe("2.4.3-pre.1");
-    expect(next("2.4.2", "prepatch", "prerelease")).toBe("2.4.3-prerelease.1");
   });
 
-  it("moves a prerelease on, or releases it", () => {
-    expect(next("2.5.0-pre.1", "prerelease")).toBe("2.5.0-pre.2");
-    expect(next("2.5.0-pre", "prerelease")).toBe("2.5.0-pre.1");
-    expect(next("2.5.0-pre.2", "prerelease", "rc")).toBe("2.5.0-rc.1");
-    expect(next("2.5.0-pre.2", "release")).toBe("2.5.0");
-    expect(next("3.0.0-pre.4", "release")).toBe("3.0.0");
-  });
-
-  it("releases a prerelease with the stable part it is on the way to, like npm", () => {
-    expect(next("2.4.3-pre.1", "patch")).toBe("2.4.3");
-    expect(next("2.5.0-pre.1", "minor")).toBe("2.5.0");
-    expect(next("2.5.1-pre.1", "minor")).toBe("2.6.0");
-    expect(next("3.0.0-pre.1", "major")).toBe("3.0.0");
-    expect(next("2.5.0-pre.1", "major")).toBe("3.0.0");
-  });
-
-  it("starts a new prerelease line from a prerelease", () => {
-    expect(next("2.5.0-pre.2", "prepatch")).toBe("2.5.1-pre.1");
-    expect(next("2.5.0-pre.2", "preminor")).toBe("2.6.0-pre.1");
-    expect(next("2.5.0-pre.2", "premajor")).toBe("3.0.0-pre.1");
-  });
-
-  it("refuses what would not move forward", () => {
-    expect(() => next("2.4.2", "release")).toThrow(/already stable/);
-    expect(() => next("2.5.0-rc.1", "prerelease", "beta")).toThrow(/not after/);
-    expect(() => next("2.4.2", "prepatch", "1")).toThrow(/--preid/);
-    expect(() => next("2.4.2", "prepatch", "a.b")).toThrow(/--preid/);
+  it("refuses a prerelease input", () => {
+    for (const part of ["patch", "minor", "major"] as const) {
+      expect(() => next("2.5.0-pre.2", part)).toThrow(/prerelease/);
+    }
   });
 
   it("always moves forward", () => {
-    const parts: Part[] = ["patch", "minor", "major", "prepatch", "preminor", "premajor", "prerelease"];
-    for (const from of ["2.4.2", "2.5.0-pre.2", "3.0.0-pre.1", "2.4.3-pre"]) {
+    const parts: Part[] = ["patch", "minor", "major"];
+    for (const from of ["2.4.2", "19.0.0", "26.0.0"]) {
       for (const part of parts) expect(compare(bump(v(from), part), v(from))).toBeGreaterThan(0);
     }
   });
@@ -114,61 +86,70 @@ describe("bump-version.ts and check-version.ts", () => {
   const version = (root: string) => JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   const markerOf = (root: string) => /version=(\d+)/.exec(readFileSync(join(root, "skills", "pm-setup", "references", "AGENTS-section.md"), "utf8"))![1];
 
-  it("goes stable -> prerelease -> stable, moving the rules version only when the major rises", () => {
+  it("bumps stable versions and moves the rules version only when the major rises", () => {
     const root = scratch("18.0.0", 18);
-    expect(run(root, "bump-version.ts", "premajor").code).toBe(0);
-    expect([version(root), markerOf(root)]).toEqual(["19.0.0-pre.1", "19"]);
-    expect(readFileSync(join(root, "skills", "pm-init", "templates", "config.md"), "utf8")).toContain("Rules version: 19");
-    expect(run(root, "bump-version.ts", "prerelease", "--preid", "rc").code).toBe(0);
-    expect(version(root)).toBe("19.0.0-rc.1");
-    expect(run(root, "bump-version.ts", "release").code).toBe(0);
+    expect(run(root, "bump-version.ts", "major").code).toBe(0);
     expect([version(root), markerOf(root)]).toEqual(["19.0.0", "19"]);
-    expect(run(root, "bump-version.ts", "prepatch").code).toBe(0);
-    expect(version(root)).toBe("19.0.1-pre.1");
-    expect(run(root, "bump-version.ts", "set", "19.1.0-beta.1").code).toBe(0);
-    expect(version(root)).toBe("19.1.0-beta.1");
+    expect(readFileSync(join(root, "skills", "pm-init", "templates", "config.md"), "utf8")).toContain("Rules version: 19");
+    expect(run(root, "bump-version.ts", "patch").code).toBe(0);
+    expect(version(root)).toBe("19.0.1");
+    expect(run(root, "bump-version.ts", "minor").code).toBe(0);
+    expect(version(root)).toBe("19.1.0");
+    expect(run(root, "bump-version.ts", "set", "19.1.1").code).toBe(0);
+    expect(version(root)).toBe("19.1.1");
   }, SLOW);
 
-  it("refuses a spent tag, a version that goes back, and a skipped major", () => {
+  it("refuses prerelease versions, a spent tag, a move back, and a skipped major", () => {
     const root = scratch("2.4.2", 2);
-    git(root, "tag", "v2.4.3-pre.1");
-    expect(run(root, "bump-version.ts", "prepatch").out).toContain("already exists");
-    expect(run(root, "bump-version.ts", "set", "2.4.2-pre.1").out).toContain("not after");
+    git(root, "tag", "v2.4.3");
+    expect(run(root, "bump-version.ts", "patch").out).toContain("already exists");
+    expect(run(root, "bump-version.ts", "set", "2.4.1").out).toContain("not after");
     expect(run(root, "bump-version.ts", "set", "4.0.0").out).toContain("skips a major");
-    expect(run(root, "bump-version.ts", "release").out).toContain("already stable");
+    expect(run(root, "bump-version.ts", "premajor").code).toBe(2);
+    expect(run(root, "bump-version.ts", "prerelease").code).toBe(2);
+    expect(run(root, "bump-version.ts", "set", "2.4.3-beta.1").out).toContain("prereleases are not used");
     expect(run(root, "bump-version.ts", "patch", "--preid", "rc").code).toBe(1);
     expect(version(root)).toBe("2.4.2");
   }, SLOW);
 
-  it("check-version allows skills changes along an unreleased prerelease line, and asks for a new major otherwise", () => {
-    const root = scratch("19.0.0-pre.1", 19);
+  it("check-version requires a major bump for skills changes and refuses prereleases", () => {
+    const root = scratch("19.0.0", 19);
     const base = git(root, "rev-parse", "HEAD");
     git(root, "switch", "-q", "-c", "feature");
-    writeFileSync(join(root, "skills", "pm-init", "templates", "extra.md"), "# Extra\n");
-    run(root, "bump-version.ts", "prerelease");
-    git(root, "add", "-A");
-    git(root, "commit", "-q", "-m", "feat: more");
-    expect(run(root, "check-version.ts", base)).toMatchObject({ code: 0 });
-
-    // Once 19.0.0 is released, a skills change needs rules v20.
-    git(root, "switch", "-q", "main");
-    run(root, "bump-version.ts", "release");
-    git(root, "add", "-A");
-    git(root, "commit", "-q", "-m", "chore(release): v19.0.0");
-    git(root, "tag", "v19.0.0");
-    const released = git(root, "rev-parse", "HEAD");
-    git(root, "switch", "-q", "-c", "next");
     writeFileSync(join(root, "skills", "pm-init", "templates", "more.md"), "# More\n");
     run(root, "bump-version.ts", "patch");
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "feat: change");
-    const result = run(root, "check-version.ts", released);
+    const result = run(root, "check-version.ts", base);
     expect(result.code).toBe(1);
     expect(result.out).toContain("rules v19 is already on main");
 
-    run(root, "bump-version.ts", "premajor");
+    git(root, "switch", "-q", "main");
+    git(root, "switch", "-q", "-c", "major");
+    writeFileSync(join(root, "skills", "pm-init", "templates", "more.md"), "# More\n");
+    run(root, "bump-version.ts", "major");
     git(root, "add", "-A");
-    git(root, "commit", "-q", "-m", "chore(release): v20.0.0-pre.1");
-    expect(run(root, "check-version.ts", released)).toMatchObject({ code: 0 });
+    git(root, "commit", "-q", "-m", "feat: rules 20");
+    expect(run(root, "check-version.ts", base)).toMatchObject({ code: 0 });
+
+    git(root, "switch", "-q", "main");
+    git(root, "switch", "-q", "-c", "pre");
+    const text = readFileSync(join(root, "package.json"), "utf8").replace('"19.0.0"', '"19.1.0-pre.1"');
+    writeFileSync(join(root, "package.json"), text);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "chore(release): prerelease");
+    const pre = run(root, "check-version.ts", base);
+    expect(pre.code).toBe(1);
+    expect(pre.out).toContain("prereleases are not used");
+
+    // Releasing an existing unreleased prerelease line as stable keeps its rules version.
+    const line = scratch("19.0.0-pre.1", 19);
+    const lineBase = git(line, "rev-parse", "HEAD");
+    git(line, "switch", "-q", "-c", "stable");
+    writeFileSync(join(line, "package.json"), readFileSync(join(line, "package.json"), "utf8").replace('"19.0.0-pre.1"', '"19.0.0"'));
+    writeFileSync(join(line, "skills", "pm-init", "templates", "extra.md"), "# Extra\n");
+    git(line, "add", "-A");
+    git(line, "commit", "-q", "-m", "chore(release): v19.0.0");
+    expect(run(line, "check-version.ts", lineBase)).toMatchObject({ code: 0 });
   }, SLOW);
 });

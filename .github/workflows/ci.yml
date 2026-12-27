@@ -91,9 +91,9 @@ jobs:
         working-directory: docs-site
         run: bun run build
 
-  # Mirrors `just package-test`: the pm-docs-site package (on npm as a
-  # prerelease). Its tests build sites with the CLI under Node, as a consumer
-  # would, including one from the packed tarball installed outside the repo.
+  # Mirrors `just package-test`: the pm-docs-site package. Its tests build
+  # sites with the CLI under Node, as a consumer would, including one from the
+  # packed tarball installed outside the repo.
   pm-docs-site-package:
     name: pm-docs-site package
     runs-on: ubuntu-latest

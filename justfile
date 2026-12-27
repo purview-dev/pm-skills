@@ -54,7 +54,7 @@ lint-check: verify test-pm-sync test-pm-ship-land package-test
 lint-fix:
     bunx markdownlint-cli2 --fix "**/*.md" "#node_modules"
 
-# Bump package.json: patch, minor, major, prepatch, preminor, premajor, prerelease [--preid <id>], release, or set <version>. Raising the major also bumps the rules version.
+# Bump package.json: patch, minor, major, or set <version> (stable releases only). Raising the major also bumps the rules version.
 bump part *args:
     bun scripts/bump-version.ts {{part}} {{args}}
 

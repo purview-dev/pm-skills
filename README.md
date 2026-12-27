@@ -39,7 +39,7 @@ your goal; no planning setup or named invocation is mandatory.
 
 | Skill | Purpose | When it runs |
 | --- | --- | --- |
-| [`pm-setup`](skills/pm-setup/SKILL.md) | Install, update, migrate, repair or verify pm-skills: merge the rules into the agent file, record the rules version, check the components against each other | User asks; upgrade gate; any branch, beside active work |
+| [`pm-setup`](skills/pm-setup/SKILL.md) | Install, update, migrate, repair, verify or configure pm-skills: merge the rules into the agent file, record the rules version, ask the configuration interview to set, update or reset settings to defaults, check the components against each other | User asks; upgrade gate; any branch, beside active work |
 | [`pm-analyse`](skills/pm-analyse/SKILL.md) | Analyse specification quality and impact | User asks; review gate |
 | [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation and record evidence | Before tracked completion |
 | [`pm-debug`](skills/pm-debug/SKILL.md) | Investigate defect root cause | User asks; execution substep |
@@ -54,7 +54,7 @@ your goal; no planning setup or named invocation is mandatory.
 | [`pm-design`](skills/pm-design/SKILL.md) | Design a claimed item against agreed requirements | Design stage |
 | [`pm-plan`](skills/pm-plan/SKILL.md) | Translate the design into verifiable tasks | Plan stage |
 | [`pm-execute`](skills/pm-execute/SKILL.md) | Implement and verify the approved plan | Execute stage |
-| [`pm-init`](skills/pm-init/SKILL.md) | Create the PM state directory, write the vision, seed the roadmap | User asks, once per repo |
+| [`pm-init`](skills/pm-init/SKILL.md) | Create the PM state directory, ask the full configuration questions, write the vision, seed the roadmap | User asks, once per repo |
 | [`pm-resume`](skills/pm-resume/SKILL.md) | Where you stopped, the next action, and what is waiting for you | Session start, after compaction |
 | [`pm-rejoin`](skills/pm-rejoin/SKILL.md) | Find the real position in the lifecycle and rejoin at the right stage | The thread is lost, or state and work disagree |
 | [`pm-next`](skills/pm-next/SKILL.md) | Check, claim, and hand off the next item to design | No active item |
@@ -134,8 +134,8 @@ other skill are in [The loop](docs/wiki/guide/The-Loop.md).
 the project site from `planning.json` as an npm package, so a site is
 `package.json`, a lockfile, and `astro.config.ts`, with Astro and
 Starlight pinned by the package, instead of a copy of the `pm-docs-site`
-templates. It is in prerelease on npm under the `prerelease` dist-tag,
-and `pm-docs-site` builds every site on it (at least `0.1.0-pre.4`). It
+templates. It is published on npm as a stable release, and `pm-docs-site`
+builds every site on it (at least `0.1.0`). It
 is versioned and tagged on its own
 (`pm-docs-site-v<version>`) and published from
 `.github/workflows/publish-pm-docs-site.yml`. See

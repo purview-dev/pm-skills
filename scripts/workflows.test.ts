@@ -61,7 +61,7 @@ describe("the pm-docs-site publish workflow", () => {
     expect(publish).toMatch(/fetch-depth: 0/);
   });
 
-  it("publishes a stable version only from main", () => {
+  it("publishes only from main", () => {
     expect(publish).toMatch(/REL003/);
     expect(publish).toMatch(/"\$\{GITHUB_REF\}" != "refs\/heads\/main"/);
   });
@@ -71,15 +71,10 @@ describe("the pm-docs-site publish workflow", () => {
     expect(publish).toMatch(/steps\.registry\.outputs\.published != 'true'/);
   });
 
-  it("publishes under a dist-tag, so a prerelease never becomes latest on publish", () => {
-    expect(publish).toMatch(/--tag "\$\{\{ steps\.version\.outputs\.dist-tag \}\}"/);
-    expect(publish).toMatch(/dist-tag=prerelease/);
-  });
-
-  it("keeps latest on the newest prerelease until a stable release exists", () => {
-    expect(publish).toMatch(/Keep latest on the newest prerelease/);
-    expect(publish).toMatch(/npm dist-tag add "@purview-dev\/pm-docs-site@\$VERSION" latest/);
-    expect(publish).toMatch(/::warning::Could not move latest/);
+  it("publishes stable versions only, under the latest dist-tag", () => {
+    expect(publish).toMatch(/--tag latest/);
+    expect(publish).not.toMatch(/--tag prerelease|dist-tag=|--prerelease/);
+    expect(publish).toMatch(/is not stable SemVer/);
   });
 
   it("runs publishing inside the npm environment", () => {

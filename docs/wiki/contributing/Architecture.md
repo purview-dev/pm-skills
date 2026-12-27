@@ -92,9 +92,12 @@ permissions, runs corrective commands from the registry itself, or creates
 a new workflow state schema.
 
 The installed project's PM root (default `planning/`) contains `config.md`,
-the source of truth for workflow handoffs. Keep skills framework-neutral
-and change handoffs there rather than hardcoding a different framework into
-the skills.
+the source of truth for workflow handoffs and the other settings (Limits,
+Commits, Interaction, Landing). `pm-init` asks the full configuration
+interview on first setup and `pm-setup` can set, update, or reset settings
+later, using `skills/pm-setup/references/configuration.md` and
+`skills/pm-setup/scripts/config.ts`. Keep skills framework-neutral and change
+handoffs there rather than hardcoding a different framework into the skills.
 
 ## The managed section
 
@@ -107,8 +110,7 @@ because the version of record is `Rules version` in the consumer's
 losing the record. The section is an index (ADR-023): the rules themselves
 live in the rule files beside it, which every skill reads by name (ADR-020).
 Keep rule changes in those files, not in generated copies, and raise the
-marker on any change under `skills/` (`just bump major`, or `premajor` on an
-unreleased line); `scripts/validate.ts` keeps
+marker on any change under `skills/` (`just bump major`); `scripts/validate.ts` keeps
 `skills/pm-init/templates/config.md` equal to it, and keeps the copy
 installed at the end of `AGENTS.md` equal to it (run
 `pm-setup`, or replace the section between the markers with the reference
