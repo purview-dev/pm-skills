@@ -65,8 +65,8 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   `PM_EVAL_TIMEOUT_MS` raises the per-phase timeout (default 300 s; a package
   install plus a build needs more). Transcripts are gitignored. The cases and
   the two-host results are in [`evaluations/README.md`](../../../evaluations/README.md);
-  a release needs `bun evaluations/release-gate.ts check` to pass against
-  two hosts' recorded evidence.
+  the recorded evidence can be checked with `just release-gate`
+  (`bun evaluations/release-gate.ts check`).
 - Test `pm-next`'s PM branch sync against real git remotes:
   `just test-pm-sync` (slow, minutes; CI runs it, every push does not).
 - Test `pm-ship land` against real git (push, pull request title and

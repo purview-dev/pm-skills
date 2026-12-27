@@ -53,12 +53,10 @@ SemVer 2.0 version, and its major is the rules/skills version: rules
 
 ## Releasing the skills
 
-- Every release requires current two-host behavioural evidence; see
-  [Behavioural evaluations](../../../evaluations/README.md). Pull request CI
-  runs `bun evaluations/release-gate.ts check` whenever `package.json`'s
-  version moves, and the release workflow runs it before tagging, so a new
-  version cannot merge or publish without evidence matching the exact skills
-  and evaluation inputs. `just release-gate` runs the same check locally.
+- Two-host behavioural evidence can be checked locally with `just release-gate`
+  (`bun evaluations/release-gate.ts check`); see
+  [Behavioural evaluations](../../../evaluations/README.md). It is advisory:
+  pull request CI and the release workflow do not block on it.
 - `.github/workflows/release.yml` creates the `v{version}` tag and a GitHub
   release when `package.json` or `evaluations/release-evidence.json` changes
   on `main`, or when dispatched manually, and skips when the tag already
