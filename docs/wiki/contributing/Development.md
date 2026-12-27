@@ -75,7 +75,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 - Lint `planning/` against the PM file format: `just pm-lint` (fix the
   layout findings: `just pm-lint fix`; part of `just verify`).
 - Fast checks for a push: `just verify` (runs `just validate`, `just test`,
-  `just pm-lint`, and Markdown lint). It is the pre-push path and stays
+  `just pm-lint`, `just release-gate`, and Markdown lint). It is the pre-push path and stays
   under 30 seconds; the performance budgets live in the managed section's
   `## Performance` rules, and `scripts/performance.test.ts` enforces the
   context and skill-read ones.
