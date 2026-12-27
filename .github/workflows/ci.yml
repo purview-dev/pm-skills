@@ -188,3 +188,21 @@ jobs:
 
       - name: Check the version against main
         run: bun scripts/check-version.ts "${{ github.event.pull_request.base.sha }}"
+
+      # A pull request that ships a new version must carry complete passing
+      # evidence for the exact skills and evaluation inputs. `just verify`
+      # stays cheap; this runs only when package.json's version moves.
+      - name: Require release evidence when shipping a version
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_version="$(git show "${BASE}:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+          head_version="$(node -p 'require("./package.json").version')"
+          if [ "${base_version}" = "${head_version}" ]; then
+            echo "Version unchanged (v${head_version}); no release evidence required."
+            exit 0
+          fi
+          echo "Version moves v${base_version} -> v${head_version}; checking release evidence."
+          bun evaluations/release-gate.ts check

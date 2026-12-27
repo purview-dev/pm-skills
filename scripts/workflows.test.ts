@@ -115,6 +115,31 @@ describe("the CI workflow", () => {
     expect(ci).toMatch(/bun scripts\/check-version\.ts/);
   });
 
+  it("requires current release evidence when a pull request ships a new version", () => {
+    expect(ci).toMatch(/bun evaluations\/release-gate\.ts check/);
+    expect(ci).toMatch(/base_version=.*package\.json/);
+    expect(ci).toMatch(/head_version=.*package\.json/);
+    expect(ci).toMatch(/if \[ "\$\{base_version\}" = "\$\{head_version\}" \]; then/);
+    const justfile = readFileSync(join(root, "justfile"), "utf8");
+    expect(justfile).toMatch(/^release-gate:\r?\n(?:[ \t]+\S.*\r?\n?)+/m);
+  });
+
+  it("keeps the release workflow re-runnable after evidence lands", () => {
+    const release = code(".github/workflows/release.yml");
+    expect(release).toMatch(/workflow_dispatch:/);
+    expect(release).toMatch(/paths:\s*\n\s*-\s*package\.json\s*\n\s*-\s*evaluations\/release-evidence\.json/);
+    expect(release).toMatch(/bun evaluations\/release-gate\.ts check/);
+  });
+
+  it("checks the tag before requiring release evidence", () => {
+    const release = code(".github/workflows/release.yml");
+    const tagCheck = release.indexOf('refs/tags/v${version}');
+    const gate = release.indexOf("bun evaluations/release-gate.ts check");
+    expect(tagCheck).toBeGreaterThan(-1);
+    expect(gate).toBeGreaterThan(tagCheck);
+    expect(release).toMatch(/steps\.tag\.outputs\.exists != 'true'/);
+  });
+
   it("runs every just demo-check step, as the justfile does", () => {
     const justfile = readFileSync(join(root, "justfile"), "utf8");
     // The recipe may name a prerequisite before its steps (`demo-check: docs-build`);

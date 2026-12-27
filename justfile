@@ -39,6 +39,10 @@ pm-sync:
 pm-lint command="check":
     bun skills/pm-lint/scripts/lint.ts {{command}}
 
+# Require committed two-host release evidence for the current skills and evaluation inputs.
+release-gate:
+    bun evaluations/release-gate.ts check
+
 # Fast checks for every push: skill validation, the fast script tests, PM file format, and Markdown. Used by the lefthook pre-push hook.
 verify: validate test pm-lint
     bunx markdownlint-cli2 "**/*.md" "#node_modules"

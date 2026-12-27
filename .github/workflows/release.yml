@@ -3,10 +3,12 @@ name: Release
 on:
   push:
     branches: [main]
-    # A release is driven by a version bump, so the pipeline only wakes when
-    # package.json changes.
+    # A release is driven by a version bump or by the evidence that unblocks
+    # it, so the pipeline wakes when either changes.
     paths:
       - package.json
+      - evaluations/release-evidence.json
+  workflow_dispatch:
 
 # Serialize releases; the job skips when the v{version} tag already exists.
 concurrency:
@@ -34,23 +36,33 @@ jobs:
           version="$(node -p 'require("./package.json").version')"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
+      - name: Check whether the tag already exists
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag v${version} already exists; nothing to release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Bun for the discovery release gate
+        if: steps.tag.outputs.exists != 'true'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Require revision-bound discovery evidence for the release
+        if: steps.tag.outputs.exists != 'true'
         run: bun evaluations/release-gate.ts check
 
       - name: Create the tag and GitHub release
+        if: steps.tag.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         shell: bash
-        run: |
-          set -euo pipefail
-          if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
-            echo "Tag v${VERSION} already exists; nothing to release."
-            exit 0
-          fi
-          gh release create "v${VERSION}" --target "${GITHUB_SHA}" --title "v${VERSION}" --generate-notes
+        run: gh release create "v${VERSION}" --target "${GITHUB_SHA}" --title "v${VERSION}" --generate-notes
