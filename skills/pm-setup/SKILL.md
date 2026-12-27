@@ -1,6 +1,6 @@
 ---
 name: pm-setup
-description: Use when the user asks to set up pm-skills, or to update, upgrade, migrate, repair or verify it — including "update pm-skills", "upgrade everything" or "fix the planning tools" — or when an upgrade gate needs to assess migration and merge the rules into AGENTS.md or CLAUDE.md.
+description: Use when the user asks to set up pm-skills; to update, upgrade, migrate, repair, verify, configure or reset its settings — including "update pm-skills", "upgrade everything", "change pm-skills settings", "reset settings to defaults" or "fix the planning tools" — or when an upgrade gate needs to assess migration and merge the rules into AGENTS.md or CLAUDE.md.
 ---
 
 # pm-setup
@@ -25,6 +25,10 @@ managed markers and check installed skills.
   plan; proceed with explicitly approved routine migration, ask before
   new structural imports or unresolved mappings. Preserve originals.
 - **apply** (default): the operations below; no implicit import.
+- **configure** (aliases **config**, **settings**): follow
+  `references/configuration.md` on an existing PM root to set, update, or
+  reset settings to defaults. Write only `config.md` and validate it; no
+  section, skill, active item or migration writes.
 
 Assess precedes the guard; exit 1 means blocked, exit 2 means error.
 
@@ -38,11 +42,13 @@ Assess precedes the guard; exit 1 means blocked, exit 2 means error.
   tree, `main`, idle `NOW.md` or finished item.
 - This skill is the fix for the upgrade check (`<pm-setup skill>/references/upgrade.md`: Upgrading before work
   resumes), so it never runs that check.
-- The only PM state this skill writes is the `Rules version` line and the
-  missing `Commits` settings and approved legacy Handoffs migration in `<PM state directory>/config.md`, and,
-  during an upgrade, the item fields of an active `NOW.md` (Step 5, item
-  5). It never creates or edits any other PM file, and never changes a
-  setting that is already written except approved legacy Handoffs migration.
+- The only PM state this skill writes is `<PM state directory>/config.md`
+  (`Rules version`, the settings confirmed in the configuration interview
+  (`references/configuration.md`), and approved legacy Handoffs migration),
+  and, during an upgrade, the item fields of an active `NOW.md` (Step 5,
+  item 5). It never creates or edits any other PM file, and changes an
+  existing setting only through that interview or approved legacy Handoffs
+  migration.
 - The current folder must be inside a git repository. Work in the **main
   worktree** (first path in `git worktree list`), on its current branch.
 - Dirty work is allowed; never require a commit, stash or branch change.
@@ -168,6 +174,7 @@ If nothing needs changing, report current and stop without writes.
 - Workflow framework: <native | custom | migration proposed | missing>
 - Workflow skills: <n> of <total> installed. Missing: <names | none>
 - PM state directory: <path>
+- Configuration: <n> non-default | missing/invalid: <keys> | not initialised
 - Active item fields: <backfill R-NNN from <sha> | ask (claim commit not found) | none>
 - Note: <Existing ADRs in <folder>; import available with approval. | Existing ADRs in <folder>; import available after initialization. | none>
 
@@ -236,29 +243,17 @@ Rules for this step:
    `version=` in the old marker becomes this line, and the marker is
    rewritten without it. Change nothing else in the file. If the file does
    not exist, say `PM state not initialised: pm-init records Rules version.`
-4. **PM config check.** Apply the approved legacy Handoffs row migration before checking the table. Preserve custom rows, historical paths and active Spec/Plan references.
-
-    If `<PM state directory>/config.md` exists, check
-   that each skill in its Handoffs table exists, and report any that is
-   missing. Then check the `Commits` section (added in version 5) for
-   `PM state commit`, `PM branch`, and `Export on commit` (version 14).
-   For each missing setting, ask one choice question and write the answer
-   under `## Commits`, creating the section before `## Last review` when it
-   is missing:
-   - `PM state commit`: `When a skill writes planning files, how should
-     they be committed?` with `Commit automatically (recommended)`, `Ask me
-     each time`, and `Never commit`, written as `always`, `ask`, or
-     `never`.
-   - `PM branch`: `Which branch should PM state land on?` with the
-     repository's default branch (found as in `pm-init` step 2) marked
-     `(recommended)`, and the current branch when it differs.
-   - `Export on commit`: `Should a PM commit refresh planning.json?` with
-     `Refresh only what changed (recommended)`, `Refresh it all`, `Refresh
-     it when it exists`, and `Never refresh it`, written as `targeted`,
-     `always`, `if present`, or `never`.
-
-   These questions do not count against the one question in Step 4. Do not
-   edit anything else in the file.
+4. **Configuration.** Apply any approved legacy Handoffs row migration
+   first, preserving custom rows, historical paths and active Spec/Plan
+   references, then check that every skill in the Handoffs table exists and
+   report any missing. Follow `<pm-setup skill>/references/configuration.md`:
+   read `<PM state directory>/config.md` with
+   `bun <pm-setup skill>/scripts/config.ts show --root . --pm-root <PM state directory>`.
+   If any setting or Handoffs row is missing or invalid, run the full
+   configuration interview and apply the answers; otherwise leave
+   `config.md` unchanged. In `configure` mode, run the full interview unless
+   the user named specific settings or asked for a reset-all. Validate
+   `config.md` with `pm-lint`. Do not edit anything else in the file.
 5. **Active item fields (version 20).** If `<PM state directory>/NOW.md`
    is `Status: active` and lacks `Owner`, first check its `Session`
    against the current session (`git branch --show-current`). When it
@@ -303,7 +298,8 @@ compatible, preserving unrelated state. Otherwise report the blocker.
 2. Check that the start marker and end marker each appear exactly once,
    across all agent files, and that the start marker carries no
    `version=`. Check that `config.md`, if changed, differs only in its
-   approved `Rules version`, `Commits` and Handoffs changes.
+   approved `Rules version`, interview-confirmed settings, and Handoffs
+   changes.
    Check that `NOW.md`, if changed, differs only in the five item fields
    backfilled in Step 5, item 5, and that `.gitattributes`, if changed,
    differs only by the merge driver line from Step 5, item 6.
@@ -319,7 +315,8 @@ compatible, preserving unrelated state. Otherwise report the blocker.
 - Skills: <42 of 42 installed | missing: names>
 - Workflow skills: <n of n installed | missing: names>
 - Rules version: <v<n> recorded in <PM root>/config.md | legacy v<n> migrated | PM state not initialised>
-- Diff check: only the managed section changed, plus the Rules version line, any added Commits settings, and any backfilled NOW.md item fields
+- Diff check: only the managed section changed, plus the Rules version line, confirmed configuration settings, and any backfilled NOW.md item fields
+- Configuration: <n> changed (<keys>) | current | reset to defaults | PM state not initialised>
 - Commits: <PM state commit <value>, Export on commit <value> | PM state not initialised>
 - PM state: <not initialized | current | missing version 4 files: names>
 - Upgrade gate: <cleared, rules at v<n> | unchanged>

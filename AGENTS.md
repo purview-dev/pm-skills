@@ -7,10 +7,9 @@ per clone so agents load `skills/pm-*` directly.
 
 ## Rules that always apply
 
-- Every change under `skills/` raises the rules version: `just bump major`
-  or `premajor`, then `pm-setup` (on an unreleased `N.0.0-pre` line,
-  `just bump prerelease`). Add a `Version N` upgrade note when the rules
-  change.
+- Every change under `skills/` raises the rules version: `just bump major`,
+  then `pm-setup`. Add a `Version N` upgrade note when the rules change.
+  Releases are stable; prereleases are not used.
 - An export format change edits the schema, the example, the SKILL.md field
   map, and `skills/pm-export/scripts/planning.ts` together.
 - A PM file format change edits its `pm-lint` rule in the same commit.

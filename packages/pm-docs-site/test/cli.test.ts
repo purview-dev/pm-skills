@@ -232,13 +232,13 @@ describe('pm-docs-site check', () => {
 		writeFileSync(join(dir, 'site', 'astro.config.ts'), siteConfig(`{ title: 'Pin', planning: '../planning.json' }`));
 		writeFileSync(
 			join(dir, 'site', 'package.json'),
-			JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '0.1.0-pre.11' } }),
+			JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '0.1.0' } }),
 		);
 
 		const result = runCli(['check', join(dir, 'site')]);
 
 		expect(result.code, result.stderr).toBe(0);
-		expect(result.stderr).toContain('is pinned (0.1.0-pre.11); set it to "latest"');
+		expect(result.stderr).toContain('is pinned (0.1.0); set it to "latest"');
 	}, CHECK);
 
 	it('does not warn when the site depends on latest', () => {
@@ -381,12 +381,12 @@ describe('pm-docs-site usage', () => {
 		const dir = scratchFixture('version-range-');
 		const siteRoot = join(dir, 'site');
 
-		writeFileSync(join(siteRoot, 'package.json'), JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '^0.1.0-pre.9' } }));
+		writeFileSync(join(siteRoot, 'package.json'), JSON.stringify({ name: 's', private: true, dependencies: { '@purview-dev/pm-docs-site': '^0.1.0' } }));
 
 		const result = runCli(['version', siteRoot]);
 
 		expect(result.code, result.stderr).toBe(0);
-		expect(result.stdout).toContain('@purview-dev/pm-docs-site ^0.1.0-pre.9');
+		expect(result.stdout).toContain('@purview-dev/pm-docs-site ^0.1.0');
 	}, CHECK);
 
 	it('version names a package.json that is not valid JSON', () => {

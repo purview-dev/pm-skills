@@ -59,10 +59,10 @@ jobs:
       # The release eligibility rules of purview-dev/build's shared release
       # workflow, which cannot run here: it reads the root package.json and
       # tags v{version}, and both belong to the skills.
-      #   REL001 the version is SemVer.
+      #   REL001 the version is stable SemVer; prereleases are not used.
       #   REL002 pm-docs-site-v{version} is not tagged; a tagged version is
       #          released, so the run skips, green.
-      #   REL003 a stable version is published only from main.
+      #   REL003 a version is published only from main.
       # Tags are written only by this workflow, never by hand: a hand-pushed tag
       # makes the release of that version skip.
       - name: Check release eligibility
@@ -78,17 +78,10 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Read ${PACKAGE} ${VERSION} from package.json."
 
-          if ! [[ "${VERSION}" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
-            echo "::error::REL001: ${VERSION} is not SemVer (MAJOR.MINOR.PATCH, optionally -<prerelease>)."
+          if ! [[ "${VERSION}" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::REL001: ${VERSION} is not stable SemVer (MAJOR.MINOR.PATCH); prereleases are not used."
             exit 1
           fi
-
-          # A prerelease must not take the `latest` dist-tag on publish, or it
-          # becomes what every bare `bun add @purview-dev/pm-docs-site` installs.
-          case "${VERSION}" in
-            *-*) echo "dist-tag=prerelease" >> "$GITHUB_OUTPUT" ;;
-            *)   echo "dist-tag=latest" >> "$GITHUB_OUTPUT" ;;
-          esac
 
           if git rev-parse -q --verify "refs/tags/${TAG}" > /dev/null; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -96,8 +89,8 @@ jobs:
             exit 0
           fi
 
-          if [[ "${VERSION}" != *-* && "${GITHUB_REF}" != "refs/heads/main" ]]; then
-            echo "::error::REL003: the stable version ${VERSION} is published only from main, not ${GITHUB_REF}."
+          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "::error::REL003: ${VERSION} is published only from main, not ${GITHUB_REF}."
             exit 1
           fi
 
@@ -207,47 +200,13 @@ jobs:
 
           LOG="$(mktemp)"
           STATUS=0
-          npm publish --access public --tag "${{ steps.version.outputs.dist-tag }}" 2>&1 | tee "$LOG" || STATUS=$?
+          npm publish --access public --tag latest 2>&1 | tee "$LOG" || STATUS=$?
 
           if [ "$STATUS" -ne 0 ] && grep -q 'ENEEDAUTH' "$LOG"; then
             echo "::error::npm found no publish-capable trusted publisher for this workflow. Add one with 'Allow npm publish' ticked: npm trust github @purview-dev/pm-docs-site --repo purview-dev/pm-skills --file publish-pm-docs-site.yml --allow-publish. Check with: npm trust list @purview-dev/pm-docs-site"
           fi
 
           exit "$STATUS"
-
-      # A package always has a `latest` tag (the registry refuses to delete it),
-      # so while no stable version exists it points at the newest prerelease.
-      # Once a stable release exists, its publish owns `latest` and this step
-      # stands down. Moving a tag needs the "Allow npm dist-tag" permission on
-      # the trusted publisher, so a missing grant warns and never fails a release.
-      - name: Keep latest on the newest prerelease
-        if: steps.version.outputs.skip != 'true'
-        shell: bash
-        run: |
-          set -uo pipefail
-
-          VERSION="${{ steps.version.outputs.version }}"
-          CURRENT="$(npm view "${PACKAGE}" dist-tags.latest 2>/dev/null || true)"
-          echo "version released: ${VERSION}"
-          echo "latest is currently: ${CURRENT:-(none)}"
-
-          case "${VERSION}" in
-            *-*)
-              case "${CURRENT}" in
-                '' | *-*)
-                  echo "No stable release yet; pointing latest at ${VERSION}."
-                  npm dist-tag add "@purview-dev/pm-docs-site@$VERSION" latest ||
-                    echo "::warning::Could not move latest to ${VERSION}. Grant the 'Allow npm dist-tag' permission to the trusted publisher, or run: npm dist-tag add @purview-dev/pm-docs-site@${VERSION} latest"
-                  ;;
-                *)
-                  echo "latest is the stable ${CURRENT}; leaving it alone."
-                  ;;
-              esac
-              ;;
-            *)
-              echo "${VERSION} is stable, so publishing already set latest."
-              ;;
-          esac
 
       # The tag is written only after a successful publish, so a failed publish
       # never leaves a tag that would make the next run skip a version nobody can
@@ -262,10 +221,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          prerelease=()
-          if [[ "${VERSION}" == *-* ]]; then
-            prerelease=(--prerelease)
-          fi
           gh release create "${TAG}" --target "${GITHUB_SHA}" --title "${PACKAGE} ${VERSION}" \
             --notes "Published to npm: https://www.npmjs.com/package/${PACKAGE}/v/${VERSION}" \
-            --latest=false "${prerelease[@]}"
+            --latest=false

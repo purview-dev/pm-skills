@@ -93,7 +93,7 @@ function dependency(manifest: { dependencies?: Record<string, string>; devDepend
 /**
  * Whether a spec follows new releases: the `latest` tag, or a local
  * `file:`/`link:` folder (a repository developing the package). A version or a
- * range (`^0.1.0-pre.11`) never moves past what it names.
+ * range (`^0.1.0`) never moves past what it names.
  */
 function followsLatest(spec: string): boolean {
 	return spec === 'latest' || spec.startsWith('file:') || spec.startsWith('link:');

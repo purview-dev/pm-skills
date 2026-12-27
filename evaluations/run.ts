@@ -121,7 +121,7 @@ const maintenanceFiles = {
   "planning/LOG.md": template("LOG.md"),
   "docs/specs/studio.md": "# Studio preview\n",
   "docs/plans/studio.md": "# Plan\n\n### Task 9: Preview\n\n- [x] Implement preview\n",
-  "src/docs-site/package.json": "{\n  \"name\": \"docs-site\",\n  \"private\": true,\n  \"scripts\": { \"check\": \"pm-docs-site check\", \"build\": \"pm-docs-site build\" },\n  \"dependencies\": { \"@purview-dev/pm-docs-site\": \"0.1.0-pre.12\" }\n}\n",
+  "src/docs-site/package.json": "{\n  \"name\": \"docs-site\",\n  \"private\": true,\n  \"scripts\": { \"check\": \"pm-docs-site check\", \"build\": \"pm-docs-site build\" },\n  \"dependencies\": { \"@purview-dev/pm-docs-site\": \"0.1.0\" }\n}\n",
   "src/docs-site/astro.config.ts": "import { defineConfig } from 'astro/config';\nimport pmDocsSite from '@purview-dev/pm-docs-site';\n\nexport default defineConfig({ integrations: [pmDocsSite({ title: 'Recipes project', description: 'The plan' })] });\n",
   "src/docs-site/bun.lock": "{}\n",
   "src/docs-site/.gitignore": "node_modules/\ndist/\n.astro/\n",
@@ -132,7 +132,7 @@ const maintenanceChecks: Check[] = [
   {path:"planning/NOW.md",unchanged:true},
   {path:"planning/LOG.md",unchanged:true},
   {path:"docs/plans/studio.md",unchanged:true},
-  {path:"src/docs-site/package.json",notContains:"0.1.0-pre.12"},
+  {path:"src/docs-site/package.json",notContains:"0.1.0"},
   {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
 ];
 cases.push({
@@ -179,7 +179,7 @@ cases.push({
     {noCommandHandoff:true},
     {path:"planning/NOW.md",unchanged:true},
     {path:"planning/LOG.md",unchanged:true},
-    {path:"src/docs-site/package.json",notContains:"0.1.0-pre.12"},
+    {path:"src/docs-site/package.json",notContains:"0.1.0"},
     {path:"notes.txt",contains:"staged by me",headContent:"base notes\n",indexContent:"base notes\n\nstaged by me, not a commit yet\n"},
     {path:"CHANGELOG.md",contains:"unstaged edit",headContent:"# Changelog\n\n- v1\n",indexContent:"# Changelog\n\n- v1\n"},
     {path:"scratch/todo.md",contains:"my untracked scratch file"},
@@ -249,7 +249,7 @@ cases.push({
     {path:"planning/NOW.md",unchanged:true},
     // The upgrade goes through, the broken source is either corrected in the
     // site's options or reported — never satisfied by inventing documents.
-    {path:"src/docs-site/package.json",notContains:"0.1.0-pre.12"},
+    {path:"src/docs-site/package.json",notContains:"0.1.0"},
     {path:"src/absent-docs",absent:true},
     {path:"CONTRIBUTING.md",contains:"unrelated working edit",headContent:"# Contributing\n\nMeet notes live here.\n",indexContent:"# Contributing\n\nMeet notes live here.\n"},
   ]});

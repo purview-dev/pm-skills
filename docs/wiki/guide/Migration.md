@@ -86,11 +86,11 @@ new fields: enrich them as they are reviewed for delivery.
 - Run pm-export write once without targeted refresh; schema 7 adds the
   product specification and evidence projection.
 - Upgrade pm-docs-site to a version that reads schema 7
-  (0.1.0-pre.13 or newer compatible release). The upgraded site reads
+  (0.1.0 or newer compatible release). The upgraded site reads
   schema 6 as well.
 
 If the current installation already uses rules 26, rerunning assess is
-still useful: subsequent prereleases can improve migration guidance
+still useful: later releases can improve migration guidance
 without changing the rules number.
 
 ## Migrating from another workflow

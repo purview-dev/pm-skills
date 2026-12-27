@@ -7,7 +7,7 @@ import { agentsTopErrors } from "./agents-top.ts";
 import { specDrift } from "./package-docs.ts";
 import { ruleFileErrors } from "./rule-files.ts";
 import { sectionBudgetErrors } from "./section-budget.ts";
-import { compare as compareVersions, parse as parseVersion } from "./semver.ts";
+import { compare as compareVersions, isPrerelease, parse as parseVersion } from "./semver.ts";
 import { handoffContractErrors } from "./handoff-contract.ts";
 import { skillCountDrift } from "./skill-counts.ts";
 
@@ -50,6 +50,11 @@ function checkFrontmatter(dir: string, name: string): string | null {
   if (fmName !== name) fail(`${file}: frontmatter name "${fmName}" != folder "${name}"`);
   if (!desc) fail(`${file}: description missing`);
   else if (desc.length > 1024) fail(`${file}: description exceeds 1024 characters`);
+  // A plain YAML scalar cannot contain ": ", which the skills CLI's YAML parser
+  // rejects as a nested mapping (pm-docs-site once failed discovery this way).
+  else if (!/^["']/.test(desc) && desc.includes(": ")) {
+    fail(`${file}: description contains ": "; quote it or drop the colon so YAML parses`);
+  }
   return fm;
 }
 
@@ -175,7 +180,8 @@ if (sectionVersion && templateVersion !== sectionVersion) {
 const pkgVersion = JSON.parse(read("package.json")).version as string;
 const pkgParsed = parseVersion(pkgVersion);
 const pkgMajor = pkgParsed ? String(pkgParsed.major) : undefined;
-if (!pkgMajor) fail(`package.json: version "${pkgVersion}" is not SemVer (MAJOR.MINOR.PATCH, optionally -<prerelease>)`);
+if (!pkgMajor) fail(`package.json: version "${pkgVersion}" is not SemVer (MAJOR.MINOR.PATCH)`);
+else if (isPrerelease(pkgParsed!)) fail(`package.json: version "${pkgVersion}" is a prerelease; prereleases are not used`);
 else if (sectionVersion && pkgMajor !== sectionVersion) {
   fail(`package.json: version ${pkgVersion} major != rules version ${sectionVersion} (run just bump major)`);
 }
@@ -358,6 +364,8 @@ const minimum = minimumText ? parseVersion(minimumText) : null;
 const docsPackage = parseVersion(docsPackageVersion);
 if (!minimum) fail("skills/pm-docs-site/SKILL.md: no `Minimum package version: `<version>`` line");
 else if (!docsPackage) fail(`packages/pm-docs-site/package.json: version ${docsPackageVersion} is not SemVer`);
+else if (isPrerelease(docsPackage)) fail(`packages/pm-docs-site/package.json: version ${docsPackageVersion} is a prerelease; prereleases are not used`);
+else if (isPrerelease(minimum)) fail(`skills/pm-docs-site/SKILL.md: minimum package version ${minimumText} is a prerelease; prereleases are not used`);
 else if (compareVersions(minimum, docsPackage) > 0) {
   fail(`skills/pm-docs-site/SKILL.md: minimum package version ${minimumText} is above the package's ${docsPackageVersion}`);
 }

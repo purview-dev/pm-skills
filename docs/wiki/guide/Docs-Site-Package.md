@@ -12,9 +12,8 @@ shipped ([ADR-005](https://github.com/purview-dev/pm-skills/blob/main/planning/d
 
 ## Status
 
-The package is in prerelease on npm. `latest` and `prerelease` both point at the newest prerelease
-until a stable release exists, so `bun install` takes it. If `latest` is behind, install the tag
-instead: `bun add @purview-dev/pm-docs-site@prerelease`.
+The package is published as a stable release on npm. `latest` is the newest release, so `bun
+install` takes it. Prereleases are not used.
 
 ## A site in four files
 
@@ -178,10 +177,8 @@ date, and both end with the four files and a passing check:
   beside an active item, without a roadmap item. Nothing pins a version, so
   `bun install --frozen-lockfile` stays repeatable until you update.
   `pm-docs-site check` warns when a site is pinned instead, and the fix is to set
-  the dependency back to `latest`. `latest` and `prerelease` both point at the
-  newest prerelease until a stable version exists, and
-  `bun add @purview-dev/pm-docs-site@prerelease` is the fallback when `latest`
-  has not caught up.
+  the dependency back to `latest`. When `latest` is below the minimum, report
+  the blocker; prereleases are not used.
 - **Migrating a site the templates built.** Its folder holds about 40 files and
   a `pm-docs-site.json` (or a `src/lib/planning.ts` that throws
   `PlanningExportError`). The `pm-docs-site` skill's `upgrade` mode runs
@@ -192,17 +189,16 @@ date, and both end with the four files and a passing check:
   `inspect` runs first, so the files it would delete and any config the template
   added are printed before anything is removed.
 
-`pm-docs-site version [site-dir]` shows the version a site installs; on a
-package older than `0.1.0-pre.10` it prints the usage instead, and the version
-is read from `package.json`. After either move, `pm-docs-site check` exits 0 and
-`just docs-check` proves the build.
+`pm-docs-site version [site-dir]` shows the version a site installs; on an
+older package without the command it prints the usage instead, and the
+version is read from `package.json`. After either move, `pm-docs-site check`
+exits 0 and `just docs-check` proves the build.
 
 ## Versions
 
 The package is versioned on its own, by `version` in `packages/pm-docs-site/package.json`, and is
-not tied to the rules version. A prerelease is published under the `prerelease` dist-tag and a
-stable version under `latest`; `latest` follows the newest prerelease until a stable release
-exists. The `pm-docs-site` skill states a **minimum** version, never the current one, and
+not tied to the rules version. Releases are stable and published under `latest`; prereleases are
+not used. The `pm-docs-site` skill states a **minimum** version, never the current one, and
 `pm-docs-site check` compares the version a site installs with it. How a version is checked,
 published, and tagged is in
 [Development](../contributing/Development.md#the-docs-site-package).

@@ -1,6 +1,6 @@
 ---
 name: pm-docs-site
-description: Use when the user asks for a project documentation site, a docs site, or a local, searchable web page of the plan, board, roadmap, milestones, features, or log; asks to add a module (repository docs, LikeC4 architecture, Aspire resource), a view, or a page to that site; asks whether the site is current; asks to upgrade, fix or repair the docs site or its @purview-dev/pm-docs-site package and lockfile; or pm-export's schemaVersion has moved past the site's. Plans a new site as a roadmap item, maintains an existing site in place (maintain: dependency, lockfile, compatibility, rebuild, any branch, beside an active item), builds it inside a docs-site item's workflow, or checks an existing site (read-only).
+description: Use when the user asks for a project documentation site, a docs site, or a local, searchable web page of the plan, board, roadmap, milestones, features, or log; asks to add a module (repository docs, LikeC4 architecture, Aspire resource), a view, or a page to that site; asks whether the site is current; asks to upgrade, fix or repair the docs site or its @purview-dev/pm-docs-site package and lockfile; or pm-export's schemaVersion has moved past the site's. Plans a new site as a roadmap item, maintains an existing site in place (maintain handles dependency, lockfile, compatibility, rebuild, any branch, beside an active item), builds it inside a docs-site item's workflow, or checks an existing site (read-only).
 ---
 
 # pm-docs-site
@@ -30,7 +30,7 @@ agent instructions file (`AGENTS.md` or `CLAUDE.md`), and
 
 ## Package
 
-Minimum package version: `0.1.0-pre.13`
+Minimum package version: `0.1.0`
 
 This skill reads schemaVersion 7. The package also reads legacy schema 6.
 
@@ -54,11 +54,10 @@ package older than the minimum has no `version` command (it prints the usage
 and exits 2): read the site's `package.json` instead. `bunx pm-docs-site
 --help` prints every command. A site whose installed version is below the
 minimum, whose dependency is missing or pinned to a version, or whose package
-does not read the export's `schemaVersion` is upgraded (`upgrade`); when
-`latest` is behind (the publish workflow warns when it cannot move the tag),
-`bun add @purview-dev/pm-docs-site@prerelease` installs the newest
-prerelease, and the dependency goes back to `latest` afterwards. An upgrade
-or a migration ends with the site root holding exactly the four files.
+does not read the export's `schemaVersion` is upgraded (`upgrade`). When
+`latest` still serves a version below the minimum, stop and report it as a
+blocker; never install a prerelease or another tag. An upgrade or a migration
+ends with the site root holding exactly the four files.
 
 `scripts/consumer.ts` in this skill's folder writes a package site, and
 migrates a site the old templates rendered (it has `pm-docs-site.json`):

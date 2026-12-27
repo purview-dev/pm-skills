@@ -66,14 +66,13 @@ holds their steps, in order.
    site root. It prints `pm-docs-site <version>` for the installed package,
    `schemaVersions <list>`, and `site <site root>: @purview-dev/pm-docs-site
    <version>` for the version the folder installs (a `file:` path is
-   followed to that folder). A package older than `0.1.0-pre.10` has no
-   `version` command and answers with `usage:` and exit 2: read
-   `<site root>/package.json` instead. From either, in SemVer order: compare
-   a version with `Minimum package version`, read the `version` in a `file:`
-   folder's `package.json`, and treat any dependency that is not `latest`
-   (`0.1.0-pre.11`, `^0.1.0-pre.9`, `~0.1`) as pinned. A site with no
-   such dependency: reply `@purview-dev/pm-docs-site is not installed in
-   <site root>. Run bun install there.` Stop.
+   followed to that folder). A package without the `version` command answers
+   with `usage:` and exit 2: read `<site root>/package.json` instead. From
+   either, in SemVer order: compare a version with `Minimum package version`,
+   read the `version` in a `file:` folder's `package.json`, and treat any
+   dependency that is not `latest` (`0.1.0`, `^0.1.0`, `~0.1`) as pinned. A
+   site with no such dependency: reply `@purview-dev/pm-docs-site is not
+   installed in <site root>. Run bun install there.` Stop.
 3. **Schema.** Read the `schemaVersion` of `<PM root>/planning.json` (if it
    exists) and the `schemaVersions <list>` line from step 2; without the
    command, read `SUPPORTED_SCHEMA_VERSIONS` in the installed package's
@@ -102,9 +101,8 @@ holds their steps, in order.
    for an upgrade, and never stop at the report when the user already asked for
    the fix.
 7. **Recovery.** An install below the minimum because `latest` has not caught
-   up (the publish workflow warns when it cannot move the tag) is fixed with
-   `bun add @purview-dev/pm-docs-site@prerelease`, then set the dependency
-   back to `latest` and re-read the version. A `bun install` or `bun add` that
-   fails (offline, or a registry that does not serve the scope) changes
-   nothing: report its first line and stop. Never edit the version in
-   `package.json` by hand to satisfy the comparison.
+   up is a blocker: report `package below minimum (<installed> < <minimum>)`
+   and stop; never install a prerelease or edit `package.json` by hand to
+   satisfy the comparison. A `bun install` or `bun add` that fails (offline,
+   or a registry that does not serve the scope) changes nothing: report its
+   first line and stop.
