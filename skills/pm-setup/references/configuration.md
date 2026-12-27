@@ -30,6 +30,12 @@ here.
 | `landingFixAttempts` | Landing | Fix attempts | `2` | whole number |
 | `landingCheckTimeout` | Landing | Check timeout | `30 minutes` | `<n> minutes` |
 
+`Landing` `Merge: auto` is standing authority for the finish step after a
+verified completion: `pm-checkpoint` (`done`) invokes `pm-ship` (`land`)
+automatically in every interaction mode, within `Host`, merge method,
+`Fix attempts`, and `Check timeout`. `Merge: manual` (the default) leaves
+push, publish, and merge to the requested scope and interaction mode.
+
 The `Handoffs` default is the native table in the `pm-init` template: `design`
 → `pm-design`, `plan` → `pm-plan`, `execute` and `execute-fallback` →
 `pm-execute`, and `finish` → `pm-ship` (`land`), with its output locations. A
@@ -99,8 +105,10 @@ Ask every question below, with the default first as `(recommended)`:
   - `Which host should pm-ship use for pull requests?` — `Detect
     automatically (recommended)` (`auto`), `GitHub` (`github`), `Azure DevOps`
     (`azure-devops`).
-  - `Should pm-ship merge the pull request or leave it for review?` — `Leave
-    it for review (recommended)` (`manual`), `Merge automatically` (`auto`).
+  - `After an item completes, should pm-ship push, open the pull request, and
+    merge it automatically?` — `Leave shipping to me (recommended)`
+    (`manual`), `Land automatically` (`auto`: standing authority for
+    `pm-ship` after completion, within this Landing policy).
   - `Which merge method should pm-ship use?` — `Squash (recommended)`,
     `Merge commit` (`merge`), `Rebase` (`rebase`).
   - `How many fix attempts after failed checks?` — `2 (recommended)`; free

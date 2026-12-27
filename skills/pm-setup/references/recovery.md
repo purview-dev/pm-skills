@@ -75,7 +75,7 @@ and does not convert read-only requests into writes.
 | missing-dependency | Restore the known required dependency within authorised tool and install policy |
 | missing-tool | Discover an approved equivalent or arrange the missing capability under policy |
 | interrupted | Reconcile current state and resume checkpoint; do not replay completed effects |
-| unmerged-completion | Resume the owning finish step if explicitly authorised; do not claim another item early |
+| unmerged-completion | Resume the owning finish step; `Landing` `Merge: auto` already authorises it, `Merge: manual` needs explicit authorisation; do not claim another item early |
 | transient | Reconcile side effects, then retry a demonstrably transient idempotent operation |
 | decision-required | Ask one focused decision question |
 | permission-required | Offer exact action and request only missing authority |

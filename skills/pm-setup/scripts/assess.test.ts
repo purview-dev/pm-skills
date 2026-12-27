@@ -90,7 +90,7 @@ test("blocks unknown ownership, wrong root and newer versions, not dirty files",
 test("current installation needs no rule or export migration",()=>{
   fixture((root,put,git)=>{
     put("AGENTS.md",expectedBlock(reference,"planning")+"\n");
-    put("planning/config.md","- Rules version: 26\n");
+    put("planning/config.md","- Rules version: 27\n");
     put("planning/NOW.md",idle);
     put("planning/planning.json",'{"schemaVersion":7}');
     commit(git);
@@ -105,7 +105,7 @@ test("current installation needs no rule or export migration",()=>{
 test("malformed instructions and partially initialized state are blockers",()=>{
   fixture((root,put,git)=>{
     put("AGENTS.md",marker()+marker());
-    put("planning/config.md","- Rules version: 26\n");
+    put("planning/config.md","- Rules version: 27\n");
     commit(git);
     const result=assess(root);
     expect(result.canApply).toBe(false);
@@ -240,7 +240,7 @@ test("same-version drift is a refresh, not a version upgrade; dirty managed edit
   fixture((root,put,git)=>{
     const old=marker();
     put("AGENTS.md",old);
-    put("planning/config.md","- Rules version: 26\n");
+    put("planning/config.md","- Rules version: 27\n");
     put("planning/NOW.md",idle);
     commit(git);
     put("skills-lock.json","unrelated");

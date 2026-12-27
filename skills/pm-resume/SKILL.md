@@ -67,10 +67,13 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    is not 0, add the Note `<branch> has <n> commits not in its pull
    request; publication of those commits is pending.`
 5. If `Status: idle`: check for drift first (`<pm-setup skill>/references/sync.md`: Drift). When the
-   current branch is a **Pending pull request** whose `## Done` line is
-   written, it is not drift: the next action is to await the pull request or resume
-   authorised landing. Do not claim the next item before the required
-   terminal stage and sync. Otherwise the state has drifted when the current branch
+   current branch has an unmerged completion (a `## Done` line matching
+   this branch) or is a **Pending pull request** whose `## Done` line is
+   written, it is not drift: with `## Landing` `Merge: auto`, the next
+   action is to resume the finish step automatically and wait for the
+   merge and PM sync; with `Merge: manual` or a missing section, await the
+   pull request or resume authorised landing. Do not claim the next item
+   before the required terminal stage and sync. Otherwise the state has drifted when the current branch
    matches the `Branch name pattern` in `config.md`, because then the
    branch names an item that `NOW.md` does not record. The next action is
    then `pm-rejoin`, not `pm-next`. When the
@@ -99,7 +102,9 @@ user, and Communication contract; the Non-interruption rules are in `workflow.md
    - If total > 0 and open = 0, inspect the current verification receipt.
      Checked tasks alone are not verification. If missing/stale, dispatch
      pm-verify within authority before pm-checkpoint done. Dispatch finish
-     only after a verified completion commit and separate landing authority.
+     only after a verified completion commit and landing authority:
+     `## Landing` `Merge: auto` is standing authority, `Merge: manual` or a
+     missing section needs separate authority.
    - Otherwise the next action is the `Next action` in the checkpoint. If
      there is no checkpoint, it is the skill for the `Stage` in the
      Handoffs table.

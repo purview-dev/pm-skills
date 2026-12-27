@@ -21,7 +21,8 @@ root is its `PM state directory` setting (default `planning/`).
 | `mine` | "What do I need to do", "my tasks" | The user's queue only |
 
 For the task board, run `pm-board`. For the full roadmap, run `pm-roadmap`.
-For the ordered queue without starting anything, run `pm-up-next`.
+For the ordered queue, landing state, and the one next step without starting
+anything (the `what's next` command), run `pm-up-next`.
 
 ## Guard
 

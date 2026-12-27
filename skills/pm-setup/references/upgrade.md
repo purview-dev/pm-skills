@@ -272,3 +272,32 @@ and `scripts/config.ts` reads and updates scalar settings deterministically.
 Releases are stable only: version scripts and workflows refuse prereleases,
 and `@purview-dev/pm-docs-site` `0.1.0` is the stable minimum package version.
 No PM file or export schema change.
+
+## Version 27
+
+Automatic landing under `## Landing`:
+
+- `Landing` `Merge: auto` is standing authority for the finish stage in
+  every interaction mode: `pm-checkpoint` (`done`) invokes `pm-ship`
+  (`land`) automatically after the completion commit, within the configured
+  host, merge method, `Fix attempts`, and `Check timeout`. `Merge: manual`
+  or a missing section keeps the finish gate. No new config key or schema
+  change.
+- On `merged`, `pm-ship` returns to the PM branch, runs PM sync, and leaves
+  the session on the PM branch with no item active. If landing returns
+  `pending`, `awaiting-review`, or another blocker, the session stays on
+  the item branch and no next item is claimed.
+- `pm-next` with an unmerged or pending completion under `Merge: auto`
+  resumes finish automatically, waits for the merge and sync, then retries
+  its claim. Under `Merge: manual` it lands only on explicit
+  authorisation, stops on the PM branch, and does not auto-claim another
+  item. No completion is left stranded unpushed.
+- `pm-up-next` (the `what's next` command) reports the landing state —
+  completion or pending pull request and `Landing Merge` — and includes it
+  in its one next step.
+- Budget: the completion checkpoint session measured 24,251 estimated
+  tokens with these rules, so the installed-session budget rises from
+  24,000 to 25,000 to keep the automatic landing rules on its path.
+
+Run `pm-setup`; no configuration change is required. Set `Landing` `Merge:
+auto` to land completed items automatically.

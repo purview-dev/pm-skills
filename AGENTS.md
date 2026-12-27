@@ -84,7 +84,7 @@ Route via orchestration.md. Explicit requests approve that scoped step. Dispatch
 | `pm-export` | Export, validate or query the delivery plan | User asks, or a tool needs the plan as JSON (check and query only during a workflow) |
 | `pm-lint` | Validate PM files, fix layout or print hooks | User asks (check, rules, hook in a workflow); every PM commit runs it (`commit.md`, step 6) |
 | `pm-docs-site` | Manage the searchable delivery docs site | User asks (check and maintain in a workflow); build modes run in a docs-site item's execute stage (rule 9) |
-| `pm-up-next` | Show the ordered queue and the one next action (read-only) | User asks |
+| `pm-up-next` | Show the ordered queue, landing state, and the one next step (read-only) | User asks |
 | `pm-help` | Explain, diagnose and recommend (read-only) | User asks (explain mode only during a workflow) |
 
 State and **Handoffs** live in PM root and its `config.md`. Configure
@@ -122,7 +122,7 @@ Measure this repository and an installed consumer.
 
 - **Session context.** `bun <pm-help skill>/scripts/context.ts --root .`:
   `always` is 2,600 estimated tokens or less here and 2,100 or less
-  installed; every other installed session is 24,000 or less; this section
+  installed; every other installed session is 25,000 or less; this section
   is 15,000 characters or less. `scripts/performance.test.ts` builds an
   installed fixture and fails past either budget.
 - **Push.** `just verify` stays under 30 seconds. A suite at 10s per file or

@@ -46,10 +46,15 @@ Committing PM state, step 3).
    If recovery cannot safely clear it, report the blocking paths and ask
    about an authorised isolated route or staying on the branch where safe.
    Never suggest committing foreign edits, stash, reset or carry them.
-5. **Stay on a pending pull request.** After the finish step pushes the
-   **Item branch**, it is a **Pending pull request**. Do not switch to the
-   PM branch while it is pending, and never recommend it: the next
-   `pm-next` creates its branch from the **PM base**, so no checkout of the
-   PM branch is needed. Once the host reports the pull request merged,
-   `pm-ship` switches to the PM branch and runs PM sync; otherwise a switch
-   to the PM branch runs **Pull latest** first.
+5. **Stay on a pending pull request; leave on merged.** After the finish
+   step pushes the **Item branch**, it is a **Pending pull request**. Do
+   not switch to the PM branch while it is pending, and never recommend
+   it: the next `pm-next` creates its branch from the **PM base**, so no
+   checkout of the PM branch is needed. Once the host reports the pull
+   request merged, `pm-ship` switches to the PM branch and runs PM sync,
+   leaving the session on the PM branch with no item active. With
+   `## Landing` `Merge: auto`, `pm-checkpoint` (`done`) invokes the finish
+   step automatically and the session returns to the PM branch after the
+   merge; with `Merge: manual` or a missing section, report and stay on
+   the branch until landing is authorised. Otherwise a switch to the PM
+   branch runs **Pull latest** first.

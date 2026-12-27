@@ -131,14 +131,21 @@ named in <spec> has no file.` Otherwise:
   claimable as a Note.
 - The next action is the `finish` skill from the Handoffs table: it
   pushes this branch and opens the pull request, so the completion
-  commit is part of it. Apply the interaction and external action gates
-  in `<pm-setup skill>/references/interaction.md` before invoking it.
-  If authorised, invoke automatically; otherwise report and wait.
-- Stay on this branch while its pull request is pending; do not switch
-  to the PM branch (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5). Add the Note
-  `Stay on <branch> until its pull request merges; pm-next starts the
-  next item from the PM base.`
+  commit is part of it. Read `## Landing` in `config.md`: `Merge: auto`
+  is standing authority to invoke the finish skill automatically in
+  every interaction mode, within that landing policy; with `Merge: manual`
+  or a missing section, apply the interaction and external action gates
+  in `<pm-setup skill>/references/interaction.md` before invoking it, and
+  invoke only if authorised, otherwise report and wait.
+- After `Merge: auto` lands the item, `pm-ship` switches to the PM
+  branch, runs PM sync, and deletes the item branch; the session is on
+  the PM branch with no item active. If the finish step returns
+  `pending`, `awaiting-review`, or another blocker, stay on this branch
+  (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5),
+  do not switch, and add the Note `Stay on <branch> until its pull
+  request merges; pm-next starts the next item from the PM base.` Do
+  not claim another item while landing is incomplete.
 - End this item's working context here. Once landing reaches the requested
   terminal stage, continue a bounded authorised batch from RUN.md using
-  only fresh item context. Otherwise report the next eligible action;
-  follow `<pm-setup skill>/references/context.md` and orchestration.md.
+  only fresh item context. Otherwise report the next eligible action on
+  the PM branch; follow `<pm-setup skill>/references/context.md` and orchestration.md.

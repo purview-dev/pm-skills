@@ -52,6 +52,11 @@ commands for the user to execute. Ask only for a genuinely necessary
 user action. No blanket permission for source edits, external effects,
 new scope, destructive operations, or changes to another session's work.
 Read-only requests remain read-only. Respect explicit commit policy.
+`## Landing` `Merge: auto` in `config.md` is standing authority for the
+finish step after a verified completion, within that landing policy
+(`Host`, merge method, `Fix attempts`, `Check timeout`), in every
+interaction mode. `Merge: manual` or a missing section leaves publish and
+merge to the requested scope and mode.
 
 ## Completion contract (mandatory for every skill and host)
 
@@ -78,7 +83,9 @@ check alternative tools before declaring a capability missing.
 
 Standalone setup or strategy does not authorise delivery. Continue only
 within approved scope, ownership, verification, pause and landing gates.
-Manual means decision/stage approval, not human dispatch. No artificial
+With `## Landing` `Merge: auto`, a verified completion continues into its
+finish step without asking; with `Merge: manual` or no section it waits
+for landing authority. Manual means decision/stage approval, not human dispatch. No artificial
 next action is needed when the requested operation is complete. A final
 response is not an agent handoff; report only observed work.
 
@@ -107,6 +114,8 @@ Mode does not change assurance or workflow depth.
 
 Ask for missing decisions or permissions, not skill invocation or repeated
 approvals. Honour the chosen granularity; mode may change at any boundary.
+`Landing` `Merge: auto` is standing shipping authority in every mode; when
+it is `manual` or missing, the Shipping row applies.
 
 ## Unattended scope and handoff
 
@@ -158,7 +167,8 @@ propose a documented assumption with provenance and status proposed;
 it cannot forge agreement, acceptance, manual test evidence, or baseline
 approval. In all modes use the same verification, revision-bound receipts,
 Git policies and ownership checks. A mode does not grant push, merge,
-deploy, spending, delegation or credentials.
+deploy, spending, delegation or credentials. `Landing` `Merge: auto`
+grants only its configured landing policy.
 
 ## Boundary evaluation
 
