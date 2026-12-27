@@ -32,7 +32,7 @@ default:
 | Key | Values | Default |
 | --- | --- | --- |
 | `Host` | `auto` (from the PM branch's remote URL), `github`, `azure-devops` | `auto` |
-| `Merge` | `manual` (push and open, then stop with the link), `auto` (also merge) | `manual` |
+| `Merge` | `manual` (push and open, then stop with the link; landing needs explicit authority), `auto` (standing authority to run this finish step after `done` and merge on green) | `manual` |
 | `Merge method` | `squash`, `merge`, `rebase` (Azure DevOps falls back to `merge`) | `squash` |
 | `Fix attempts` | a whole number | `2` |
 | `Check timeout` | `<n> minutes` one run polls before it returns `pending` | `30 minutes` |
@@ -40,7 +40,10 @@ default:
 ## Guard
 
 - Apply `<pm-setup skill>/references/orchestration.md` to publish and merge
-  independently. If publish is not authorised, report and wait. If only
+  independently. `## Landing` `Merge: auto` is standing authority for both
+  publish and merge within that landing policy, in every interaction mode;
+  do not ask again when invoked after `pm-checkpoint` (`done`). If publish
+  is not authorised, report and wait. If only
   publishing is authorised, use host.ts open, never land. If merge is
   authorised but config says manual, open and stop; do not override policy.
 
@@ -93,7 +96,10 @@ default:
    (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
 5. On `merged`, report it and its notes (a linked worktree to remove, a
    branch not deleted), and name the next claimable item as the next
-   action, with `pm-next`. Continue only an authorised bounded batch after
+   action, with `pm-next`. You are back on the PM branch and synced with no
+   item active; when invoked automatically after `done` under `Merge: auto`,
+   return control to that caller, which retries its claim only after this
+   merge and sync. Continue only an authorised bounded batch after
    checking its remaining scope, recording the merge and successful sync
    and loading fresh item context; otherwise stop. Pending checks, manual
    review, policy blocks and timeouts never trigger another claim.

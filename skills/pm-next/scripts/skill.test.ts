@@ -28,4 +28,11 @@ describe("pm-next branch moves", () => {
     expect(skill).toContain("Step 6 cuts the new item's branch from the **PM base**");
     expect(skill).not.toContain("Pending pull request**: continue from this branch");
   });
+
+  it("auto-lands an unmerged completion under Landing Merge: auto and stops after manual landing", () => {
+    expect(skill).toContain("with `## Landing` `Merge: auto`, the finish step is already authorised");
+    expect(skill).toContain("resume it automatically (`pm-ship`)");
+    expect(skill).toContain("after it lands, stop on the PM branch and do not claim another item unless the user asked to continue");
+    expect(skill).toContain("with `Merge: auto`, resume the finish step automatically and wait for the merge and PM sync before retrying the claim");
+  });
 });

@@ -34,15 +34,28 @@ Persistence, Asking the user, and Communication contract; the Non-interruption r
   work is not forgotten.
 - If the current branch has an unmerged completion (a `## Done` line in
   `LOG.md` whose `Result: branch <branch>` matches the current branch, and
-  the branch is not merged) and the finish step has not pushed it (no
-  upstream, or `git rev-list --count @{upstream}..HEAD` is not 0), do not
-  claim. Use recovery.md: resume the authorised finish step for the owning
-  item, or offer that action when authority is missing; retry only when
-  the previous item's required terminal boundary is satisfied. A completion rides its branch, and a new
-  item waits until it has. When it is pushed, it is a **Pending pull
-  request**: an explicitly authorised separate item may continue, but a bounded landing run waits for its terminal stage and sync. Do not switch to the PM branch. Step 6 cuts the
-  new item's branch from the **PM base**, leaving this one to its review
-  (`<pm-setup skill>/references/branch.md`: Feature branches, rule 5).
+  the branch is not merged):
+  - When the finish step has not pushed it (no upstream, or
+    `git rev-list --count @{upstream}..HEAD` is not 0): with `## Landing`
+    `Merge: auto`, the finish step is already authorised — resume it
+    automatically (`pm-ship`), wait for the merge and PM sync, then retry
+    this claim from the **PM base** when the request still covers the next
+    item. With `Merge: manual` or a missing section, use recovery.md:
+    resume the finish step only when explicitly authorised, otherwise
+    offer it; after it lands, stop on the PM branch and do not claim
+    another item unless the user asked to continue.
+  - When it is pushed, it is a **Pending pull request**: with `Merge: auto`,
+    resume the finish step automatically and wait for the merge and PM
+    sync before retrying the claim; if landing returns `pending`,
+    `awaiting-review`, `blocked`, or `error`, report it and stop on the
+    branch without claiming. With `Merge: manual` or a missing section, an
+    explicitly authorised separate item may continue, but a bounded
+    landing run waits for its terminal stage and sync. Do not switch to
+    the PM branch. Step 6 cuts the new item's branch from the **PM base**,
+    leaving this one to its review (`<pm-setup skill>/references/branch.md`:
+    Feature branches, rule 5).
+  A completion rides its branch, and a new item waits until its required
+  terminal boundary is satisfied.
 - If a workflow is active, apply Non-interruption rule 4 and stop.
 - If `Status: active`, stop. Ask: `<ID> <title> is active. What should
   happen to it?` with the options `Resume <ID> <title> (recommended)` (run

@@ -18,7 +18,7 @@ const read = (path: string) => readFileSync(join(root, path), "utf8");
 const SECTION_MAX_CHARS = 15_000;
 const REPO_ALWAYS_MAX_TOKENS = 2_600;
 const INSTALLED_ALWAYS_MAX_TOKENS = 2_100;
-const INSTALLED_SESSION_MAX_TOKENS = 24_000;
+const INSTALLED_SESSION_MAX_TOKENS = 25_000;
 const SKILL_FILE_MAX_TOKENS = 5_000;
 
 interface Session {

@@ -45,4 +45,11 @@ describe("pm-checkpoint done", () => {
   it("unsets an item branch's PM upstream before a pop pulls it", () => {
     expect(skill).toContain("git branch --unset-upstream <branch>");
   });
+
+  it("auto-lands a completed item under Landing Merge: auto and stops for manual", () => {
+    expect(done).toContain("`Merge: auto` is standing authority to invoke the finish skill automatically in every interaction mode");
+    expect(done).toContain("with `Merge: manual` or a missing section");
+    expect(done).toContain("`pm-ship` switches to the PM branch, runs PM sync, and deletes the item branch");
+    expect(done).toContain("Do not claim another item while landing is incomplete.");
+  });
 });

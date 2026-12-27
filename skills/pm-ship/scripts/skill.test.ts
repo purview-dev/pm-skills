@@ -49,6 +49,12 @@ describe("pm-ship land", () => {
     expect(skill).toContain("If only publishing is authorised, use host.ts open, never land.");
     expect(skill).toContain("If merge is authorised but config says manual, open and stop");
   });
+
+  it("treats Landing Merge: auto as standing authority and returns to the PM branch", () => {
+    expect(skill).toContain("`## Landing` `Merge: auto` is standing authority for both publish and merge");
+    expect(skill).toContain("do not ask again when invoked after `pm-checkpoint` (`done`)");
+    expect(skill).toContain("You are back on the PM branch and synced with no item active");
+  });
 });
 
 describe("pm-ship rules", () => {
