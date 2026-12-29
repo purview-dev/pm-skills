@@ -86,13 +86,12 @@ state (current, refresh, overlap, missing). Never bypass blockers.
 4. **Installed capabilities:** check the 16 skills in the managed table,
    using the canonical inventory in `references/capabilities.json`:
    `pm-setup`, `pm-discover`, `pm-specify`, `pm-shape`, `pm-strategy`, `pm-roadmap`, `pm-status`, `pm-design`, `pm-plan`, `pm-execute`, `pm-verify`, `pm-session`, `pm-risk`, `pm-ship`, `pm-docs`, `pm-help`.
-   - Use the skills CLI or inspect known project and home skill folders.
-     Symlinks and a user-level installation count.
+   - Run the physical bundle preflight in install.md, not a cached agent list or a count of lock entries. Repair exact missing/stale owners within approved scope before editing instructions or config. Symlinked and home installs count only as a complete verified scope.
    - Inventory retired aliases using the read-only assess report and
      `references/capabilities.json`. Verify source and install scope before
      removal; only this repository's confirmed obsolete installations
-     are eligible. Apply Version 32 migration before recording the version.
-     Reassess to prove removal; never remove unknown or unrelated installs.
+     are eligible. Apply the v32 migration in upgrade-history.md.
+     Reassess to prove removal; never remove unknown or unrelated installs. Never use automatic prune, broad name/glob removal, or remove a key in capabilities.json. Run the physical bundle preflight again after cleanup; a failed check blocks the version change.
 5. **PM state:** whether the selected directory contains PM state
    (`config.md` and `NOW.md`). If it does, record which of `STRATEGY.md`,
    `briefs/`, `research/`, and `RISKS.md` are missing (created on first
@@ -197,10 +196,12 @@ Rules for this step:
   migration scope. Preserve custom rows and ask only for unresolved mappings.
 - If the PM state directory is ignored by git, add `Warning: <directory> is
   ignored by git, so PM state will not be committed.`
-- If the mode is "already current", no skills are missing and no confirmed retired copies remain, stop after the
+- If the mode is "already current", the physical bundle preflight passes and no confirmed retired copies remain, stop after the
   plan; its `Note` line is the Step 2, item 8 result.
 
 ## Step 5: Apply within approved scope
+
+Require a passing physical bundle preflight (install.md) before any writes below.
 
 1. **Section.** Read `references/AGENTS-section.md`.
    - If no setting existed, replace its default `PM state directory` value
@@ -281,7 +282,7 @@ compatible, preserving unrelated state. Otherwise report the blocker.
 
 ## Step 6: Verify
 
-1. Compare against the pre-write snapshots, not HEAD; only approved
+1. Re-run the physical bundle preflight after all install/cleanup operations. If incomplete, repair or report blocked, never done. Compare against the pre-write snapshots, not HEAD; only approved
    changes may differ. On failure follow the scoped rollback contract
    in `references/migration.md`. Never restore dirty paths from HEAD.
 2. Check that the start marker and end marker each appear exactly once,
@@ -329,5 +330,5 @@ outcome, not the command.
 
 ## Upgrading later
 
-1. `npx skills update` updates the skill files.
-2. Run `pm-setup` again; it replaces the marked section when it changed.
+1. Use `npx skills add https://github.com/purview-dev/pm-skills -y` for a complete install, without prune.
+2. Run pm-setup to verify the physical bundle and refresh the marked section; resume the preserved checkpoint.

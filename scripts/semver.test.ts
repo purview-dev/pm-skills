@@ -72,8 +72,20 @@ describe("bump-version.ts and check-version.ts", () => {
     const root = mkdtempSync(join(tmpdir(), "pm-version-"));
     temps.push(root);
     mkdirSync(join(root, "scripts"));
-    for (const file of ["bump-version.ts", "check-version.ts", "semver.ts"]) copyFileSync(join(import.meta.dir, file), join(root, "scripts", file));
+    for (const file of ["bump-version.ts", "check-version.ts", "semver.ts", "install-manifest.ts"]) copyFileSync(join(import.meta.dir, file), join(root, "scripts", file));
     mkdirSync(join(root, "skills", "pm-setup", "references"), { recursive: true });
+    const sourceSetup = join(import.meta.dir, "..", "skills", "pm-setup");
+    const setup = join(root, "skills", "pm-setup");
+    mkdirSync(join(setup, "scripts"));
+    for (const file of ["install.ts", "capabilities.ts"]) copyFileSync(join(sourceSetup, "scripts", file), join(setup, "scripts", file));
+    copyFileSync(join(sourceSetup, "references", "capabilities.json"), join(setup, "references", "capabilities.json"));
+    const owners = Object.keys(JSON.parse(readFileSync(join(setup, "references", "capabilities.json"), "utf8")));
+    for (const owner of owners) {
+      const folder = join(root, "skills", owner);
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, "SKILL.md"), `# ${owner}\n`);
+    }
+    writeFileSync(join(setup, "version.txt"), `${rules}\n`);
     mkdirSync(join(root, "skills", "pm-setup","references","pm-init", "templates"), { recursive: true });
     writeFileSync(join(root, "package.json"), `{\n\t"name": "x",\n\t"version": "${version}"\n}\n`);
     writeFileSync(join(root, "skills", "pm-setup", "references", "AGENTS-section.md"), `<!-- pm-skills:start version=${rules} -->\nrules\n<!-- pm-skills:end -->\n`);
@@ -90,6 +102,9 @@ describe("bump-version.ts and check-version.ts", () => {
     const root = scratch("18.0.0", 18);
     expect(run(root, "bump-version.ts", "major").code).toBe(0);
     expect([version(root), markerOf(root)]).toEqual(["19.0.0", "19"]);
+    const manifest = JSON.parse(readFileSync(join(root, "skills", "pm-setup", "references", "install-manifest.json"), "utf8"));
+    expect(manifest.version).toBe(19);
+    expect(Object.keys(manifest.bundles)).toHaveLength(16);
     expect(readFileSync(join(root, "skills", "pm-setup","references","pm-init", "templates", "config.md"), "utf8")).toContain("Rules version: 19");
     expect(run(root, "bump-version.ts", "patch").code).toBe(0);
     expect(version(root)).toBe("19.0.1");

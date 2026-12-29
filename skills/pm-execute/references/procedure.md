@@ -2,7 +2,7 @@
 
 Read only when selected by the capability router. Relative reference paths resolve from the capability directory.
 
-Read the owning NOW.md, design, plan, PM rules, repository instructions
+Before creating or altering a plan, checkpoint, or source, run the physical bundle preflight in install.md; recover missing owners rather than advancing state manually. Then read the owning NOW.md, design, plan, PM rules, repository instructions
 and applicable ADRs/principles. Work on the item branch. No source writes
 until the item, scope and branch match. Do not delegate unless authorised. Follow `<pm-setup skill>/references/assurance.md` for bounded
 context, parallel work and independent reviewers.

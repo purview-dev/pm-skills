@@ -10,6 +10,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
+import { capabilityFor } from "../../pm-setup/scripts/capabilities.ts";
 import { MapError, type SessionId, type SessionMap, type SessionSpec, loadMap } from "./map.ts";
 import { agentFiles, agentSections, type Contributor, countChars, findSkill, entryFile, followReferences, readText, toTokens } from "./sources.ts";
 
@@ -118,7 +119,10 @@ function buildSession(spec: SessionSpec, opts: ReportOptions, agents: string[]):
     const skillFiles: string[] = [];
     for (const skill of spec.skills ?? []) {
       const dir = findSkill(skill, root, home);
-      if (dir === null) missing.push(`skill ${skill}`);
+      if (dir === null) {
+        const route=capabilityFor(skill);
+        missing.push(route?.operation?`owner ${route.owner} (operation ${route.operation})`:`skill ${skill}`);
+      }
       else skillFiles.push(entryFile(dir));
     }
     for (const path of skillFiles) add(path);

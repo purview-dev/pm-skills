@@ -88,7 +88,7 @@ push/pop to suspend).
    | --- | --- | --- | --- |
    | 1 | `AGENTS.md` or `CLAUDE.md` contains `<!-- pm-skills:start` | Rules not installed (`<PM root>/config.md` records the version when they were) | `pm-setup` |
    | 2 | `Rules version` in `<PM root>/config.md` equals the `version=` in `pm-setup`'s `references/AGENTS-section.md`, if readable; a legacy `version=` in the marker counts when `config.md` records none | `Rules out of date (v<old>, v<new> available)`, `Rules version not recorded`, or `Skills older than the rules (v<old>, v<new>)` | `pm-setup`, or `npx skills update` then `pm-setup` |
-   | 3 | Every capability in the guide has an installed `SKILL.md` (same locations as `pm-setup` step 2) | Missing skills: names | `npx skills add https://github.com/purview-dev/pm-skills -y` |
+   | 3 | The physical bundle preflight in install.md reports `ready: true` | Missing/stale owners: names (not retired) | Scoped repair in install.md, then recheck |
    | 4 | Every file named in the `## Rule files` table of the installed section exists in the installed `pm-setup`'s `references/`; skipped when check 1 fails | `Reference file missing: <file>` (one per file) | `npx skills update`, then `pm-setup` |
    | 5 | `<PM root>/config.md` and `NOW.md` exist | PM state not initialised | `pm-init` |
    | 6 | `VISION.md` has no `[...]` placeholders left | Vision incomplete | `pm-strategy` (vision) |

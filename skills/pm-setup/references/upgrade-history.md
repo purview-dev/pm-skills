@@ -1,8 +1,6 @@
-# Upgrade notes, versions 11 to 21
+# Historical upgrade notes
 
-The version notes before version 22, moved out of `upgrade.md` to keep
-each file a skill reads within budget. `pm-setup` reads them when it
-upgrades a repository from a rules version older than 22.
+Older version notes moved out of `upgrade.md` to keep context bounded. Read only the applicable migration.
 
 Version 11 adds the **Stack file** and **Completion rides the branch**.
 `pm-init` creates `<PM root>/STACK.md` on a fresh install; on an older
@@ -248,3 +246,40 @@ does not reconfirm an authorised fix. Site planning uses relevant defaults
 and does not reopen unrelated AppHost decisions; verify authorised changes.
 Challenge and shaping retain evidence, meaningful alternatives and visible
 acceptance criteria without filler. No PM state or export schema changes.
+
+## Version 32
+
+The 42 shipped skills become 16 capabilities. The 28 retired names are
+operation aliases under their owning capabilities; no historical command
+or checkpoint requires rewriting. Native design/plan/execute/finish
+handoffs, PM state and export schema are unchanged.
+
+Install the full new inventory. Use the CLI to remove only old names whose
+installation provenance is this repository and whose scope is covered
+by the approved upgrade. Check project and global installs separately;
+never remove an unrelated or unverified skill or modify another project.
+Report remaining retired copies as an incomplete consolidation. Resolve
+legacy operation aliases to the current owner even when a stale copy is
+present. Refresh managed instructions; verify the new inventory and
+operation files before updating the recorded version. Existing custom
+handoffs and output paths are preserved; resolve historical aliases
+without rewriting them. Reinstall repository-local links using its setup
+script. Update pre-commit hooks referencing moved script paths only where
+the existing hook is proven managed; preserve custom hooks.
+
+## Version 33
+
+Eight multi-operation capability routers load only the selected procedure.
+The completion gate requires declared criteria and output paths, with matching passing evidence.
+Update installed skills and managed instructions together; no PM state or export schema migration is needed.
+
+## Version 34
+
+Reposition as Delivery Skills: product, experience, architecture, engineering,
+assurance and outcomes. The same 16 pm-* capabilities, historical names,
+installation source and PM state schema remain compatible. New routed
+procedures and optional repository-root delivery.json track current design
+and contract artifacts against existing requirements, with scoped review gate,
+impact analysis, token checks and outcome measurement. Existing repositories
+do not acquire a delivery index or extra artifacts on upgrade. Refresh
+managed instructions and install skills together. No export-schema change.

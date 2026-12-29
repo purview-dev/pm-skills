@@ -31,6 +31,14 @@ test-pm-sync:
 test-pm-ship-land:
     bun test skills/pm-ship/scripts/land.test.ts --timeout 60000
 
+# Refresh the release integrity manifest after changing shipped skill files.
+install-manifest:
+    bun scripts/install-manifest.ts
+
+# Verify real skills CLI installation into a disposable consumer.
+install-check:
+    bun scripts/install-smoke.ts
+
 # Inspect the optional delivery knowledge index without modifying the project.
 delivery-check:
     bun skills/pm-setup/scripts/delivery.ts check --root .
@@ -59,7 +67,7 @@ perf:
     bun skills/pm-help/scripts/context.ts --root .
 
 # Full local check, everything CI runs: verify, then the slow PM sync and pm-ship land tests and the docs-site package suite. On demand only.
-lint-check: verify test-pm-sync test-pm-ship-land package-test
+lint-check: verify install-check test-pm-sync test-pm-ship-land package-test
 
 # Lint all Markdown and apply automatic fixes.
 lint-fix:

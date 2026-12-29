@@ -31,6 +31,10 @@ jobs:
       - name: Validate skills
         run: bun scripts/validate.ts
 
+      # Exercise the actual package installer, then verify the physical installed bundle.
+      - name: Install all capabilities in a clean consumer
+        run: bun scripts/install-smoke.ts
+
       # Mirrors `just test`: the fast tests for the version scripts, the behavioural-evaluation harness, pm-export's exporter, pm-help's context report, pm-lint, the pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, and pm-docs-site's consumer script.
       - name: Test scripts
         run: bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-docs/references/pm-export/ skills/pm-help/ skills/pm-docs/references/pm-lint/ skills/pm-docs/references/pm-docs-site/ skills/pm-session/references/pm-checkpoint/ skills/pm-session/references/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4

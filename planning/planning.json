@@ -4,8 +4,8 @@
   "generatedAt": "2026-12-27T17:39:22+00:00",
   "generator": {
     "skill": "pm-export",
-    "skillsVersion": 34,
-    "rulesVersion": 34
+    "skillsVersion": 35,
+    "rulesVersion": 35
   },
   "project": {
     "pmRoot": "planning/",

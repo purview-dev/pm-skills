@@ -91,6 +91,11 @@ describe("sources", () => {
     rmSync(op);
     expect(findSkill("pm-next",root,home)).toBeNull();
   });
+  test("missing current owner never resolves a stale retired operation even when the owner directory is gone",()=>{
+    put(root,".agents/skills/pm-setup/version.txt","35\n");
+    put(root,".agents/skills/pm-next/SKILL.md","# Stale alias");
+    expect(findSkill("pm-next",root,home)).toBeNull();
+  });
   test("countChars normalises CRLF", () => {
     expect(countChars("a\r\nb")).toBe(3);
     expect(countChars("a\nb")).toBe(3);
@@ -239,7 +244,7 @@ describe("report", () => {
 
   test("a missing skill is reported, not fatal", () => {
     rmSync(join(root, "skills/pm-roadmap/references/pm-review"), { recursive: true });
-    expect(session(report(), "review").missing).toContain("skill pm-review");
+    expect(session(report(), "review").missing).toContain("owner pm-roadmap (operation pm-review)");
   });
 
   test("tidy flags a file at its limit and not one character below", () => {

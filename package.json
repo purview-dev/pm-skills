@@ -1,6 +1,6 @@
 {
 	"name": "pm-skills",
-	"version": "34.0.0",
+	"version": "35.0.0",
 	"private": true,
 	"description": "Specification-driven product, experience, systems engineering and verified delivery skills for AI coding agents.",
 	"license": "MIT",

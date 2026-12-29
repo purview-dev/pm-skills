@@ -5,7 +5,8 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { aliases } from "./capabilities.ts";
+import { aliases, capabilities } from "./capabilities.ts";
+import { inspectInstallation } from "./install.ts";
 
 const own = fileURLToPath(new URL("..", import.meta.url));
 const shipped = Number(readFileSync(join(own, "version.txt"), "utf8").trim());
@@ -237,12 +238,11 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
     else inventory("explicit-source",path);
   }
   const reference=readFileSync(join(own,"references","AGENTS-section.md"),"utf8");
-  const expected=[...new Set([...reference.matchAll(/^\| `(pm-[a-z-]+)` \|/gm)].map(m=>m[1]))].sort();
-  const localRoots=[".agents/skills",".claude/skills",".github/skills","skills"];
+  const expected=capabilities;
+  const localRoots=[".agents/skills",".claude/skills",".copilot/skills",".github/skills","skills"];
   const home=options.home??homedir();
-  const installed=expected.filter(name=>localRoots.some(dir=>existsSync(join(root,dir,name,"SKILL.md"))) ||
-    [".agents/skills",".claude/skills",".copilot/skills"].some(dir=>existsSync(join(home,dir,name,"SKILL.md"))));
-  const missingSkills=expected.filter(name=>!installed.includes(name));
+  const installation=inspectInstallation(root,undefined,home);
+  const installed=installation.installed, missingSkills=installation.missing;
   const retired: {name:string;owner:string;scope:"project"|"home";locations:string[];confirmedSource:boolean}[]=[];
   let lock: Record<string,{source?:string}> = {};
   try { lock=JSON.parse(read("skills-lock.json")).skills??{}; } catch {}
@@ -255,7 +255,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   }
   if(retired.length) issue("warning",".agents/skills","Retired aliases remain installed; remove only this repository's proven copies in the approved scope using the skills CLI. Unknown/global provenance requires review.");
 
-  if (missingSkills.length) issue("warning",".agents/skills","Some skills were not found in known locations; confirm with the skills CLI (plugin or isolated agent installations may differ).");
+  if (!installation.ready) issue("warning",".agents/skills",`Incomplete physical installation: missing ${missingSkills.join(", ")||"none"}; stale ${installation.stale.join(", ")||"none"}. Repair before recording an upgrade or starting a workflow.`);
   if (!agents.length || !markers.length) proposals.push({path:agents[0]??"AGENTS.md",action:"Run approved pm-setup to install managed instructions."});
   const target=markers[0]?.path;
   const section=target?sectionState(read(target),reference,pmRoot,
@@ -283,7 +283,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const dirtyTargets=[...dirtyPaths].filter(path=>targets.has(path)).sort();
   for (const path of dirtyTargets) issue("warning",path,"Potential migration target has existing edits; review exact overlapping changes and snapshot worktree/index before approval.");
   for (const path of targets) if (!safe(path)) issue("blocker",path,"Potential migration target is unsafe or linked.");
-  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,retired,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
+  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,stale:installation.stale,ready:installation.ready,retired,scope:installation.scope,directory:installation.directory},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
 }
 
 if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

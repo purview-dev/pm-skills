@@ -64,7 +64,7 @@ Route via orchestration.md. Explicit requests approve that scoped step. Dispatch
 | `pm-docs` | Manage knowledge portal, docs, export and validation |
 | `pm-help` | Explain capabilities, diagnose setup, recommend tools and author skills |
 
-**Operation routing:** Resolve legacy names and persisted checkpoints using the table below. For example, `pm-next R-001` means `pm-session claim R-001`. Read only the selected owner's procedure; do not invoke the old name as a skill or perform a second handoff. Do not rewrite old checkpoints merely to rename a command.
+**Operation routing:** Resolve legacy names and persisted checkpoints using the table below. For example, `pm-next R-001` means `pm-session claim R-001`. Read only the selected owner's procedure; do not invoke the old name as a skill or perform a second handoff. Do not rewrite old checkpoints merely to rename a command. If a required capability is missing or reportedly retired, verify the actual bundle and use the scoped repair in install.md before any state transition; never remove a current owner or simulate a missing checkpoint.
 
 | Owner | Legacy operation names (not skills) |
 | --- | --- |
@@ -94,6 +94,7 @@ cites it. A missing file is a broken install: run `pm-setup`.
 
 | File | Holds |
 | --- | --- |
+| `install.md` | Verify actual installation and recover missing owners |
 | `upgrade.md` | Upgrading before work resumes, version notes, Rules version, Skills version, Legacy version |
 | `proportionality.md` | Work classes, proportionate process, maintenance during a workflow, execution intent, continuing into validation |
 | `assurance.md` | Risk-based verification and bounded delegation |
