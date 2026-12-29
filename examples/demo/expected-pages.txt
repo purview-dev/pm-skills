@@ -5,7 +5,7 @@ delivery-prototype/index.html
 delivery/architecture/index.html
 delivery/design-system/index.html
 delivery/engineering/index.html
-delivery/index/index.html
+delivery/index.html
 delivery/journey/index.html
 delivery/operations/index.html
 delivery/research/index.html
