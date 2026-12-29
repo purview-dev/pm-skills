@@ -105,9 +105,12 @@ and `Explain <ID>`.
    PM root as preserved; never suggest staging/committing them. Step 9
    commits only owned PM paths.
 5. **done:** require pm-verify evidence for the current item and revision.
-   For rules 26+, apply `<pm-verify skill>/references/receipt.md` before closing; the
-   committed receipt rides the completion record. For product-linked items run the product gate for the exact item branch
-   revision; apply recovery.md on errors or stale evidence before stopping. For historical/unlinked items
+   For rules 26+, apply `<pm-verify skill>/references/receipt.md` before closing;
+   the committed receipt rides the completion record. For product-linked items,
+   or if delivery.json is adopted in either worktree, run the product gate once
+   for the exact item branch revision with canonical PM worktree as `--root`
+   and actual item worktree as `--delivery-root`. Apply recovery.md on errors,
+   missing scope, outdated reviews or stale evidence before stopping. For historical/unlinked items
    verify Done when without inventing product links. Then check every line under `## Done when` against evidence (test
    output, file existence, command output). If any is unproven, stay in
    `pause` and list them. If the plan file has any `- [ ]` box, stay in

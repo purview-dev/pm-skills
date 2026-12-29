@@ -73,7 +73,7 @@ function installConsumer(): string {
 
 describe("the performance budgets", () => {
   it("keeps multi-operation routers concise and their default procedure reachable", () => {
-    for (const name of ["setup","help","discover","roadmap","status","design","execute","verify"]) {
+    for (const name of ["setup","help","discover","roadmap","status","design","execute","verify","ship"]) {
       const folder = `skills/pm-${name}`;
       const router = read(`${folder}/SKILL.md`);
       expect(router.length).toBeLessThan(2200);

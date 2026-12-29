@@ -19,7 +19,7 @@ export default defineConfig({
 					{ label: 'Project', base: '.', include: ['README.md', 'AGENTS.md'], prefix: 'project/' },
 					{ label: 'Guide', base: 'docs/wiki', include: ['Home.md', '*/*.md'], prefix: 'docs/' },
 					{ label: 'Skills', base: 'skills', include: ['*/SKILL.md'], prefix: 'skills/', indexFile: 'SKILL.md' },
-					{ label: 'References', base: 'skills', include: ['*/references/*.md', '*/templates/*/MODULE.md'], prefix: 'skills/', collapsed: true },
+					{ label: 'References', base: 'skills', include: ['*/references/*.md', '*/references/*/operation.md', '*/references/constitution/profiles.md', '*/templates/*/MODULE.md'], prefix: 'skills/', collapsed: true },
 				],
 			},
 			views: ['now', 'milestones', 'graph', 'features', 'inbox', 'briefs', 'strategy', 'decisions'],

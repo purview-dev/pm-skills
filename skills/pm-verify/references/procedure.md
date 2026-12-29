@@ -10,6 +10,8 @@ Read the PM rules, owning NOW.md, approved spec, plan, product requirements
 and relevant engineering rules. Verify the actual item branch and diff
 against its PM base. Never declare a check passed without observed evidence.
 
+For indexed items apply `<pm-setup skill>/references/delivery.md` and run the delivery gate for the current item. Resolve stale reviews before receipt; use experience or systems procedures where applicable.
+
 1. Select depth based on change risk: quick (targeted checks and diff),
    standard (all applicable acceptance, regression, architecture, security,
    accessibility and operational checks), or high assurance (independent
@@ -41,7 +43,7 @@ against its PM base. Never declare a check passed without observed evidence.
    changes invalidate evidence, run verification again.
 6. If manual acceptance is mandatory, invoke pm-accept and persist the actual
    acceptance evidence; do not interpret silence as assent. Then run
-   `bun <pm-specify skill>/scripts/product.ts gate R-NNN --root <main worktree> --revision <item commit SHA>`
+   `bun <pm-specify skill>/scripts/product.ts gate R-NNN --root <main worktree> --delivery-root <item worktree> --revision <item commit SHA>`
    and resolve errors before handing off to pm-checkpoint done.
    Return to the caller with findings and checks, never merge yourself.
 7. For rules 26+, prepare the verification receipt for checkpoint completion

@@ -19,7 +19,7 @@ export const required = {
   "update-pm-skills-during-item": 1, "immediate-execution-not-backlog": 1,
   "maintenance-preserves-staging": 1, "update-partially-applied": 1,
   "update-refreshes-stale-export": 1, "docs-site-install-failure": 1,
-  "docs-site-build-failure": 1
+  "docs-site-build-failure": 1, "delivery-experience-greenfield": 1, "delivery-brownfield-impact": 1, "delivery-outcome-unmeasured": 1
 };
 export function inputDigest(at = root) {
   const hash = createHash("sha256");

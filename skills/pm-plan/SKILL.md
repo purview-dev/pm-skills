@@ -7,6 +7,8 @@ description: Use to break designs into independently verifiable implementation t
 
 **Outcome:** Verify the saved plan maps each task to a concrete output, dependencies and repeatable check, covers Done when and records the checkpoint.
 
+For an adopted delivery index, read scoped design and current reviews; map tasks to PS/AC and artifact IDs, not copied requirements. Include applicable native contract, experience, architecture, security and operational checks.
+
 Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
 
 Read the PM rules, owning NOW.md, approved spec, relevant ADRs and

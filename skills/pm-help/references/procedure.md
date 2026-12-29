@@ -40,20 +40,20 @@ Explain the row; read the skill only when details are needed.
 | Skill | Responsibility |
 | --- | --- |
 | `pm-setup` | Install, initialize, assess, configure, upgrade and migrate planning |
-| `pm-discover` | Discover product evidence, analyse requirements and explore experiments |
+| `pm-discover` | Discover customer needs, research evidence, requirement impact and experiments |
 | `pm-specify` | Define, revise and maintain product requirements and decisions |
 | `pm-shape` | Brainstorm, challenge, compare alternatives and slice ideas |
 | `pm-strategy` | Set vision, strategy, milestones and priorities |
 | `pm-roadmap` | Manage roadmap, board, items, inbox, bugs and backlog review |
 | `pm-status` | Read current status, ordered queue and landing state |
-| `pm-design` | Design delivery scope, record architecture decisions and engineering principles |
+| `pm-design` | Design delivery scope, experiences, systems, contracts and engineering principles |
 | `pm-plan` | Break designs into independently verifiable implementation tasks |
 | `pm-execute` | Implement, debug, revise, delegate and manage isolated worktrees |
-| `pm-verify` | Verify implementation, tests, review and acceptance evidence |
+| `pm-verify` | Verify implementation, experience, systems, security and acceptance evidence |
 | `pm-session` | Claim, checkpoint, pause, resume and reconcile delivery sessions |
 | `pm-risk` | Identify, assess, review and mitigate risks |
-| `pm-ship` | Publish, monitor, merge and sync verified delivery |
-| `pm-docs` | Manage docs sites, export planning JSON and validate PM files |
+| `pm-ship` | Land verified delivery, assess release readiness and observe outcomes |
+| `pm-docs` | Manage knowledge and docs sites, export planning JSON and validate PM files |
 | `pm-help` | Explain capabilities, diagnose setup, recommend tools and author skills |
 
 Concepts to explain on request, from the pm-skills section and

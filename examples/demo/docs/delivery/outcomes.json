@@ -1,0 +1,20 @@
+{
+  "metrics": [
+    {
+      "metric": "Cancellation to available-slot notification",
+      "unit": "seconds",
+      "baseline": null,
+      "target": 60,
+      "direction": "at-most",
+      "source": "PS-001/AC-001; collect actual release-scoped notification telemetry"
+    },
+    {
+      "metric": "Unaided waitlist task completion",
+      "unit": "percent",
+      "baseline": null,
+      "target": 90,
+      "direction": "at-least",
+      "source": "Proposed synthetic target, actual usability study required"
+    }
+  ]
+}

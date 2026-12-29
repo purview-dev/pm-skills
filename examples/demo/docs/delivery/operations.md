@@ -1,0 +1,3 @@
+# Waitlist operational design
+
+Proposed target: PS-001 notification within one minute. Track cancellation→notification latency, outbox backlog, send failures, retries and duplicate allocation; alert owner on breach. On failure inspect backlog and redacted trace, pause unsafe retries, reconcile offers against capacity and safely replay idempotent messages. Rollout behind existing approved mechanism with backward-compatible schema; if errors rise stop rollout and restore prior behavior or forward repair. Verify recovery on isolated fixture before release; record actual deployment, support contact and observation window. No real production access or measured SLO.

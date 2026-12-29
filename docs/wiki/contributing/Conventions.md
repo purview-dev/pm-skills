@@ -48,3 +48,5 @@ site, bounded PM actions, and Markdown.
   every change.
 - Markdown follows the repository's configured markdownlint defaults.
   Long lines are allowed (`MD013` is disabled).
+
+- New product/delivery disciplines extend the existing capability routers, not the discoverable inventory. Validate the selected mode, graph links, scope, stale-review detection, outcome provenance and negative cases. The optional delivery index references existing artifacts; it never replicates the product book or evidence ledger.

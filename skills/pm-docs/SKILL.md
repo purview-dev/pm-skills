@@ -1,6 +1,6 @@
 ---
 name: pm-docs
-description: Use to manage docs sites, export planning JSON and validate PM files.
+description: Use to manage delivery knowledge and docs sites, export planning JSON and validate PM files.
 ---
 
 # pm-docs
@@ -16,5 +16,6 @@ Read only the selected procedure. Old names are aliases; resolve paths from its 
 | `site` | Plan, maintain or build the docs site | [Operation](references/pm-docs-site/operation.md) | `pm-docs-site` |
 | `export` | Write, check or query JSON export | [Operation](references/pm-export/operation.md) | `pm-export` |
 | `lint` | Check or fix PM file format | [Operation](references/pm-lint/operation.md) | `pm-lint` |
+| `knowledge` | Delivery knowledge portal, traceability and outcome overview | [Operation](references/knowledge/operation.md) | — |
 
 Infer the operation from intent; ask only if a material choice remains. Apply the shared completion contract in `<pm-setup skill>/references/orchestration.md`.

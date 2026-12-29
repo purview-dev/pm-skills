@@ -1,0 +1,37 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Synthetic waitlist interface",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/classes/{classId}/waitlist": {
+      "post": {
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Waitlist entry created"
+          },
+          "409": {
+            "description": "Existing entry or unavailable class"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        }
+      }
+    }
+  }
+}

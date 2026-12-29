@@ -1,6 +1,6 @@
-# pm-skills
+# Delivery Skills
 
-Native product discovery, exploration and delivery skills for AI coding agents. They are designed for literal, predictable, low-friction output: one next action, an explicit
+Native product discovery, experience, systems design and engineering delivery skills for AI coding agents. They are designed for literal, predictable, low-friction output: one next action, an explicit
 "done when", and fixed templates.
 
 ## What the skills do
@@ -96,6 +96,7 @@ See [Product discovery and delivery](guide/Product-Discovery.md).
 | [Native product and engineering lifecycle](guide/Engineering-Lifecycle.md) | Durable discovery, engineering assurance and behavioural coverage |
 | [Migration](guide/Migration.md) | Assess, import and verify existing workflows and projects |
 | [The docs-site package](guide/Docs-Site-Package.md) | How a site uses `@purview-dev/pm-docs-site`: its options, commands, and versions |
+| [Product and systems delivery](guide/Product-and-Systems-Delivery.md) | Experience, architecture, contracts, assurance, operational outcomes and living traceability |
 | [Planning files](reference/Planning-Files.md) | What `pm-init` creates and what each file holds |
 | [Version history](reference/Version-History.md) | What each rules version changed |
 | [Architecture](contributing/Architecture.md) | How the skills, rules, exporter, linter, and docs-site package fit together |
