@@ -1,5 +1,11 @@
 # Installation
 
+Version 32 installs 16 PM capabilities. Earlier pm-* command names are
+operation aliases, not additional install targets. Existing planning files
+and persisted checkpoints retain their contents; pm-setup coordinates
+the upgrade and reports obsolete installed copies. Use the owning
+capability for new requests.
+
 How to install the skills, then set up the planning files in
 your repository.
 
@@ -38,15 +44,14 @@ optional shorthand.
 2. "Create the planning files" writes `planning/VISION.md` by default and
    seeds the roadmap. Setup asks where to store the planning files first;
    choose a different repository-relative directory if needed. `pm-init` then
-   asks the full configuration questions (Handoffs, Limits, Commits,
-   Interaction, Landing), each offering its recommended default.
+   offers the configuration defaults together, asking only about selected
+   deviations (Handoffs, Limits, Commits, Interaction, Landing).
 3. "What should I do next?" shows your own queue and the one next action. The
    agent can explain, diagnose or recommend anything else the same way.
 4. "Change pm-skills settings", "reset settings to defaults" or
    `pm-setup configure` sets, updates or resets any of the configuration
-   settings, individually or all at once. An upgrade asks the full interview
-   when a setting or Handoffs row is missing or invalid; otherwise it leaves
-   `config.md` unchanged.
+   settings, individually or all at once. An upgrade repairs only missing
+   or invalid settings; otherwise it leaves `config.md` unchanged.
 5. "Upgrade the docs site", "update pm-skills" or "fix the planning tools" are
    maintenance: they run in place, beside an active item. See
    [Proportionate work and independent maintenance](Proportionate-Work.md).

@@ -22,7 +22,7 @@ A feature page should show which items revise it, and a unit test should pin tha
 ## Non-goals
 
 - Done revisions. `LOG.md` Done lines and the export's `log.done` entries carry no `Revisits`, so a revision drops off the page once it is done. That needs an export format change (schemaVersion 6), so it is parked as `planning/inbox/2026-11-22-1809-done-revisions-lose-revised-by.md` (user decision, 2026-11-22).
-- The copied templates in `skills/pm-docs-site/templates/`, which already list "Revised by" and are frozen (`STRATEGY.md` Not doing).
+- The copied templates in `skills/pm-docs/references/pm-docs-site/templates/`, which already list "Revised by" and are frozen (`STRATEGY.md` Not doing).
 
 ## Approaches
 

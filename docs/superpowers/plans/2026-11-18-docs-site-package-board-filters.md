@@ -141,7 +141,7 @@ export function lanes(cards: BoardCard[], group: GroupBy, milestones: { id: stri
 | done | R-025 Tenant model | both | — | M1 | green (RK-009 accepted, low × low) |
 
 - [x] **Step 1: Add** R-021 to R-024 to `roadmap.next` (R-021, R-023 `owner: user`; R-024 `label: waiting`, `dependsOn: ['R-022']`) and to `board.columns` as above; add R-025 to `log.done` (newest first) and `board.columns.done`; add RK-006 to RK-009 to `risks.open` and RK-010 to `risks.closed`, each with `rag` equal to its derived value; update every `counts` field the additions change.
-- [x] **Step 2: Validate** `bun ../../skills/pm-export/scripts/export.ts validate test/fixtures/planning.json` — expected: valid.
+- [x] **Step 2: Validate** `bun ../../skills/pm-docs/references/pm-export/scripts/export.ts validate test/fixtures/planning.json` — expected: valid.
 - [x] **Step 3: Add** the new pages to `expected-pages.txt` (`plan/features/r-021/index.html` … `r-025`, `plan/risks/rk-006/index.html` … `rk-010`), sorted like the existing lines.
 - [x] **Step 4: Run** `bun test` — expected PASS (existing assertions on the fixture that count items or risks are updated to the new totals, not weakened).
 - [x] **Step 5: Commit** `test(pm-docs-site): fixture board covers every owner, milestone, size, and RAG`

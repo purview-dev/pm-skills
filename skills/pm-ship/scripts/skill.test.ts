@@ -8,7 +8,7 @@ import { describe, expect, it } from "bun:test";
 // request up to Fix attempts (ADR-028), pm-ship never writes the PM root, and
 // a merge continues only an authorised bounded batch through pm-next.
 
-const read = (...parts: string[]) => readFileSync(join(import.meta.dir, "..", "..", ...parts), "utf8").replace(/\s+/g, " ");
+const read = (...parts: string[]) => readFileSync(join(import.meta.dir,"../..", ...parts), "utf8").replace(/\s+/g, " ");
 const skill = read("pm-ship", "SKILL.md");
 const workflow = read("pm-setup", "references", "workflow.md");
 const commit = read("pm-setup", "references", "commit.md");

@@ -4,7 +4,7 @@
 
 **Goal:** Ship `@purview-dev/pm-docs-site` `0.1.0-pre.4` with Mermaid and `--port`/`--host`, migrate `docs-site/` to a four-file consumer of it, and rewrite the `pm-docs-site` skill against the package instead of its templates.
 
-**Architecture:** The package gains a Sätteri mdast plugin that renders ```` ```mermaid ```` fences to inline SVG with Pele at build time, a CLI that passes the port and host to Astro, and a reproducibility check. A new skill script, `skills/pm-docs-site/scripts/consumer.ts`, writes a package site's files and migrates a template site, using a frozen list of template paths. Once that list exists, the templates, `site.ts`, and their `validate.ts` checks are deleted.
+**Architecture:** The package gains a Sätteri mdast plugin that renders ```` ```mermaid ```` fences to inline SVG with Pele at build time, a CLI that passes the port and host to Astro, and a reproducibility check. A new skill script, `skills/pm-docs/references/pm-docs-site/scripts/consumer.ts`, writes a package site's files and migrates a template site, using a frozen list of template paths. Once that list exists, the templates, `site.ts`, and their `validate.ts` checks are deleted.
 
 **Tech Stack:** Bun, TypeScript, Astro `7.4.8`, Starlight `0.42.10`, `@astrojs/markdown-satteri` `0.4.10`, `satteri` `0.11.7`, `pele` `1.13.0`, `bun test`.
 
@@ -177,7 +177,7 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
   - Delete the "Until roadmap item R-013 migrates…" sentence.
   - Document the four-file consumer: the `package.json`, `astro.config.ts`, and `.gitignore` contents, and `bun.lock` from `bun add @purview-dev/pm-docs-site --exact`.
   - Document every option, with the table kept, plus a `## Mermaid` section (supported fences, build-time SVG, a parse error fails the build, a custom processor turns it off), and the CLI's `--port`/`--host`/`PORT`/`HOST` and `peers architecture`.
-  - Add a `## Running under Aspire` section with the plain C# snippet from `skills/pm-docs-site/templates/aspire/MODULE.md`, run mode only.
+  - Add a `## Running under Aspire` section with the plain C# snippet from `skills/pm-docs/references/pm-docs-site/templates/aspire/MODULE.md`, run mode only.
 - [x] **Step 3:** Make the same changes in `docs/wiki/guide/Docs-Site-Package.md`, with every version mention at `0.1.0-pre.4`.
 - [x] **Step 4: Run** `just validate` (the `versionDrift` check) and `bunx markdownlint-cli2 packages/pm-docs-site/README.md docs/wiki/guide/Docs-Site-Package.md`. Expected: both clean.
 - [x] **Step 5: Commit** `docs(pm-docs-site): document the 0.1.0-pre.4 consumer`.
@@ -186,10 +186,10 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
 
 **Files:**
 
-- Create: `skills/pm-docs-site/references/template-files.md`
-- Create: `skills/pm-docs-site/scripts/consumer.ts`
-- Test: `skills/pm-docs-site/scripts/consumer.test.ts`
-- Modify: `justfile` `test` and `.github/workflows/ci.yml` "Test scripts" (add `skills/pm-docs-site/`)
+- Create: `skills/pm-docs/references/pm-docs-site/references/template-files.md`
+- Create: `skills/pm-docs/references/pm-docs-site/scripts/consumer.ts`
+- Test: `skills/pm-docs/references/pm-docs-site/scripts/consumer.test.ts`
+- Modify: `justfile` `test` and `.github/workflows/ci.yml` "Test scripts" (add `skills/pm-docs/references/pm-docs-site/`)
 
 **Interfaces:**
 
@@ -202,7 +202,7 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
   - `migrate <site> [--include-unlisted]` stops with exit 1 and lists `unlisted` when it is non-empty and the flag is absent, before deleting anything. Otherwise it deletes the listed paths, then the manifest, writes `astro.config.ts`, and rewrites `package.json` (the dependency the caller adds next; scripts `dev`/`build`/`check` = `pm-docs-site <cmd>`, `preview` = `astro preview`; name, `private`, `type`, and `description` kept). It prints the hand-edit `Note` naming `git show HEAD:<path>`.
   - `write <site> --options <json>` writes `astro.config.ts`, `package.json` (as `migrate` does), and `.gitignore` (`node_modules/`, `dist/`, `.astro/`) when it is missing.
 
-- [x] **Step 1: Generate the inventory, before any template is deleted.** Run a one-off `bun -e` that imports `render` from `skills/pm-docs-site/scripts/site.ts` and renders a manifest with every module (`repo-docs`, `architecture`) and every view. The architecture module's placeholder values come from `templates/architecture/MODULE.md`. Collect the paths, adding `SITE_OWNED` and `pm-docs-site.json`.
+- [x] **Step 1: Generate the inventory, before any template is deleted.** Run a one-off `bun -e` that imports `render` from `skills/pm-docs/references/pm-docs-site/scripts/site.ts` and renders a manifest with every module (`repo-docs`, `architecture`) and every view. The architecture module's placeholder values come from `templates/architecture/MODULE.md`. Collect the paths, adding `SITE_OWNED` and `pm-docs-site.json`.
   - Write `references/template-files.md`: a short heading, one sentence on its purpose (frozen on 2026-11-24, read by `consumer.ts migrate`), and one bullet per path, `` - `<path>` `<sha256 of docs-site/<path> or none>` ``.
   - The SHA-256 is that of this repository's current `docs-site/` file, or `none` when this site does not have it.
   - Do not commit the one-off command.
@@ -212,7 +212,7 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
   - `migrate` with an added `src/pages/extra.astro` exits 1, lists `src/pages/extra.astro`, and leaves every file in place (Review Focus 5). With `--include-unlisted`, it deletes the file.
   - `renderAstroConfig` output for the real site's options equals a checked-in expected string. Write that string once by hand from spec section 2.
   - A manifest with `LIKEC4_DIR` gives `architectureDir` and `options.architecture.project`.
-- [x] **Step 3: Run** `bun test skills/pm-docs-site/`. Expected: FAIL.
+- [x] **Step 3: Run** `bun test skills/pm-docs/references/pm-docs-site/`. Expected: FAIL.
 - [x] **Step 4: Implement** `consumer.ts`. It deletes only listed paths and removes folders it empties.
 - [x] **Step 5: Run** the tests. Expected: PASS.
 - [x] **Step 6: Commit** `feat(pm-docs-site): consumer script and frozen template inventory`.
@@ -226,7 +226,7 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
 - Modify: `docs-site/package.json`, `docs-site/bun.lock`
 - Modify: `justfile` (`docs`, `docs-preview`, `docs-check`), `.github/workflows/ci.yml` (the `docs-site` job)
 
-- [x] **Step 1: Run** `bun skills/pm-docs-site/scripts/consumer.ts migrate docs-site`. Expected: exit 0, with exactly the four files and `node_modules/` left.
+- [x] **Step 1: Run** `bun skills/pm-docs/references/pm-docs-site/scripts/consumer.ts migrate docs-site`. Expected: exit 0, with exactly the four files and `node_modules/` left.
 - [x] **Step 2: Edit `astro.config.ts`.** Set `views` to `['now', 'milestones', 'graph', 'features', 'inbox', 'briefs', 'strategy', 'decisions']` and `docs.root` to `'..'`, keep the four sources, and write a header comment naming the `just` recipes. In `package.json`, set the only dependency to `"@purview-dev/pm-docs-site": "file:../packages/pm-docs-site"`. Run `bun install` in `docs-site/` to regenerate `bun.lock`.
 - [x] **Step 3: Update `justfile`.**
   - `docs`, `docs-preview`, and `docs-check` first run `cd packages/pm-docs-site && node scripts/build.ts` (as `demo` does: drop the `working-directory` attribute and use `cd docs-site && …` lines).
@@ -245,10 +245,10 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
 
 **Files:**
 
-- Delete: `skills/pm-docs-site/templates/site/`, `templates/repo-docs/`, `templates/architecture/`, `scripts/site.ts`
-- Modify: `skills/pm-docs-site/SKILL.md`, `skills/pm-docs-site/references/spec.md`, `skills/pm-docs-site/templates/aspire/MODULE.md`
+- Delete: `skills/pm-docs/references/pm-docs-site/templates/site/`, `templates/repo-docs/`, `templates/architecture/`, `scripts/site.ts`
+- Modify: `skills/pm-docs/references/pm-docs-site/operation.md`, `skills/pm-docs/references/pm-docs-site/references/spec.md`, `skills/pm-docs/references/pm-docs-site/templates/aspire/MODULE.md`
 - Modify: `scripts/validate.ts` (delete `checkDocsSite`'s template checks, the placeholder loop, the manifest/`differences` block, and the `site.ts` import; add the checks below)
-- Modify: `skills/pm-docs-site/scripts/consumer.test.ts` (generate its scratch template site from `references/template-files.md` plus fixed contents, now that `site.ts` is gone)
+- Modify: `skills/pm-docs/references/pm-docs-site/scripts/consumer.test.ts` (generate its scratch template site from `references/template-files.md` plus fixed contents, now that `site.ts` is gone)
 
 **Interfaces:**
 
@@ -260,7 +260,7 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
   - The checks:
     - `SUPPORTED_SCHEMA_VERSIONS` in `packages/pm-docs-site/lib/schema-version.ts` (regex `Object.freeze\(\[([\d, ]+)\]\)`) includes `planning.schema.json`'s const. Message: `pm-docs-site package: SUPPORTED_SCHEMA_VERSIONS lacks schemaVersion <n>`.
     - SKILL.md contains `This skill reads schemaVersion <n>.` (kept).
-    - The version in SKILL.md's ``Minimum package version: `<v>` `` line is `compare(v, packageVersion) <= 0` with `scripts/semver.ts`. Message: `skills/pm-docs-site/SKILL.md: minimum package version <v> is above the package's <version>`.
+    - The version in SKILL.md's ``Minimum package version: `<v>` `` line is `compare(v, packageVersion) <= 0` with `scripts/semver.ts`. Message: `skills/pm-docs/references/pm-docs-site/operation.md: minimum package version <v> is above the package's <version>`.
     - `readdirSync('docs-site')`, minus `node_modules`, `dist`, and `.astro`, equals the four names. Message: `docs-site: unexpected <name> (a package site holds package.json, astro.config.ts, bun.lock, .gitignore)`.
     - The MIT check moves to `packages/pm-docs-site/src/components/lib/*.astro`, which carry it today.
     - The fixture check moves to `packages/pm-docs-site/test/fixtures/planning.json`: same schemaVersion, required keys, and `validateSchema` as the template fixture had.
@@ -274,14 +274,14 @@ git commit -m "feat(pm-docs-site): render mermaid fences with Pele at build time
   - In `MODULE.md`, drop its placeholder table's dependency on `SKILL.md` Placeholders, keeping `{{APPHOST_TO_SITE}}` and the rest as values the step fills.
 - [x] **Step 3: Rewrite `references/spec.md`** to the package site: rules, the four files, the data contract by reference to the package README, Aspire (section 10 kept), tests and acceptance, and Not doing. Delete the template-file, component, and page-file sections.
 - [x] **Step 4: Delete** the three template folders and `scripts/site.ts`. Switch `consumer.test.ts` to its own scratch generator.
-- [x] **Step 5: Run** `just validate && just test && bunx markdownlint-cli2 "skills/pm-docs-site/**/*.md"`. Expected: all pass.
+- [x] **Step 5: Run** `just validate && just test && bunx markdownlint-cli2 "skills/pm-docs/references/pm-docs-site/**/*.md"`. Expected: all pass.
 - [x] **Step 6: Commit** `feat(pm-docs-site)!: build sites on the pm-docs-site package`. The commit body states that the rules stay on 21 (prerelease line).
 
 ### Task 9: Rules, agent instructions, help, and version
 
 **Files:**
 
-- Modify: `skills/pm-setup/references/AGENTS-section.md` (rule 9, the **Docs site** definition, and a new Version 21 paragraph), then the installed section in `AGENTS.md`. `skills/pm-init/templates/config.md` is unchanged unless validate says otherwise.
+- Modify: `skills/pm-setup/references/AGENTS-section.md` (rule 9, the **Docs site** definition, and a new Version 21 paragraph), then the installed section in `AGENTS.md`. `skills/pm-setup/references/pm-init/templates/config.md` is unchanged unless validate says otherwise.
 - Modify: `AGENTS.md` (the repository part's `pm-docs-site` paragraph, and the `docs-check` and `Validate only` bullets)
 - Modify: `skills/pm-help/SKILL.md` (the `pm-docs-site` row, and diagnosis check 20)
 - Modify: `README.md` (the `pm-docs-site` row), `docs/wiki/contributing/Repository-Layout.md`

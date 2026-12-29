@@ -15,7 +15,7 @@
 - Moved text is verbatim. The only changes are repointed citations and each file's header (spec: Constraints).
 - The citation form is `(<pm-setup skill>/references/<file>: <Term>)`. In-line bold uses and `<PM base>`-style placeholders stay (spec: Citations; ADR-020 Managed section points to pm-setup reference files).
 - Estimates are characters / 4 (ADR-008 Context cost is estimated as characters / 4). The target is `always` ≤ 15,211 estimated tokens.
-- The rules stay at 21. `package.json` moves forward with `just bump prerelease`. `skills/pm-init/templates/config.md` is unchanged.
+- The rules stay at 21. `package.json` moves forward with `just bump prerelease`. `skills/pm-setup/references/pm-init/templates/config.md` is unchanged.
 - No new behaviour. `pm-setup` and `pm-help` change only the path they cite.
 - There is no `scripts/validate.test.ts`. The check lives in `scripts/rule-files.ts` with `scripts/rule-files.test.ts`, following `scripts/skill-counts.ts`.
 - Principles: none apply, because `planning/ENGINEERING.md` does not exist.

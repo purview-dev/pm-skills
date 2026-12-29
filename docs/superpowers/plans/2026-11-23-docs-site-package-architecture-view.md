@@ -200,7 +200,7 @@
 
 **Files:**
 
-- Create: `lib/architecture.ts`, ported from `skills/pm-docs-site/templates/architecture/src/lib/architecture.ts` with the placeholder path removed.
+- Create: `lib/architecture.ts`, ported from `skills/pm-docs/references/pm-docs-site/templates/architecture/src/lib/architecture.ts` with the placeholder path removed.
 - Create: `src/routes/architecture/[group].astro`, ported from the template page. It reads `virtual:pm-docs-site/config` `architecture.project` and imports `@purview-dev/astroc4/components/LikeC4View.astro` by package name.
 - Modify: `lib/sidebar.ts`. When `architecture.project` is set, add an `Architecture` link group (one entry per group) after the plan group.
 - Test: `test/architecture.test.ts` (port `templates/architecture/src/lib/architecture.test.ts`), `test/sidebar.test.ts`.
@@ -269,7 +269,7 @@
 - [x] **Step 2:** Run `just demo-check`. Expected: FAIL (no architecture pages yet).
 - [x] **Step 3:** Add the model, the page, the config, and the dependencies.
 - [x] **Step 4:** Run `just package-test`. Expected: PASS, including `demo-check` and `install.test.ts`.
-- [x] **Step 5:** Regenerate the demo export only if the demo PM files changed: `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`.
+- [x] **Step 5:** Regenerate the demo export only if the demo PM files changed: `bun skills/pm-docs/references/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`.
 - [x] **Step 6: Commit.** `git commit -m "feat(pm-docs-site): demo architecture and markers" -- examples/demo scripts/check-demo.ts packages/pm-docs-site/test/install.test.ts`
 
 ### Task B5: Docs

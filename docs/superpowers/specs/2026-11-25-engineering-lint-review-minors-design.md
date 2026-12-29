@@ -9,7 +9,7 @@
 Close the nine minor findings from R-034's final review so the engineering
 lint rules, their documentation, and `pm-engineering` behave as their text
 says. Done when: each finding is fixed (or has a one-line won't-fix reason
-in the plan), the drift test in `skills/pm-lint/scripts/lint.test.ts`
+in the plan), the drift test in `skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 compares rule text as well as IDs, the Challenge protocol's "applies in"
 list names `pm-engineering`, and `just lint-check` passes.
 
@@ -33,7 +33,7 @@ description.
 
 ## Fixes
 
-1. `fixStructure` (`skills/pm-lint/scripts/structure.ts`): the Principles
+1. `fixStructure` (`skills/pm-docs/references/pm-lint/scripts/structure.ts`): the Principles
    comparator sorts blocks without an EP ID after numbered ones, stable
    among themselves, so the order is total.
 2. `title/length` stays the rule for long principle titles; its summary
@@ -46,7 +46,7 @@ description.
    PM files do.
 6. Technology order uses `localeCompare(other, "en")` in both the check and
    the fix, so the result does not depend on the host locale.
-7. The fresh-install test also asserts `skills/pm-init/SKILL.md`'s file
+7. The fresh-install test also asserts `skills/pm-setup/references/pm-init/operation.md`'s file
    table has the `ENGINEERING.md` row.
 8. Add `pm-engineering` (add and change) to the Challenge protocol's
    "applies in" list in `skills/pm-setup/references/AGENTS-section.md`,

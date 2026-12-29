@@ -301,3 +301,45 @@ Automatic landing under `## Landing`:
 
 Run `pm-setup`; no configuration change is required. Set `Landing` `Merge:
 auto` to land completed items automatically.
+
+## Version 28
+
+Completion requires specific passing observations, not only a Boolean.
+Use the existing completion gate and verification receipts; no new PM
+state file is required. Discovery detects repeated question wording and
+stable decision keys, including across areas. New questions record a
+decision key; explicit revisions reference the original question and
+reason. Existing journal events need no rewrite.
+Configuration adopts a confirmed default bundle or selected deviations;
+upgrades repair only missing/invalid settings and preserve every valid
+setting. No new configuration key is required.
+
+## Versions 29–31
+
+See `references/upgrade-history.md` for these changes.
+
+## Version 32
+
+The 42 shipped skills become 16 capabilities. The 28 retired names are
+operation aliases under their owning capabilities; no historical command
+or checkpoint requires rewriting. Native design/plan/execute/finish
+handoffs, PM state and export schema are unchanged.
+
+Install the full new inventory. Use the CLI to remove only old names whose
+installation provenance is this repository and whose scope is covered
+by the approved upgrade. Check project and global installs separately;
+never remove an unrelated or unverified skill or modify another project.
+Report remaining retired copies as an incomplete consolidation. Resolve
+legacy operation aliases to the current owner even when a stale copy is
+present. Refresh managed instructions; verify the new inventory and
+operation files before updating the recorded version. Existing custom
+handoffs and output paths are preserved; resolve historical aliases
+without rewriting them. Reinstall repository-local links using its setup
+script. Update pre-commit hooks referencing moved script paths only where
+the existing hook is proven managed; preserve custom hooks.
+
+## Version 33
+
+Eight multi-operation capability routers load only the selected procedure.
+The completion gate requires declared criteria and output paths, with matching passing evidence.
+Update installed skills and managed instructions together; no PM state or export schema migration is needed.

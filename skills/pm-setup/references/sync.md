@@ -15,7 +15,7 @@ Part of the pm-skills rules, installed with `pm-setup`. Read when a step fetches
   stops: print the git output and the branch's ahead and behind counts.
   Never merge, rebase, or stash to make it succeed. For the PM branch, run
   **PM sync** (`pull`) instead when Bun is installed.
-- **PM sync:** `bun <pm-next skill>/scripts/sync.ts <release | pull |
+- **PM sync:** `bun <pm-session skill>/references/pm-next/scripts/sync.ts <release | pull |
   driver> --root "<worktree it runs in>" --pm-root <PM root>`, the one
   script that moves the PM branch, so it stays mergeable under every pull
   request merge method (merge commit, squash, rebase). `release` runs from

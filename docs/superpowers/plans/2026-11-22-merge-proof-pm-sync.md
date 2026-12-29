@@ -4,7 +4,7 @@
 
 **Goal:** After any pull request merge (merge commit, squash, or rebase), the PM branch fast-forwards on pull and PM state never conflicts.
 
-**Architecture:** A dependency-free Bun script, `skills/pm-next/scripts/sync.ts`, owns the PM branch moves:
+**Architecture:** A dependency-free Bun script, `skills/pm-session/references/pm-next/scripts/sync.ts`, owns the PM branch moves:
 
 - `release` moves the local PM branch back to its remote after an item branch takes its commits.
 - `pull` fast-forwards the PM branch, or repairs a diverged one by carrying its PM-root changes onto the remote with a 3-way apply.
@@ -17,7 +17,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 ## Global Constraints
 
-- Dependency-free: import only `node:` and `bun:` modules, like `skills/pm-export/scripts/`.
+- Dependency-free: import only `node:` and `bun:` modules, like `skills/pm-docs/references/pm-export/scripts/`.
 - State-changing git commands the script may run, and nothing else:
   - `git fetch <remote> --prune`;
   - `git merge --ff-only <remote>/<PM branch>`, run only when the PM branch is checked out;
@@ -50,14 +50,14 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 **Files:**
 
-- Create: `skills/pm-next/scripts/sync.ts`
-- Create: `skills/pm-next/scripts/sync.test.ts`
-- Modify: `justfile` (the `test` recipe adds `skills/pm-next/`)
+- Create: `skills/pm-session/references/pm-next/scripts/sync.ts`
+- Create: `skills/pm-session/references/pm-next/scripts/sync.test.ts`
+- Modify: `justfile` (the `test` recipe adds `skills/pm-session/references/pm-next/`)
 - Modify: `docs/superpowers/specs/2026-11-22-merge-proof-pm-sync-design.md` (Design item 2, per the ruling)
 
 **Interfaces:**
 
-- Produces the CLI: `bun skills/pm-next/scripts/sync.ts <release|pull> [--root <repo>] [--pm-root planning/] [--pm-branch <name>] [--remote <name>]`.
+- Produces the CLI: `bun skills/pm-session/references/pm-next/scripts/sync.ts <release|pull> [--root <repo>] [--pm-root planning/] [--pm-branch <name>] [--remote <name>]`.
   - The defaults come from `<PM root>/config.md`: `PM branch` (else the main worktree's current branch). `--remote` defaults to the PM branch's upstream remote, else `origin`, else none.
   - It prints one result line on stdout and exits 0, or exits 1 with `sync: <reason>` on stderr.
 - Produces the exports: `release(opts: SyncOptions): SyncResult` and `pull(opts: SyncOptions): SyncResult`.
@@ -83,7 +83,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
     4. Take the patch: `git diff --binary <base> <old> -- <PM root> ':!<PM root>/planning.json' ':!<PM root>/planning.schema.json'`.
     5. Move the branch to the remote (`reset --keep` when checked out, else `branch -f`).
     6. When the branch is checked out and the patch is non-empty, run `git apply -3 --index` on it.
-       - If the index then differs from HEAD, refresh the export by running `bun skills/pm-export/scripts/export.ts write --root <root> --pm-root <pm-root>` (resolved from this script's location, `../../pm-export/scripts/export.ts`), when `<PM root>/planning.json` exists.
+       - If the index then differs from HEAD, refresh the export by running `bun skills/pm-docs/references/pm-export/scripts/export.ts write --root <root> --pm-root <pm-root>` (resolved from this script's location, `../../pm-export/scripts/export.ts`), when `<PM root>/planning.json` exists.
        - Then `git add -A -- <PM root>` and commit `docs(pm): carry <n> PM commits onto <remote>/<PM branch>`. The result is `carried`.
        - If the index matches HEAD, the result is `repaired`.
     7. When the branch is not checked out, carry through a temporary index:
@@ -97,7 +97,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
        The export refresh is skipped there, with the message suffix `; run pm-export on <PM branch>.`
     8. On any failure after the move, run `git reset --keep <old>` (or `branch -f <PM branch> <old>`), exit 1, and print `sync: restored <PM branch> to <old>; <reason>`.
 
-- [x] **Step 1: Write the failing tests** in `skills/pm-next/scripts/sync.test.ts`.
+- [x] **Step 1: Write the failing tests** in `skills/pm-session/references/pm-next/scripts/sync.test.ts`.
 
   Use a helper that builds a scratch layout in `mkdtempSync`:
 
@@ -125,7 +125,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 - [x] **Step 2: Run the tests and confirm they fail**
 
-  Run: `bun test skills/pm-next/`
+  Run: `bun test skills/pm-session/references/pm-next/`
   Expected: FAIL (`Cannot find module './sync'`).
 
 - [x] **Step 3: Implement `sync.ts`** to the Interfaces and Behaviour above.
@@ -135,11 +135,11 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 - [x] **Step 4: Update the spec's Design item 2** to the 3-way apply rule (see Ruling above).
 
-- [x] **Step 5: Add `skills/pm-next/`** to the `justfile` `test` recipe.
+- [x] **Step 5: Add `skills/pm-session/references/pm-next/`** to the `justfile` `test` recipe.
 
 - [x] **Step 6: Run the tests and confirm they pass**
 
-  Run: `bun test skills/pm-next/`
+  Run: `bun test skills/pm-session/references/pm-next/`
   Expected: PASS, 9 tests and 3 `each` cases, 0 fail.
 
   Run: `just test`
@@ -148,7 +148,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 - [x] **Step 7: Commit**
 
   ```bash
-  git add skills/pm-next/scripts/sync.ts skills/pm-next/scripts/sync.test.ts justfile docs/superpowers/specs/2026-11-22-merge-proof-pm-sync-design.md
+  git add skills/pm-session/references/pm-next/scripts/sync.ts skills/pm-session/references/pm-next/scripts/sync.test.ts justfile docs/superpowers/specs/2026-11-22-merge-proof-pm-sync-design.md
   git commit -m "feat(pm-next): sync script keeps the pm branch mergeable (R-044)"
   ```
 
@@ -156,8 +156,8 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 **Files:**
 
-- Modify: `skills/pm-next/scripts/sync.ts` (adds the `driver` command)
-- Modify: `skills/pm-next/scripts/sync.test.ts`
+- Modify: `skills/pm-session/references/pm-next/scripts/sync.ts` (adds the `driver` command)
+- Modify: `skills/pm-session/references/pm-next/scripts/sync.test.ts`
 - Create or modify: `.gitattributes` (this repository)
 - Modify: `justfile` (the `install` recipe)
 
@@ -177,7 +177,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 - [x] **Step 2: Run the tests and confirm they fail**
 
-  Run: `bun test skills/pm-next/`
+  Run: `bun test skills/pm-session/references/pm-next/`
   Expected: the 2 new tests FAIL.
 
 - [x] **Step 3: Implement `driver`** in `sync.ts`.
@@ -185,20 +185,20 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 - [x] **Step 4: Register it in this repository**
 
   - Add `planning/planning.json merge=pm-export` to `.gitattributes`.
-  - Add `bun skills/pm-next/scripts/sync.ts driver` to the `just install` recipe, after `lefthook install`.
+  - Add `bun skills/pm-session/references/pm-next/scripts/sync.ts driver` to the `just install` recipe, after `lefthook install`.
 
 - [x] **Step 5: Run the tests and confirm they pass**
 
-  Run: `bun test skills/pm-next/`
+  Run: `bun test skills/pm-session/references/pm-next/`
   Expected: PASS, 0 fail.
 
-  Run: `bun skills/pm-next/scripts/sync.ts driver`
+  Run: `bun skills/pm-session/references/pm-next/scripts/sync.ts driver`
   Expected: `Merge driver registered for planning/planning.json.`, or `already registered`.
 
 - [x] **Step 6: Commit**
 
   ```bash
-  git add skills/pm-next/scripts/sync.ts skills/pm-next/scripts/sync.test.ts .gitattributes justfile
+  git add skills/pm-session/references/pm-next/scripts/sync.ts skills/pm-session/references/pm-next/scripts/sync.test.ts .gitattributes justfile
   git commit -m "feat(pm-next): planning.json merge driver (R-044)"
   ```
 
@@ -208,7 +208,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 - Modify: `skills/pm-setup/references/AGENTS-section.md`
 - Modify: `AGENTS.md` (the installed copy between the markers, kept equal by `scripts/validate.ts`)
-- Modify: `skills/pm-next/SKILL.md` (step 6)
+- Modify: `skills/pm-session/references/pm-next/operation.md` (step 6)
 - Modify: `skills/pm-setup/SKILL.md` (Step 5 item 6, and Step 6)
 - Modify: `skills/pm-help/SKILL.md` (adds check 29)
 - Modify: `package.json` (via `just bump prerelease`)
@@ -219,7 +219,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 - [x] **Step 1: Managed section**
 
-  - **Pull latest (Shared definitions):** for the PM branch, run `bun <pm-next skill>/scripts/sync.ts pull` when Bun is installed.
+  - **Pull latest (Shared definitions):** for the PM branch, run `bun <pm-session skill>/references/pm-next/scripts/sync.ts pull` when Bun is installed.
     - It fast-forwards, or repairs a diverged PM branch by carrying its PM-root commits onto the remote; a branch it cannot carry is restored and stops.
     - Without Bun, keep `pull --ff-only`, which stops on divergence.
   - **PM base:** "diverged" now runs `sync.ts pull` before stopping.
@@ -237,7 +237,7 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 
 - [x] **Step 3: `pm-setup` Step 5 item 6, "Merge driver"**
 
-  - Run `bun <pm-next skill>/scripts/sync.ts driver`. Without Bun, print the `.gitattributes` line and the two `git config` commands.
+  - Run `bun <pm-session skill>/references/pm-next/scripts/sync.ts driver`. Without Bun, print the `.gitattributes` line and the two `git config` commands.
   - Step 6 verify: `.gitattributes` may change only by that line.
 
 - [x] **Step 4: `pm-help` check 29**
@@ -259,6 +259,6 @@ A `merge=pm-export` driver keeps `planning.json` from conflicting in local merge
 - [x] **Step 7: Commit**
 
   ```bash
-  git add skills/pm-setup/references/AGENTS-section.md AGENTS.md skills/pm-next/SKILL.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md package.json
+  git add skills/pm-setup/references/AGENTS-section.md AGENTS.md skills/pm-session/references/pm-next/operation.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md package.json
   git commit -m "feat(pm-skills): pm branch sync and merge driver in the rules (R-044)"
   ```

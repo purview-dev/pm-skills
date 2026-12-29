@@ -1,19 +1,20 @@
 ---
 name: pm-shape
-description: Use when the user wants to brainstorm, discuss, explore, question, challenge, or flesh out an idea or feature - a new one, one parked in the inbox, or a roadmap item - and no development workflow is active. Interviews the user, challenges the idea, maps its ramifications, writes a brief in the PM root after every answer, and ends with one decision - add to the roadmap, build it now, keep it parked, or drop it.
+description: Shape an uncertain idea into an evidence-backed decision and independently useful roadmap slices; not implementation planning.
 ---
 
 # pm-shape
+
+**Outcome:** Verify the brief contains evidence, distinct options, decision/rationale and actionable slices with Done when; verify the chosen disposition.
 
 Turn one idea into a decision. The brief is written after every answer, so
 the discussion survives compaction and can be resumed in a later session.
 This skill decides **whether** and **what**; the design handoff skill
 decides **how**.
 
-Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
-first step, and follow its Shared definitions, Challenge protocol,
-Persistence, Asking the user, and Communication contract; the Non-interruption rules are in `workflow.md` too, and the edit rules are in `<pm-setup skill>/references/edits.md`. PM root is its `PM state directory`
-setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` and
+`<pm-setup skill>/references/workflow.md` once per session; apply
+`<pm-setup skill>/references/orchestration.md` and the configured PM root. Read as applicable: `<pm-setup skill>/references/edits.md`.
 
 ## Guard
 
@@ -44,9 +45,9 @@ label).
    `## Original idea`. For an inbox file, set its `Brief:` to this path.
    Write the file now.
 2. **Ground it in evidence.** Before asking anything, read `VISION.md`,
-   `STRATEGY.md`, `ROADMAP.md`, `LOG.md` (Done and Dropped), related inbox
-   files, briefs, and `research/` reports, and search the code the idea
-   touches. For a `Kind: bug` file, treat `## Reproduction` as the evidence
+   `STRATEGY.md` and `ROADMAP.md`; search `LOG.md`, inbox, briefs and
+   research for related decisions and evidence, not entire histories.
+   Consult the relevant specification requirements/decisions and code. Reuse settled answers. For a `Kind: bug` file, treat `## Reproduction` as the evidence
    of the problem. Write what you find under `## Who and evidence` and a
    first draft of `## Ramifications`, with paths. State immediately if:
    - the idea, or a close variant, was dropped before (quote the `LOG.md`
@@ -59,12 +60,13 @@ label).
      missing folder means none.
 3. **Explore.** Use supplied facts and delegated reversible choices; mark
    assumptions and unresolved material questions (orchestration.md). Ask
-   the questions the brief still needs, using the question
+   only material questions the brief still needs after checking canonical
+   decisions; link the existing decision instead of copying its Q&A. Use the question
    tool, one decision at a time (up to 4 independent ones in one prompt).
    Draft answer options from step 2. Write each answer to its heading
    before the next question. Cover, in this order, and skip what is
    already known:
-   1. The problem and who has it (not the solution).
+   1. The problem and who experiences it.
    2. What happens today without it, and how often.
    3. The outcome that would show it worked.
    4. The smallest version that would still deliver that outcome.
@@ -75,34 +77,41 @@ label).
    project, if the idea needs something a Purview project covers (see
    the `pm-purview` description), run `pm-purview` (check mode) and add
    any surviving recommendation as an option. For each, give
-   effort (S, M, or L), the main benefit, and the main cost. Mark the one
-   you recommend and state the strongest argument against it.
-5. **Challenge.** Apply the full Challenge protocol to the recommended
+   outcome/value, effort (S, M, or L), main cost and risk, reversibility,
+   and supporting evidence or explicit assumptions. Avoid cosmetic variants.
+   Mark the recommendation and strongest counterargument. If a material
+   uncertainty determines the choice, propose the smallest time-boxed
+   experiment with a measurable success/failure threshold before committing.
+5. **Challenge.** Apply the risk-scaled Challenge protocol to the recommended
    option and to the user's own framing. Write each challenge under
-   `## Challenges and answers` as a concrete claim with evidence. Put each
-   material challenge to the user as a choice question, for example:
+   `## Challenges and answers` as a concrete claim with evidence. Resolve each
+   material challenge from evidence and existing decisions first; ask only
+   about unresolved choices, for example:
    `Billing per tenant needs a tenant_id on 4 tables (src/db/schema.ts).
    Ship single-tenant billing first?` with the options `Ship the smaller
    version (recommended)` and `Keep the full scope`. Write the answer and
    its reason before the next challenge.
    When the idea or the recommended option contradicts an accepted ADR,
-   print the `## For this question` legend, unless a `## For this
-   discussion` legend in this output already lists the ADR, and ask:
+   ask only if the conflict is unresolved:
    `ADR-NNN <title>
    (accepted) says <X>; this idea needs <Y>. How should we continue?` with
    `Change the idea (recommended)`, `Keep it; design supersedes ADR-NNN`,
    and `Explain ADR-NNN`. This skill never runs `pm-adr`: shaping decides
    whether and what, and the design stage supersedes the ADR.
 6. **Ramifications.** Complete `## Ramifications` as a table with the
-   columns `Area | Effect | Mitigation`, one row per Challenge protocol
-   area (data and migrations, security and privacy, performance, user
-   experience, operations and cost, maintenance, dependencies,
-   reversibility). Write `none found` where nothing applies; never leave a
-   row out. List any affected roadmap IDs as dependencies.
-7. **Converge.** Write `## Proposal` (what is built, in at most 5 bullets),
-   `## Done when` (observable checks), and `## Size and slicing`. If the
-   size is `L`, slice it into `S` or `M` parts, each with its own `Done
-   when`, in dependency order. Propose `Serves`, `Milestone`, `Owner`, and
+   columns `Area | Effect | Mitigation` for material effects only; use
+   `No material ramifications found` when none apply. Consider every
+   Challenge protocol area without creating empty rows. List affected
+   roadmap IDs as dependencies.
+7. **Converge.** Write the chosen proposal, rationale and observable
+   `## Done when`. Break large or multi-outcome ideas into the smallest
+   independently valuable, demonstrable slices; each names its outcome,
+   scope/non-goals, dependencies, owner, size and repeatable check. Order
+   by dependency, risk reduction and value; identify the first usable
+   increment and defer optional scope. Trace each slice to the agreed outcome.
+   Keep a single simple idea as one
+   item; avoid speculative task lists, horizontal layers and duplicate work.
+   Record these in `## Size and slicing`. Propose `Serves`, `Milestone`, `Owner`, and
    `Depends on`. Anything still undecided goes under `## Open questions`.
 8. **Decide.** If the requested outcome and scope are already explicit,
    apply it after checking material constraints; otherwise ask one choice question: `What should happen to "<title>"?`
@@ -117,8 +126,8 @@ label).
    - **Add to Next / Add to Later:** create one roadmap item per slice with
      new IDs (`<pm-setup skill>/references/rules.md`: Shared definitions), `Status: ready`, and `Brief:` set to the
      brief path. If the brief has a date name, keep it; do not rename it.
-     Next goes in dependency order; if Next would exceed its max, ask which
-     item moves to the top of Later (the lowest is recommended). Delete the
+     Next goes in dependency order; apply the shared Full Next rule once,
+     asking only if displacement is a material unresolved decision. Delete the
      inbox file, if any. Set the brief `Status: on roadmap (<IDs>)`.
    - **Build it now:** add it to the top of Next as above. If `NOW.md` is
      idle, run `pm-next` for it. If an item is active in this session, ask:

@@ -51,7 +51,7 @@
   - `function linkify(text: string, known: Map<string, Target>): Run[]`
   - `function riskHref(risk: { id: string }, removed?: boolean): string`
 
-- [x] **Step 1: Add prose mentions to the fixture.** In `test/fixtures/planning.json`, set the `note` of roadmap item `R-013` to a sentence that names `RK-002`, `M2`, and an unknown `R-999`, and give the Now item's checkpoint `context` (or another prose field the Now page renders) a mention of `R-011`. Keep the file valid: `bun ../../skills/pm-export/scripts/export.ts validate test/fixtures/planning.json --schema ../../skills/pm-export/references/planning.schema.json` prints `valid:`.
+- [x] **Step 1: Add prose mentions to the fixture.** In `test/fixtures/planning.json`, set the `note` of roadmap item `R-013` to a sentence that names `RK-002`, `M2`, and an unknown `R-999`, and give the Now item's checkpoint `context` (or another prose field the Now page renders) a mention of `R-011`. Keep the file valid: `bun ../../skills/pm-docs/references/pm-export/scripts/export.ts validate test/fixtures/planning.json --schema ../../skills/pm-docs/references/pm-export/references/planning.schema.json` prints `valid:`.
 
 - [x] **Step 2: Write the failing tests** in `test/references.test.ts`:
 

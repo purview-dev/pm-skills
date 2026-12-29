@@ -11,7 +11,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import { MapError, type SessionId, type SessionMap, type SessionSpec, loadMap } from "./map.ts";
-import { agentFiles, agentSections, type Contributor, countChars, findSkill, followReferences, readText, toTokens } from "./sources.ts";
+import { agentFiles, agentSections, type Contributor, countChars, findSkill, entryFile, followReferences, readText, toTokens } from "./sources.ts";
 
 export interface SessionReport {
   id: SessionId;
@@ -119,7 +119,7 @@ function buildSession(spec: SessionSpec, opts: ReportOptions, agents: string[]):
     for (const skill of spec.skills ?? []) {
       const dir = findSkill(skill, root, home);
       if (dir === null) missing.push(`skill ${skill}`);
-      else skillFiles.push(join(dir, "SKILL.md"));
+      else skillFiles.push(entryFile(dir));
     }
     for (const path of skillFiles) add(path);
     const refs = followReferences([...agents, ...skillFiles], root, home);
@@ -140,7 +140,14 @@ function buildSession(spec: SessionSpec, opts: ReportOptions, agents: string[]):
       if (skill !== null) {
         const dir = findSkill(skill, root, home);
         if (dir === null) missing.push(`handoff ${skill} not installed`);
-        else add(join(dir, "SKILL.md"), false, true);
+        else {
+          const entry = entryFile(dir);
+          add(entry, false, true);
+          if (readText(entry).includes("references/procedure.md")) {
+            const procedure = join(dir, "references", "procedure.md");
+            add(procedure, false, true);
+          }
+        }
       }
     }
   }

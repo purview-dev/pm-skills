@@ -14,10 +14,10 @@ import { bump, compare, format, isPrerelease, parse, PARTS, type Part, type Vers
 // that raises the major (major, or set) moves the marker and the config
 // template with it.
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir,"..");
 const pkgPath = join(root, "package.json");
 const sectionPath = join(root, "skills", "pm-setup", "references", "AGENTS-section.md");
-const configPath = join(root, "skills", "pm-init", "templates", "config.md");
+const configPath = join(root, "skills", "pm-setup","references","pm-init", "templates", "config.md");
 const demoConfigPath = join(root, "examples", "demo", "planning", "config.md");
 
 const usage = `usage: bun scripts/bump-version.ts <${PARTS.join(" | ")}>
@@ -88,10 +88,10 @@ if (next.major > current.major) {
     const demoConfig = readFileSync(demoConfigPath, "utf8");
     writeFileSync(demoConfigPath, demoConfig.replace(/^- Rules version: \d+$/m, `- Rules version: ${next.major}`));
     try {
-      execFileSync("bun", ["skills/pm-export/scripts/export.ts", "write", "--frozen", "--root", "examples/demo", "--pm-root", "planning/"], { cwd: root, encoding: "utf8" });
+      execFileSync("bun", ["skills/pm-docs/references/pm-export/scripts/export.ts", "write", "--frozen", "--root", "examples/demo", "--pm-root", "planning/"], { cwd: root, encoding: "utf8" });
     } catch (error) {
       const failure = error as { stdout?: string; stderr?: string };
-      fail(`demo: export.ts write failed; the bump itself is written. Fix the demo, then run: bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/\n${failure.stdout ?? ""}${failure.stderr ?? ""}`);
+      fail(`demo: export.ts write failed; the bump itself is written. Fix the demo, then run: bun skills/pm-docs/references/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/\n${failure.stdout ?? ""}${failure.stderr ?? ""}`);
     }
     console.log("demo: refreshed examples/demo/planning/planning.json");
   }

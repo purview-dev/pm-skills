@@ -81,10 +81,10 @@ describe('pageId', () => {
 	it('adds the prefix, drops .md, lowers the case, and lets an index file stand for its folder', () => {
 		expect(pageId({ label: 'P', base: '.', include: [], prefix: 'project/' }, 'README.md')).toBe('project/readme');
 		expect(pageId({ label: 'S', base: 'skills', include: [], prefix: 'skills/', indexFile: 'SKILL.md' }, 'pm-board/SKILL.md')).toBe(
-			'skills/pm-board',
+			'skills/pm-roadmap/references/pm-board',
 		);
 		expect(pageId({ label: 'S', base: 'skills', include: [], prefix: 'skills/', indexFile: 'SKILL.md' }, 'pm-board/references/spec.md')).toBe(
-			'skills/pm-board/references/spec',
+			'skills/pm-roadmap/references/pm-board/references/spec',
 		);
 	});
 });

@@ -231,7 +231,7 @@ Designer's call (2026-11-24), adjustable in the JSON.
 
 - The shipped `sessions.json` names only skills that exist under
   `skills/` (plugin-qualified handoffs excepted) and PM files that exist in
-  `skills/pm-init/templates/` or are in the test's short allowlist of
+  `skills/pm-setup/references/pm-init/templates/` or are in the test's short allowlist of
   session files no template creates (`PAUSE.md`, written by `pm-pause`)
   (this is the Done when test: it fails when the map names a missing skill
   or file).

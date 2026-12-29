@@ -4,7 +4,7 @@
 
 **Goal:** Add the optional PM file `<PM root>/ENGINEERING.md`, its `pm-lint` schema and rules, its `pm-init` template, its managed-section definitions, and the `pm-engineering` skill (`view`, `add`, `change`, `remove`).
 
-**Architecture:** Mirror `pm-risk` and `RISKS.md`: a new `engineering` file kind in `skills/pm-lint/scripts/structure.ts` with a checker and fixable ordering, a template copied by `pm-init`, Shared definitions in `skills/pm-setup/references/AGENTS-section.md`, and a Markdown skill. Entries point to ADRs for their reasons (ADR-009).
+**Architecture:** Mirror `pm-risk` and `RISKS.md`: a new `engineering` file kind in `skills/pm-docs/references/pm-lint/scripts/structure.ts` with a checker and fixable ordering, a template copied by `pm-init`, Shared definitions in `skills/pm-setup/references/AGENTS-section.md`, and a Markdown skill. Entries point to ADRs for their reasons (ADR-009).
 
 **Tech Stack:** Markdown skills, Bun + TypeScript (`bun:test`), `just`, markdownlint-cli2.
 
@@ -38,10 +38,10 @@ Each line has its test in Task 1, Step 1.
 
 **Files:**
 
-- Modify: `skills/pm-lint/scripts/structure.ts` (`Kind`, `TOP_FILES`, `KEYS`, `FILE_KEYS`, `checkStructure` checkers, new `engineeringBlocks` and `checkEngineering`, `fixStructure`)
-- Modify: `skills/pm-lint/scripts/rules.ts` (8 `rule(...)` entries after the `risks/` group)
-- Modify: `skills/pm-lint/references/rules.md` (Scope row for `ENGINEERING.md`; `### engineering` table after `### risks`)
-- Test: `skills/pm-lint/scripts/lint.test.ts` (new `describe("engineering rules", ...)`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/structure.ts` (`Kind`, `TOP_FILES`, `KEYS`, `FILE_KEYS`, `checkStructure` checkers, new `engineeringBlocks` and `checkEngineering`, `fixStructure`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/rules.ts` (8 `rule(...)` entries after the `risks/` group)
+- Modify: `skills/pm-docs/references/pm-lint/references/rules.md` (Scope row for `ENGINEERING.md`; `### engineering` table after `### risks`)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts` (new `describe("engineering rules", ...)`)
 
 **Interfaces:**
 
@@ -80,7 +80,7 @@ Also extend the `rules.md` catalogue test only if it enumerates groups by name (
 
 - [x] **Step 2: Run the tests to verify they fail**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts -t "engineering"`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "engineering"`
 Expected: FAIL (no `engineering/` findings; `ENGINEERING.md` is linted as plain Markdown).
 
 - [x] **Step 3: Implement**
@@ -102,13 +102,13 @@ Expected: FAIL (no `engineering/` findings; `ENGINEERING.md` is linted as plain 
 
 - [x] **Step 4: Run the tests to verify they pass**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 Expected: PASS, including the `rules.md` catalogue test.
 
 - [x] **Step 5: Commit**
 
 ```bash
-git add skills/pm-lint
+git add skills/pm-docs/references/pm-lint
 git commit -m "feat(pm-lint): engineering file schema and rules (R-034)"
 ```
 
@@ -116,15 +116,15 @@ git commit -m "feat(pm-lint): engineering file schema and rules (R-034)"
 
 **Files:**
 
-- Create: `skills/pm-init/templates/ENGINEERING.md`
-- Modify: `skills/pm-init/SKILL.md:36-47` (file table row after `RISKS.md`), `:148` (the `Created:` line)
+- Create: `skills/pm-setup/references/pm-init/templates/ENGINEERING.md`
+- Modify: `skills/pm-setup/references/pm-init/operation.md:36-47` (file table row after `RISKS.md`), `:148` (the `Created:` line)
 - Test: existing `passes for a fresh pm-init install` in `lint.test.ts`; add `it("writes ENGINEERING.md on a fresh install")` asserting `existsSync(join(initRoot(), "planning", "ENGINEERING.md"))` (add `existsSync` to the `node:fs` import).
 
 - [x] **Step 1: Write the failing test** (the `existsSync` assertion above).
-- [x] **Step 2: Run** `bun test skills/pm-lint/scripts/lint.test.ts -t "fresh"` — Expected: FAIL on the new test.
+- [x] **Step 2: Run** `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "fresh"` — Expected: FAIL on the new test.
 - [x] **Step 3: Write the template**: `# Engineering`, an HTML comment in the `RISKS.md` template's style stating "Written only by pm-engineering. A missing file is empty. Reasons beyond one line live in ADRs (Decision). Principle IDs are EP-NNN and never reused, including removed ones.", both block formats from Global Constraints, then the three empty `##` sections. Add the `ENGINEERING.md` row (destination `<PM root>/ENGINEERING.md`) and `ENGINEERING.md` to the `Created:` line after `RISKS.md`.
-- [x] **Step 4: Run** `bun test skills/pm-lint/scripts/lint.test.ts` and `just validate` — Expected: PASS (validate checks template placeholders).
-- [x] **Step 5: Commit**: `git add skills/pm-init skills/pm-lint/scripts/lint.test.ts` then `git commit -m "feat(pm-init): engineering file template (R-034)"`.
+- [x] **Step 4: Run** `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts` and `just validate` — Expected: PASS (validate checks template placeholders).
+- [x] **Step 5: Commit**: `git add skills/pm-setup/references/pm-init skills/pm-docs/references/pm-lint/scripts/lint.test.ts` then `git commit -m "feat(pm-init): engineering file template (R-034)"`.
 
 ### Task 3: Managed section
 
@@ -153,7 +153,7 @@ git commit -m "feat(pm-lint): engineering file schema and rules (R-034)"
 
 **Files:**
 
-- Create: `skills/pm-engineering/SKILL.md`
+- Create: `skills/pm-design/references/pm-engineering/operation.md`
 - Modify: `README.md` (skills table, after `pm-adr`), `skills/pm-setup/SKILL.md:68-72` (inventory list), `skills/pm-help/SKILL.md` (skill guide row after `pm-adr`)
 
 **Interfaces:**
@@ -166,14 +166,14 @@ git commit -m "feat(pm-lint): engineering file schema and rules (R-034)"
   - `add`/`change` refuse a `Decision` ADR that is superseded or deprecated: `ADR-NNN <title> (<status>) is superseded by ADR-MMM <title>. Use it instead?` as a choice question.
   - Technology blocks are inserted alphabetically, principles by ID, Removed newest first.
   - Every write runs one PM commit with `docs(pm): <add|change|remove> <name or EP-NNN> engineering`.
-- [x] **Step 3: Add the rows**: README `| [\`pm-engineering\`](skills/pm-engineering/SKILL.md) | Show, add, change, or remove the technology and engineering principles | User asks (view mid-task) |`;`pm-engineering` in the `pm-setup` inventory list after `pm-adr`;`pm-help` row: purpose, triggers `"we use zod"`,`"show the principles"`,`"remove Jest"`, writes`ENGINEERING.md`.
-- [x] **Step 4: Run** `just validate` and `bunx markdownlint-cli2 skills/pm-engineering/SKILL.md README.md skills/pm-help/SKILL.md skills/pm-setup/SKILL.md` — Expected: PASS.
-- [x] **Step 5: Commit**: `git add skills/pm-engineering README.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md` then `git commit -m "feat(pm-engineering): engineering file skill (R-034)"`.
+- [x] **Step 3: Add the rows**: README `| [\`pm-engineering\`](skills/pm-design/references/pm-engineering/operation.md) | Show, add, change, or remove the technology and engineering principles | User asks (view mid-task) |`;`pm-engineering` in the `pm-setup` inventory list after `pm-adr`;`pm-help` row: purpose, triggers `"we use zod"`,`"show the principles"`,`"remove Jest"`, writes`ENGINEERING.md`.
+- [x] **Step 4: Run** `just validate` and `bunx markdownlint-cli2 skills/pm-design/references/pm-engineering/operation.md README.md skills/pm-help/SKILL.md skills/pm-setup/SKILL.md` — Expected: PASS.
+- [x] **Step 5: Commit**: `git add skills/pm-design/references/pm-engineering README.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md` then `git commit -m "feat(pm-engineering): engineering file skill (R-034)"`.
 
 ### Task 5: Rehearsal, version, full check
 
-- [x] **Step 1: Rehearse `add`** in a scratch directory outside the repository: copy `skills/pm-init/templates/*` into `<scratch>/planning/` (the `-README.md` files into their folders, as `initRoot` does), add `planning/decisions/ADR-001-use-bun.md` in the ADR format, then follow `pm-engineering add technology Bun` (`Decision: ADR-001`, `Source: package.json`) and `add principle TypeScript for every script` (`Check: review`, `Source: user (2026-11-24)`) by the skill's steps, writing the blocks by hand as the skill specifies.
-- [x] **Step 2: Run** `bun skills/pm-lint/scripts/lint.ts check --root <scratch> --pm-root planning/` — Expected: `pm-lint: clean`. Paste the two blocks and the output into the final report.
+- [x] **Step 1: Rehearse `add`** in a scratch directory outside the repository: copy `skills/pm-setup/references/pm-init/templates/*` into `<scratch>/planning/` (the `-README.md` files into their folders, as `initRoot` does), add `planning/decisions/ADR-001-use-bun.md` in the ADR format, then follow `pm-engineering add technology Bun` (`Decision: ADR-001`, `Source: package.json`) and `add principle TypeScript for every script` (`Check: review`, `Source: user (2026-11-24)`) by the skill's steps, writing the blocks by hand as the skill specifies.
+- [x] **Step 2: Run** `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root <scratch> --pm-root planning/` — Expected: `pm-lint: clean`. Paste the two blocks and the output into the final report.
 - [x] **Step 3: Bump**: `just bump prerelease` — Expected: `package.json` `21.0.0-pre.9`.
 - [x] **Step 4: Run** `just lint-check` and `just version-check` — Expected: PASS.
 - [x] **Step 5: Commit**: `git add package.json` then `git commit -m "chore: bump version to 21.0.0-pre.9 (R-034)"`.

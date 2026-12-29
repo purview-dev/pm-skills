@@ -37,50 +37,26 @@ your goal; no planning setup or named invocation is mandatory.
 
 ## Skills
 
-| Skill | Purpose | When it runs |
-| --- | --- | --- |
-| [`pm-setup`](skills/pm-setup/SKILL.md) | Install, update, migrate, repair, verify or configure pm-skills: merge the rules into the agent file, record the rules version, ask the configuration interview to set, update or reset settings to defaults, check the components against each other | User asks; upgrade gate; any branch, beside active work |
-| [`pm-analyse`](skills/pm-analyse/SKILL.md) | Analyse specification quality and impact | User asks; review gate |
-| [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation and record evidence | Before tracked completion |
-| [`pm-debug`](skills/pm-debug/SKILL.md) | Investigate defect root cause | User asks; execution substep |
-| [`pm-test`](skills/pm-test/SKILL.md) | Risk-based testing and regression evidence | Execute/verify; user asks |
-| [`pm-code-review`](skills/pm-code-review/SKILL.md) | Review implementation and resolve feedback | Execute/verify; user asks |
-| [`pm-delegate`](skills/pm-delegate/SKILL.md) | Bounded, optional agent orchestration | When authorised |
-| [`pm-worktree`](skills/pm-worktree/SKILL.md) | Inspect or manage isolated worktrees | User asks; prepare/cleanup approved |
-| [`pm-skill`](skills/pm-skill/SKILL.md) | Author and evaluate skills | User asks |
-| [`pm-accept`](skills/pm-accept/SKILL.md) | Conduct conversational acceptance | User asks; manual acceptance gate |
-| [`pm-specify`](skills/pm-specify/SKILL.md) | Define and evolve a product specification; persist every decision | User asks; resume discovery |
-| [`pm-explore`](skills/pm-explore/SKILL.md) | Build a reversible experiment, without delivery ceremony | User asks |
-| [`pm-design`](skills/pm-design/SKILL.md) | Design a claimed item against agreed requirements | Design stage |
-| [`pm-plan`](skills/pm-plan/SKILL.md) | Translate the design into verifiable tasks | Plan stage |
-| [`pm-execute`](skills/pm-execute/SKILL.md) | Implement and verify the approved plan | Execute stage |
-| [`pm-init`](skills/pm-init/SKILL.md) | Create the PM state directory, ask the full configuration questions, write the vision, seed the roadmap | User asks, once per repo |
-| [`pm-resume`](skills/pm-resume/SKILL.md) | Where you stopped, the next action, and what is waiting for you | Session start, after compaction |
-| [`pm-rejoin`](skills/pm-rejoin/SKILL.md) | Find the real position in the lifecycle and rejoin at the right stage | The thread is lost, or state and work disagree |
-| [`pm-next`](skills/pm-next/SKILL.md) | Check, claim, and hand off the next item to design | No active item |
-| [`pm-up-next`](skills/pm-up-next/SKILL.md) | Show the ordered queue, landing state, and the one next step, without claiming | User asks |
-| [`pm-park`](skills/pm-park/SKILL.md) | Capture an idea, bug, question, or inspiration in one line | Any time |
-| [`pm-bug`](skills/pm-bug/SKILL.md) | Log a defect with the facts a fix needs, and route it | Any time |
-| [`pm-risk`](skills/pm-risk/SKILL.md) | Capture a risk in one line; add, update, re-rate (RAG), review, mitigate, close, or remove risks | Any time (capture and view mid-task) |
-| [`pm-adr`](skills/pm-adr/SKILL.md) | Record, supersede, accept, deprecate, view, check, or import architecture decision records | Any time (record, accept, view, and check mid-task) |
-| [`pm-engineering`](skills/pm-engineering/SKILL.md) | Show, add, change, remove, or import the technology and engineering principles | User asks (view mid-task) |
-| [`pm-revise`](skills/pm-revise/SKILL.md) | Correct built work: rewind a stage, fix in place, or open a revision item | Built work is wrong, even mid-workflow |
-| [`pm-shape`](skills/pm-shape/SKILL.md) | Brainstorm and challenge one idea into a brief and a decision | No active workflow |
-| [`pm-discover`](skills/pm-discover/SKILL.md) | Analyse code, history, and usage for evidence; answer product questions | No active workflow |
-| [`pm-strategy`](skills/pm-strategy/SKILL.md) | Milestones, focus, bets, decisions; generate or re-plan the roadmap | User asks |
-| [`pm-purview`](skills/pm-purview/SKILL.md) | Recommend [Purview](https://purview.dev/) .NET tools only where they add value | New project, or a matching .NET need |
-| [`pm-checkpoint`](skills/pm-checkpoint/SKILL.md) | Save state and decisions, record stage changes, suspend or resume an operation, close finished items on their branch | Session or stage end, before compaction, an emergency pause |
-| [`pm-ship`](skills/pm-ship/SKILL.md) | Push, open, monitor, and merge the item's pull request on GitHub or Azure DevOps (auto-merge or auto-complete where policy allows), then sync `main` | The finish stage, after the item closes |
-| [`pm-pause`](skills/pm-pause/SKILL.md) | Write the session's position (step in progress, open question, next action) for `pm-resume` to continue and then delete | You stop mid-task, with or without an active item |
-| [`pm-review`](skills/pm-review/SKILL.md) | Triage the inbox, check roadmap health, order Next | Weekly |
-| [`pm-item`](skills/pm-item/SKILL.md) | Add, edit, drop, block, move or insert at a position, reassign, or complete one item | User asks |
-| [`pm-board`](skills/pm-board/SKILL.md) | Task board; move, add, insert, or close one card | User asks |
-| [`pm-roadmap`](skills/pm-roadmap/SKILL.md) | Full roadmap by milestone; move, add, or insert one item | User asks |
-| [`pm-status`](skills/pm-status/SKILL.md) | Summary or your queue (read-only) | User asks |
-| [`pm-export`](skills/pm-export/SKILL.md) | Write the whole plan as `planning.json` plus its schema with a bundled Bun script, check them, or query one value or ID (read-only) | User asks, or a tool needs the plan as JSON |
-| [`pm-lint`](skills/pm-lint/SKILL.md) | Check every PM file against its format and schema rules, fix the layout ones, or print a pre-commit hook (lefthook, husky, git) | User asks; every PM commit runs it |
-| [`pm-docs-site`](skills/pm-docs-site/SKILL.md) | Plan, build, extend, maintain, or check the local, searchable site that renders `planning.json`, built on the `@purview-dev/pm-docs-site` package, with milestone and feature pages by default; `maintain` upgrades or repairs an existing site in place, and `upgrade` migrates a template-built site onto the package | User asks; `maintain` runs on any branch beside active work; builds run inside the site item's workflow |
-| [`pm-help`](skills/pm-help/SKILL.md) | Explain each skill, find what is missing, recommend the next skill (read-only) | Any time you are unsure |
+16 capabilities. Former standalone commands are operation aliases inside their owning capability; existing checkpoints remain valid.
+
+| Skill | Responsibility |
+| --- | --- |
+| [`pm-setup`](skills/pm-setup/SKILL.md) | Install, initialize, assess, configure, upgrade and migrate planning |
+| [`pm-discover`](skills/pm-discover/SKILL.md) | Discover product evidence, analyse requirements and explore experiments |
+| [`pm-specify`](skills/pm-specify/SKILL.md) | Define, revise and maintain product requirements and decisions |
+| [`pm-shape`](skills/pm-shape/SKILL.md) | Brainstorm, challenge, compare alternatives and slice ideas |
+| [`pm-strategy`](skills/pm-strategy/SKILL.md) | Set vision, strategy, milestones and priorities |
+| [`pm-roadmap`](skills/pm-roadmap/SKILL.md) | Manage roadmap, board, items, inbox, bugs and backlog review |
+| [`pm-status`](skills/pm-status/SKILL.md) | Read current status, ordered queue and landing state |
+| [`pm-design`](skills/pm-design/SKILL.md) | Design delivery scope, record architecture decisions and engineering principles |
+| [`pm-plan`](skills/pm-plan/SKILL.md) | Break designs into independently verifiable implementation tasks |
+| [`pm-execute`](skills/pm-execute/SKILL.md) | Implement, debug, revise, delegate and manage isolated worktrees |
+| [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation, tests, review and acceptance evidence |
+| [`pm-session`](skills/pm-session/SKILL.md) | Claim, checkpoint, pause, resume and reconcile delivery sessions |
+| [`pm-risk`](skills/pm-risk/SKILL.md) | Identify, assess, review and mitigate risks |
+| [`pm-ship`](skills/pm-ship/SKILL.md) | Publish, monitor, merge and sync verified delivery |
+| [`pm-docs`](skills/pm-docs/SKILL.md) | Manage docs sites, export planning JSON and validate PM files |
+| [`pm-help`](skills/pm-help/SKILL.md) | Explain capabilities, diagnose setup, recommend tools and author skills |
 
 ## Choose the depth
 

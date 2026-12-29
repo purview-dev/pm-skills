@@ -8,7 +8,7 @@
 ## Intent
 
 The project site is today a set of about 40 template files that
-`skills/pm-docs-site/scripts/site.ts` renders into every consumer, with
+`skills/pm-docs/references/pm-docs-site/scripts/site.ts` renders into every consumer, with
 agent-derived placeholder values and unpinned Astro and Starlight versions.
 R-008 is the first of six slices that replace that with one versioned
 package, `@purview-dev/pm-docs-site`. This slice builds the package and proves

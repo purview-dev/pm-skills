@@ -7,12 +7,19 @@ together. Read it before changing a skill, a file format, the export, or the man
 
 This repository packages project-management workflows as reusable agent
 skills. Each `skills/pm-*/SKILL.md` defines a skill's trigger, guardrails,
-steps, and output format. `pm-init` supplies the templates for the state
+steps, observable Outcome, and output format. A skill is complete only
+when its scoped outcome has evidence from actual artefacts, checks or
+observations. The shared completion gate validates current file evidence;
+semantic checks still use the applicable validators and receipts.
+Questions reuse canonical requirements, decisions and checkpoint state.
+Brainstorming compares substantive alternatives before convergence; large
+ideas become independently valuable, prioritised slices with scope, owner,
+dependencies and repeatable Done when checks. `pm-init` supplies the templates for the state
 those skills manage in a consuming repository.
 
 This repository dogfoods its own skills. `planning/` is its live PM state,
 created by `pm-init` and changed only through the `pm-*` skills (the rules
-in the managed section of `AGENTS.md`); `skills/pm-init/templates/` stays
+in the managed section of `AGENTS.md`); `skills/pm-setup/references/pm-init/templates/` stays
 the consumer template. The managed section at the end of `AGENTS.md` is
 installed by `pm-setup` from `skills/pm-setup/references/AGENTS-section.md`,
 and `docs-site/` is the project site that `pm-docs-site` builds from
@@ -41,7 +48,7 @@ impact), `pm-revise` corrects built work, and `pm-checkpoint`
 work. `pm-export` writes the derived
 `planning.json` and its schema inside the PM root or checks them.
 `pm-purview` matches .NET projects to Purview tools using the dated
-snapshot in `skills/pm-purview/references/catalogue.md`; refresh that
+snapshot in `skills/pm-help/references/pm-purview/references/catalogue.md`; refresh that
 snapshot from `https://purview.dev/llms.txt` when Purview releases change.
 `pm-adr` records, supersedes, accepts, or imports the architecture decision
 records in the decisions folder, and `pm-engineering` records the technologies
@@ -93,8 +100,8 @@ a new workflow state schema.
 
 The installed project's PM root (default `planning/`) contains `config.md`,
 the source of truth for workflow handoffs and the other settings (Limits,
-Commits, Interaction, Landing). `pm-init` asks the full configuration
-interview on first setup and `pm-setup` can set, update, or reset settings
+Commits, Interaction, Landing). `pm-init` confirms a bundle of defaults
+or selected deviations; `pm-setup` can set, update, or reset settings
 later, using `skills/pm-setup/references/configuration.md` and
 `skills/pm-setup/scripts/config.ts`. Keep skills framework-neutral and change
 handoffs there rather than hardcoding a different framework into the skills.
@@ -111,7 +118,7 @@ losing the record. The section is an index (ADR-023): the rules themselves
 live in the rule files beside it, which every skill reads by name (ADR-020).
 Keep rule changes in those files, not in generated copies, and raise the
 marker on any change under `skills/` (`just bump major`); `scripts/validate.ts` keeps
-`skills/pm-init/templates/config.md` equal to it, and keeps the copy
+`skills/pm-setup/references/pm-init/templates/config.md` equal to it, and keeps the copy
 installed at the end of `AGENTS.md` equal to it (run
 `pm-setup`, or replace the section between the markers with the reference
 minus the marker's `version=`). The rules and the skills carry the same
@@ -125,25 +132,25 @@ it, or when a page here is missing from the index (ADR-021).
 
 ## The export
 
-`pm-export` owns `skills/pm-export/references/planning.schema.json`, the
+`pm-export` owns `skills/pm-docs/references/pm-export/references/planning.schema.json`, the
 contract for the `<PM root>/planning.json` it writes. The export is derived
 output, so the schema, its `schemaVersion`, and
-`skills/pm-export/references/planning.example.json` change together;
+`skills/pm-docs/references/pm-export/references/planning.example.json` change together;
 `scripts/validate.ts` fails when they drift, and validates the example and
-the docs-site fixture against the schema. `skills/pm-export/scripts/` is the
+the docs-site fixture against the schema. `skills/pm-docs/references/pm-export/scripts/` is the
 exporter the skill runs: `planning.ts` is the field map as code (Markdown to
 document), `schema.ts` a dependency-free validator for the keywords the
 schema uses, and `export.ts` the CLI (`write`, `check`, `validate`, `get`,
 `find`, `summary`). A format change edits the schema, the example, the
 SKILL.md field map, and `planning.ts` together, and `just test` runs
 `export.test.ts` against the synthetic repository in
-`skills/pm-export/scripts/__fixtures__/repo/`.
+`skills/pm-docs/references/pm-export/scripts/__fixtures__/repo/`.
 
 ## The PM file format
 
 `pm-lint` owns the **PM file format** (managed section): the rules are in
-`skills/pm-lint/references/rules.md` and their code in
-`skills/pm-lint/scripts/` (`rules.ts` the catalogue, `format.ts` the
+`skills/pm-docs/references/pm-lint/references/rules.md` and their code in
+`skills/pm-docs/references/pm-lint/scripts/` (`rules.ts` the catalogue, `format.ts` the
 Markdown subset, `structure.ts` the per-file schemas and cross-file
 references, `lint.ts` the CLI). A rule is added to the catalogue, the
 rules file, and a test together; `lint.test.ts` fails when the catalogue
@@ -157,14 +164,14 @@ its rule in the same commit.
 `pm-docs-site` plans, builds, and checks a local Astro and Starlight site
 that renders that export, built on the `@purview-dev/pm-docs-site` package
 in `packages/pm-docs-site/`. Its spec is
-`skills/pm-docs-site/references/spec.md`. A package site is four files
+`skills/pm-docs/references/pm-docs-site/references/spec.md`. A package site is four files
 (`package.json`, `astro.config.ts`, `bun.lock`, `.gitignore`), and every
 page, view, and module comes from the package; the skill states a
 `Minimum package version` and `This skill reads schemaVersion N.`, never
-the current package version. `skills/pm-docs-site/scripts/consumer.ts`
+the current package version. `skills/pm-docs/references/pm-docs-site/scripts/consumer.ts`
 writes a package site (`write`) and migrates a site the old templates
 rendered (`inspect`, `migrate`), deleting only the paths frozen in
-`skills/pm-docs-site/references/template-files.md`; the skill ships no
+`skills/pm-docs/references/pm-docs-site/references/template-files.md`; the skill ships no
 site templates and no `site.ts`, only `templates/aspire/` (the AppHost
 snippets).
 

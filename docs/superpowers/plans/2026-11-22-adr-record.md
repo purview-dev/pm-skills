@@ -36,10 +36,10 @@
 
 **Files:**
 
-- Modify: `skills/pm-lint/scripts/structure.ts` (`Kind` line 30, `kindOf` 45-53, `KEYS` 56-73, `FILE_KEYS` 76-87, `Context` ~195-206, `buildContext` 210-278, `checkStructure` checkers 285-297; new `checkAdr`)
-- Modify: `skills/pm-lint/scripts/rules.ts` (add after the `risks/*` rules, line 105)
-- Modify: `skills/pm-lint/references/rules.md` (Scope table near line 24; Rules table after `risks/removed`, line 178)
-- Test: `skills/pm-lint/scripts/lint.test.ts` (new `describe("ADR rules")`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/structure.ts` (`Kind` line 30, `kindOf` 45-53, `KEYS` 56-73, `FILE_KEYS` 76-87, `Context` ~195-206, `buildContext` 210-278, `checkStructure` checkers 285-297; new `checkAdr`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/rules.ts` (add after the `risks/*` rules, line 105)
+- Modify: `skills/pm-docs/references/pm-lint/references/rules.md` (Scope table near line 24; Rules table after `risks/removed`, line 178)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts` (new `describe("ADR rules")`)
 
 **Interfaces:**
 
@@ -113,7 +113,7 @@ describe("ADR rules", () => {
 
 - [x] **Step 2: Run to verify they fail**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts -t "ADR rules"`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "ADR rules"`
 Expected: FAIL (no `adr/*` findings; `rules.md` test may also fail once rules are referenced).
 
 - [x] **Step 3: Implement in `structure.ts`**
@@ -132,13 +132,13 @@ Expected: FAIL (no `adr/*` findings; `rules.md` test may also fail once rules ar
   - `adr/links`: "Supersedes and superseded by name existing ADRs and agree, and Item names a known item ID."
 - [x] **Step 5: Run the pm-lint tests**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 Expected: PASS, including `rules.md documents every rule` and `clean PM state`.
 
 - [x] **Step 6: Commit**
 
 ```bash
-git add skills/pm-lint
+git add skills/pm-docs/references/pm-lint
 git commit -m "feat(pm-lint): check ADR files in the decisions folder"
 ```
 
@@ -147,7 +147,7 @@ git commit -m "feat(pm-lint): check ADR files in the decisions folder"
 **Files:**
 
 - Modify: `skills/pm-setup/references/AGENTS-section.md` (Shared definitions: after **Risk IDs** ~line 215; **Named reference** ~105; **Reference legend**; **Optional files** ~112; Non-interruption rules 2 and 3 ~419-450; Committing PM state "never commits" bullet ~751; skill table after `pm-risk` line 29; `Version 21` upgrade note)
-- Modify: `skills/pm-next/SKILL.md` step 10 (lines 130-137)
+- Modify: `skills/pm-session/references/pm-next/operation.md` step 10 (lines 130-137)
 - Modify: `AGENTS.md` (the installed managed section, between the markers)
 
 **Interfaces:**
@@ -169,7 +169,7 @@ Expected: exits 0 except for `pm-adr` missing from skill tables (fixed in Task 3
 - [x] **Step 8: Commit**
 
 ```bash
-git add skills/pm-setup/references/AGENTS-section.md skills/pm-next/SKILL.md AGENTS.md
+git add skills/pm-setup/references/AGENTS-section.md skills/pm-session/references/pm-next/operation.md AGENTS.md
 git commit -m "feat(pm-setup): define ADRs and let pm-adr write during the design stage"
 ```
 
@@ -177,7 +177,7 @@ git commit -m "feat(pm-setup): define ADRs and let pm-adr write during the desig
 
 **Files:**
 
-- Create: `skills/pm-adr/SKILL.md`
+- Create: `skills/pm-design/references/pm-adr/operation.md`
 - Modify: `README.md` (skills table, after `pm-risk` line 44)
 - Modify: `skills/pm-setup/SKILL.md` (inventory list ~line 69; counts `25` to `26` at lines 146, 284, 296)
 - Modify: `skills/pm-help/SKILL.md` (skill guide row after `pm-risk` line 47)
@@ -186,19 +186,19 @@ git commit -m "feat(pm-setup): define ADRs and let pm-adr write during the desig
 
 - Consumes: Shared definitions **Decisions folder**, **ADR IDs**, **ADR** (Task 2); rule names `adr/*` (Task 1).
 
-- [x] **Step 1: Write `skills/pm-adr/SKILL.md`** following `skills/pm-risk/SKILL.md`'s layout (frontmatter `name: pm-adr` and a "Use when ..." description naming ADRs, architecture decisions, technical decisions, supersede, and import; then Guard, Modes table, Steps per mode, Output). Content from the spec's section 2:
+- [x] **Step 1: Write `skills/pm-design/references/pm-adr/operation.md`** following `skills/pm-risk/SKILL.md`'s layout (frontmatter `name: pm-adr` and a "Use when ..." description naming ADRs, architecture decisions, technical decisions, supersede, and import; then Guard, Modes table, Steps per mode, Output). Content from the spec's section 2:
   - Modes `new`, `supersede <ADR-NNN>`, `accept <ADR-NNN>`, `deprecate <ADR-NNN>`, `view [<ADR-NNN>]`, `check`, `import <folder>`, each with its effect and whether it runs during a workflow.
   - New ID: the highest `ADR` number in `<PM root>/decisions/` file names plus 1; create the folder on the first write.
   - In a workflow: no questions, no Challenge, no commit, the one-line reply.
   - Outside a workflow: `new` and `supersede` apply Challenge protocol checks 3 and 7 into `## Alternatives`; one PM commit `docs(pm): record ADR-NNN <slug>` (or `supersede`, `accept`, `deprecate`, `import <n> ADRs`).
-  - `check`: run `bun <pm-lint skill>/scripts/lint.ts check <PM root>/decisions --root .` when Bun is installed; otherwise check the format by reading.
+  - `check`: run `bun <pm-docs skill>/references/pm-lint/scripts/lint.ts check <PM root>/decisions --root .` when Bun is installed; otherwise check the format by reading.
   - `import <folder>`: one confirmation question listing the files; for each, new ID in source order (numeric order of the source file names), header from field bullets, MADR YAML frontmatter (`status`, `date`, `category`), or a `## Status` section's first line; missing `Category` is `uncategorised`, missing `Date` is the file's first commit date (`git log --diff-filter=A --format=%as -- <file>`), `Source` is the original path, the body verbatim under the four sections (unmatched source headings go under `## Context`); the originals are left in place.
   - Output template: `## ADR` (`- ADR: ADR-NNN <title> (<status>)`, `- Category`, `- Path`), `## Do this next` (one action), `## Note` (commit result); `view` prints a table grouped by category then status.
 - [x] **Step 2: Add the table rows**
   - README:
 
     ```markdown
-    | [`pm-adr`](skills/pm-adr/SKILL.md) | Record, supersede, accept, deprecate, view, check, or import architecture decision records | Any time (record and view mid-task) |
+    | [`pm-adr`](skills/pm-design/references/pm-adr/operation.md) | Record, supersede, accept, deprecate, view, check, or import architecture decision records | Any time (record and view mid-task) |
     ```
 
   - pm-help guide:
@@ -210,13 +210,13 @@ git commit -m "feat(pm-setup): define ADRs and let pm-adr write during the desig
   - pm-setup: add `` `pm-adr` `` to the inventory list and change the three `25`s to `26`.
 - [x] **Step 3: Verify**
 
-Run: `just validate; bunx markdownlint-cli2 skills/pm-adr/SKILL.md README.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md`
+Run: `just validate; bunx markdownlint-cli2 skills/pm-design/references/pm-adr/operation.md README.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md`
 Expected: both exit 0.
 
 - [x] **Step 4: Commit**
 
 ```bash
-git add skills/pm-adr README.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md
+git add skills/pm-design/references/pm-adr README.md skills/pm-setup/SKILL.md skills/pm-help/SKILL.md
 git commit -m "feat(pm-adr): record, supersede, view, check, and import ADRs"
 ```
 
@@ -224,8 +224,8 @@ git commit -m "feat(pm-adr): record, supersede, view, check, and import ADRs"
 
 **Files:**
 
-- Create: `skills/pm-init/templates/decisions-README.md`
-- Modify: `skills/pm-init/SKILL.md` (template table ~lines 36-46; step 2 or after step 3; output Note)
+- Create: `skills/pm-setup/references/pm-init/templates/decisions-README.md`
+- Modify: `skills/pm-setup/references/pm-init/operation.md` (template table ~lines 36-46; step 2 or after step 3; output Note)
 - Modify: `skills/pm-setup/SKILL.md` (step 4, PM config check: the import Note)
 
 **Interfaces:**
@@ -237,13 +237,13 @@ git commit -m "feat(pm-adr): record, supersede, view, check, and import ADRs"
 - [x] **Step 3: `pm-setup` step 4:** when the PM root exists, has no `decisions/` folder, and an outside ADR folder exists, add the same Note to the output. No question, no write.
 - [x] **Step 4: Verify**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts -t "clean PM state"; just validate`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "clean PM state"; just validate`
 Expected: PASS (the fresh install, now with `decisions/README.md` via `initRoot`, lints clean); validate exits 0.
 
 - [x] **Step 5: Commit**
 
 ```bash
-git add skills/pm-init skills/pm-setup/SKILL.md
+git add skills/pm-setup/references/pm-init skills/pm-setup/SKILL.md
 git commit -m "feat(pm-init): decisions folder for new projects and an import note"
 ```
 
@@ -259,14 +259,14 @@ git commit -m "feat(pm-init): decisions folder for new projects and an import no
 Run: `just bump prerelease`
 Expected: `package.json` version `21.0.0-pre.3`.
 
-- [x] **Step 2: Dogfood `pm-adr new`** in this repository, following `skills/pm-adr/SKILL.md` (`new` during a workflow: no question, no commit): ADR-001 "ADRs live in the PM root", `Status: accepted`, `Category: architecture`, `Item: R-033`, `Source: none`, with Context, Decision, Alternatives (the three rows of the spec's Approaches table), and Consequences from the spec. Copy `skills/pm-init/templates/decisions-README.md` to `planning/decisions/README.md`.
+- [x] **Step 2: Dogfood `pm-adr new`** in this repository, following `skills/pm-design/references/pm-adr/operation.md` (`new` during a workflow: no question, no commit): ADR-001 "ADRs live in the PM root", `Status: accepted`, `Category: architecture`, `Item: R-033`, `Source: none`, with Context, Decision, Alternatives (the three rows of the spec's Approaches table), and Consequences from the spec. Copy `skills/pm-setup/references/pm-init/templates/decisions-README.md` to `planning/decisions/README.md`.
 
 Run: `just pm-lint`
 Expected: no errors.
 
 - [x] **Step 3: Rehearse supersede and import in a scratch copy** (not committed): copy `planning/` to `$env:CLAUDE_JOB_DIR/tmp/adr-rehearsal/planning/`, run `pm-adr supersede ADR-001` there per the skill (expect ADR-002 with `Supersedes: ADR-001` and ADR-001 `Status: superseded by ADR-002`); create `docs/adr/` in the scratch root with one field-bullet ADR, one MADR file (YAML frontmatter), and one Nygard file (`## Status` section), then run `pm-adr import docs/adr/` per the skill (expect ADR-003 to ADR-005 with `Source` set).
 
-Run: `bun skills/pm-lint/scripts/lint.ts check --root "$env:CLAUDE_JOB_DIR/tmp/adr-rehearsal"`
+Run: `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root "$env:CLAUDE_JOB_DIR/tmp/adr-rehearsal"`
 Expected: no `adr/*` errors, five ADRs in the scratch `planning/decisions/`.
 
 - [x] **Step 4: Full checks**

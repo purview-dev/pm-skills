@@ -14,7 +14,7 @@ import { compare, format, isPrerelease, parse } from "./semver.ts";
 // - Anything else (docs, CI, scripts, package metadata) may keep the version,
 //   or move it forward within the same rules version.
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir,"..");
 const section = "skills/pm-setup/references/AGENTS-section.md";
 const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 const tryGit = (...args: string[]) => {

@@ -35,7 +35,7 @@ SemVer 2.0 version, and its major is the rules/skills version: rules
   order correctly, but nothing bumps to one.
 - `scripts/validate.ts` keeps the versions equal, so the repository runs the
   release it ships: the `package.json` major,
-  `skills/pm-init/templates/config.md`, `Rules version` in
+  `skills/pm-setup/references/pm-init/templates/config.md`, `Rules version` in
   `planning/config.md`, and the section installed in `AGENTS.md` all match
   the `version=N` marker. `pm-setup` writes the last two.
 - `scripts/check-version.ts` compares the branch with the version on `main`

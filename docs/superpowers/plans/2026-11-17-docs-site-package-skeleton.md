@@ -99,7 +99,7 @@ git commit -m "feat(pm-docs-site): scaffold package with options and schemaVersi
 
 **Files:**
 
-- Create: `packages/pm-docs-site/lib/repo-docs.mjs` (pure functions from `skills/pm-docs-site/templates/repo-docs/src/loaders/repo-docs.ts`)
+- Create: `packages/pm-docs-site/lib/repo-docs.mjs` (pure functions from `skills/pm-docs/references/pm-docs-site/templates/repo-docs/src/loaders/repo-docs.ts`)
 - Create: `packages/pm-docs-site/src/loaders/repo-docs.ts` (only `repoDocsLoader`, importing the rest from `../../lib/repo-docs.mjs`)
 - Create: `packages/pm-docs-site/lib/sidebar.mjs`
 - Test: `packages/pm-docs-site/test/repo-docs.test.ts` (copy of `docs-site/src/loaders/repo-docs.test.ts`), `packages/pm-docs-site/test/sidebar.test.ts`
@@ -133,7 +133,7 @@ git commit -m "feat(pm-docs-site): repository docs loader and sidebar"
 **Files:**
 
 - Create: `packages/pm-docs-site/index.mjs`, `packages/pm-docs-site/src/env.d.ts`, `packages/pm-docs-site/src/content.config.ts`
-- Create (copied from `skills/pm-docs-site/templates/site/src/`): `src/lib/planning.ts`, `src/lib/planning-types.ts`, `src/components/{ExportStamp,FeatureTable,StateBadge}.astro`, `src/components/lib/{KanbanItemCard,StatusTimelineFeed,TaskKanbanCard}.astro`, `src/styles/components.css`, and the 13 page files under `src/pages/` (`index.astro`, `plan/{board,briefs,inbox,log,now,risks,roadmap,strategy}.astro`, `plan/features/{index,[id]}.astro`, `plan/milestones/{index,[milestone]}.astro`)
+- Create (copied from `skills/pm-docs/references/pm-docs-site/templates/site/src/`): `src/lib/planning.ts`, `src/lib/planning-types.ts`, `src/components/{ExportStamp,FeatureTable,StateBadge}.astro`, `src/components/lib/{KanbanItemCard,StatusTimelineFeed,TaskKanbanCard}.astro`, `src/styles/components.css`, and the 13 page files under `src/pages/` (`index.astro`, `plan/{board,briefs,inbox,log,now,risks,roadmap,strategy}.astro`, `plan/features/{index,[id]}.astro`, `plan/milestones/{index,[milestone]}.astro`)
 - Test: `packages/pm-docs-site/test/planning.test.ts` (copy of `docs-site/src/lib/planning.test.ts`), `packages/pm-docs-site/test/integration.test.ts`, `packages/pm-docs-site/test/fixtures/planning.json` (copy of `docs-site/src/lib/__fixtures__/planning.json`)
 
 **Interfaces:**
@@ -178,7 +178,7 @@ git commit -m "feat(pm-docs-site): integration, virtual config module, and the p
 - Produces (`test/helpers.ts`): `runCli(args: string[], cwd?: string): { code: number; stdout: string; stderr: string }` (spawns `node <package>/cli.mjs` with `Bun.spawnSync`) and `htmlPages(distDir: string): string[]` (sorted, `/`-separated paths of every `.html` file relative to `distDir`).
 - The fixture `astro.config.mjs`: `pmDocsSite({ title: 'Fixture plan', planning: '../planning.json', docs: { root: '../docs', sources: [<the Guide source from Task 2>] } })`, importing `pmDocsSite` from `../../../index.mjs`.
 
-- [x] **Step 1: Generate the parity snapshot from the current templates.** In a scratch folder outside the repository (for example `$TMPDIR/pmds-parity/`): create `planning/planning.json` (copy of the fixture), `docs/` (copy of `test/fixtures/docs/`), and `site/pm-docs-site.json` equal to `docs-site/pm-docs-site.json` with `"SITE_ROOT": "site"`; run `bun <repo>/skills/pm-docs-site/scripts/site.ts write <scratch>/site`; edit `site/src/docs-sources.ts` to the single Guide source with `base` relative to the scratch root (`docs`); `bun install` and `bun run build` in `site/`; write the sorted `.html` paths of `site/dist/` to `test/fixtures/expected-pages.txt`, one per line. Record the commands in the Step 7 commit body. Delete the scratch folder.
+- [x] **Step 1: Generate the parity snapshot from the current templates.** In a scratch folder outside the repository (for example `$TMPDIR/pmds-parity/`): create `planning/planning.json` (copy of the fixture), `docs/` (copy of `test/fixtures/docs/`), and `site/pm-docs-site.json` equal to `docs-site/pm-docs-site.json` with `"SITE_ROOT": "site"`; run `bun <repo>/skills/pm-docs/references/pm-docs-site/scripts/site.ts write <scratch>/site`; edit `site/src/docs-sources.ts` to the single Guide source with `base` relative to the scratch root (`docs`); `bun install` and `bun run build` in `site/`; write the sorted `.html` paths of `site/dist/` to `test/fixtures/expected-pages.txt`, one per line. Record the commands in the Step 7 commit body. Delete the scratch folder.
 
 - [x] **Step 2: Write the failing tests** in `test/cli.test.ts` (each with a 180 000 ms timeout):
   - `build renders every page the template site renders`: `runCli(['build', 'test/fixtures/site'])` exits 0 and `htmlPages('test/fixtures/site/dist')` equals the lines of `expected-pages.txt`.

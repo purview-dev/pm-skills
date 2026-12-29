@@ -93,8 +93,8 @@ commits per failure.
 | `skills/pm-ship/SKILL.md` | New. `land` mode; `auto` is named as reserved for R-074. |
 | `skills/pm-ship/scripts/host.ts` | New. CLI and library: `land`, `status`; GitHub and Azure DevOps adapters. |
 | `skills/pm-ship/scripts/host.test.ts` | New. Fake runner tests per host and per status; local git with a bare remote. |
-| `skills/pm-init/templates/config.md` | `finish` row names `pm-ship` (`land`); new `## Landing` section with defaults. |
-| `skills/pm-lint/scripts/structure.ts`, `skills/pm-lint/references/rules.md`, `skills/pm-lint/scripts/rules.ts`, tests | `config/landing` rule: checks the values only when `## Landing` exists. It is not added to `config/optional-sections`, so existing installs get no warning (agent call, 2026-12-18; `pm-setup` writes the section in R-071). |
+| `skills/pm-setup/references/pm-init/templates/config.md` | `finish` row names `pm-ship` (`land`); new `## Landing` section with defaults. |
+| `skills/pm-docs/references/pm-lint/scripts/structure.ts`, `skills/pm-docs/references/pm-lint/references/rules.md`, `skills/pm-docs/references/pm-lint/scripts/rules.ts`, tests | `config/landing` rule: checks the values only when `## Landing` exists. It is not added to `config/optional-sections`, so existing installs get no warning (agent call, 2026-12-18; `pm-setup` writes the section in R-071). |
 | `skills/pm-setup/references/workflow.md` | New rule 11: the pm-ship carve-out; rule 6 names it (below). |
 | `skills/pm-setup/references/commit.md` | "PM skills never push" names the pm-ship exception; Completion rides the branch step 4 becomes ADR-028. |
 | `skills/pm-setup/references/branch.md` | Rule 5: after the host reports merged, pm-ship moves to the PM branch. |
@@ -169,7 +169,7 @@ output, so the same code paths run with fake `gh` and `az`.
    `az repos pr update --auto-complete false`) and return `checks-failed`.
 7. **Merged.** Fetch. When `--root` is the main worktree: `git switch <PM
    branch>`, run PM sync `pull` (imported from
-   `skills/pm-next/scripts/sync.ts`, resolved from the installed skill path),
+   `skills/pm-session/references/pm-next/scripts/sync.ts`, resolved from the installed skill path),
    then `git branch -D <item branch>`. When the item branch is checked out in
    a linked worktree (`git worktree list`; `NOW.md` `Session: <branch>
    (worktree <path>)`), run PM sync `pull` with `--root <main worktree>`,

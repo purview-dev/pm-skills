@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Dependency-free: imports from `node:` and `bun:` only (like `skills/pm-next/scripts/sync.ts`).
+- Dependency-free: imports from `node:` and `bun:` only (like `skills/pm-session/references/pm-next/scripts/sync.ts`).
 - Tests never call the network or a real `gh`/`az`: host commands go through an injected `Runner`; git runs for real against a local bare remote. Every test file runs in under 10 s.
 - Merge gate (user, 2026-12-18): every check reported on the head commit has finished and passed, required or not; review not required; mergeable.
 - Never `--force`, `--admin`, `--bypass-policy`, rebase, local merge, worktree removal, or a write under the PM root from `pm-ship` (ADR-027, STRATEGY.md Not doing).
@@ -234,7 +234,7 @@ git commit -m "feat(pm-ship): Azure DevOps adapter (R-066)"
 
 **Interfaces:**
 
-- Consumes: Tasks 1 to 3; `pull`, `SyncOptions` from `skills/pm-next/scripts/sync.ts` (import `../../pm-next/scripts/sync.ts`; installs keep skills side by side; ADR-004, ADR-019).
+- Consumes: Tasks 1 to 3; `pull`, `SyncOptions` from `skills/pm-session/references/pm-next/scripts/sync.ts` (import `../../pm-next/scripts/sync.ts`; installs keep skills side by side; ADR-004, ADR-019).
 - Produces:
   - `interface LandOptions { root: string; pmRoot: string; waitMinutes?: number; intervalSeconds?: number; noMerge?: boolean }`
   - `interface LandResult { status: Status; url?: string; reason?: string; failures?: Array<Check & { log?: string }>; notes: string[] }`
@@ -291,8 +291,8 @@ git commit -m "feat(pm-ship): land, cleanup, and CLI (R-066)"
 
 - Create: `skills/pm-ship/SKILL.md`, `skills/pm-ship/scripts/skill.test.ts`
 - Modify: `skills/pm-setup/references/workflow.md` (new rule 11; rule 6's state-changing list names it), `skills/pm-setup/references/commit.md` ("PM skills never push"; Completion rides the branch step 4), `skills/pm-setup/references/branch.md` (rule 5)
-- Modify: `skills/pm-init/templates/config.md` (finish row, the paragraph under it, `## Landing`)
-- Modify: `skills/pm-lint/scripts/rules.ts`, `skills/pm-lint/scripts/structure.ts` (`checkConfig`), `skills/pm-lint/references/rules.md`, `skills/pm-lint/scripts/lint.test.ts`
+- Modify: `skills/pm-setup/references/pm-init/templates/config.md` (finish row, the paragraph under it, `## Landing`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/rules.ts`, `skills/pm-docs/references/pm-lint/scripts/structure.ts` (`checkConfig`), `skills/pm-docs/references/pm-lint/references/rules.md`, `skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 
 **Interfaces:**
 
@@ -300,12 +300,12 @@ git commit -m "feat(pm-ship): land, cleanup, and CLI (R-066)"
 - Produces: the `pm-ship` skill (frontmatter `name: pm-ship`, a description naming push, open, monitor, auto-merge or auto-complete, merge, and sync on GitHub and Azure DevOps, used as the finish stage); lint rule `config/landing`.
 
 - [x] **Step 1: Write the failing tests**
-  - `skills/pm-ship/scripts/skill.test.ts` (like `skills/pm-next/scripts/skill.test.ts`): `SKILL.md` runs `host.ts land --wait <Check timeout>`; on `checks-failed` it fixes in the item's scope, commits, re-checks every `Done when` line, and runs `land` again up to `Fix attempts`; when they run out or `Done when` fails it runs `pm-revise` (`fix-in-place`) (ADR-028); it never writes the PM root; on `merged` it names `pm-next` and never claims.
+  - `skills/pm-ship/scripts/skill.test.ts` (like `skills/pm-session/references/pm-next/scripts/skill.test.ts`): `SKILL.md` runs `host.ts land --wait <Check timeout>`; on `checks-failed` it fixes in the item's scope, commits, re-checks every `Done when` line, and runs `land` again up to `Fix attempts`; when they run out or `Done when` fails it runs `pm-revise` (`fix-in-place`) (ADR-028); it never writes the PM root; on `merged` it names `pm-next` and never claims.
   - `lint.test.ts`: `config/landing` reports `Merge "sometimes"`, `Host "gitlab"`, `Merge method "fast"`, `Fix attempts "two"`, `Check timeout "soon"`; a config without `## Landing` reports no `config/landing` and no `config/optional-sections` finding for it.
 
 - [x] **Step 2: Run them to verify they fail**
 
-Run: `bun test skills/pm-ship/scripts/skill.test.ts skills/pm-lint/`
+Run: `bun test skills/pm-ship/scripts/skill.test.ts skills/pm-docs/references/pm-lint/`
 Expected: FAIL.
 
 - [x] **Step 3: Write `skills/pm-ship/SKILL.md`** from the spec's `SKILL.md (land)` steps 1 to 5, with a Guard (rules 2 and 11: runs only as the finish stage, after `pm-checkpoint` `done`, in the owning session), an Output template (`## Landed` with Status, PR, Host, Fixes; `## Do this next`; `## Note`), and `auto` named as reserved for R-074. Keep it under 5,000 estimated tokens.
@@ -321,13 +321,13 @@ Expected: FAIL.
 
 - [x] **Step 7: Run the tests to verify they pass**
 
-Run: `bun test skills/pm-ship/ skills/pm-lint/`
+Run: `bun test skills/pm-ship/ skills/pm-docs/references/pm-lint/`
 Expected: PASS.
 
 - [x] **Step 8: Commit**
 
 ```bash
-git add skills/pm-ship skills/pm-setup/references skills/pm-init/templates/config.md skills/pm-lint
+git add skills/pm-ship skills/pm-setup/references skills/pm-setup/references/pm-init/templates/config.md skills/pm-docs/references/pm-lint
 git commit -m "feat(pm-ship): land skill, rule 11, landing config and lint (R-066)"
 ```
 
@@ -353,7 +353,7 @@ Expected: `package.json` `24.0.0-pre.1`; `version=24` in `AGENTS-section.md`; `R
 - [x] **Step 3: Write the `Version 24` note** in `upgrade.md`: pm-ship and its `land` mode; rule 11; ADR-028's change to Completion rides the branch step 4; `## Landing` (optional, defaults, `Merge: manual`); "to use it, set the Handoffs `finish` row to `pm-ship` (`land`) and sign in to `gh` or `az`"; the budget numbers if Step 6 raises them.
 
 - [x] **Step 4: Install here.** Run `just setup-skills`, then run the `pm-setup` skill (upgrade to 24). Then edit `planning/config.md`: the finish row as in the template, and `## Landing` with `Host: auto`, `Merge: auto`, `Merge method: squash`, `Fix attempts: 2`, `Check timeout: 30 minutes`; commit it as a PM commit `docs(pm): land R-066 and later items with pm-ship` (lint and export per commit.md).
-Expected: `bun skills/pm-lint/scripts/lint.ts check` clean; `AGENTS.md` section shows `version=24` and the `pm-ship` row.
+Expected: `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check` clean; `AGENTS.md` section shows `version=24` and the `pm-ship` row.
 
 - [x] **Step 5: Measure.** Run `just perf` and `bun test scripts/performance.test.ts`.
 Expected: `always` ≤ 2,600 here, installed ≤ 2,100, and the finish handoff line names `pm-ship`.
@@ -367,7 +367,7 @@ Expected: PASS in under 30 s.
 - [x] **Step 8: Commit**
 
 ```bash
-git add README.md skills/pm-setup skills/pm-help skills/pm-init package.json AGENTS.md scripts
+git add README.md skills/pm-setup skills/pm-help skills/pm-setup/references/pm-init package.json AGENTS.md scripts
 git commit -m "feat(pm-setup): rules 24, list pm-ship (R-066)"
 ```
 

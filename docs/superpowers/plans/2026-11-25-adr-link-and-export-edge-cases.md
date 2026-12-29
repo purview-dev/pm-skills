@@ -177,9 +177,9 @@ Keep the existing `?status=` test: an empty value still falls back to the defaul
 
 **Files:**
 
-- Modify: `skills/pm-export/scripts/planning.ts:47-48,161-189,669`
-- Modify: `skills/pm-export/SKILL.md` (ADR field map: the two rules)
-- Test: `skills/pm-export/scripts/export.test.ts`
+- Modify: `skills/pm-docs/references/pm-export/scripts/planning.ts:47-48,161-189,669`
+- Modify: `skills/pm-docs/references/pm-export/operation.md` (ADR field map: the two rules)
+- Test: `skills/pm-docs/references/pm-export/scripts/export.test.ts`
 
 **Interfaces:**
 
@@ -208,10 +208,10 @@ it("parseAdr: a mismatched heading exports under the file-name ID", () => {
 });
 ```
 
-- [x] **Step 2: Run** `bun test skills/pm-export/scripts/export.test.ts` — Expected: FAIL.
+- [x] **Step 2: Run** `bun test skills/pm-docs/references/pm-export/scripts/export.test.ts` — Expected: FAIL.
 - [x] **Step 3: Implement `stripCommentsOutsideCode`.** Normalise `\r\n`; split into fenced blocks (a line opening with 3+ backticks or tildes, up to the matching closing fence or end of text) and the rest; in the rest, replace with `` /(`+)[\s\S]*?\1|<!--[\s\S]*?-->/g ``, keeping the code-span matches and dropping the comments.
 - [x] **Step 4: Implement `parseAdr`.** Header fields and heading from `stripComments(text)`; sections from `sections(stripCommentsOutsideCode(text), 2)`. `id` is `named[1]`; when `headed?.[1]` differs, call `assume?.(...)` with the exact text above. In `build` (line 669), pass `assume`.
-- [x] **Step 5: Update `skills/pm-export/SKILL.md`** ADR field map: `id` is the file name's `ADR-NNN` (a differing heading is an assumption); sections keep HTML comments inside code.
+- [x] **Step 5: Update `skills/pm-docs/references/pm-export/operation.md`** ADR field map: `id` is the file name's `ADR-NNN` (a differing heading is an assumption); sections keep HTML comments inside code.
 - [x] **Step 6: Run** `just test` — Expected: PASS (export tests, fixture repo, lint tests).
 - [x] **Step 7: Commit** `fix(pm-export): keep code comments and file-name ids in adrs (R-040)`.
 

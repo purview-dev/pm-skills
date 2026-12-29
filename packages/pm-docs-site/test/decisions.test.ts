@@ -16,7 +16,7 @@ import {
 } from '../src/lib/decisions';
 import type { Adr } from '../src/lib/planning-types';
 
-const planning = JSON.parse(readFileSync(join(import.meta.dir, 'fixtures', 'planning.json'), 'utf8'));
+const planning = JSON.parse(readFileSync(join(import.meta.dir,"fixtures/planning.json"), 'utf8'));
 const adrs: Adr[] = planning.adrs;
 const categories = ['architecture', 'data'];
 const byId = (id: string) => adrs.find((adr) => adr.id === id)!;

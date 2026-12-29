@@ -52,7 +52,7 @@ For (13): format and link (chosen by the user), over linking IDs only
    (ADR-015). (5) the README CLI section and the `lib/cli.ts` header
    describe `--flag=value`, the unknown-option error, and that an empty
    value (`--title ''`) is an error. (10) the `inbox[]` key list in
-   `skills/pm-export/SKILL.md` includes `sections[]`; then
+   `skills/pm-docs/references/pm-export/operation.md` includes `sections[]`; then
    `just bump prerelease`. (14) the inbox page description in
    `src/routes/plan/inbox/[slug].astro` starts with a capital
    (`Bug in the inbox`, `Idea in the inbox`).

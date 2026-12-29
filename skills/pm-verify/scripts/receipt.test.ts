@@ -58,3 +58,36 @@ test("changed linked dependency context cannot inherit the old receipt",()=>{
     expect(checkReceipt(root,"planning","R-001",render(r)).some(x=>x.includes("requirement context changed"))).toBe(true);
   });
 });
+
+test("v30 checks prove every committed Done when criterion, not just one passing test",()=>{
+  fixture((root,put,git,r)=>{
+    const now="# Now\n\n- Status: active\n- Item: R-001 Test\n\n## Done when\n\n- GET /health returns 200.\n- Invalid input is rejected\n  without writing data.\n\n## Checkpoint\n";
+    put("planning/config.md","- Rules version: 30\n"); put("planning/NOW.md",now);
+    git("add",".");git("commit","-qm","claim and verified criteria");
+    r.revision=git("rev-parse","HEAD");
+    r.checks[0]!.name="GET /health returns 200.";
+    expect(checkReceipt(root,"planning","R-001",render(r))).toContain("No passing required receipt check for Done when: Invalid input is rejected without writing data.");
+    r.checks.push({name:"Invalid input is rejected without writing data.",command:"bun test validation",outcome:"passed",required:true,evidence:"Negative case passed; no write."});
+    expect(checkReceipt(root,"planning","R-001",render(r))).toEqual([]);
+    put("planning/NOW.md",now.replace("GET /health returns 200.","GET /health returns 201."));
+    expect(checkReceipt(root,"planning","R-001",render(r))).toContain("Current Done when differs from the verified checkpoint; re-verify.");
+    put("planning/NOW.md","# Now\n\n- Status: active\n- Item: R-001 Test\n\n## Done when\n");
+    expect(checkReceipt(root,"planning","R-001",render(r))).toContain("Current Done when differs from the verified checkpoint; re-verify.");
+    put("planning/config.md","- Rules version: 29\n");
+    r.checks.pop();
+    expect(checkReceipt(root,"planning","R-001",render(r))).toContain("No passing required receipt check for Done when: Invalid input is rejected without writing data.");
+    r.checks.push({name:"Invalid input is rejected without writing data.",command:"bun test validation",outcome:"passed",required:true,evidence:"Negative case passed; no write."});
+    put("planning/config.md","- Rules version: 30\n");
+    put("planning/NOW.md","# Now\n\n- Status: idle\n");put("planning/assurance/R-001.md",render(r));
+    git("add",".");git("commit","-qm","completion");
+    expect(checkReceipt(root,"planning","R-001")).toEqual([]);
+  });
+});
+test("v30 cannot verify an unrelated or absent checkpoint",()=>{
+  fixture((root,put,git,r)=>{
+    put("planning/config.md","- Rules version: 30\n");
+    git("add",".");git("commit","-qm","upgrade");
+    r.revision=git("rev-parse","HEAD");
+    expect(checkReceipt(root,"planning","R-001",render(r))).toContain("Verified revision lacks the item's committed Done when checkpoint.");
+  });
+});

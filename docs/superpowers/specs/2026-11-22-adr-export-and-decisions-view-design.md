@@ -35,7 +35,7 @@ findable later, by the user or by an agent.
 
 - ADRs in the other PM skills (`pm-shape`, `pm-review`, `pm-status`, and
   the rest): R-039 ADRs across the PM skills.
-- A Decisions view in the copied templates (`skills/pm-docs-site/templates/`):
+- A Decisions view in the copied templates (`skills/pm-docs/references/pm-docs-site/templates/`):
   `Not doing` in `planning/STRATEGY.md` freezes them, so they only move to
   `schemaVersion` 5.
 - ADR counts in `counts`: R-039 (`pm-status` counts ADRs by status).
@@ -66,7 +66,7 @@ findable later, by the user or by an agent.
 
 ## Design
 
-### 1. Export (`skills/pm-export`)
+### 1. Export (`skills/pm-docs/references/pm-export`)
 
 `scripts/planning.ts`:
 
@@ -187,12 +187,12 @@ two ADRs (accepted, and one superseded by it, one with a table in
 
 ### 3. Templates and `docs-site/` (version only)
 
-`skills/pm-docs-site/templates/site/src/lib/planning.ts`
+`skills/pm-docs/references/pm-docs-site/templates/site/src/lib/planning.ts`
 `SCHEMA_VERSION = 5`; `planning-types.ts` literal 5 and the optional
 `adrs` type; `__fixtures__/planning.json` at 5 with `adrs: []`;
-`skills/pm-docs-site/SKILL.md` `This skill reads schemaVersion 5.`. No
+`skills/pm-docs/references/pm-docs-site/operation.md` `This skill reads schemaVersion 5.`. No
 view. Re-render `docs-site/` with
-`bun skills/pm-docs-site/scripts/site.ts write docs-site`, and set
+`bun skills/pm-docs/references/pm-docs-site/scripts/site.ts write docs-site`, and set
 `"schemaVersion": 5` in `docs-site/pm-docs-site.json` by hand (a
 site-owned file `scripts/validate.ts` checks against the schema).
 `scripts/validate.ts` checks the schema const against 5 everywhere it
@@ -203,7 +203,7 @@ checks 4 today.
 `examples/demo/planning/decisions/`: a README and four ADRs across two
 categories and every status, one superseding another, linked to demo
 items; one with a table. Regenerate its `planning.json`
-(`bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`)
+(`bun skills/pm-docs/references/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`)
 and add the pages to `examples/demo/expected-pages.txt`.
 
 ### 5. This repository

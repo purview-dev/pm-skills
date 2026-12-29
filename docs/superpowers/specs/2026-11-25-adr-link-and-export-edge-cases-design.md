@@ -64,7 +64,7 @@ Recorded as ADR-011.
 
 ### 2. Export (skills, rules bump)
 
-- `skills/pm-export/scripts/planning.ts`: `parseAdr` strips HTML comments
+- `skills/pm-docs/references/pm-export/scripts/planning.ts`: `parseAdr` strips HTML comments
   outside code only: fenced code blocks and inline code spans keep them.
   The header fields are still parsed from comment-free text.
 - `parseAdr` takes the ID from the file name. When the heading names
@@ -103,7 +103,7 @@ In `src/lib/decisions.ts`, `Decisions.tsx`, and `decisions.astro`:
   `![a > R-012](x.png)`; the test passes, and the page's `img` keeps
   `alt="a > R-012"`.
 - `test/references.test.ts`: ADR keys replace the prose pass when given.
-- `skills/pm-export/scripts/export.test.ts`: a comment in inline code and
+- `skills/pm-docs/references/pm-export/scripts/export.test.ts`: a comment in inline code and
   in a fence survives; outside code it is stripped; `ADR-004-x.md` headed
   `# ADR-003` exports as ADR-004 with an assumption.
 - `test/decisions.test.ts`: `?status=none` round-trip, the `unknown`

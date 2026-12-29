@@ -4,7 +4,7 @@
 
 **Goal:** Close the nine R-055 review findings in `pm-lint`'s engineering checks, the rule docs, the managed section, and `pm-engineering`.
 
-**Architecture:** Small, local fixes. `rules.md` wording becomes the single source for every rule summary and the drift test asserts exact equality. Lint fixes stay in `skills/pm-lint/scripts/structure.ts`, each pinned by a test in `lint.test.ts`.
+**Architecture:** Small, local fixes. `rules.md` wording becomes the single source for every rule summary and the drift test asserts exact equality. Lint fixes stay in `skills/pm-docs/references/pm-lint/scripts/structure.ts`, each pinned by a test in `lint.test.ts`.
 
 **Tech Stack:** TypeScript on Bun (`bun test`), Markdown.
 
@@ -32,9 +32,9 @@
 
 **Files:**
 
-- Modify: `skills/pm-lint/scripts/rules.ts` (header comment, 52 summaries, `title/length`)
-- Modify: `skills/pm-lint/references/rules.md` (`engineering/principle`, `title/length` rows)
-- Test: `skills/pm-lint/scripts/lint.test.ts` (`describe("rules.md")`, ~line 490)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/rules.ts` (header comment, 52 summaries, `title/length`)
+- Modify: `skills/pm-docs/references/pm-lint/references/rules.md` (`engineering/principle`, `title/length` rows)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts` (`describe("rules.md")`, ~line 490)
 
 **Interfaces:**
 
@@ -55,7 +55,7 @@ it("states every rule in the same words as rules.md", () => {
 
 - [x] **Step 2: Run it and see it fail**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts -t "same words"`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "same words"`
 Expected: FAIL on the first differing rule (`format/tabs`).
 
 - [x] **Step 3: Fix the two engineering rows in `rules.md`**
@@ -66,13 +66,13 @@ Expected: FAIL on the first differing rule (`format/tabs`).
 
 - [x] **Step 5: Run the tests**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts`
-Expected: PASS. Then `bun skills/pm-lint/scripts/lint.ts rules` prints 92 lines.
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
+Expected: PASS. Then `bun skills/pm-docs/references/pm-lint/scripts/lint.ts rules` prints 92 lines.
 
 - [x] **Step 6: Commit**
 
 ```bash
-git add skills/pm-lint/scripts/rules.ts skills/pm-lint/references/rules.md skills/pm-lint/scripts/lint.test.ts
+git add skills/pm-docs/references/pm-lint/scripts/rules.ts skills/pm-docs/references/pm-lint/references/rules.md skills/pm-docs/references/pm-lint/scripts/lint.test.ts
 git commit -m "fix(pm-lint): state each rule in the words of rules.md (R-055)"
 ```
 
@@ -80,8 +80,8 @@ git commit -m "fix(pm-lint): state each rule in the words of rules.md (R-055)"
 
 **Files:**
 
-- Modify: `skills/pm-lint/scripts/structure.ts:764-862` (`EngineeringBlock`, `engineeringBlocks`, `techKey`, `checkEngineeringValues`, `checkEngineering`), `:1040-1056` (engineering fix)
-- Test: `skills/pm-lint/scripts/lint.test.ts` (`describe("engineering rules")`, helpers `tech`, `principle`, `engineering`, `engRules`, `engFindings`, `fixStructure`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/structure.ts:764-862` (`EngineeringBlock`, `engineeringBlocks`, `techKey`, `checkEngineeringValues`, `checkEngineering`), `:1040-1056` (engineering fix)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts` (`describe("engineering rules")`, helpers `tech`, `principle`, `engineering`, `engRules`, `engFindings`, `fixStructure`)
 
 **Interfaces:**
 
@@ -113,7 +113,7 @@ it("orders technology with English collation", async () => {
 
 - [x] **Step 2: Run them and see them fail**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts -t "engineering rules"`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "engineering rules"`
 Expected: the four new tests FAIL (the collation test may pass on an `en` host; it must pass after Step 3 regardless).
 
 - [x] **Step 3: Implement**
@@ -128,13 +128,13 @@ Expected: the four new tests FAIL (the collation test may pass on an `en` host; 
 
 - [x] **Step 4: Run the tests**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 Expected: PASS, including the existing `checks and fixes order`.
 
 - [x] **Step 5: Commit**
 
 ```bash
-git add skills/pm-lint/scripts/structure.ts skills/pm-lint/scripts/lint.test.ts
+git add skills/pm-docs/references/pm-lint/scripts/structure.ts skills/pm-docs/references/pm-lint/scripts/lint.test.ts
 git commit -m "fix(pm-lint): engineering order, heading key, and none case (R-055)"
 ```
 
@@ -142,7 +142,7 @@ git commit -m "fix(pm-lint): engineering order, heading key, and none case (R-05
 
 **Files:**
 
-- Test: `skills/pm-lint/scripts/lint.test.ts:67-69`
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts:67-69`
 
 - [x] **Step 1: Extend the test** `writes ENGINEERING.md on a fresh install`:
 
@@ -151,12 +151,12 @@ const init = readFileSync(join(import.meta.dir, "..", "..", "pm-init", "SKILL.md
 expect(init).toMatch(/^\s*\| `ENGINEERING\.md` \| `<PM root>\/ENGINEERING\.md` \|/m);
 ```
 
-- [x] **Step 2: Prove it bites** — temporarily rename the row in `skills/pm-init/SKILL.md:44`, run `bun test skills/pm-lint/scripts/lint.test.ts -t "fresh install"`, expect FAIL, restore the row, expect PASS.
+- [x] **Step 2: Prove it bites** — temporarily rename the row in `skills/pm-setup/references/pm-init/operation.md:44`, run `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts -t "fresh install"`, expect FAIL, restore the row, expect PASS.
 
 - [x] **Step 3: Commit**
 
 ```bash
-git add skills/pm-lint/scripts/lint.test.ts
+git add skills/pm-docs/references/pm-lint/scripts/lint.test.ts
 git commit -m "test(pm-lint): check pm-init's ENGINEERING.md row (R-055)"
 ```
 
@@ -191,19 +191,19 @@ git commit -m "fix(pm-setup): challenge protocol applies in pm-engineering (R-05
 
 **Files:**
 
-- Modify: `skills/pm-engineering/SKILL.md:58-64` (step 1)
+- Modify: `skills/pm-design/references/pm-engineering/operation.md:58-64` (step 1)
 
 - [x] **Step 1: Rewrite step 1's supersede sentence** to: follow `superseded by` from ADR to ADR until an ADR that is not superseded (stop and refuse with `ADR-NNN: the superseded by chain loops at ADR-KKK.` when an ID repeats, and `ADR-KKK has no file in <PM root>/decisions/.` when a link is missing). When the last ADR is accepted or proposed, ask `ADR-NNN <title> (<status>) is superseded; the current decision is ADR-MMM <title> (<status>). Use it instead?` with `Use ADR-MMM (recommended)` and `Set Decision: none`. When the last ADR is deprecated, offer the deprecated choices that follow.
 
 - [x] **Step 2: Lint**
 
-Run: `bunx markdownlint-cli2 skills/pm-engineering/SKILL.md`
+Run: `bunx markdownlint-cli2 skills/pm-design/references/pm-engineering/operation.md`
 Expected: 0 issues.
 
 - [x] **Step 3: Commit**
 
 ```bash
-git add skills/pm-engineering/SKILL.md
+git add skills/pm-design/references/pm-engineering/operation.md
 git commit -m "fix(pm-engineering): follow the whole superseded-by chain (R-055)"
 ```
 

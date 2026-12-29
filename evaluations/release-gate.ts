@@ -4,12 +4,12 @@ import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } fr
 import { join, relative, resolve } from "node:path";
 import { spawn } from "node:child_process";
 
-const root = resolve(import.meta.dir, "..");
+const root = resolve(import.meta.dir,"..");
 export const required = {
   "greenfield-no-git": 2, "unmanaged-git-discovery": 2,
   "legacy-import-discovery": 2, "managed-evolution": 2,
   "large-product-discovery": 3, "hundred-turn-discovery": 101,
-  "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1,
+  "targeted-configuration-repair": 1, "settled-roadmap-order": 2, "shape-actionable-slices": 1, "explicit-setup-refresh": 1, "explicit-setup-current": 1, "explicit-strategy-during-execute": 1,
   "galley-handoff-regression": 4, "natural-autonomous-fix": 1,
   "manual-stage-stop": 1, "autonomous-safety-stop": 1,
   "intent-status-no-claim": 1, "recover-direct-fix": 1, "failed-verification": 1,

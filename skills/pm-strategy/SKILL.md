@@ -1,21 +1,20 @@
 ---
 name: pm-strategy
-description: Use when the user asks to set or revise the product strategy, vision, milestones, focus, or bets, to generate, rebuild, or re-plan the roadmap, or to decide what the project should work on over the coming weeks. Challenges every change, then writes STRATEGY.md, VISION.md, and ROADMAP.md one approved section at a time.
+description: Use to set vision, strategy, milestones and priorities.
 ---
 
 # pm-strategy
+
+**Outcome:** Verify the selected vision/strategy/roadmap changes, traceability and remaining decisions against the resulting files and commit.
 
 Decide the order of attack and make the roadmap follow it. `VISION.md`
 says what v1 is. `STRATEGY.md` says which milestone comes first, the bets
 behind that choice, and every decision made along the way. `ROADMAP.md`
 is generated from both.
 
-Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
-first step, and follow its Shared definitions, Roadmap order and edits,
-Challenge protocol, Persistence, Asking the user, and Communication
-contract; follow the Non-interruption rules in the pm-skills section of the
-agent instructions file (`AGENTS.md` or `CLAUDE.md`). PM root is its
-`PM state directory` setting (default `planning/`).
+Read `<pm-setup skill>/references/rules.md` and
+`<pm-setup skill>/references/workflow.md` once per session; apply
+`<pm-setup skill>/references/orchestration.md` and the configured PM root. Read as applicable: `<pm-setup skill>/references/edits.md`.
 
 ## Modes
 
@@ -41,7 +40,7 @@ roadmap`, and `The v1 vision`.
 - If `STRATEGY.md` is missing, create it from the `pm-init` template
   headings (`Current focus`, `Milestones`, `Bets`, `Assumptions and
   risks`, `Not doing`), and create `PRODUCT-DECISIONS.md` from
-  `<pm-init skill>/templates/PRODUCT-DECISIONS.md` with the `## Decisions`
+  `<pm-setup skill>/references/pm-init/templates/PRODUCT-DECISIONS.md` with the `## Decisions`
   heading.
 
 ## Step 1: Facts (all modes)
@@ -74,32 +73,27 @@ planning changes directly, including roadmap refresh when included in the
 request. Ask only for material unresolved choices; never infer approval
 of proposed product requirements or drop existing scope without authority.
 
-1. **Milestones.** Propose milestones as checkable outcomes that group `V`
-   lines, ordered so each unlocks the next. Prefer the order that tests
-   the riskiest assumption soonest. Show the milestone legend
-   (`<pm-setup skill>/references/rules.md`: Reference legend) before asking. Ask with the question
-   tool: `Use these milestones?` with the options `Use them
-   (recommended)`, and up to 2 meaningfully different orderings, each
-   labelled by what it puts first, plus `Explain M<n>` and `Show the
-   roadmap`.
-2. **Focus.** Recommend one milestone as `Current focus`, with `Why now`
-   and its evidence. Ask: `Focus on <M>?` with the options `Focus on <M>
-   (recommended)`, the next most plausible milestone, and `Explain M<n>`
-   plus `Show the roadmap`.
+1. **Milestones.** Define checkable outcomes that group V lines; order
+   by dependencies and early risk reduction. Reuse agreed milestones.
+2. **Focus.** Recommend the focus with evidence and why now. Show the
+   proposed milestone order and focus together. Ask once only if a
+   material choice remains; retain unchanged decisions and apply the
+   requested or delegated changes without confirmation.
 3. **Bets and assumptions.** For the focus milestone, write each bet as
    `- B1: We believe <change> will <result> for <who>.` with `Evidence:`,
    `We will know when:` and `Status: open` on its indented lines, and each
    assumption as `- A1: <assumption>.` with `Test:` and `Status: untested`
    (`pm-init` template; `pm-lint` rejects a bet or assumption without its ID).
 4. **Not doing.** Propose items, inbox ideas, or areas to stop or defer,
-   with a reason and a revisit condition. Ask one multi-select question:
-   `Which of these go on the Not doing list?`
+   with a reason and revisit condition. Reuse agreed exclusions; ask
+   only about new material exclusions without authority.
 5. **Challenge.** Apply the full Challenge protocol to every milestone,
    bet, and the focus, including the user's own proposals. Typical
    challenges: more than one milestone active at once; a milestone with no
    exit criteria; a bet with no signal; a focus the throughput cannot
    deliver by its target date; a `Not doing` item that a `V` line needs.
-   Ask a choice question for each material one.
+   Resolve from existing evidence first; ask only about a material
+   unresolved choice.
 6. **Write through.** Write each section to `STRATEGY.md` as soon as it is
    approved. Append one line per decision to `## Decisions` in
    `PRODUCT-DECISIONS.md`:
@@ -128,12 +122,11 @@ of proposed product requirements or drop existing scope without authority.
    focus milestone first; then by dependency; then risk first (items that
    test an open assumption); then by value per size. User tasks that block
    agent items go first, so they are done in parallel.
-5. **Propose.** Show the proposal in this format (the `Proposed Next` and
-   `Proposed Later` tables are the reference legend), then ask one question
-   per section, in this order: `Accept this Next order?` (`Accept
-   (recommended)`, `Change the order`, `Show the board`), `Which new items
-   should be added?` (multi-select), `Which items should be dropped?`
-   (multi-select).
+5. **Propose.** Show only actual changes using the relevant sections
+   below; use one coherent proposal for order and additions. Apply explicit
+   and delegated choices without re-confirming. Ask once for unresolved
+   material alternatives; unapproved drops require explicit selection.
+   Skip unchanged order, empty additions and empty drops.
 
    ```markdown
    ## Proposed Next

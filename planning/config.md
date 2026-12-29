@@ -10,7 +10,7 @@ Read by every `pm-*` skill. Change behaviour here, not in the skills.
 
 ## Install
 
-- Rules version: 27
+- Rules version: 33
 
 ## Handoffs
 
@@ -41,6 +41,10 @@ The finish skill lands the completion record with the item.
 - PM state commit: always
 - PM branch: main
 - Export on commit: targeted
+
+## Interaction
+
+- Mode: hybrid
 
 ## Landing
 

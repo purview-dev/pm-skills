@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { SCHEMA_VERSION as EXPORTER_SCHEMA_VERSION } from "../skills/pm-export/scripts/planning.ts";
-import { formatErrors, validate as validateSchema } from "../skills/pm-export/scripts/schema.ts";
+import { SCHEMA_VERSION as EXPORTER_SCHEMA_VERSION } from "../skills/pm-docs/references/pm-export/scripts/planning.ts";
+import { formatErrors, validate as validateSchema } from "../skills/pm-docs/references/pm-export/scripts/schema.ts";
 import { agentsTopErrors } from "./agents-top.ts";
 import { specDrift } from "./package-docs.ts";
 import { ruleFileErrors } from "./rule-files.ts";
@@ -10,12 +10,14 @@ import { sectionBudgetErrors } from "./section-budget.ts";
 import { compare as compareVersions, isPrerelease, parse as parseVersion } from "./semver.ts";
 import { handoffContractErrors } from "./handoff-contract.ts";
 import { skillCountDrift } from "./skill-counts.ts";
+import { aliases, capabilities, capabilityPath } from "../skills/pm-setup/scripts/capabilities.ts";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir,"..");
 const skillsDir = join(root, "skills");
 const errors: string[] = [];
 const fail = (msg: string) => errors.push(msg);
-const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
+const read = (...p: string[]) => readFileSync(p[0] === "skills" && p.length > 2
+  ? capabilityPath(skillsDir, p[1]!, ...p.slice(2)) : join(root, ...p), "utf8");
 
 const authored = readdirSync(skillsDir, { withFileTypes: true })
   .filter((d) => d.isDirectory())
@@ -35,8 +37,8 @@ const shipped = authored.filter((name) => !isInternal(name));
 
 const readme = read("README.md");
 const section = read("skills", "pm-setup", "references", "AGENTS-section.md");
-const setup = read("skills", "pm-setup", "SKILL.md");
-const help = read("skills", "pm-help", "SKILL.md");
+const setup = read("skills", "pm-setup", "SKILL.md") + "\n" + read("skills", "pm-setup", "references", "procedure.md");
+const help = read("skills", "pm-help", "SKILL.md") + "\n" + read("skills", "pm-help", "references", "procedure.md");
 
 function checkFrontmatter(dir: string, name: string): string | null {
   const file = join(dir, name, "SKILL.md");
@@ -60,6 +62,8 @@ function checkFrontmatter(dir: string, name: string): string | null {
 
 for (const name of shipped) {
   if (checkFrontmatter("skills", name) === null) continue;
+  const outcomes = read("skills", name, "SKILL.md").match(/^\*\*Outcome:\*\*\s+\S.+$/gm) ?? [];
+  if (outcomes.length !== 1) fail(`skills/${name}/SKILL.md: expected one observable Outcome contract`);
   if (!readme.includes(`skills/${name}/SKILL.md`)) fail(`README.md: ${name} not linked in skills table`);
   if (!section.includes(`| \`${name}\` |`)) fail(`AGENTS-section.md: ${name} not in skills table`);
   if (name !== "pm-setup" && !setup.includes(`\`${name}\``)) fail(`pm-setup/SKILL.md: ${name} not in inventory`);
@@ -74,7 +78,7 @@ for (const message of skillCountDrift("pm-setup/SKILL.md", setup, shipped.length
 const instructionFiles = [ ...shipped.flatMap(name => {
   const dir = join(skillsDir,name,"references");
   return [`skills/${name}/SKILL.md`, ...(existsSync(dir) ?
-    (readdirSync(dir,{recursive:true}) as string[]).filter(p=>p.endsWith(".md"))
+    (readdirSync(dir,{recursive:true}) as string[]).filter(p=>p.endsWith(".md") && !/(?:^|[\\/])(?:templates|__fixtures__)[\\/]/.test(p))
       .map(p=>`skills/${name}/references/${p}`) : [])];
 }) ];
 for (const message of handoffContractErrors(instructionFiles.map(path=>({path,text:read(path)})))) fail(message);
@@ -99,22 +103,22 @@ if (!read("skills", "pm-setup", "references", "rules.md").includes("- **Every pl
 // done checks the item's changed files against the principles before writing the completion record (R-036).
 // The close detail lives in the skill's done reference, under the single-file
 // read budget, so both files are the contract.
-const checkpoint = `${read("skills", "pm-checkpoint", "SKILL.md")}\n${read("skills", "pm-checkpoint", "references", "done.md")}`;
+const checkpoint = `${read("skills", "pm-session","references","pm-checkpoint","operation.md")}\n${read("skills", "pm-session","references","pm-checkpoint", "references", "done.md")}`;
 if (!checkpoint.includes("**Principles check**") || !checkpoint.includes("--diff-filter=d")) {
-  fail("skills/pm-checkpoint/SKILL.md: done has no **Principles check**");
+  fail("skills/pm-session/references/pm-checkpoint/operation.md: done has no **Principles check**");
 }
 
 // A Purview package accepted through pm-purview is recorded in ENGINEERING.md when its item closes (R-036, ADR-014).
-if (!read("skills", "pm-purview", "SKILL.md").includes("Purview package: <PackageId>.")) {
-  fail("skills/pm-purview/SKILL.md: accepted item's Note has no Purview package marker");
+if (!read("skills", "pm-help","references","pm-purview","operation.md").includes("Purview package: <PackageId>.")) {
+  fail("skills/pm-help/references/pm-purview/operation.md: accepted item's Note has no Purview package marker");
 }
 if (!checkpoint.includes("**Record the Purview package**")) {
-  fail("skills/pm-checkpoint/SKILL.md: done has no **Record the Purview package** sub-step");
+  fail("skills/pm-session/references/pm-checkpoint/operation.md: done has no **Record the Purview package** sub-step");
 }
 
 // pm-setup checks for an outside ADR folder before pm-init too (R-057), and shows the result in the plan,
 // so an already current install that stops after the plan still prints it (R-059).
-const setupSkill = read("skills", "pm-setup", "SKILL.md");
+const setupSkill = setup;
 if (!setupSkill.includes("import available after initialization") || !setupSkill.includes("**Outside ADR folder (read-only).**")) {
   fail("skills/pm-setup/SKILL.md: the outside ADR check does not run before pm-init");
 }
@@ -167,7 +171,7 @@ const versionFile = read("skills", "pm-setup", "version.txt").trim();
 if (sectionVersion && versionFile !== sectionVersion) {
   fail(`skills/pm-setup/version.txt: ${versionFile || "empty"} != AGENTS-section version ${sectionVersion}`);
 }
-const configTemplate = read("skills", "pm-init", "templates", "config.md");
+const configTemplate = read("skills", "pm-setup","references","pm-init", "templates", "config.md");
 const templateVersion = /^- Rules version: (\d+)$/m.exec(configTemplate)?.[1];
 if (sectionVersion && templateVersion !== sectionVersion) {
   fail(
@@ -195,8 +199,8 @@ if (existsSync(join(root, "planning", "config.md"))) {
   }
 }
 
-const templates = join(skillsDir, "pm-init", "templates");
-const initText = read("skills", "pm-init", "SKILL.md");
+const templates = join(skillsDir, "pm-setup","references","pm-init", "templates");
+const initText = read("skills", "pm-setup","references","pm-init","operation.md");
 for (const m of initText.matchAll(/^\| `([^`]+\.md)` \| `<PM root>\/[^`]+` \|$/gm)) {
   if (!existsSync(join(templates, m[1]))) fail(`pm-init: template ${m[1]} missing`);
 }
@@ -216,11 +220,11 @@ for (const name of shipped) {
 // The export schema is the contract for `<PM root>/planning.json`, so it must
 // parse, pin the version the skill documents, and still describe the shipped
 // example: same top-level keys, same required set.
-const exportReferences = join(skillsDir, "pm-export", "references");
+const exportReferences = join(skillsDir, "pm-docs","references","pm-export", "references");
 const schemaPath = join(exportReferences, "planning.schema.json");
 const examplePath = join(exportReferences, "planning.example.json");
-if (!existsSync(schemaPath)) fail("skills/pm-export/references/planning.schema.json: missing");
-else if (!existsSync(examplePath)) fail("skills/pm-export/references/planning.example.json: missing");
+if (!existsSync(schemaPath)) fail("skills/pm-docs/references/pm-export/references/planning.schema.json: missing");
+else if (!existsSync(examplePath)) fail("skills/pm-docs/references/pm-export/references/planning.example.json: missing");
 else {
   let schema: any = null;
   let example: any = null;
@@ -275,12 +279,12 @@ else {
       fail(`planning.example.json: top-level keys do not match the schema required list (${present} != ${required})`);
     }
     const documented = `| \`schemaVersion\` | constant | \`${schemaVersion}\``;
-    if (!read("skills", "pm-export", "SKILL.md").includes(documented)) {
-      fail(`skills/pm-export/SKILL.md: does not document schemaVersion ${schemaVersion}`);
+    if (!read("skills", "pm-docs","references","pm-export","operation.md").includes(documented)) {
+      fail(`skills/pm-docs/references/pm-export/operation.md: does not document schemaVersion ${schemaVersion}`);
     }
     // The exporter writes the schema's version, and the example is a document it accepts.
     if (EXPORTER_SCHEMA_VERSION !== schemaVersion) {
-      fail(`skills/pm-export/scripts/planning.ts: SCHEMA_VERSION ${EXPORTER_SCHEMA_VERSION} != planning.schema.json ${schemaVersion}`);
+      fail(`skills/pm-docs/references/pm-export/scripts/planning.ts: SCHEMA_VERSION ${EXPORTER_SCHEMA_VERSION} != planning.schema.json ${schemaVersion}`);
     }
     try {
       for (const line of formatErrors(validateSchema(example, schema))) fail(`planning.example.json: ${line}`);
@@ -301,8 +305,8 @@ function checkDocsSite(schemaVersion: number, required: string, schema: Record<s
   if (!supported.includes(schemaVersion)) {
     fail(`pm-docs-site package: SUPPORTED_SCHEMA_VERSIONS lacks schemaVersion ${schemaVersion}`);
   }
-  if (!read("skills", "pm-docs-site", "SKILL.md").includes(`This skill reads schemaVersion ${schemaVersion}.`)) {
-    fail(`skills/pm-docs-site/SKILL.md: does not document schemaVersion ${schemaVersion}`);
+  if (!read("skills", "pm-docs","references","pm-docs-site","operation.md").includes(`This skill reads schemaVersion ${schemaVersion}.`)) {
+    fail(`skills/pm-docs/references/pm-docs-site/operation.md: does not document schemaVersion ${schemaVersion}`);
   }
   // The package's views and the export schema are stated in more than one place
   // (Conventions: a package surface change changes every place that states it),
@@ -339,8 +343,8 @@ function checkDocsSiteStatements(supported: number[]) {
   else {
     const stated = names.map((name) => `\`${name}\``).join(", ");
     for (const file of [
-      "skills/pm-docs-site/SKILL.md",
-      "skills/pm-docs-site/references/spec.md",
+      "skills/pm-docs/references/pm-docs-site/operation.md",
+      "skills/pm-docs/references/pm-docs-site/references/spec.md",
       "docs/wiki/guide/Docs-Site-Package.md",
     ]) {
       const text = read(...file.split("/")).replace(/\s+/g, " ");
@@ -357,17 +361,17 @@ function checkDocsSiteStatements(supported: number[]) {
 
 // The skill states the minimum package version it needs, never the current
 // one, so a package release is not a skills change; it must exist.
-const docsSiteSkill = read("skills", "pm-docs-site", "SKILL.md");
+const docsSiteSkill = read("skills", "pm-docs","references","pm-docs-site","operation.md");
 const docsPackageVersion = JSON.parse(read("packages", "pm-docs-site", "package.json")).version as string;
 const minimumText = /^Minimum package version: `([^`]+)`/m.exec(docsSiteSkill)?.[1];
 const minimum = minimumText ? parseVersion(minimumText) : null;
 const docsPackage = parseVersion(docsPackageVersion);
-if (!minimum) fail("skills/pm-docs-site/SKILL.md: no `Minimum package version: `<version>`` line");
+if (!minimum) fail("skills/pm-docs/references/pm-docs-site/operation.md: no `Minimum package version: `<version>`` line");
 else if (!docsPackage) fail(`packages/pm-docs-site/package.json: version ${docsPackageVersion} is not SemVer`);
 else if (isPrerelease(docsPackage)) fail(`packages/pm-docs-site/package.json: version ${docsPackageVersion} is a prerelease; prereleases are not used`);
-else if (isPrerelease(minimum)) fail(`skills/pm-docs-site/SKILL.md: minimum package version ${minimumText} is a prerelease; prereleases are not used`);
+else if (isPrerelease(minimum)) fail(`skills/pm-docs/references/pm-docs-site/operation.md: minimum package version ${minimumText} is a prerelease; prereleases are not used`);
 else if (compareVersions(minimum, docsPackage) > 0) {
-  fail(`skills/pm-docs-site/SKILL.md: minimum package version ${minimumText} is above the package's ${docsPackageVersion}`);
+  fail(`skills/pm-docs/references/pm-docs-site/operation.md: minimum package version ${minimumText} is above the package's ${docsPackageVersion}`);
 }
 
 // The copied Astro Components Kit files must keep their MIT attribution.
@@ -391,7 +395,7 @@ else if (installed !== expected) fail("AGENTS.md: the installed pm-skills sectio
 // characters or less and indexes every contributing page (ADR-021).
 const contributingDir = join(root, "docs", "wiki", "contributing");
 const contributing = readdirSync(contributingDir)
-  .filter((file) => file.endsWith(".md"))
+  .filter((file) => file.endsWith(".md") && !/(?:^|[\\/])(?:templates|__fixtures__)[\\/]/.test(file))
   .map((file) => `docs/wiki/contributing/${file}`);
 for (const error of agentsTopErrors(agents, (path) => existsSync(join(root, path)), contributing)) fail(error);
 
@@ -402,7 +406,7 @@ const setupRefs = join(skillsDir, "pm-setup", "references");
 const ruleFileInputs = authored
   .flatMap((name) => {
     const refs = join(skillsDir, name, "references");
-    const docs = existsSync(refs) ? readdirSync(refs).filter((file) => file.endsWith(".md")) : [];
+    const docs = existsSync(refs) ? (readdirSync(refs,{recursive:true}) as string[]).filter((file) => file.endsWith(".md") && !/(?:^|[\\/])(?:templates|__fixtures__)[\\/]/.test(file)) : [];
     return [`skills/${name}/SKILL.md`, ...docs.map((file) => `skills/${name}/references/${file}`)];
   })
   .filter((path) => existsSync(join(root, path)))
@@ -433,6 +437,13 @@ if (existsSync(join(root, "packages", "pm-docs-site", "package.json"))) {
   }
 }
 
+if (shipped.length !== 16 || capabilities.length !== shipped.length || capabilities.some(name => !shipped.includes(name)))
+  fail("Capability inventory must match the 16 shipped skill folders.");
+for (const [operation, owner] of aliases) {
+  if (existsSync(join(skillsDir, operation, "SKILL.md"))) fail(`Retired skill remains discoverable: ${operation}`);
+  if (!existsSync(capabilityPath(skillsDir, operation, "SKILL.md"))) fail(`Missing operation: ${operation}`);
+  if (!read("skills", owner, "SKILL.md").includes(`references/${operation}/operation.md`)) fail(`Unrouted operation: ${operation}`);
+}
 if (errors.length) {
   console.error(errors.map((e) => `- ${e}`).join("\n"));
   process.exit(1);

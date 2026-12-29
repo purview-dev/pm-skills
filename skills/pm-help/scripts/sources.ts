@@ -4,6 +4,7 @@
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { capabilityFor } from "../../pm-setup/scripts/capabilities.ts";
 
 export interface Contributor {
   name: string;
@@ -77,6 +78,23 @@ const HOME_SKILL_DIRS = [".agents/skills", ".claude/skills", ".copilot/skills", 
 /** The folder of an installed skill, or null. Plugin-qualified names (`plugin:skill`) also search Claude Code plugins. */
 export function findSkill(name: string, root: string, home: string): string | null {
   const [plugin, skill] = name.includes(":") ? [name.slice(0, name.lastIndexOf(":")), name.slice(name.lastIndexOf(":") + 1)] : [null, name];
+  const route = capabilityFor(skill);
+  if (route?.operation && plugin === null) {
+    const roots = [...ROOT_SKILL_DIRS.map(dir=>join(root,dir)), ...HOME_SKILL_DIRS.map(dir=>join(home,dir))];
+    let consolidated = false;
+    for (const base of roots) {
+      const owner = join(base,route.owner);
+      const operation = join(owner,"references",route.operation);
+      if (existsSync(join(owner,"SKILL.md"))) {
+        // Old versions may already have this owner; only its v32 router
+        // proves the consolidated layout applies in this installation.
+        if (!readText(join(owner,"SKILL.md")).includes(`references/${route.operation}/operation.md`)) continue;
+        consolidated = true;
+        if (existsSync(join(operation,"operation.md"))) return operation;
+      }
+    }
+    if (consolidated) return null; // no stale fallback on a partial upgrade
+  }
   const candidates = [...ROOT_SKILL_DIRS.map((dir) => join(root, dir, skill)), ...HOME_SKILL_DIRS.map((dir) => join(home, dir, skill))];
   for (const dir of candidates) if (existsSync(join(dir, "SKILL.md"))) return dir;
   if (plugin === null) return null;
@@ -97,11 +115,11 @@ export function findSkill(name: string, root: string, home: string): string | nu
   return best?.dir ?? null;
 }
 
-const CITATION = /(?:<([\w:-]+) skill>\/)?references\/([\w.-]+\.md)/g;
+const CITATION = /(?:<([\w:-]+) skill>\/)?references\/((?:[\w.-]+\/)*[\w.-]+\.md)/g;
 
 /** The skill folder a file belongs to: `<dir>/SKILL.md` and `<dir>/references/*.md` give `<dir>`; anything else null. */
 function skillDirOf(path: string): string | null {
-  if (basename(path) === "SKILL.md") return dirname(path);
+  if (["SKILL.md","operation.md"].includes(basename(path))) return dirname(path);
   if (basename(dirname(path)) === "references") return dirname(dirname(path));
   return null;
 }
@@ -114,6 +132,7 @@ function skillDirOf(path: string): string | null {
 export function citedReferences(text: string, citingSkillDir: string | null, root: string, home: string): string[] {
   const out: string[] = [];
   for (const [, skill, file] of text.matchAll(CITATION)) {
+    if (file!.endsWith("/operation.md")) continue; // optional router links are not loaded
     const dir = skill ? (findSkill(skill, root, home) ?? join(root, "skills", skill)) : citingSkillDir;
     if (dir !== null) out.push(join(dir, "references", file!));
   }
@@ -141,3 +160,5 @@ export function followReferences(start: string[], root: string, home: string): {
   for (const path of start) if (existsSync(path)) visit(path);
   return { files, missing };
 }
+
+export const entryFile = (dir:string) => join(dir, existsSync(join(dir,"operation.md")) ? "operation.md" : "SKILL.md");

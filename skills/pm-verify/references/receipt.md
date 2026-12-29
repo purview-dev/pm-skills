@@ -19,7 +19,7 @@ Replace every example value with observed evidence. Never record secrets.
   "profile": "standard",
   "checks": [
     {
-      "name": "Done when",
+      "name": "<exact Done when bullet>",
       "command": "<actual command or manual observation>",
       "outcome": "passed",
       "required": true,
@@ -32,6 +32,16 @@ Replace every example value with observed evidence. Never record secrets.
 }
 ```
 ````
+
+Rules 30+ require the verified revision to carry the item's committed
+active NOW.md, with a required passing check whose name is each exact
+`Done when` bullet (line wrapping is normalised). Reuse the same observed
+test result for multiple criteria it genuinely proves; do not run a test
+again merely to repeat evidence. Additional checks retain descriptive names.
+Commit an updated checkpoint before verification when criteria change;
+never weaken a criterion to match a test. Rules 26–29 receipts retain their
+previous validation while on those rules; upgrading an unfinished item to
+30 requires current evidence against its committed checkpoint.
 
 Use one entry per relevant check, including required checks not run. Populate
 requirements with the exact ID and fingerprint for every linked requirement

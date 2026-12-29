@@ -25,7 +25,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true });
 });
 
-const REPO = resolve(import.meta.dir, "../../..");
+const REPO = resolve(import.meta.dir,"../../..");
 const SHIPPED = join(REPO, "skills/pm-help/references/sessions.json");
 /** Session files that no pm-init template creates. */
 const SESSION_ONLY = ["PAUSE.md","SPECIFICATION.md","specification/DISCOVERY.md"];
@@ -35,13 +35,13 @@ const shipped = () => JSON.parse(readFileSync(SHIPPED, "utf8"));
 describe("session map", () => {
   test("shipped map names only existing skills and PM files", () => {
     const map = loadMap(SHIPPED);
-    const stages = [...readFileSync(join(REPO, "skills/pm-init/templates/config.md"), "utf8").matchAll(/^\| ([\w-]+) \| `/gm)].map((m) => m[1]);
+    const stages = [...readFileSync(join(REPO, "skills/pm-setup/references/pm-init/templates/config.md"), "utf8").matchAll(/^\| ([\w-]+) \| `/gm)].map((m) => m[1]);
     for (const session of map.sessions) {
       for (const skill of session.skills ?? []) {
-        expect(existsSync(join(REPO, "skills", skill, "SKILL.md")), `${session.id}: skill ${skill}`).toBe(true);
+        expect(findSkill(skill, REPO, join(REPO,"nonexistent-home")) !== null, `${session.id}: skill ${skill}`).toBe(true);
       }
       for (const file of [...(session.pmFiles ?? []), ...(session.partial ?? [])]) {
-        const known = existsSync(join(REPO, "skills/pm-init/templates", file)) || SESSION_ONLY.includes(file);
+        const known = existsSync(join(REPO, "skills/pm-setup/references/pm-init/templates", file)) || SESSION_ONLY.includes(file);
         expect(known, `${session.id}: PM file ${file}`).toBe(true);
       }
       if (session.handoff) expect(stages, `${session.id}: handoff ${session.handoff}`).toContain(session.handoff);
@@ -83,6 +83,14 @@ describe("session map", () => {
 });
 
 describe("sources", () => {
+  test("consolidated operation wins over stale installed alias; incomplete upgrade does not fall back", () => {
+    put(root, "skills/pm-session/SKILL.md", "# Session\nreferences/pm-next/operation.md\n");
+    put(root, ".claude/skills/pm-next/SKILL.md", "# Stale");
+    const op=put(root,"skills/pm-session/references/pm-next/operation.md","# Claim");
+    expect(findSkill("pm-next",root,home)).toBe(dirname(op));
+    rmSync(op);
+    expect(findSkill("pm-next",root,home)).toBeNull();
+  });
   test("countChars normalises CRLF", () => {
     expect(countChars("a\r\nb")).toBe(3);
     expect(countChars("a\nb")).toBe(3);
@@ -163,7 +171,13 @@ describe("report", () => {
 
   beforeEach(() => {
     put(root, "AGENTS.md", AGENT);
-    for (const skill of SKILLS) put(root, `skills/${skill}/SKILL.md`, `# ${skill}\n\nsteps\n`);
+    for (const skill of SKILLS) {
+      const owner = skill === "pm-review" ? "pm-roadmap" : "pm-session";
+      const ownerDoc = join(root, `skills/${owner}/SKILL.md`);
+      const prior = existsSync(ownerDoc) ? readFileSync(ownerDoc, "utf8") : `# ${owner}\n`;
+      put(root, `skills/${owner}/SKILL.md`, prior+`references/${skill}/operation.md\n`);
+      put(root, `skills/${owner}/references/${skill}/operation.md`, `# ${skill}\n\nsteps\n`);
+    }
     put(root, "planning/config.md", "# Config\n\n## Handoffs\n\n| Stage | Skill | Output |\n| --- | --- | --- |\n| design | `sp:brain` | specs |\n");
     put(root, "planning/NOW.md", "# Now\n\n- Status: idle\n- Brief:\n");
     put(root, "planning/ROADMAP.md", "# Roadmap\n\n## Next\n\n### R-001 One\n\n- Owner: agent\n- Status: ready\n- Brief: planning/briefs/one.md\n\n## Later\n");
@@ -178,7 +192,7 @@ describe("report", () => {
   test("resume is always plus its skill and PM files", () => {
     const r = report();
     const resume = session(r, "resume");
-    const own = chars("skills/pm-resume/SKILL.md") + ["config.md", "NOW.md", "ROADMAP.md"].reduce((n, f) => n + chars(`planning/${f}`), 0);
+    const own = chars("skills/pm-session/references/pm-resume/operation.md") + ["config.md", "NOW.md", "ROADMAP.md"].reduce((n, f) => n + chars(`planning/${f}`), 0);
     expect(resume.chars).toBe(session(r, "always").chars + own);
   });
 
@@ -224,7 +238,7 @@ describe("report", () => {
   });
 
   test("a missing skill is reported, not fatal", () => {
-    rmSync(join(root, "skills/pm-review"), { recursive: true });
+    rmSync(join(root, "skills/pm-roadmap/references/pm-review"), { recursive: true });
     expect(session(report(), "review").missing).toContain("skill pm-review");
   });
 

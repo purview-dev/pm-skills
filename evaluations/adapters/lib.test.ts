@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { asksQuestion, converse, installSkills, type AdapterInput } from "./lib.ts";
+import { asksQuestion, converse, hostReply, installSkills, type AdapterInput } from "./lib.ts";
 
 const input = (answers: string[]): AdapterInput => ({
   id: "unit",
@@ -11,7 +11,7 @@ const input = (answers: string[]): AdapterInput => ({
   freshContext: true,
   prompt: "Start.",
   answers,
-  skills: join(import.meta.dir, "../../skills"),
+  skills: join(import.meta.dir,"../../skills"),
   repo: join(tmpdir(), "unused"),
 });
 
@@ -97,4 +97,16 @@ test("installing skills leaves a Git fixture's working tree clean", () => {
     rmSync(repo, { recursive: true, force: true });
     rmSync(skills, { recursive: true, force: true });
   }
+});
+
+test("zero-question and bounded-question workflows reject unexpected asks",()=>{
+  expect(converse({...input([]),maxQuestionTurns:0},()=> "Verified and done.")).toBe("Verified and done.");
+  expect(()=>converse({...input([]),maxQuestionTurns:0},()=> "Should I do it?")).toThrow(/Unexpected question turn/);
+  expect(()=>converse({...input(["Already agreed"]),maxQuestionTurns:1},()=> "Do you agree?")).toThrow(/Unexpected question turn/);
+});
+
+test("failed host process output cannot be accepted as behavioural completion",()=>{
+  expect(hostReply("host",{status:0,stdout:"Done",stderr:""})).toBe("Done");
+  expect(()=>hostReply("host",{status:1,stdout:"All done.",stderr:"connection failed"})).toThrow(/no valid behavioural evidence/);
+  expect(()=>hostReply("host",{status:0,stdout:"",stderr:""})).toThrow(/no user-facing reply/);
 });

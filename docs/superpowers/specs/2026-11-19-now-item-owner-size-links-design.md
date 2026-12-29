@@ -17,13 +17,13 @@ out of it (R-008 -> R-012 is missing) and covers the gap with an
 The cause is upstream of the export: once `pm-next` claims an item, it
 removes the block from `ROADMAP.md`, and `NOW.md` has no field for its
 owner, size, serves, dependencies, or revision target. The exporter
-(`skills/pm-export/scripts/planning.ts:489`) writes `owner: null, size:
+(`skills/pm-docs/references/pm-export/scripts/planning.ts:489`) writes `owner: null, size:
 null` because it has nothing to read. The same gap makes `pm-checkpoint`
 `switch` put an item back in Next without its `Serves`, `Owner`, or `Size`.
 
 ## Done when
 
-- `bun skills/pm-export/scripts/export.ts write` gives the active item's
+- `bun skills/pm-docs/references/pm-export/scripts/export.ts write` gives the active item's
   Now card its roadmap `owner` and `size` instead of `null`.
 - The export gives the active item its own `dependsOn` and `revisits`, and
   the R-012 dependency graph draws those edges (for example R-008 -> R-012).
@@ -105,7 +105,7 @@ New fields, in this order, after `Milestone` and before `Spec`:
   rules 20 lint clean. When present and active, they follow the same value
   checks as the roadmap item fields. `pm-lint` rules, `rules.md`,
   `structure.ts` (`KEYS.now`), and a test change together.
-- `skills/pm-init/templates/NOW.md` lists them, including in its active
+- `skills/pm-setup/references/pm-init/templates/NOW.md` lists them, including in its active
   example.
 
 ### 2. Skills that write or read `NOW.md`
@@ -142,11 +142,11 @@ New fields, in this order, after `Milestone` and before `Spec`:
   them (rules 19 shape), and an idle one. The synthetic repository in
   `scripts/__fixtures__/repo/` gains the fields.
 
-### 4. Docs-site templates (`skills/pm-docs-site/templates/site/`)
+### 4. Docs-site templates (`skills/pm-docs/references/pm-docs-site/templates/site/`)
 
 - `SCHEMA_VERSION = 4`, the `planning-types.ts` literal and a `NowItem`
   type, the fixture, and the SKILL.md sentence.
-- Re-render `docs-site/` with `bun skills/pm-docs-site/scripts/site.ts
+- Re-render `docs-site/` with `bun skills/pm-docs/references/pm-docs-site/scripts/site.ts
   write docs-site`; `just docs-check` passes.
 
 ### 5. Rules (managed section)

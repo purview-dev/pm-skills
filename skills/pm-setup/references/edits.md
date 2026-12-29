@@ -49,10 +49,11 @@ the same state and render it without changing the order or writing.
 - **Preserve fields:** keep every field the operation does not change,
   including `Brief`, `Paused checkpoint`, `Note`, and `Revisits`. Dependency
   and cycle checks apply whenever `Depends on` changes.
-- **Confirm, then commit:** a view writes nothing. An edit shows one line
-  (`R-012: Later -> Next top`), asks one choice question when it changes
-  order, removes an item from `Next`, or adds an item, then applies it and
-  makes one PM commit (`<pm-setup skill>/references/commit.md`: Committing PM state).
+- **Apply, then verify:** a view writes nothing. An edit shows one change
+  line with title and position. Reuse an explicit or settled choice; ask
+  only about unresolved material changes, including a displaced Next item
+  not covered by the request. Apply once, re-read the resulting state, and
+  make one PM commit (commit.md).
 
 ## Challenge protocol (mandatory)
 
@@ -71,12 +72,15 @@ It never applies to `pm-park` or `pm-risk` capture during a workflow.
 2. **Fit:** which `V` line and milestone it serves. Flag any conflict with
    `Out of scope` in `VISION.md` or `Not doing` in `STRATEGY.md`, and any
    earlier drop in `LOG.md`.
-3. **Alternatives:** at least two, always including "do nothing" and a
-   smaller version. State which one wins and why.
+3. **Alternatives:** diverge before recommending. Compare do nothing,
+   the smallest useful outcome, and a genuinely different approach when
+   feasible. Avoid invented distinctions; name comparative value, cost,
+   risk and reversibility, then choose on evidence.
 4. **Ramifications:** data and migrations, security and privacy,
    performance, user experience, operations and cost, maintenance,
    dependencies on and from other items, and reversibility. Name the
-   concrete effect or write `none found`.
+   concrete material effect; omit unaffected areas and state when none
+   are found.
 5. **Cost:** size, and which item in Next it delays.
 6. **Assumptions:** what must be true, and the signal that would show it
    is wrong.
@@ -89,7 +93,8 @@ How to challenge:
   has no tenant column), not a vague doubt.
 - Scale it: size `S` with a clear problem needs checks 1, 2, and 5 only;
   size `M`, `L`, and anything strategic needs all of them.
-- Put each material challenge to the user as a choice question. Record the
-  challenge, the answer, and the reason in the file being written.
+- Record each material challenge, evidence and settled answer with its
+  rationale in the applicable authoritative file. Ask only about unresolved
+  choices; a challenge is not itself a reason to ask again.
 - Accept the user's decision once it is made. Do not raise the same
   challenge again unless new evidence appears; then cite it.

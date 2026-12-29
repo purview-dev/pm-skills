@@ -4,7 +4,7 @@ default:
 # Verify the required tools exist, then install the git hooks.
 install: check-prerequisites
     lefthook install
-    bun skills/pm-next/scripts/sync.ts driver
+    bun skills/pm-session/references/pm-next/scripts/sync.ts driver
 
 check-prerequisites:
     @command -v bun >/dev/null || { echo "bun is required: https://bun.sh"; exit 1; }
@@ -21,11 +21,11 @@ validate:
 
 # Test the skills' scripts (pm-export's exporter, pm-lint, pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, pm-docs-site's consumer script, and the behavioural-evaluation harness). Fast; pm-next's and pm-ship's slow git tests are separate.
 test:
-    bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
+    bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-docs/references/pm-export/ skills/pm-help/ skills/pm-docs/references/pm-lint/ skills/pm-docs/references/pm-docs-site/ skills/pm-session/references/pm-checkpoint/ skills/pm-session/references/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
 
 # Test pm-next's PM branch sync against real git remotes. Slow (minutes); run on demand and in CI, not on every push.
 test-pm-sync:
-    bun test skills/pm-next/
+    bun test skills/pm-session/references/pm-next/
 
 # Test pm-ship land against real git: push, PR title and body, cleanup, a linked worktree, and the guards. Slow; run on demand and in CI, not on every push.
 test-pm-ship-land:
@@ -33,11 +33,11 @@ test-pm-ship-land:
 
 # Bring main up to date after a pull request merges, whatever the merge method (pm-next's PM sync).
 pm-sync:
-    bun skills/pm-next/scripts/sync.ts pull
+    bun skills/pm-session/references/pm-next/scripts/sync.ts pull
 
 # Check planning/ against the PM file format rules (pm-lint). `just pm-lint fix` repairs the layout ones.
 pm-lint command="check":
-    bun skills/pm-lint/scripts/lint.ts {{command}}
+    bun skills/pm-docs/references/pm-lint/scripts/lint.ts {{command}}
 
 # Require committed two-host release evidence for the current skills and evaluation inputs.
 release-gate:
@@ -113,9 +113,9 @@ demo: docs-build
 # Check the demo site: its export is current and valid, its PM files lint clean, every page builds with content, and two builds give byte-identical HTML (part of package-test).
 [group('Docs')]
 demo-check: docs-build
-    bun skills/pm-export/scripts/export.ts check --root examples/demo --pm-root planning/
-    bun skills/pm-export/scripts/export.ts validate examples/demo/planning/planning.json
-    bun skills/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/
+    bun skills/pm-docs/references/pm-export/scripts/export.ts check --root examples/demo --pm-root planning/
+    bun skills/pm-docs/references/pm-export/scripts/export.ts validate examples/demo/planning/planning.json
+    bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/
     cd examples/demo && bun install --frozen-lockfile --force
     cd examples/demo && bun run build
     bun scripts/check-demo.ts

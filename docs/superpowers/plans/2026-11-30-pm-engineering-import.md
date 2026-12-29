@@ -36,7 +36,7 @@ Constrained by ADR-018 and ADR-001.
 
 **Files:**
 
-- Modify: `skills/pm-adr/SKILL.md` (Modes row `import`, line 29; Step 9, lines 122-165; Output (import) note)
+- Modify: `skills/pm-design/references/pm-adr/operation.md` (Modes row `import`, line 29; Step 9, lines 122-165; Output (import) note)
 
 **Interfaces:**
 
@@ -46,13 +46,13 @@ Constrained by ADR-018 and ADR-001.
 - [x] **Step 2: Edit Step 9** with the spec's "pm-adr `import` with a file list" bullets: list input skips the confirmation and uses the caller's IDs; ID-map rewriting of header and body mentions; an unlisted `Supersedes` target is `none` with the original line kept in `## Context`; an unlisted `superseded by` target is refused (`superseded by none` is not a valid status); called by `pm-engineering import`, it skips its own commit and output. State that a folder import without a map is unchanged.
 - [x] **Step 3: Verify**
 
-Run: `bunx markdownlint-cli2 skills/pm-adr/SKILL.md`
+Run: `bunx markdownlint-cli2 skills/pm-design/references/pm-adr/operation.md`
 Expected: `0 error(s)`
 
 - [x] **Step 4: Commit**
 
 ```bash
-git add skills/pm-adr/SKILL.md
+git add skills/pm-design/references/pm-adr/operation.md
 git commit -m "feat(pm-adr): import a file list with an ID map (R-061)"
 ```
 
@@ -62,7 +62,7 @@ Constrained by ADR-018, ADR-009, ADR-013.
 
 **Files:**
 
-- Modify: `skills/pm-engineering/SKILL.md` (description frontmatter, line 3; Modes table, lines 22-28; Guard, lines 33-56; Steps, new step 7 before Commit, which becomes step 8; Output (import) after Output (view))
+- Modify: `skills/pm-design/references/pm-engineering/operation.md` (description frontmatter, line 3; Modes table, lines 22-28; Guard, lines 33-56; Steps, new step 7 before Commit, which becomes step 8; Output (import) after Output (view))
 
 **Interfaces:**
 
@@ -76,13 +76,13 @@ Constrained by ADR-018, ADR-009, ADR-013.
 - [x] **Step 5: Output (import):** add the spec's template verbatim, with the line that the ID-rewrites list is exempt from the 5-bullet limit.
 - [x] **Step 6: Verify**
 
-Run: `bunx markdownlint-cli2 skills/pm-engineering/SKILL.md`
+Run: `bunx markdownlint-cli2 skills/pm-design/references/pm-engineering/operation.md`
 Expected: `0 error(s)`
 
 - [x] **Step 7: Commit**
 
 ```bash
-git add skills/pm-engineering/SKILL.md
+git add skills/pm-design/references/pm-engineering/operation.md
 git commit -m "feat(pm-engineering): import from another pm-skills repo (R-061)"
 ```
 
@@ -124,15 +124,15 @@ Proves every `Done when` line in `planning/NOW.md`. Run in a fresh folder under 
 
 **Files:**
 
-- Create (scratch, not committed): `<temp>/source/` and `<temp>/target/`, each `git init`, each with `AGENTS.md` naming `PM state directory: planning/` and a `planning/` from `skills/pm-init/templates/` (no `{{` placeholders left).
+- Create (scratch, not committed): `<temp>/source/` and `<temp>/target/`, each `git init`, each with `AGENTS.md` naming `PM state directory: planning/` and a `planning/` from `skills/pm-setup/references/pm-init/templates/` (no `{{` placeholders left).
 - Modify: this plan, appending `## Rehearsal results`.
 
-- [x] **Step 1: Build the source:** `planning/ENGINEERING.md` with technologies `Bun` (Decision ADR-001) and `TUnit` (Decision none); principles `EP-001 Work is proved by automated tests` (Rule ends `See ADR-002.`, Decision ADR-003, Check `` `just test` ``) and `EP-002 Scripts are TypeScript` (Applies to `scripts/**`, Check review). `planning/decisions/`: ADR-001 accepted; ADR-002 accepted, superseded by ADR-003; ADR-003 accepted, Supersedes ADR-002. `bun <repo>/skills/pm-lint/scripts/lint.ts check planning --root <source>` is clean.
+- [x] **Step 1: Build the source:** `planning/ENGINEERING.md` with technologies `Bun` (Decision ADR-001) and `TUnit` (Decision none); principles `EP-001 Work is proved by automated tests` (Rule ends `See ADR-002.`, Decision ADR-003, Check `` `just test` ``) and `EP-002 Scripts are TypeScript` (Applies to `scripts/**`, Check review). `planning/decisions/`: ADR-001 accepted; ADR-002 accepted, superseded by ADR-003; ADR-003 accepted, Supersedes ADR-002. `bun <repo>/skills/pm-docs/references/pm-lint/scripts/lint.ts check planning --root <source>` is clean.
 - [x] **Step 2: Build the target:** `planning/ENGINEERING.md` with technology `bun` (lowercase, to test case-insensitive skip) and no principles; no `justfile`.
 - [x] **Step 3: Case A, import all** from the target with `pm-engineering import ../source`. Expected: `bun` skipped and listed; `TUnit`, EP-001, EP-002 written; ADR-001 to ADR-003 imported as new IDs with `Source: ../source/planning/decisions/...`; the ADR-002/003 pair agrees; EP-001's `Decision` is the new ADR-003 ID and its `Rule` says `See <new ADR-002 ID>.`; fit question asked for EP-001's `just test` (no `justfile`) and EP-002's `scripts/**` (no path).
 - [x] **Step 4: Lint the target**
 
-Run: `bun <repo>/skills/pm-lint/scripts/lint.ts check planning --root <target>`
+Run: `bun <repo>/skills/pm-docs/references/pm-lint/scripts/lint.ts check planning --root <target>`
 Expected: `pm-lint: clean`
 
 - [x] **Step 5: Case B, refusal:** `pm-engineering import <temp>/empty` on a folder with no `planning/ENGINEERING.md`. Expected: the one refusal line, nothing written.

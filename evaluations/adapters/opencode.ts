@@ -7,7 +7,7 @@
 //   PM_EVAL_OPENCODE_MODEL  provider/model for the run (default below)
 //   PM_EVAL_OPENCODE_BIN    host executable (default `opencode`)
 import { randomUUID } from "node:crypto";
-import { converse, emit, installSkills, readInput, record, runHost } from "./lib.ts";
+import { converse, emit, hostReply, installSkills, readInput, record, runHost } from "./lib.ts";
 
 const input = readInput();
 const model = process.env.PM_EVAL_OPENCODE_MODEL ?? "opencode-go/gpt-6-luna";
@@ -22,15 +22,7 @@ const reply = converse(input, (message, index) => {
     input: message,
   });
   record(input, index + 1, message, result.stdout, result.stderr);
-  const text = result.stdout.trim();
-  if (result.status !== 0 && !text) {
-    process.stderr.write(`opencode exited ${result.status}\n${result.stderr}\n`);
-  }
-  return text;
+  return hostReply("opencode",result);
 });
 
-if (!reply) {
-  process.stderr.write("opencode produced no user-facing reply\n");
-  process.exit(1);
-}
 emit(reply);

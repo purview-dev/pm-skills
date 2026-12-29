@@ -49,9 +49,9 @@ Paths are under `packages/pm-docs-site/` unless they start with `skills/` or `sc
 | 21 | `src/lib/references.ts`: reuse `dependents()` and `revisers()`, linking an item once when it both depends on and revisits. |
 | 22 | `lib/cli-args.ts` accepts `--flag=value` for its four flags; an unknown flag exits with an error naming it. Tests in `test/cli.test.ts`. |
 | 23 | `test/cli.test.ts` dev test picks a free port at run time instead of 4399. |
-| 24 | `skills/pm-docs-site/SKILL.md` Guard: Node older than 24 or missing stops before any file is written, naming the installed version. |
+| 24 | `skills/pm-docs/references/pm-docs-site/operation.md` Guard: Node older than 24 or missing stops before any file is written, naming the installed version. |
 | 25 | `lib/mermaid.ts` hashes the source with the page's file URL, or the ADR section key when there is none, so IDs differ across identical sources and stay stable across builds. Test with two identical fences on one page. |
-| 27 | Final newline in `test/link-html.test.ts` and `test/links.test.ts` (`test/references.test.ts` is already fixed); indent the column-0 `it(` in `skills/pm-export/scripts/export.test.ts`. |
+| 27 | Final newline in `test/link-html.test.ts` and `test/links.test.ts` (`test/references.test.ts` is already fixed); indent the column-0 `it(` in `skills/pm-docs/references/pm-export/scripts/export.test.ts`. |
 
 ## Constraints
 

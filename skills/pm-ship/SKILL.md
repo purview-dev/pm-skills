@@ -1,9 +1,11 @@
 ---
 name: pm-ship
-description: Use as the finish stage of a pm-* item, after pm-checkpoint done, or when the user asks to land, ship, or merge the item's branch, open or watch its pull request, or set auto-merge or auto-complete on GitHub or Azure DevOps. Pushes the item branch, opens the pull request, monitors its checks, sets host auto-merge or auto-complete when policy allows, merges when every check passes, fixes failed checks on the same pull request, then switches to the PM branch, syncs it, and deletes the item branch.
+description: Use to publish, monitor, merge and sync verified delivery.
 ---
 
 # pm-ship
+
+**Outcome:** Report observed host PR/check state; landing is complete only after merge and actual PM branch synchronisation, not merely opening the PR.
 
 Land a closed item's branch: push it, open its pull request, watch it, and
 merge it, on GitHub (`gh`) or Azure DevOps (`az repos`), then sync the PM

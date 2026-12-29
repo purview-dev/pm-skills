@@ -46,7 +46,7 @@ Guard additions:
 
 Steps (a new step between `remove` and `view`, keeping the commit step last):
 
-1. **Bring this file to the current format.** When `<PM root>/ENGINEERING.md` exists, run `bun <pm-lint skill>/scripts/lint.ts fix <PM root>/ENGINEERING.md --root .` when Bun is installed. If an `engineering/*` error remains, stop and list the findings, with `pm-engineering change` as the fix (content is never guessed). When the file is missing, create it from the template (existing guard).
+1. **Bring this file to the current format.** When `<PM root>/ENGINEERING.md` exists, run `bun <pm-docs skill>/references/pm-lint/scripts/lint.ts fix <PM root>/ENGINEERING.md --root .` when Bun is installed. If an `engineering/*` error remains, stop and list the findings, with `pm-engineering change` as the fix (content is never guessed). When the file is missing, create it from the template (existing guard).
 2. **Read the source.** Parse every `### <Name>` under `## Technology` and `### EP-NNN <Title>` under `## Principles`; ignore `## Removed`. An entry missing a field takes the field into the fit questions in step 4.
 3. **Choose entries.** Mark a source technology as **skipped** when its name matches one here, ignoring case; mark a principle as skipped when its `Rule` matches one here, ignoring case and whitespace, or its title does. Print the source entries as a table (name or `EP-NNN <title>`, `Decision`, skipped or not). Ask one choice question: `Import <n> entries from <repo name>?` with `Import all <n> (recommended)`, `Choose entries`, and `Cancel`. On `Choose entries`, ask multi-select questions with 4 entries each, up to 4 questions per prompt (the question tool caps each question at 4 options), until every entry has been offered.
 4. **Fit questions.** For each chosen entry, check the fields that may not fit here, and ask only about those, up to 4 per prompt, drafting values:
@@ -94,7 +94,7 @@ Output (import), added to the skill's templates:
 ## Verification
 
 - Rehearsal in a scratch repository pair under the system temp folder: source `planning/ENGINEERING.md` with 2 technologies and 2 principles, one principle whose `Decision` is an ADR that supersedes another and whose `Rule` says `See ADR-002`; target with one matching technology already present. Run `pm-engineering import <source>` and check each `Done when` line in `planning/NOW.md`, including the refusal against a source with no `ENGINEERING.md`.
-- `bun skills/pm-lint/scripts/lint.ts check planning --root <target>` is clean.
+- `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check planning --root <target>` is clean.
 - `just validate` and `just test` pass.
 
 ## Left to the builder

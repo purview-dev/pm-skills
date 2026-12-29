@@ -52,7 +52,7 @@ comments, Handoffs rows, other sections, BOM, or line endings:
   [--format json]` prints each key's `value` (the default when absent),
   `default`, `present`, `isDefault`, the `missing` and `invalid` keys, the
   `Handoffs` `state` (`native`, `custom`, `missing`) and rows, `complete`, and
-  `allDefault`.
+  `allDefault`, and `repairKeys` (only unresolved settings).
 - `bun <pm-setup skill>/scripts/config.ts apply --root . --pm-root <PM root>
   --set key=value ... --reset key ...` validates and writes the named keys;
   `--set` quotes a value containing spaces (`--set "landingCheckTimeout=45
@@ -67,76 +67,27 @@ comments, Handoffs rows, other sections, BOM, or line endings:
 
 ## Configuration interview
 
-Follow `<pm-setup skill>/references/workflow.md` (Asking the user). Use the
-interactive question tool, read current values first with `show`, and never
-guess a stored value. Ask in section order Handoffs, Limits, Commits,
-Interaction, Landing, with at most four independent questions per prompt.
-Every question offers its allowed values, the recommended option first
-labelled `(recommended)`; free text covers any other allowed value.
+Read current values with `config.ts show`. Reuse explicit user requirements
+and stored valid settings. The settings table is the single question catalog;
+follow workflow.md for presenting unresolved choices.
 
-### Setting the configuration (`pm-init`)
-
-Ask every question below, with the default first as `(recommended)`:
-
-- **Handoffs:** `Which workflow skills should run design, plan, execute and
-  finish?` — `Use the native pm-skills handoffs (recommended)` and `Configure
-  custom handoffs`. On custom, ask each stage for its skill and output location
-  and write those rows.
-- **Limits:**
-  - `How many items may sit in Next?` — `5 (recommended)`; free text whole number.
-  - `How many days between reviews?` — `7 days (recommended)`; free text `<n> days`.
-  - `How many open inbox files trigger a review prompt?` — `10 (recommended)`; free text whole number.
-  - `After how many days is a blocked item stale?` — `14 days (recommended)`; free text `<n> days`.
-  - `How many days of done items should the board show?` — `14 days (recommended)`; free text `<n> days`.
-  - `Which branch name pattern should items use?` — `feat/<id>-<slug> (recommended)`; free text pattern containing `<id>`.
-- **Commits:**
-  - `When a skill writes planning files, how should they be committed?` —
-    `Commit automatically (recommended)` (`always`), `Ask me each time`
-    (`ask`), `Never commit` (`never`).
-  - `Which branch should PM state land on?` — `<default branch>
-    (recommended)` and the current branch when it differs; free text branch.
-  - `Should a PM commit refresh planning.json?` — `Refresh only what changed
-    (recommended)` (`targeted`), `Refresh it all` (`always`), `Refresh it when
-    it exists` (`if present`), `Never refresh it` (`never`).
-- **Interaction:** `How should the agent interact by default?` — `Hybrid
-  (recommended)` (`hybrid`), `Human-led` (`manual`), `Autonomous`
-  (`autonomous`).
-- **Landing:**
-  - `Which host should pm-ship use for pull requests?` — `Detect
-    automatically (recommended)` (`auto`), `GitHub` (`github`), `Azure DevOps`
-    (`azure-devops`).
-  - `After an item completes, should pm-ship push, open the pull request, and
-    merge it automatically?` — `Leave shipping to me (recommended)`
-    (`manual`), `Land automatically` (`auto`: standing authority for
-    `pm-ship` after completion, within this Landing policy).
-  - `Which merge method should pm-ship use?` — `Squash (recommended)`,
-    `Merge commit` (`merge`), `Rebase` (`rebase`).
-  - `How many fix attempts after failed checks?` — `2 (recommended)`; free
-    text whole number.
-  - `How long may one pm-ship run wait for checks?` — `30 minutes
-    (recommended)`; free text `<n> minutes`.
-
-### Updating or resetting (`pm-setup`)
-
-- On an existing configuration, ask the same questions with the current
-  value first as `Keep <label>: <current> (recommended)`. When the current
-  value differs from the default, add `Reset <label> to default: <default>` as
-  an option; otherwise the default is the recommended option. A custom
-  Handoffs table offers `Keep current Handoffs (recommended)` and `Reset
-  Handoffs to native pm-skills`.
-- When the user names specific settings (for example "set interaction to
-  manual" or "reset landing to defaults"), change only those settings without
-  asking the rest. Scalar changes use `apply`; Handoffs custom rows are edited
-  directly and a Handoffs reset uses `--reset handoffs`.
-- When the user asks to reset all settings to defaults, run `reset-all` and
-  validate without asking each question.
-- During a `pm-setup` apply or upgrade, run the full interview when any
-  setting or Handoffs row is missing or invalid; otherwise leave `config.md`
-  unchanged. The `configure` mode always runs the full interview unless the
-  user named specific settings or asked for a reset-all.
-- A missing setting takes its default as the current value; never write a
-  setting the user did not confirm unless the user asked for that change or
-  reset.
+- **Initialise:** present the default configuration as one concise summary,
+  including automatic PM commits and manual landing, plus any values already
+  supplied by the user. Ask once to adopt it or customise selected settings.
+  Ask only about the selected deviations. Apply confirmed values together.
+- **Upgrade/repair:** ask only about `repairKeys` from `show`. Offer the defaults for those keys together.
+  Keep all valid values unchanged; an unrelated repair is not a configure
+  request. Do not run an interview when the configuration is complete.
+- **Configure:** apply explicitly named settings directly. Otherwise show
+  current values and ask which settings to change, then ask only for
+  unresolved values in that selection. Custom Handoffs retain their rows
+  unless explicitly changed.
+- **Reset:** apply only the requested reset keys; an explicit reset-all
+  authorises `reset-all`. No repeated confirmation.
+- For missing or invalid settings, disclose the proposed values and ask
+  unless already authorised. Preserve existing values outside the scope.
+  A change granting external actions, including automatic landing, requires
+  explicit authority; never infer it from a repair.
 
 ## Verify
 
@@ -146,7 +97,7 @@ After an interview:
    the user chose custom rows.
 2. Check every skill named in the Handoffs table is installed and report any
    missing skill.
-3. Run `bun <pm-lint skill>/scripts/lint.ts check <PM root>/config.md --root .
+3. Run `bun <pm-docs skill>/references/pm-lint/scripts/lint.ts check <PM root>/config.md --root .
    --no-export`. Without Bun, check each written value against the table
    above.
 4. `pm-init` includes `config.md` in its initial commit. `pm-setup` reports

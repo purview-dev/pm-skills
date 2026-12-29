@@ -306,6 +306,7 @@ export interface ConfigReport {
   settings: Record<string, SettingReport>;
   missing: string[];
   invalid: Array<{ key: string; value: string; error: string }>;
+  repairKeys: string[];
   complete: boolean;
   handoffs: { state: "native" | "custom" | "missing"; rows: string[][] };
   allDefault: boolean;
@@ -344,6 +345,7 @@ export function showConfig(configText: string, ctx: ConfigContext): ConfigReport
     settings,
     missing,
     invalid,
+    repairKeys: [...missing, ...invalid.map(entry => entry.key), ...(state === "missing" ? ["handoffs"] : [])],
     complete: missing.length === 0 && invalid.length === 0 && state !== "missing",
     handoffs: { state, rows },
     allDefault,

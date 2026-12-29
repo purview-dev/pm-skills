@@ -29,7 +29,7 @@ tarball. Consumers on plain Node keep working unchanged.
 
 - `src/` (pages, components, islands) is unchanged apart from import paths:
   Vite already compiles it from `node_modules`.
-- `skills/pm-docs-site/templates/` and `references/spec.md` (the template
+- `skills/pm-docs/references/pm-docs-site/templates/` and `references/spec.md` (the template
   site, which still uses `astro.config.mjs`). Nothing under `skills/` changes,
   so the rules version does not move.
 - `docs-site/` moves to `astro.config.ts` in R-013 Docs-site package: publish

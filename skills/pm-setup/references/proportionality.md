@@ -44,59 +44,28 @@ step is a direct change: make it, run the check, report the result.
 
 ## Maintenance does not need PM state
 
-Maintenance runs on the branch the repository is already on, with or without a
+Run maintenance on the current branch, with or without an active item.
+No new roadmap item, branch, milestone, brief, specification or plan.
+Dependency/tooling updates, generated files, configuration, CI, docs and
+unrelated defects are maintenance; new capabilities and architecture
+decisions retain the proportionate lifecycle.
 
-## Maintenance during an active workflow
+During an active workflow, inspect NOW.md and the working tree; identify the
+maintenance paths. If independent, perform and verify the work, preserve
+the existing claim, checkpoint, index and unrelated edits. Commit only
+under existing policy or explicit request. If it genuinely overlaps active
+work or foreign ownership, stop at the smallest actual conflict; never
+require a pause or branch switch merely for maintenance.
 
-An active item is context to preserve, not a prohibition. When the user asks for
-maintenance while a workflow is active:
-
-1. Read `NOW.md`, the branch, and the working tree, including staged, unstaged
-   and untracked paths.
-2. Identify the requested operation and the files it will write.
-3. Decide whether it is independent: no file the user has uncommitted changes
-   in, no dependency on the active item's design, plan or uncommitted code.
-4. Build, run and validate the maintenance alone. Commit it only when the
-   commit policy or the user asks; never stage or commit the active item's
-   files, and never commit a maintenance change together with unrelated work.
-5. Leave `NOW.md`, the item's plan, its checkpoint, its resume action and its
-   existing commits exactly as they were.
-6. Report what changed and, when the user asked to continue, return to the
-   active workflow at its recorded step in the same turn.
-
-Do not ask the user to finish, park or abandon the active item first. Only a
-genuine conflict, a safety gate, a missing permission or a real technical
-dependency stops the work; say which one it is and name the smallest
-intervention that would resolve it. A checkpoint, pause or `push` onto the
-suspension stack is available when the maintenance is genuinely entangled with
-the active work, not by default.
-
-Maintenance runs where the repository already is: no branch switch, no `main`,
-no checkout. An existing roadmap item that describes this maintenance is not
-claimed and is not a second active item: when its `Done when` is met, close it
-with `pm-item done <ID>` and leave `NOW.md` alone. Never answer "do this now"
-with a question about which item to pause.
-
-"Do R-044 now" for such an item means running the maintenance on the current
-branch: not `pm-next`, no claim, no feature branch, no branch switch, and no
-`NOW.md` write. A dirty tree does not block it; only a file the operation
-itself writes does. Close the item with `pm-item done <ID>` when its
-`Done when` is met, and say what remains if it is not.
+If a roadmap item already represents the maintenance, do not claim it:
+close it with pm-item done only after its Done when is verified. When the
+user requested continuation, resume the active item in the same turn.
 
 ## Immediate execution intent
 
-"Do this now", "fix it", "upgrade it", "apply it", "make it work",
-"implement this", "proceed", "go" authorise the operation itself. Do it if it is
-safe and permitted, then report the result. Never turn that intent into a
-roadmap item, an inbox file, a recommendation for later, a new planning
-conversation, or a request for the user to run something.
-
-Ask only where the answer is not evident, the operation is destructive, a real
-permission or credential is missing, or a material product decision is
-unresolved. Never present an internal rule as a safety requirement.
-
-A request to record future work ("add it to the roadmap", "park this", "note it
-for later") is the opposite: write the record and do not start the work.
+Follow orchestration.md: explicit execution intent means make the change
+now, verify it and report the result. Future-work intent means record it
+without implementing. Do not convert one into the other.
 
 ## Continue into validation
 
@@ -107,17 +76,3 @@ the tests and build it affects; an implementation continues into verification; a
 failed verification continues into investigation and correction within the
 authority already given. Stop when the outcome is complete, when a genuine
 blocker remains, or where the user asked to go one step at a time.
-
-roadmap item, a milestone, a vision association, an active item, a plan, a
-clean tree or a feature branch. It writes only the files its own operation
-touches, validates them, and reports what it did.
-
-These are maintenance: updating a dependency or a lockfile, regenerating derived
-artefacts, repairing a script or CI configuration, refreshing installed
-pm-skills (`migration.md`), moving a docs site to a compatible
-`@purview-dev/pm-docs-site` release, correcting documentation, and fixing an
-unrelated defect the user names.
-
-These are not, and keep the lifecycle: a new product capability, a new view or
-module in a docs site, a new specification chapter, a new architecture decision,
-and anything that changes what the product does.
