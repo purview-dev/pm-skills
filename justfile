@@ -31,6 +31,13 @@ test-pm-sync:
 test-pm-ship-land:
     bun test skills/pm-ship/scripts/land.test.ts --timeout 60000
 
+# Inspect the optional delivery knowledge index without modifying the project.
+delivery-check:
+    bun skills/pm-setup/scripts/delivery.ts check --root .
+
+delivery-report:
+    bun skills/pm-setup/scripts/delivery.ts report --root .
+
 # Bring main up to date after a pull request merges, whatever the merge method (pm-next's PM sync).
 pm-sync:
     bun skills/pm-session/references/pm-next/scripts/sync.ts pull

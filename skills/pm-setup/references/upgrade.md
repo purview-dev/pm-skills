@@ -343,3 +343,14 @@ the existing hook is proven managed; preserve custom hooks.
 Eight multi-operation capability routers load only the selected procedure.
 The completion gate requires declared criteria and output paths, with matching passing evidence.
 Update installed skills and managed instructions together; no PM state or export schema migration is needed.
+
+## Version 34
+
+Reposition as Delivery Skills: product, experience, architecture, engineering,
+assurance and outcomes. The same 16 pm-* capabilities, historical names,
+installation source and PM state schema remain compatible. New routed
+procedures and optional repository-root delivery.json track current design
+and contract artifacts against existing requirements, with scoped review gate,
+impact analysis, token checks and outcome measurement. Existing repositories
+do not acquire a delivery index or extra artifacts on upgrade. Refresh
+managed instructions and install skills together. No export-schema change.

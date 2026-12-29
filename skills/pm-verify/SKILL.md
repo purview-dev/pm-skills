@@ -1,6 +1,6 @@
 ---
 name: pm-verify
-description: Use to verify implementation, tests, review and acceptance evidence.
+description: Use to verify implementation, experience, systems, security, tests and acceptance evidence.
 ---
 
 # pm-verify
@@ -16,5 +16,7 @@ Read only the selected procedure. Old names are aliases; resolve paths from its 
 | `accept` | Record manual acceptance | [Operation](references/pm-accept/operation.md) | `pm-accept` |
 | `review` | Review code and feedback | [Operation](references/pm-code-review/operation.md) | `pm-code-review` |
 | `test` | Run risk-based tests | [Operation](references/pm-test/operation.md) | `pm-test` |
+| `experience` | Usability, accessibility and design-system assurance | [Operation](references/experience/operation.md) | — |
+| `systems` | Architecture, contracts, security, resilience and operational assurance | [Operation](references/systems/operation.md) | — |
 
 For other requests within this capability, read [Default procedure](references/procedure.md). Do not load it for a selected operation above.

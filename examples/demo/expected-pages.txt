@@ -1,6 +1,15 @@
 404.html
 architecture/overview/index.html
 architecture/services/index.html
+delivery-prototype/index.html
+delivery/architecture/index.html
+delivery/design-system/index.html
+delivery/engineering/index.html
+delivery/index/index.html
+delivery/journey/index.html
+delivery/operations/index.html
+delivery/research/index.html
+delivery/security/index.html
 docs/guide/architecture/index.html
 docs/guide/diagrams/index.html
 docs/guide/getting-started/index.html

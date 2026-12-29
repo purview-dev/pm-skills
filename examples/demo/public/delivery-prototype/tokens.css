@@ -1,0 +1,12 @@
+/* Generated from docs/delivery/tokens.json. Do not edit. */
+:root {
+  --brand: rgb(59 64 153);
+  --action: var(--brand);
+  --surface: rgb(255 255 255);
+  --text: rgb(26 31 51);
+  --muted: rgb(77 82 97);
+  --border: rgb(161 166 176);
+  --focus: rgb(36 87 179);
+  --danger: rgb(166 33 33);
+  --space-medium: 16px;
+}

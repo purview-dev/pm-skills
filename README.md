@@ -1,7 +1,8 @@
-# pm-skills
+# Delivery Skills
 
-Project-management skills for a solo developer using AI coding agents.
-Native skills cover product discovery, specification, reversible experiments, and tracked implementation. No external development workflow is required.
+Agentic product, experience and systems delivery. A specification-driven framework for discovering, designing, engineering, validating, releasing and evolving products and systems. Project management is supporting; the pm-skills repository and 16 pm-* entry points remain compatible. No external development workflow is required.
+
+Start with [Product and systems delivery](docs/wiki/guide/Product-and-Systems-Delivery.md).
 
 Ideas are captured in one line at any time, shaped and challenged before
 they reach the roadmap, and every decision is written to a planning file
@@ -48,14 +49,14 @@ your goal; no planning setup or named invocation is mandatory.
 | [`pm-strategy`](skills/pm-strategy/SKILL.md) | Set vision, strategy, milestones and priorities |
 | [`pm-roadmap`](skills/pm-roadmap/SKILL.md) | Manage roadmap, board, items, inbox, bugs and backlog review |
 | [`pm-status`](skills/pm-status/SKILL.md) | Read current status, ordered queue and landing state |
-| [`pm-design`](skills/pm-design/SKILL.md) | Design delivery scope, record architecture decisions and engineering principles |
+| [`pm-design`](skills/pm-design/SKILL.md) | Design UX/CX, systems, contracts, design systems and engineering principles |
 | [`pm-plan`](skills/pm-plan/SKILL.md) | Break designs into independently verifiable implementation tasks |
 | [`pm-execute`](skills/pm-execute/SKILL.md) | Implement, debug, revise, delegate and manage isolated worktrees |
 | [`pm-verify`](skills/pm-verify/SKILL.md) | Verify implementation, tests, review and acceptance evidence |
 | [`pm-session`](skills/pm-session/SKILL.md) | Claim, checkpoint, pause, resume and reconcile delivery sessions |
 | [`pm-risk`](skills/pm-risk/SKILL.md) | Identify, assess, review and mitigate risks |
-| [`pm-ship`](skills/pm-ship/SKILL.md) | Publish, monitor, merge and sync verified delivery |
-| [`pm-docs`](skills/pm-docs/SKILL.md) | Manage docs sites, export planning JSON and validate PM files |
+| [`pm-ship`](skills/pm-ship/SKILL.md) | Land work, review release readiness and measured outcomes |
+| [`pm-docs`](skills/pm-docs/SKILL.md) | Manage knowledge portal, docs, export and validation |
 | [`pm-help`](skills/pm-help/SKILL.md) | Explain capabilities, diagnose setup, recommend tools and author skills |
 
 ## Choose the depth

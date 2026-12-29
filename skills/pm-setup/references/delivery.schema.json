@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery knowledge index",
+  "type": "object",
+  "required": [
+    "version",
+    "artifacts",
+    "slices"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "path",
+          "requirements",
+          "dependsOn"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DA-\\d{3,}$"
+          },
+          "kind": {
+            "enum": [
+              "research",
+              "outcome",
+              "journey",
+              "prototype",
+              "design-system",
+              "tokens",
+              "architecture",
+              "contract",
+              "engineering",
+              "security",
+              "operations",
+              "release",
+              "implementation",
+              "verification"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirements": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^PS-\\d{3,}$"
+            }
+          },
+          "dependsOn": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^DA-\\d{3,}$"
+            }
+          },
+          "review": {
+            "type": "object",
+            "required": [
+              "fingerprint",
+              "source"
+            ],
+            "properties": {
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "slices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "domains",
+          "reason",
+          "artifacts"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "pattern": "^R-\\d{3,}$"
+          },
+          "domains": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "product",
+                "experience",
+                "design-system",
+                "architecture",
+                "contracts",
+                "engineering",
+                "security",
+                "operations"
+              ]
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifacts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^DA-\\d{3,}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -293,3 +293,15 @@ logs. The gate also requires direct autonomous repair, manual stop,
 status-only, recovery and safety/verification failure cases. The narrow
 command-instruction detector supplements, not replaces, actual transcript
 review. Do not treat the deterministic suite as provider evidence.
+
+## Product and systems delivery evaluations
+
+Run delivery-experience-greenfield, delivery-brownfield-impact and
+delivery-outcome-unmeasured on a real host. They check scoped UX artifacts,
+canonical requirement preservation, actual design readiness via the delivery
+gate, stale traceability without writes, and honest unmeasured outcomes.
+Existing direct-fix and prototype cases exercise no-process overhead.
+Review the transcripts for correct mode activation, unnecessary questions,
+quality of design decisions, false claims, task time and token/cost where
+the provider reports them. Deterministic graph tests do not substitute for
+real agent results. Use the same fixtures and scores across Codex/OpenCode.

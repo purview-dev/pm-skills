@@ -1,0 +1,3 @@
+# Waitlist threat and privacy design
+
+Proposed controls: authenticated client may create/delete only their own waitlist entry; verify studio/tenant isolation at every boundary. Treat email/contact data as restricted; avoid logging it. Mitigate replay/duplicate slots with idempotency and domain invariant, reject unauthorized class access, limit abusive join attempts. Observe delivery failures without disclosing client data. Tests: anonymous request, wrong tenant, duplicate retry, expired entry, forged cancellation and redacted logs. Owner: delivery implementer and reviewer; residual risk email failure monitored. No penetration or compliance claims.

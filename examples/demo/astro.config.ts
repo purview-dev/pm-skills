@@ -10,7 +10,10 @@ export default defineConfig({
 			planning: 'planning/planning.json',
 			docs: {
 				root: 'docs',
-				sources: [{ label: 'Guide', base: '.', include: ['README.md', 'guide/*.md'], prefix: 'docs/' }],
+				sources: [
+					{ label: 'Guide', base: '.', include: ['README.md', 'guide/*.md'], prefix: 'docs/' },
+					{ label: 'Delivery knowledge', base: 'delivery', include: ['*.md'], prefix: 'delivery/' },
+				],
 			},
 			architecture: { project: 'architecture/likec4' },
 		}),

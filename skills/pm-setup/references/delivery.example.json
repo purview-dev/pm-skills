@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "DA-001",
+      "kind": "journey",
+      "path": "docs/design/journey.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": []
+    }
+  ],
+  "slices": [
+    {
+      "item": "R-001",
+      "domains": [
+        "experience"
+      ],
+      "reason": "User-facing journey change; existing system boundaries and patterns retained.",
+      "artifacts": [
+        "DA-001"
+      ]
+    }
+  ]
+}

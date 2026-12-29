@@ -1,8 +1,8 @@
 {
 	"name": "pm-skills",
-	"version": "33.0.0",
+	"version": "34.0.0",
 	"private": true,
-	"description": "Native product discovery, specification, project management and verified delivery skills for AI coding agents.",
+	"description": "Specification-driven product, experience, systems engineering and verified delivery skills for AI coding agents.",
 	"license": "MIT",
 	"author": {
 		"name": "Kieron Lanning",

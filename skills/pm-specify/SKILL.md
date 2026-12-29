@@ -61,7 +61,7 @@ and ask only about material unresolved issues.
    additional areas only when needed. Understand the user's vision, existing
    evidence, intended actors and outcomes before proposing technical choices.
 2. Propose a product-specific coverage map. Include explicit exclusions,
-   delivery horizons, success measures, non-functional requirements,
+   delivery horizons, success measures, domain terminology/invariants, user journeys, data ownership/lifecycle, system boundaries, non-functional requirements,
    failure modes, and risks when relevant. Grow or merge areas as understanding
    improves. Record why an area is deferred or not applicable.
 3. Reuse known answers under workflow.md, including cross-area
@@ -104,7 +104,7 @@ and ask only about material unresolved issues.
    or pm-shape with requirement IDs and scope. Do not generate implementation
    tasks automatically, mark future vision as v1, or claim a roadmap item.
 
-For revision, run impact before changing the wording; record old/new scope,
+For revision, run impact before changing the wording; if delivery.json exists, run the delivery impact command in `<pm-setup skill>/references/delivery.md` to identify dependent experience, architecture, contracts, operations and tests; record old/new scope,
 affected tests, released behaviour, and any separately approved delivery
 work. Preserve evidence under old fingerprints, never mark the new wording
 verified without new evidence.

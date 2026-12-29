@@ -23,6 +23,15 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | Maintenance: dependency, tooling, CI, docs, generated artefacts | Direct execution; no roadmap item, milestone, plan or branch (proportionality rule file) |
 | Product definition, sustained Q&A | pm-specify, including standalone without PM or Git |
 | Existing product analysis | pm-discover |
+| User research, opportunity or hypothesis validation | pm-discover research |
+| UX/CX, service design and prototype | pm-design experience |
+| Tokens, reusable components and patterns | pm-design design-system |
+| System/domain architecture or executable interfaces | pm-design architecture or contracts |
+| Engineering constitution and standards | pm-design constitution |
+| Threat/privacy model or operational/runbook design | pm-design security or operations |
+| Usability/accessibility or system/security assurance | pm-verify experience or systems |
+| Operational readiness or released outcome | pm-ship readiness or observe |
+| Delivery knowledge overview | pm-docs knowledge |
 | Change a product decision | pm-specify revise; inspect impact |
 | Reconcile vision, strategy and roadmap with agreed product direction | pm-strategy; apply required modes, preserve active work |
 | Shape an unclear delivery idea | pm-shape; do not code before scope is agreed |

@@ -2,7 +2,7 @@
 //
 // It implements the keywords that schema uses — type, const, enum, required,
 // properties, additionalProperties, items, $ref (local), oneOf, anyOf, allOf,
-// pattern, minimum, and format "date-time" — so validation needs no package
+// pattern, minimum, minLength, minItems, uniqueItems, and format "date-time" — so validation needs no package
 // and no network. An unsupported keyword fails loudly instead of passing.
 
 export interface SchemaError {
@@ -14,7 +14,7 @@ export interface SchemaError {
 type Schema = Record<string, any> | boolean;
 
 const IGNORED = new Set(["$schema", "$id", "$defs", "$comment", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly"]);
-const SUPPORTED = new Set(["type", "const", "enum", "required", "properties", "additionalProperties", "items", "$ref", "oneOf", "anyOf", "allOf", "pattern", "minimum", "format"]);
+const SUPPORTED = new Set(["type", "const", "enum", "required", "properties", "additionalProperties", "items", "$ref", "oneOf", "anyOf", "allOf", "pattern", "minimum", "format", "minLength", "minItems", "uniqueItems"]);
 
 // RFC 3339 date-time, as pm-export writes it (seconds, offset or Z).
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
@@ -32,6 +32,8 @@ const matchesType = (value: unknown, type: string) => {
 };
 
 const show = (value: unknown) => JSON.stringify(value);
+const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) :
+  value && typeof value === "object" ? Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,canonical(v)])) : value;
 const pointer = (path: string, key: string | number) => `${path}/${String(key).replace(/~/g, "~0").replace(/\//g, "~1")}`;
 
 export function validate(document: unknown, root: Record<string, any>): SchemaError[] {
@@ -72,6 +74,7 @@ export function validate(document: unknown, root: Record<string, any>): SchemaEr
       add(`must be one of ${schema.enum.map(show).join(", ")} (got ${show(value)})`);
     }
     if (typeof value === "string") {
+      if (schema.minLength !== undefined && [...value].length < schema.minLength) add(`must have at least ${schema.minLength} characters`);
       if (schema.pattern && !new RegExp(schema.pattern, "u").test(value)) add(`must match ${schema.pattern} (got ${show(value)})`);
       if (schema.format === "date-time" && !DATE_TIME.test(value)) add(`must be an RFC 3339 date-time (got ${show(value)})`);
     }
@@ -86,6 +89,10 @@ export function validate(document: unknown, root: Record<string, any>): SchemaEr
         else if (schema.additionalProperties === false) add(`has a key the schema does not allow: "${key}"`);
         else if (typeof schema.additionalProperties === "object") out.push(...check(child, schema.additionalProperties, pointer(path, key)));
       }
+    }
+    if (Array.isArray(value)) {
+      if (schema.minItems !== undefined && value.length < schema.minItems) add(`must have at least ${schema.minItems} items`);
+      if (schema.uniqueItems === true && new Set(value.map(v=>show(canonical(v)))).size !== value.length) add("must contain unique items");
     }
     if (Array.isArray(value) && schema.items !== undefined) {
       value.forEach((child, index) => out.push(...check(child, schema.items, pointer(path, index))));

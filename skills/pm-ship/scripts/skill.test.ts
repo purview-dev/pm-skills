@@ -9,7 +9,7 @@ import { describe, expect, it } from "bun:test";
 // a merge continues only an authorised bounded batch through pm-next.
 
 const read = (...parts: string[]) => readFileSync(join(import.meta.dir,"../..", ...parts), "utf8").replace(/\s+/g, " ");
-const skill = read("pm-ship", "SKILL.md");
+const skill = read("pm-ship", "SKILL.md") + " " + read("pm-ship", "references", "procedure.md");
 const workflow = read("pm-setup", "references", "workflow.md");
 const commit = read("pm-setup", "references", "commit.md");
 const branch = read("pm-setup", "references", "branch.md");

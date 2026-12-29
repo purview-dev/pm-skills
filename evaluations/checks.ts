@@ -1,3 +1,4 @@
+import { deliveryGate, loadDelivery } from "../skills/pm-setup/scripts/delivery.ts";
 // Observation checks for behavioural evaluation scenarios. They are pure
 // functions over the fixture, so the harness that decides whether an agent's
 // work passed is itself covered by tests.
@@ -8,7 +9,7 @@ import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/j
 import { commandHandoff } from "../scripts/handoff-contract.ts";
 import { readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
 
-export type Check = {path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; orderedContains?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
+export type Check = {deliveryItem?:string; deliveryReady?:boolean;path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; orderedContains?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
 export type Phase = {prompt:string; answers?:string[]; maxQuestionTurns?:number; checks:Check[]};
 export type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; branch?:string; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 
@@ -31,6 +32,11 @@ export function beforePhase(root:string,c:Check):string|undefined {
 // case-sensitive `contains` once reported that compliant work as a failure.
 export function check(root:string, scenario:Scenario, c:Check, response:string, before?:string) {
   if (c.gitUnchanged || c.phaseUnchanged) return beforePhase(root,c)===before;
+  if(c.deliveryReady!==undefined) {
+    if(!c.deliveryItem)return false;
+    const {view}=loadDelivery(root);
+    return view.adopted && (deliveryGate(view,c.deliveryItem).length===0)===c.deliveryReady;
+  }
   if(c.exactApplied!==undefined || c.pendingContains!==undefined || c.minApplied!==undefined || c.journalSettled!==undefined || c.pendingQuestion!==undefined || c.recordedAnswer!==undefined) {
     const files=readProductFiles(join(root,"planning"));
     const result=validateJournal(files);

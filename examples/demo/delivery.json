@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "id": "DA-001",
+      "kind": "research",
+      "path": "docs/delivery/research.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "DA-002",
+      "kind": "journey",
+      "path": "docs/delivery/journey.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-001"
+      ]
+    },
+    {
+      "id": "DA-003",
+      "kind": "tokens",
+      "path": "docs/delivery/tokens.json",
+      "requirements": [],
+      "dependsOn": []
+    },
+    {
+      "id": "DA-004",
+      "kind": "design-system",
+      "path": "docs/delivery/design-system.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-002",
+        "DA-003"
+      ]
+    },
+    {
+      "id": "DA-005",
+      "kind": "architecture",
+      "path": "docs/delivery/architecture.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-002"
+      ]
+    },
+    {
+      "id": "DA-006",
+      "kind": "contract",
+      "path": "docs/delivery/waitlist.openapi.json",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-005"
+      ]
+    },
+    {
+      "id": "DA-007",
+      "kind": "engineering",
+      "path": "docs/delivery/engineering.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-005",
+        "DA-006"
+      ]
+    },
+    {
+      "id": "DA-008",
+      "kind": "security",
+      "path": "docs/delivery/security.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-005",
+        "DA-006"
+      ]
+    },
+    {
+      "id": "DA-009",
+      "kind": "operations",
+      "path": "docs/delivery/operations.md",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-005",
+        "DA-008"
+      ]
+    },
+    {
+      "id": "DA-010",
+      "kind": "outcome",
+      "path": "docs/delivery/outcomes.json",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-001",
+        "DA-002",
+        "DA-009"
+      ]
+    },
+    {
+      "id": "DA-011",
+      "kind": "prototype",
+      "path": "public/delivery-prototype/index.html",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-004",
+        "DA-006",
+        "DA-013",
+        "DA-015"
+      ]
+    },
+    {
+      "id": "DA-012",
+      "kind": "implementation",
+      "path": "public/delivery-prototype/state.mjs",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "DA-013",
+      "kind": "implementation",
+      "path": "public/delivery-prototype/app.mjs",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-012"
+      ]
+    },
+    {
+      "id": "DA-014",
+      "kind": "implementation",
+      "path": "public/delivery-prototype/tokens.css",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-003"
+      ]
+    },
+    {
+      "id": "DA-015",
+      "kind": "implementation",
+      "path": "public/delivery-prototype/styles.css",
+      "requirements": [
+        "PS-001"
+      ],
+      "dependsOn": [
+        "DA-014"
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "item": "R-009",
+      "domains": [
+        "product",
+        "experience",
+        "design-system",
+        "architecture",
+        "contracts",
+        "engineering",
+        "security",
+        "operations"
+      ],
+      "reason": "Synthetic material customer journey across interface, domain, contract and notification operations; proposed not verified.",
+      "artifacts": [
+        "DA-001",
+        "DA-002",
+        "DA-003",
+        "DA-004",
+        "DA-005",
+        "DA-006",
+        "DA-007",
+        "DA-008",
+        "DA-009",
+        "DA-010",
+        "DA-011"
+      ]
+    }
+  ]
+}

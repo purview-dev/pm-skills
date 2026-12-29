@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Slotwise — Waitlist prototype</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">Slotwise · Interaction prototype</p><h1>Book your next class</h1><p>Try the waitlist for a fully booked class. This local prototype does not make real reservations or send email.</p></header>
+    <article aria-labelledby="class-title">
+      <div class="class-heading"><div><p class="eyebrow">Monday · 18:00–19:00</p><h2 id="class-title">Evening strength</h2><p>Studio 1 · All levels</p></div><span class="availability">Fully booked</span></div>
+      <hr>
+      <h3>Your waitlist</h3>
+      <p id="description">Join to be notified if a place becomes available. Leave at any time.</p>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true">You are not on the waitlist.</p>
+      <p id="error" role="alert" hidden></p>
+      <button id="action" type="button" aria-describedby="description">Join waitlist</button>
+    </article>
+    <section aria-labelledby="simulation-title"><h2 id="simulation-title">Prototype controls</h2><p>Simulate temporary service failure to test recovery.</p><label><input type="checkbox" id="fail"> Fail the next request</label></section>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
