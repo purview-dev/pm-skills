@@ -41,7 +41,7 @@
 
 - Modify: `packages/pm-docs-site/src/content.config.ts:30-31`
 - Modify: `packages/pm-docs-site/README.md` (CLI section), `packages/pm-docs-site/lib/cli.ts` (header comment)
-- Modify: `skills/pm-export/SKILL.md:202-203`
+- Modify: `skills/pm-docs/references/pm-export/operation.md:202-203`
 - Modify: `packages/pm-docs-site/src/routes/plan/inbox/[slug].astro:44`
 - Test: the test that builds the fixture site and reads an inbox page (find with `rg "plan/inbox" packages/pm-docs-site/test`)
 
@@ -49,16 +49,16 @@
 
 - [x] **Step 1:** (1) Rewrite the `adrs:` comment: the collection stores planning.json's ADRs as exported; their sections are rendered once by `adr-sections` (ADR-015). Keep the "read only when the export has ADRs" sentence.
 - [x] **Step 2:** (5) In the README CLI section and the `lib/cli.ts` header, state: options take `--flag value` or `--flag=value`; an unknown option is an error with exit 2; an empty value (`--title ''`) is an error. Check wording against `lib/cli-args.ts` behaviour.
-- [x] **Step 3:** (10) Add `sections[]` to the `inbox[]` key list in `skills/pm-export/SKILL.md` (after `idea`), keeping the existing prose that describes it.
+- [x] **Step 3:** (10) Add `sections[]` to the `inbox[]` key list in `skills/pm-docs/references/pm-export/operation.md` (after `idea`), keeping the existing prose that describes it.
 - [x] **Step 4: Write the failing test (14):** assert a built inbox page's meta description starts with an upper-case letter, e.g. `expect(description).toMatch(/^(Bug|Idea|Feature|Improvement|Question|Inspiration|Tech-debt) in the inbox, captured /)`.
 - [x] **Step 5:** Run it; expect FAIL (`bug in the inbox`).
 - [x] **Step 6:** Capitalise the first letter of `entry.kind ?? 'Idea'` in the description.
 - [x] **Step 7:** Run the test; expect PASS.
-- [x] **Step 8:** Run `just bump prerelease`; expect root `package.json` at `21.0.0-pre.19`. Run `just validate` and `bunx markdownlint-cli2 skills/pm-export/SKILL.md packages/pm-docs-site/README.md`; expect no errors.
+- [x] **Step 8:** Run `just bump prerelease`; expect root `package.json` at `21.0.0-pre.19`. Run `just validate` and `bunx markdownlint-cli2 skills/pm-docs/references/pm-export/operation.md packages/pm-docs-site/README.md`; expect no errors.
 - [x] **Step 9: Commit**
 
 ```bash
-git add packages/pm-docs-site skills/pm-export/SKILL.md package.json
+git add packages/pm-docs-site skills/pm-docs/references/pm-export/operation.md package.json
 git commit -m "docs(pm-docs-site): correct stale comments, CLI options, and inbox key list"
 ```
 

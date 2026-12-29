@@ -81,7 +81,7 @@ the claim, including `Note`, and `just test` covers the field list.
      in the wrong place fails `now/fields`.
    - A field-list test: the roadmap item fields (`KEYS.item` minus `Status`,
      `Paused checkpoint`, `Done when`) are each in `KEYS.now`, and each in
-     the `push` template in `skills/pm-checkpoint/SKILL.md`, so a new item
+     the `push` template in `skills/pm-session/references/pm-checkpoint/operation.md`, so a new item
      field cannot be added without carrying it through.
 
 ## Left to the builder

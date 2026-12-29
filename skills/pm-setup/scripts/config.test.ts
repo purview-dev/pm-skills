@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { applyConfig, ConfigError, DEFAULT_HANDOFFS, resetAll, SETTINGS, showConfig } from "./config.ts";
 
-const template = readFileSync(join(import.meta.dir, "../../pm-init/templates/config.md"), "utf8")
+const template = readFileSync(join(import.meta.dir,"../references/pm-init/templates/config.md"), "utf8")
   .replaceAll("{{PM_ROOT}}", "planning/");
 const ctx = { defaultBranch: "main" };
 
@@ -136,4 +136,17 @@ test("custom Handoffs rows are detected and preserved by scalar updates", () => 
   const reset = applyConfig(updated.text, { handoffs: null }, ctx);
   expect(reset.changed).toEqual(["handoffs"]);
   expect(reset.text).toContain(DEFAULT_HANDOFFS[2]!);
+});
+
+test("targeted repairs never reopen valid non-default settings",()=>{
+  const custom=template.replace("- Mode: hybrid","- Mode: autonomous")
+    .replace("- Merge: manual","- Merge: auto")
+    .replace("- Max items in Next: 5","- Max items in Next: 9")
+    .replace("- Review cadence: 7 days","- Review cadence: invalid");
+  const report=showConfig(custom,ctx);
+  expect(report.repairKeys).toEqual(["reviewCadence"]);
+  const fixed=applyConfig(custom,{reviewCadence:null},ctx);
+  expect(fixed.changed).toEqual(["reviewCadence"]);
+  expect(fixed.text).toBe(custom.replace("Review cadence: invalid","Review cadence: 7 days"));
+  expect(showConfig(fixed.text,ctx).repairKeys).toEqual([]);
 });

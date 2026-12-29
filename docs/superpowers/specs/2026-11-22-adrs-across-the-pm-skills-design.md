@@ -213,7 +213,7 @@ Two diagnosis checks, appended to step 1's ordered list:
   cadence. Finding: `<n> ADRs proposed since <oldest date>`. Fix:
   `pm-review`.
 - **Broken ADRs:** the `pm-adr check` rules (`adr/header`, `adr/sections`,
-  `adr/id`, `adr/links`), with `bun <pm-lint skill>/scripts/lint.ts check
+  `adr/id`, `adr/links`), with `bun <pm-docs skill>/references/pm-lint/scripts/lint.ts check
   <PM root>/decisions --root . --no-export` when Bun is installed, else by
   reading. Finding: `<n> ADR findings`. Fix: `pm-adr check`.
 

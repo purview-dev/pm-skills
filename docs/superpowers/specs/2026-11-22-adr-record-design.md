@@ -114,7 +114,7 @@ Where ADRs live and who writes them:
 - **Every design handoff** (`pm-next` step 10, a resume or `pop` or
   `rewind` or `rejoin` into design) passes the ADR instruction in section 4.
 
-### 2. `pm-adr` (new skill, `skills/pm-adr/SKILL.md`)
+### 2. `pm-adr` (new skill, `skills/pm-design/references/pm-adr/operation.md`)
 
 | Mode | Effect | During a workflow |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ and to name the ADR IDs in the spec.
 
 ### 5. `pm-init`
 
-- New template `skills/pm-init/templates/decisions-README.md` (what an ADR
+- New template `skills/pm-setup/references/pm-init/templates/decisions-README.md` (what an ADR
   is, the split, and that `pm-adr` writes them), copied to
   `<PM root>/decisions/README.md` only for a new project (step 3's "no
   substantial code" finding; the builder moves that finding before the copy

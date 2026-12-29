@@ -196,7 +196,7 @@ builder names it), with `always` at most 15,211.
 - `scripts/validate.ts` keeps the section installed at the end of this
   repository's `AGENTS.md` equal to the reference. Reinstall it after the
   edit, as AGENTS.md describes.
-- `skills/pm-init/templates/config.md` and the version checks are
+- `skills/pm-setup/references/pm-init/templates/config.md` and the version checks are
   unchanged: rules 21, with `package.json` moved forward by
   `just bump prerelease`.
 - `just lint-check`, `just validate`, and `just test` pass. The new files
@@ -225,7 +225,7 @@ changes. The reference files are skill text, not export data, so
 ## Left to the builder
 
 - The order of the edits, and whether the term map is parsed with
-  `skills/pm-lint/scripts/markdown.ts` or a local regex.
+  `skills/pm-docs/references/pm-lint/scripts/markdown.ts` or a local regex.
 - The wording of each reference file's one-line header.
 - Whether `pm-park` and `pm-risk` cite `rules.md` for Quick capture at the
   top of the mode or at the step. Either is fine if validate passes.

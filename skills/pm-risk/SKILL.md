@@ -1,9 +1,11 @@
 ---
 name: pm-risk
-description: Use when the user or the agent names a risk, threat, or something that could go wrong at any time, including in the middle of other work ("risk:", "log a risk", "what if X fails"), or asks to add, update, re-rate, review, close, remove, or show risks or the risk register and their RAG status. Captures a risk in one line without interrupting a workflow, or manages the register in RISKS.md, deriving each risk's red, amber, or green status from likelihood and impact.
+description: Use to identify, assess, review and mitigate risks.
 ---
 
 # pm-risk
+
+**Outcome:** Re-read the recorded risk, derived status and mitigation/closure evidence, or report the current sourced register.
 
 The risk register. Capture one risk in one line at any time, or add,
 update, re-rate, review, close, remove, or mitigate one risk in
@@ -111,12 +113,14 @@ user).
    <reason> (derived <value>, <date>)`. A value equal to the derived one
    clears the override.
 5. **review:** take the open risks with `Reviewed: never` first, then the
-   oldest `Reviewed`, or the one ID given. For each, print its block and
-   ask one choice question: `RK-NNN <title> is <RAG> (<likelihood>
+   oldest `Reviewed`, or the one ID given. Reuse current evidence and
+   settled rating/mitigation decisions; ask only about a changed or
+   unresolved rating or disposition: `RK-NNN <title> is <RAG> (<likelihood>
    likelihood, <impact> impact). Still right?` with `Keep it (recommended)`,
-   `Re-rate it`, `Close it`, and the `Explain RK-NNN` escape option. Recommend
+   `Re-rate it`, or `Close it`. Recommend
    `Re-rate it` for a captured risk (`Reviewed: never`) with `medium` and
-   `medium`. Apply the answer (steps 3, 4, or 7), set `Reviewed: <today>`,
+   `medium`. Apply the answer (steps 3, 4, or 7) or retain the evidenced
+   rating when no choice remains; set `Reviewed: <today>`,
    and write it before the next question. Offer `mitigate` for every red
    risk whose `Mitigation` is `none`.
 6. **mitigate:** draft one roadmap item from the risk: the title `Mitigate

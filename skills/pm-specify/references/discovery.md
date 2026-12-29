@@ -64,7 +64,7 @@ sensitive personal data; redact them visibly. Use Q-001, Q-002, etc.,
 unique throughout the product. An old book can start at Q-001 without
 fabricating historic events.
 
-- Question: `{"type":"question","id":"Q-001","area":"ownership","text":"Who owns content?","options":[{"key":"A","label":"Platform"},{"key":"B","label":"Creator"}],"recommended":"B"}`
+- Question: `{"type":"question","id":"Q-001","area":"ownership","decisionKey":"content-ownership","text":"Who owns content?","options":[{"key":"A","label":"Platform"},{"key":"B","label":"Creator"}],"recommended":"B"}`
 - Answer: `{"type":"answer","id":"Q-001","text":"B, except licensed material subject to rights"}`
 - Applied: `{"type":"applied","id":"Q-001","requirements":["PS-001","PS-002"],"disposition":"agreed","reason":"Creator ownership with license exception"}`
 - Withdraw: `{"type":"withdrawn","id":"Q-002","reason":"User changed direction"}`
@@ -83,6 +83,11 @@ requirement and reason. A withdrawal is only for an unanswered question.
 If persistence fails, preserve the answer visibly and use shared recovery;
 verify the repaired transaction before continuing, otherwise stop.
 
+Use the same validator with `--decision <decision key or Q-ID>` to retrieve
+the latest settled answer (including explicit revisions) and requirement
+references, including from other skills. Use `--before-question` on a
+new pending question to reject a missing stable key or unapplied answer.
+Read the current requirement before treating a historical answer as current.
 Run `bun <pm-specify skill>/scripts/journal.ts --root .` after each
 transaction and before the next question; pass --pm-root for custom roots.
 Exit 0 means consistent state, 1 invalid journal, 2 unapplied answer.

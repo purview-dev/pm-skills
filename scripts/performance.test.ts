@@ -12,7 +12,7 @@ import { main } from "../skills/pm-help/scripts/context.ts";
 // that actually represents use). A change that slows either fails its test
 // rather than being noticed later as a slower session.
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir,"..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 const SECTION_MAX_CHARS = 15_000;
@@ -55,7 +55,7 @@ function installConsumer(): string {
   const section = read("skills/pm-setup/references/AGENTS-section.md");
   writeFileSync(join(dir, "AGENTS.md"), `${section.replace(/<!-- pm-skills:start version=\d+ -->/, "<!-- pm-skills:start -->").trimEnd()}\n`);
 
-  const templates = join(root, "skills", "pm-init", "templates");
+  const templates = join(root, "skills", "pm-setup","references","pm-init", "templates");
   const pmFiles: Record<string, string> = {
     "briefs-README.md": "briefs/README.md",
     "decisions-README.md": "decisions/README.md",
@@ -72,6 +72,15 @@ function installConsumer(): string {
 }
 
 describe("the performance budgets", () => {
+  it("keeps multi-operation routers concise and their default procedure reachable", () => {
+    for (const name of ["setup","help","discover","roadmap","status","design","execute","verify"]) {
+      const folder = `skills/pm-${name}`;
+      const router = read(`${folder}/SKILL.md`);
+      expect(router.length).toBeLessThan(2200);
+      expect(router).toContain("references/procedure.md");
+      expect(read(`${folder}/references/procedure.md`).length).toBeGreaterThan(500);
+    }
+  });
   it("keeps the managed section at 15,000 characters or less", () => {
     expect(read("skills/pm-setup/references/AGENTS-section.md").length).toBeLessThanOrEqual(SECTION_MAX_CHARS);
   });
@@ -148,8 +157,8 @@ describe("the performance budgets", () => {
     expect(test).toContain("pm-next/scripts/sync.test.ts");
     // pm-next's fast contract test may run, but only before the ignore flag:
     // its slow sync test is the one `test-pm-sync` runs.
-    expect(test.slice(0, test.indexOf("--path-ignore-patterns"))).toContain("skills/pm-next/");
-    expect(justfile).toMatch(/^test-pm-sync:\r?\n[ \t]+bun test skills\/pm-next\//m);
+    expect(test.slice(0, test.indexOf("--path-ignore-patterns"))).toContain("skills/pm-session/references/pm-next/");
+    expect(justfile).toMatch(/^test-pm-sync:\r?\n[ \t]+bun test skills\/pm-session\/references\/pm-next\//m);
     // pm-ship's poll-loop tests are fast; its git-backed land test is not.
     expect(test).toContain("pm-ship/scripts/land.test.ts");
     expect(justfile).toMatch(/^test-pm-ship-land:\r?\n[ \t]+bun test skills\/pm-ship\/scripts\/land\.test\.ts/m);

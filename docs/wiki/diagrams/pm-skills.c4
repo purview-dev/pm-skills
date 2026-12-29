@@ -60,32 +60,32 @@ model {
   resume = skill 'pm-resume' {
     technology 'pm skill'
     description 'Reads the planning files and any pause, checks the rules version, and recommends one action'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-resume/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-session/references/pm-resume/operation.md
   }
   next = skill 'pm-next' {
     technology 'pm skill'
     description 'Challenges the first claimable item, moves to its feature branch, claims it, and hands off to design'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-next/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-session/references/pm-next/operation.md
   }
   checkpoint = skill 'pm-checkpoint' {
     technology 'pm skill'
     description 'Records each stage, pauses, suspends and restores operations, and closes the item on its branch'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-checkpoint/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-session/references/pm-checkpoint/operation.md
   }
   rejoin = skill 'pm-rejoin' {
     technology 'pm skill'
     description 'Locates the true position from git and PM state, then with consent repairs NOW.md and hands off'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-rejoin/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-session/references/pm-rejoin/operation.md
   }
   pause = skill 'pm-pause' {
     technology 'pm skill'
     description 'Writes the session position, with or without an active item, and commits it'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-pause/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-session/references/pm-pause/operation.md
   }
   revise = skill 'pm-revise' {
     technology 'pm skill'
     description 'The one PM skill that may interrupt a workflow to correct built work; it writes the correction down first'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-revise/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-execute/references/pm-revise/operation.md
   }
 
   // Capture and thinking skills
@@ -93,12 +93,12 @@ model {
   park = skill 'pm-park' {
     technology 'pm skill'
     description 'Writes one inbox file and replies in one line, even mid-workflow'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-park/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-roadmap/references/pm-park/operation.md
   }
   bug = skill 'pm-bug' {
     technology 'pm skill'
     description 'Asks for symptom, expected and actual, reproduction, severity, and evidence, then routes the defect'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-bug/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-roadmap/references/pm-bug/operation.md
   }
   risk = skill 'pm-risk' {
     technology 'pm skill'
@@ -122,7 +122,7 @@ model {
   review = skill 'pm-review' {
     technology 'pm skill'
     description 'Weekly triage: one inbox file at a time, then roadmap health and the Next order'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-review/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-roadmap/references/pm-review/operation.md
   }
   strategy = skill 'pm-strategy' {
     technology 'pm skill'
@@ -135,7 +135,7 @@ model {
   init = skill 'pm-init' {
     technology 'pm skill'
     description 'Creates the PM root, writes a challenged VISION.md, and seeds the roadmap'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-init/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-setup/references/pm-init/operation.md
   }
   setup = skill 'pm-setup' {
     technology 'pm skill'
@@ -145,32 +145,32 @@ model {
   item = skill 'pm-item' {
     technology 'pm skill'
     description 'Adds, edits, drops, blocks, moves, reassigns, or completes one roadmap item'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-item/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-roadmap/references/pm-item/operation.md
   }
   board = skill 'pm-board' {
     technology 'pm skill'
     description 'The task board from Now to Done; moves, adds, inserts, or closes one card'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-board/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-roadmap/references/pm-board/operation.md
   }
   export = skill 'pm-export' {
     technology 'pm skill'
     description 'The only writer of planning.json and its schema, on request or as the refresh of a PM commit'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-export/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-docs/references/pm-export/operation.md
   }
   docsSite = skill 'pm-docs-site' {
     technology 'pm skill'
     description 'Maintains an existing site in place (dependency, lockfile, export, build, no roadmap item), plans a new one as a roadmap item, writes it as four files on @purview-dev/pm-docs-site in that item execute stage, and checks it'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-docs-site/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-docs/references/pm-docs-site/operation.md
   }
   adr = skill 'pm-adr' {
     technology 'pm skill'
     description 'Records, supersedes, accepts, deprecates, views, checks, or imports architecture decision records'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-adr/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-design/references/pm-adr/operation.md
   }
   engineeringSkill = skill 'pm-engineering' {
     technology 'pm skill'
     description 'Adds, changes, or removes one technology or principle in ENGINEERING.md, with the ADRs behind it'
-    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-engineering/SKILL.md
+    link https://github.com/purview-dev/pm-skills/blob/main/skills/pm-design/references/pm-engineering/operation.md
   }
 
   // Workflow stages, from the Handoffs table in planning/config.md

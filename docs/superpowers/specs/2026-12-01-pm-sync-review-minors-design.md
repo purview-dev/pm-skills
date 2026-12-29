@@ -33,7 +33,7 @@ below.
      them in a scratch index, and builds the carry with `commit-tree` from
      that tree. The message drops `; run pm-export on <PM branch>` when
      the refresh succeeds; on failure it keeps it (best effort, as today).
-3. **Tests** in `skills/pm-next/scripts/sync.test.ts`: `release` run from
+3. **Tests** in `skills/pm-session/references/pm-next/scripts/sync.test.ts`: `release` run from
    a detached HEAD at the item commit; `pull` (repair and carry) in a clone
    with `core.autocrlf=true`; the scratch-copy refresh (2b); the
    fast-forward message (1).

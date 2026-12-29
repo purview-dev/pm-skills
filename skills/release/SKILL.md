@@ -42,7 +42,7 @@ rules in `scripts/semver.ts`. Versions only move forward.
 The script refuses a prerelease version, a version that is already tagged, a
 move backwards, and a skipped major. A bump that raises the major also raises
 `version.txt`, the marker, and `Rules version` in
-`skills/pm-init/templates/config.md`.
+`skills/pm-setup/references/pm-init/templates/config.md`.
 
 ## Guard
 

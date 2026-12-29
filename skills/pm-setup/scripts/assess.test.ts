@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { assess, expectedBlock, managedBlock, sectionState } from "./assess.ts";
 const reference=readFileSync(join(import.meta.dir,"../references/AGENTS-section.md"),"utf8");
+const currentVersion=readFileSync(join(import.meta.dir,"../version.txt"),"utf8").trim();
 
 function fixture(run: (root: string, put: (path: string, content: string) => void, git: (...args: string[]) => string) => void) {
   const root = mkdtempSync(join(tmpdir(), "pm-assess-"));
@@ -90,7 +91,7 @@ test("blocks unknown ownership, wrong root and newer versions, not dirty files",
 test("current installation needs no rule or export migration",()=>{
   fixture((root,put,git)=>{
     put("AGENTS.md",expectedBlock(reference,"planning")+"\n");
-    put("planning/config.md","- Rules version: 27\n");
+    put("planning/config.md",`- Rules version: ${currentVersion}\n`);
     put("planning/NOW.md",idle);
     put("planning/planning.json",'{"schemaVersion":7}');
     commit(git);
@@ -105,7 +106,7 @@ test("current installation needs no rule or export migration",()=>{
 test("malformed instructions and partially initialized state are blockers",()=>{
   fixture((root,put,git)=>{
     put("AGENTS.md",marker()+marker());
-    put("planning/config.md","- Rules version: 27\n");
+    put("planning/config.md",`- Rules version: ${currentVersion}\n`);
     commit(git);
     const result=assess(root);
     expect(result.canApply).toBe(false);
@@ -240,7 +241,7 @@ test("same-version drift is a refresh, not a version upgrade; dirty managed edit
   fixture((root,put,git)=>{
     const old=marker();
     put("AGENTS.md",old);
-    put("planning/config.md","- Rules version: 27\n");
+    put("planning/config.md",`- Rules version: ${currentVersion}\n`);
     put("planning/NOW.md",idle);
     commit(git);
     put("skills-lock.json","unrelated");
@@ -261,4 +262,19 @@ test("managed comparison preserves root and ignores line ending/BOM differences"
   expect(managedBlock(expected)?.includes("custom/planning/")).toBe(true);
   expect(sectionState("\uFEFF# Outside\r\n"+expected.replace(/\n/g,"\r\n"),reference,"custom/planning")).toBe("current");
   expect(sectionState(marker(),reference,"planning")).toBe("refresh");
+});
+
+test("retired alias inventory reports only proven project installs as confirmed",()=>{
+  fixture((root,put,git)=>{
+    put(".agents/skills/pm-next/SKILL.md","# Old next");
+    put("skills/pm-bug/SKILL.md","# Unknown source");
+    put("skills-lock.json",JSON.stringify({skills:{"pm-next":{source:"purview-dev/pm-skills"},"pm-bug":{source:"different/repository"}}}));
+    commit(git);
+    const result=assess(root,{home:join(root,"unused")});
+    expect(result.skillInventory.retired).toEqual([
+      {name:"pm-bug",owner:"pm-roadmap",scope:"project",locations:["skills/pm-bug"],confirmedSource:false},
+      {name:"pm-next",owner:"pm-session",scope:"project",locations:[".agents/skills/pm-next"],confirmedSource:true}
+    ]);
+    expect(git("status","--porcelain")).toBe("");
+  });
 });

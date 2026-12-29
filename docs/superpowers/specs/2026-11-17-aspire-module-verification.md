@@ -1,6 +1,6 @@
 # R-004 Verify the aspire module against a real AppHost
 
-Verification record for `skills/pm-docs-site/templates/aspire/` (spec
+Verification record for `skills/pm-docs/references/pm-docs-site/templates/aspire/` (spec
 section 10). No template change was needed.
 
 ## Done when
@@ -12,7 +12,7 @@ it serves the Home page, and both composition tests pass.
 
 - Scratch repository outside this one (`%TEMP%\r004-aspire`), with a copy of
   `planning/`, and `docs-site/` rendered by
-  `bun skills/pm-docs-site/scripts/site.ts write` from a manifest with
+  `bun skills/pm-docs/references/pm-docs-site/scripts/site.ts write` from a manifest with
   `"modules": ["aspire"]`, using this repository's `package.json` and
   `bun.lock`.
 - Tooling: Aspire CLI 13.6.5, AppHost template `Aspire.AppHost.Sdk/13.6.1`,

@@ -1,0 +1,56 @@
+{
+  "pm-setup": [
+    "pm-init"
+  ],
+  "pm-discover": [
+    "pm-analyse",
+    "pm-explore"
+  ],
+  "pm-specify": [],
+  "pm-shape": [],
+  "pm-strategy": [],
+  "pm-roadmap": [
+    "pm-board",
+    "pm-bug",
+    "pm-item",
+    "pm-park",
+    "pm-review"
+  ],
+  "pm-status": [
+    "pm-up-next"
+  ],
+  "pm-design": [
+    "pm-adr",
+    "pm-engineering"
+  ],
+  "pm-plan": [],
+  "pm-execute": [
+    "pm-debug",
+    "pm-delegate",
+    "pm-revise",
+    "pm-worktree"
+  ],
+  "pm-verify": [
+    "pm-accept",
+    "pm-code-review",
+    "pm-test"
+  ],
+  "pm-session": [
+    "pm-checkpoint",
+    "pm-next",
+    "pm-pause",
+    "pm-rejoin",
+    "pm-resume"
+  ],
+  "pm-risk": [],
+  "pm-ship": [],
+  "pm-docs": [
+    "pm-docs-site",
+    "pm-export",
+    "pm-lint"
+  ],
+  "pm-help": [
+    "pm-purview",
+    "pm-skill"
+  ]
+}

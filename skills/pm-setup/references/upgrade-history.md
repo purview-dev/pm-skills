@@ -210,3 +210,41 @@ version moves the product decisions log out of `STRATEGY.md` into
 `strategy.decisions`, and an install without the file falls back to
 `STRATEGY.md`. An existing install keeps its decisions in `STRATEGY.md` until
 `pm-strategy` next writes; nothing needs moving by hand. No setting is added.
+
+## Version 29
+
+Every shipped skill names its observable Outcome; validation checks the
+inventory. Shorter activation descriptions reserve detailed steps for the
+skill body. Shared edit rules avoid reconfirming settled ordering decisions.
+The managed section requires evidence, decision reuse and proportionate
+brainstorming with actionable slices. File evidence can be checked against
+actual bytes by the completion gate; command and human observations remain
+subject to evidence and receipt validation. Zero-question behavioural
+fixtures cover targeted configuration repair and cross-skill roadmap order.
+No PM file or export schema change.
+
+## Version 30
+
+Routine skill preambles share the authoritative rules instead of restating
+them. Explicitly approved decisions pass the gate without reconfirmation.
+The existing journal validator retrieves latest applied decisions by
+stable key or question ID and rejects new keyless questions; historical
+pending questions remain resumable without rewriting the journal.
+Tracked delivery receipts on rules 30 require a passing required check
+named for each exact Done when bullet in the committed verified checkpoint.
+Reverify unfinished items after upgrade; previous receipts on rules 26–29
+retain their existing validation until upgraded. No new PM files or export
+schema changes. Evaluation adapters fail closed on host errors rather than
+interpreting partial stdout as a successful answer.
+
+## Version 31
+
+Simplified shared interaction, communication and maintenance rules.
+Questions include necessary context once; separate reference legends and
+mandatory escape options are unnecessary. Use settled choices, skip unchanged
+proposals, and ask only material unresolved decisions. Strategy combines
+milestones and focus; roadmap review skips unchanged sections. Bug routing
+does not reconfirm an authorised fix. Site planning uses relevant defaults
+and does not reopen unrelated AppHost decisions; verify authorised changes.
+Challenge and shaping retain evidence, meaningful alternatives and visible
+acceptance criteria without filler. No PM state or export schema changes.

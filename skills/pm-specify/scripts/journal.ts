@@ -3,10 +3,10 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { prose } from "../../pm-export/scripts/product.ts";
+import { prose } from "../../pm-docs/references/pm-export/scripts/product.ts";
 
 export const JOURNAL = "specification/DISCOVERY-JOURNAL.md";
-type Event = { type: string; id: string; text?: string; area?: string; options?: Array<{key:string;label:string}>; recommended?: string|null; requirements?: string[]; disposition?: string; reason?: string };
+type Event = { type: string; id: string; text?: string; area?: string; options?: Array<{key:string;label:string}>; recommended?: string|null; requirements?: string[]; disposition?: string; reason?: string; decisionKey?: string; revisits?: string; revisitReason?: string };
 export function events(text: string): Event[] {
   const block = /^# [^\n]+\r?\n\s*```jsonl\r?\n([\s\S]*?)^```\s*$/m.exec(text);
   if (!block || block.index!==0 || text.slice(block.index+block[0].length).trim()) throw Error("Expected H1 and one jsonl fenced block.");
@@ -16,10 +16,34 @@ export function events(text: string): Event[] {
   });
 }
 const nonempty = (v:unknown): v is string => typeof v==="string" && v.trim().length>0;
+const key=(s:string)=>s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+export function findDecision(rows: Event[], query: string) {
+  const target=key(query);
+  if(!target) return null;
+  const questions=new Map<string,Event>(), answers=new Map<string,Event>();
+  const matching=new Set<string>();
+  let found: {question:Event; answer:Event; application:Event}|null=null;
+  for(const e of rows) {
+    if(e.type==="question") {
+      questions.set(e.id,e);
+      if([e.id,e.decisionKey??"",e.text??""].some(v=>key(v)===target) ||
+        (e.revisits && matching.has(e.revisits))) matching.add(e.id);
+    }
+    else if(e.type==="answer") answers.set(e.id,e);
+    else if(e.type==="applied" && e.disposition!=="clarification") {
+      const question=questions.get(e.id), answer=answers.get(e.id);
+      if(question && answer && matching.has(e.id))
+        found={question,answer,application:e};
+    }
+  }
+  return found;
+}
 export function validateJournal(files: Map<string,string>, previous?: string) {
   const errors:string[]=[];
   let pending:Event|null=null, answer:Event|null=null, applied=0, withdrawn=0;
   const ids=new Set<string>();
+  const settled=new Map<string,Event>();
+  const questionKeys=(e:Event)=>[key(e.text??""), ...(nonempty(e.decisionKey)?["decision:"+key(e.decisionKey)]:[])];
   const known=new Set([...files].filter(([p])=>p.startsWith("specification/") && p!==JOURNAL).flatMap(([,t])=>[...prose(t).matchAll(/^## (PS-\d{3,}) /gm)].map(m=>m[1])));
   const text=files.get(JOURNAL);
   if (text===undefined) return {errors:previous===undefined?[]:["Discovery journal removed."],pending,answer,applied,withdrawn,events:0};
@@ -38,6 +62,12 @@ export function validateJournal(files: Map<string,string>, previous?: string) {
        e.options.some(o=>!o || !nonempty(o.key) || !nonempty(o.label)) ||
        new Set(e.options.map(o=>o.key)).size!==e.options.length ||
        !(e.recommended===null || e.options.some(o=>o.key===e.recommended))) { errors.push(e.id+": invalid, duplicate or overlapping question."); continue; }
+      const previous=questionKeys(e).map(k=>settled.get(k)).find(Boolean);
+      if (previous && (e.revisits!==previous.id || !nonempty(e.revisitReason))) {
+        errors.push(e.id+": decision already answered by "+previous.id+"; reuse it or record an explicit reason to revisit.");
+      }
+      if (e.revisits && (!nonempty(e.revisitReason) || ![...settled.values()].some(q=>q.id===e.revisits)))
+        errors.push(e.id+": revisit must name a settled question and a reason.");
       ids.add(e.id); pending=e; answer=null;
     } else if (!pending || pending.id!==e.id) errors.push(e.id+": event does not match open question.");
     else if (e.type==="answer") {
@@ -47,6 +77,7 @@ export function validateJournal(files: Map<string,string>, previous?: string) {
       if(!answer || !nonempty(e.reason) || !["agreed","proposed","deferred","excluded","clarification"].includes(e.disposition??"") ||
          !Array.isArray(e.requirements) || (e.disposition!=="clarification" && !e.requirements.length) ||
          e.requirements.some(id=>!known.has(id)) || new Set(e.requirements).size!==e.requirements.length) { errors.push(e.id+": unresolved answer or invalid requirement crosswalk."); continue; }
+      if (e.disposition !== "clarification") for (const k of questionKeys(pending)) settled.set(k,pending);
       pending=null; answer=null; applied++;
     } else if(e.type==="withdrawn" && !answer && nonempty(e.reason)) { pending=null; withdrawn++; }
     else errors.push(e.id+": invalid event order or type.");
@@ -57,6 +88,14 @@ export function validateJournal(files: Map<string,string>, previous?: string) {
       (field("Open question")??"none")!==(pending?.text??"none") ||
       (pending && field("Status")==="complete")) errors.push("Discovery checkpoint disagrees with journal.");
   return {errors,pending,answer,applied,withdrawn,events:rows.length};
+}
+// Applied only after adding a NEW question (legacy pending questions can resume
+// without rewriting their append-only historical event).
+export function newQuestionErrors(result: ReturnType<typeof validateJournal>): string[] {
+  if(result.errors.length) return result.errors;
+  if(!result.pending || result.answer) return ["A new question must have no recorded answer and be the only open question."];
+  return nonempty(result.pending.decisionKey) && key(result.pending.decisionKey)
+    ? [] : ["New questions require a stable decisionKey before asking."];
 }
 // The journal is append-only, so the check compares against the committed file
 // on its own: a rewrite of earlier events is refused here, not only by a caller
@@ -76,8 +115,12 @@ if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToP
   const ruleFiles=["AGENTS.md","CLAUDE.md",".claude/CLAUDE.md"];
   const recorded=ruleFiles.flatMap(p=>existsSync(join(root,p))?[...readFileSync(join(root,p),"utf8").matchAll(/^- PM state directory: `([^`]+)`/gm)].map(m=>m[1]):[]);
   const dir=resolve(root,args.includes("--pm-root")?get("--pm-root"):recorded[0]??"planning");
-  const {readProductFiles}=await import("../../pm-export/scripts/product.ts");
+  const {readProductFiles}=await import("../../pm-docs/references/pm-export/scripts/product.ts");
   const files=readProductFiles(dir);
   const result=validateJournal(files,committedJournal(root,dir));
-  console.log(JSON.stringify(result,null,2)); process.exitCode=result.errors.length?1:result.answer?2:0;
+  if(args.includes("--before-question")) result.errors=newQuestionErrors(result);
+  const query=args.includes("--decision")?get("--decision"):undefined;
+  const decision=query && !result.errors.length && files.has(JOURNAL)
+    ? findDecision(events(files.get(JOURNAL)!),query):null;
+  console.log(JSON.stringify(query?{...result,decision}:result,null,2)); process.exitCode=result.errors.length?1:result.answer?2:0;
 }

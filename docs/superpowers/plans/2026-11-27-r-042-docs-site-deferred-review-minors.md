@@ -16,7 +16,7 @@
 - No new view, no behaviour change beyond each finding, no release (R-053 releases 1.0.0).
 - Nothing may make the browser tests less stable under `just lint-check` load (R-056).
 - Findings 24 and 27 change `skills/`: `just bump prerelease` (main is the unreleased `21.0.0-pre.N` line; rules stay 21).
-- Package version `0.1.0-pre.7` → `0.1.0-pre.8`; `skills/pm-docs-site/SKILL.md` `Minimum package version` stays `0.1.0-pre.7`.
+- Package version `0.1.0-pre.7` → `0.1.0-pre.8`; `skills/pm-docs/references/pm-docs-site/operation.md` `Minimum package version` stays `0.1.0-pre.7`.
 - Commit subjects are lower case after the type (commitlint `subject-case`), for example `fix(pm-docs-site): keep other query keys (R-042)`.
 
 ## Won't fix (Done when: one-line reason each)
@@ -199,10 +199,10 @@
 
 **Files:**
 
-- Modify: `skills/pm-docs-site/SKILL.md:92,125`, `skills/pm-export/scripts/export.test.ts:122`, `packages/pm-docs-site/package.json`, `packages/pm-docs-site/README.md:34`, `docs/wiki/guide/Docs-Site-Package.md:33`, `package.json` (via the bump)
+- Modify: `skills/pm-docs/references/pm-docs-site/operation.md:92,125`, `skills/pm-docs/references/pm-export/scripts/export.test.ts:122`, `packages/pm-docs-site/package.json`, `packages/pm-docs-site/README.md:34`, `docs/wiki/guide/Docs-Site-Package.md:33`, `package.json` (via the bump)
 
 - [x] **Step 1: Node guard (24).** Add a Guard row after the Bun row: `node --version` is v24 or later | `Node 24 or later is required (found <version or none>). Install it, then run pm-docs-site <mode> again.`; at `:125` add `and whether node --version is v24 or later`. It runs with the other Guard checks, before any file is written.
-- [x] **Step 2: Indent (27).** Indent the `it(` at `skills/pm-export/scripts/export.test.ts:122` and its body to the describe block's level.
+- [x] **Step 2: Indent (27).** Indent the `it(` at `skills/pm-docs/references/pm-export/scripts/export.test.ts:122` and its body to the describe block's level.
 - [x] **Step 3: Versions.** Package `version` `0.1.0-pre.8`; README and wiki pins `0.1.0-pre.8`. Run `just bump prerelease`.
 - [x] **Step 4: Run** `just validate`, `just test`, and `just version-check`. Expected: PASS.
 - [x] **Step 5: Commit** `fix(pm-docs-site): node 24 guard and release 0.1.0-pre.8 (R-042)`.

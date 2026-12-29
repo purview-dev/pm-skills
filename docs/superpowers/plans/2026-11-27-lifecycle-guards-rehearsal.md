@@ -39,7 +39,7 @@
 
 - [x] **Step 1: Confirm the stage.** Run `Select-String -Path planning/NOW.md -Pattern 'Stage: execute'`. Expected: one match (`pm-checkpoint stage` moved R-016 to execute when this plan was staged).
 - [x] **Step 2: Write the report header.** The header is a `# M3 rehearsal 2026-11-27` title, then `Item: R-016 Rehearse the lifecycle guards`, `Branch: feat/r-016-rehearse-the-lifecycle-guards`, `Skills commit: <git rev-parse --short HEAD>`, and `Session: live Claude Code session in this repository, driven by the user; skills from skills/ through just setup-skills`. Below it, add empty `## Probe V3a: plain idea`, `## Probe V3b: /pm-shape`, `## Probe V2: resume after /clear`, and `## Skill defects found` sections.
-- [x] **Step 3: Verify.** Run `bun skills/pm-lint/scripts/lint.ts check planning/research/2026-11-27-m3-rehearsal.md --root .` and `bunx markdownlint-cli2 planning/research/2026-11-27-m3-rehearsal.md`. Expected: `pm-lint: clean` and `0 issues`.
+- [x] **Step 3: Verify.** Run `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check planning/research/2026-11-27-m3-rehearsal.md --root .` and `bunx markdownlint-cli2 planning/research/2026-11-27-m3-rehearsal.md`. Expected: `pm-lint: clean` and `0 issues`.
 
 ### Task 2: Probe V3a, plain idea (user, then agent)
 
@@ -64,6 +64,6 @@
 ### Task 5: Defects, verification, and commit (agent)
 
 - [x] **Step 1:** For each `fail` result, run `pm-bug` (capture) with the probe's evidence, and list `<probe>: <rule broken>, <inbox file>` under `## Skill defects found`. Write `none` when nothing failed.
-- [x] **Step 2: Verify.** Run `bun skills/pm-lint/scripts/lint.ts check planning/ --root .` and `bunx markdownlint-cli2 planning/research/2026-11-27-m3-rehearsal.md`. Expected: `pm-lint: clean` and `0 issues`.
+- [x] **Step 2: Verify.** Run `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check planning/ --root .` and `bunx markdownlint-cli2 planning/research/2026-11-27-m3-rehearsal.md`. Expected: `pm-lint: clean` and `0 issues`.
 - [x] **Step 3: Done when check.** Check that the report has V2 and V3a (or V3b) sections with verbatim output and a result line.
 - [x] **Step 4: Commit.** Run `git add planning/` and `git commit -m "docs(pm): R-016 lifecycle guards rehearsal report"`.

@@ -74,10 +74,10 @@ describe("bump-version.ts and check-version.ts", () => {
     mkdirSync(join(root, "scripts"));
     for (const file of ["bump-version.ts", "check-version.ts", "semver.ts"]) copyFileSync(join(import.meta.dir, file), join(root, "scripts", file));
     mkdirSync(join(root, "skills", "pm-setup", "references"), { recursive: true });
-    mkdirSync(join(root, "skills", "pm-init", "templates"), { recursive: true });
+    mkdirSync(join(root, "skills", "pm-setup","references","pm-init", "templates"), { recursive: true });
     writeFileSync(join(root, "package.json"), `{\n\t"name": "x",\n\t"version": "${version}"\n}\n`);
     writeFileSync(join(root, "skills", "pm-setup", "references", "AGENTS-section.md"), `<!-- pm-skills:start version=${rules} -->\nrules\n<!-- pm-skills:end -->\n`);
-    writeFileSync(join(root, "skills", "pm-init", "templates", "config.md"), `# PM configuration\n\n- Rules version: ${rules}\n`);
+    writeFileSync(join(root, "skills", "pm-setup","references","pm-init", "templates", "config.md"), `# PM configuration\n\n- Rules version: ${rules}\n`);
     git(root, "init", "-q", "-b", "main");
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "init");
@@ -90,7 +90,7 @@ describe("bump-version.ts and check-version.ts", () => {
     const root = scratch("18.0.0", 18);
     expect(run(root, "bump-version.ts", "major").code).toBe(0);
     expect([version(root), markerOf(root)]).toEqual(["19.0.0", "19"]);
-    expect(readFileSync(join(root, "skills", "pm-init", "templates", "config.md"), "utf8")).toContain("Rules version: 19");
+    expect(readFileSync(join(root, "skills", "pm-setup","references","pm-init", "templates", "config.md"), "utf8")).toContain("Rules version: 19");
     expect(run(root, "bump-version.ts", "patch").code).toBe(0);
     expect(version(root)).toBe("19.0.1");
     expect(run(root, "bump-version.ts", "minor").code).toBe(0);
@@ -116,7 +116,7 @@ describe("bump-version.ts and check-version.ts", () => {
     const root = scratch("19.0.0", 19);
     const base = git(root, "rev-parse", "HEAD");
     git(root, "switch", "-q", "-c", "feature");
-    writeFileSync(join(root, "skills", "pm-init", "templates", "more.md"), "# More\n");
+    writeFileSync(join(root, "skills", "pm-setup","references","pm-init", "templates", "more.md"), "# More\n");
     run(root, "bump-version.ts", "patch");
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "feat: change");
@@ -126,7 +126,7 @@ describe("bump-version.ts and check-version.ts", () => {
 
     git(root, "switch", "-q", "main");
     git(root, "switch", "-q", "-c", "major");
-    writeFileSync(join(root, "skills", "pm-init", "templates", "more.md"), "# More\n");
+    writeFileSync(join(root, "skills", "pm-setup","references","pm-init", "templates", "more.md"), "# More\n");
     run(root, "bump-version.ts", "major");
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "feat: rules 20");
@@ -147,7 +147,7 @@ describe("bump-version.ts and check-version.ts", () => {
     const lineBase = git(line, "rev-parse", "HEAD");
     git(line, "switch", "-q", "-c", "stable");
     writeFileSync(join(line, "package.json"), readFileSync(join(line, "package.json"), "utf8").replace('"19.0.0-pre.1"', '"19.0.0"'));
-    writeFileSync(join(line, "skills", "pm-init", "templates", "extra.md"), "# Extra\n");
+    writeFileSync(join(line, "skills", "pm-setup","references","pm-init", "templates", "extra.md"), "# Extra\n");
     git(line, "add", "-A");
     git(line, "commit", "-q", "-m", "chore(release): v19.0.0");
     expect(run(line, "check-version.ts", lineBase)).toMatchObject({ code: 0 });

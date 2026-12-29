@@ -114,19 +114,10 @@ Standalone pm-specify uses book ownership, not delivery/Git state.
   commit lints what it commits. `pm-lint fix` changes layout only; any
   other finding is corrected by the skill that owns the file. A repository
   may run `pm-lint check --staged` as a pre-commit hook.
-- **Reference legend:** the short list of the IDs a question or a
-  discussion uses, each with the words needed to decide it: a milestone's
-  name, whether it is the focus, and the items in it; a roadmap item's
-  title, owner, size, status, and section position (`Next 3`, `Later, M2`);
-  a risk's title, RAG, and status; an ADR's title and status; a
-  principle's title, `Check`, and `Applies to`; a `V` line,
-  bet, or inbox file's one-line text. It lists every member of a range, not
-  its ends: `M1 to M4` lists M1, M2, M3, and M4, and `R-005 to R-010` lists
-  every item between them in roadmap order. A position (`before R-010`,
-  `after M2`) lists the item or milestone it names and its neighbours on
-  each side, so the user sees where the new position falls. It is printed
-  first, before the text that uses the IDs (Asking the user, Communication
-  contract).
+- **Reference legend:** include a named reference and only the context
+  needed to decide. A table, option label or inline description can serve
+  as the reference; do not repeat it in a separate legend. For a range or
+  position, show the affected members and neighbours when they matter.
 - **Quick capture:** how `pm-park` (`capture`, `agent`) and `pm-risk`
   (`capture`) write during an active workflow, so the step in progress
   keeps its pace and its context. It never asks, never commits, and reads

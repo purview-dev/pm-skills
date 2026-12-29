@@ -6,10 +6,10 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
 import { commandHandoff } from "../scripts/handoff-contract.ts";
-import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
+import { readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
 
-export type Check = {path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
-export type Phase = {prompt:string; answers?:string[]; checks:Check[]};
+export type Check = {path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; orderedContains?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
+export type Phase = {prompt:string; answers?:string[]; maxQuestionTurns?:number; checks:Check[]};
 export type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; branch?:string; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 
 export function safe(root:string,path:string) {
@@ -62,5 +62,11 @@ export function check(root:string, scenario:Scenario, c:Check, response:string, 
     }
   }
   if (c.unchanged) return text===scenario.files[c.path!];
+  let position=0;
+  for(const term of c.orderedContains??[]) {
+    const index=text.toLowerCase().indexOf(term.toLowerCase(),position);
+    if(index<0) return false;
+    position=index+term.length;
+  }
   return text.toLowerCase().includes((c.contains??"").toLowerCase()) && (c.containsAll??[]).every(term=>text.toLowerCase().includes(term.toLowerCase())) && (!c.notContains || !text.toLowerCase().includes(c.notContains.toLowerCase()));
 }

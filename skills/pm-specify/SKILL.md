@@ -1,9 +1,11 @@
 ---
 name: pm-specify
-description: Use when the user wants to define, import, interrogate, or evolve a product specification, including a sustained question-and-answer discovery session that spans many domains or sessions.
+description: Use to define, revise and maintain product requirements and decisions.
 ---
 
 # pm-specify
+
+**Outcome:** Verify canonical requirement changes, journal application and checkpoint, or source the read-only answer; preserve unresolved questions.
 
 Maintain a durable, living product specification independently of delivery.
 It describes the product and its boundaries, not a backlog or a build plan.
@@ -62,7 +64,15 @@ and ask only about material unresolved issues.
    delivery horizons, success measures, non-functional requirements,
    failure modes, and risks when relevant. Grow or merge areas as understanding
    improves. Record why an area is deferred or not applicable.
-3. Identify the highest-value unresolved decision. Explain its implications,
+3. Reuse known answers under workflow.md, including cross-area
+   decisions and the journal. Identify the highest-value unresolved decision.
+   Record a stable semantic `decisionKey` for new questions; if revisiting
+   a settled decision, record `revisits` (prior Q-ID) and `revisitReason`.
+   Run the journal validator with `--before-question` before asking a new
+   question; resume a legacy pending question without rewriting the journal.
+   If rejected, restore only the unasked, uncommitted candidate and its
+   checkpoint to their prior state; never rewrite durable answers/history.
+   Explain its implications,
    offer 2–4 genuinely distinct choices (recommended first), including a
    hybrid when useful; persist the exact question, options and recommendation in the journal before asking one question and waiting. Accept short selections,
    corrections, caveats, free text, and a changed direction. If there is no

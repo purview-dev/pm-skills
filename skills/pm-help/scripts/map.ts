@@ -77,7 +77,7 @@ export function parseMap(json: unknown): SessionMap {
 }
 
 /** Load and check the map; defaults to ../references/sessions.json beside this script. */
-export function loadMap(path = join(import.meta.dir, "..", "references", "sessions.json")): SessionMap {
+export function loadMap(path = join(import.meta.dir,"../references/sessions.json")): SessionMap {
   let json: unknown;
   try {
     json = JSON.parse(readFileSync(path, "utf8"));

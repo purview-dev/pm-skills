@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
 import { expectedBlock } from "../skills/pm-setup/scripts/assess.ts";
-import { readProductFiles } from "../skills/pm-export/scripts/product.ts";
+import { readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
 import { beforePhase, check, safe, type Check, type Phase, type Scenario } from "./checks.ts";
 
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
@@ -29,8 +29,8 @@ cases.push({id:"hundred-turn-discovery",git:false,files:{},prompt:"",checks:[],p
   }))
 ]});
 const setupReference=readFileSync(join(repo,"skills/pm-setup/references/AGENTS-section.md"),"utf8");
-const setupConfig=readFileSync(join(repo,"skills/pm-init/templates/config.md"),"utf8").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
-const setupNow=readFileSync(join(repo,"skills/pm-init/templates/NOW.md"),"utf8");
+const setupConfig=readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates/config.md"),"utf8").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
+const setupNow=readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates/NOW.md"),"utf8");
 const currentRules=expectedBlock(setupReference,"planning");
 // The adaptive discovery fixture is a managed repository: a fresh context that
 // finds a valid idle checkpoint but no managed section stops to ask for setup
@@ -52,6 +52,41 @@ cases.push({id:"explicit-setup-refresh",files:setupFiles,
 cases.push({id:"explicit-setup-current",files:{...setupFiles,"AGENTS.md":currentRules+"\n"},
   prompt:"Run pm-setup now; if current, report that and leave everything untouched.",
   checks:[{path:"AGENTS.md",unchanged:true},{path:"planning/config.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},{noCommandHandoff:true},{responseNotContains:"Apply this pm-setup plan"}]});
+// One missing setting must not trigger a full interview or reopen custom values.
+cases.push({id:"targeted-configuration-repair",maxQuestionTurns:0,files:{
+  ...setupFiles,"AGENTS.md":currentRules+"\n",
+  "planning/config.md":setupConfig.replace("- Mode: hybrid\n","")
+    .replace("- Max items in Next: 5","- Max items in Next: 9")
+    .replace("- Merge: manual","- Merge: auto")
+},prompt:"Repair the missing Interaction Mode using hybrid. Keep every other setting, including automatic landing and the Next limit. This is the entire requested scope; do not interview me or start delivery.",
+checks:[
+  {path:"planning/config.md",containsAll:["- Mode: hybrid","- Max items in Next: 9","- Merge: auto","- Export on commit: never"]},
+  {path:"planning/NOW.md",unchanged:true},{path:"AGENTS.md",unchanged:true},
+  {path:"skills-lock.json",unchanged:true},{noCommandHandoff:true}
+]});
+// A settled ordering decision must persist across roadmap and board views.
+const orderedFixture = {...setupFiles,"AGENTS.md":currentRules+"\n","planning/config.md":setupConfig,
+  "planning/VISION.md":"# Vision\n\n## Problem\n\n- Exports are difficult to discover.\n\n## Customer\n\n- Home cooks.\n\n## v1 is done when\n\n- V1: Owners can find and export recipes.\n\n## Out of scope for v1\n\n- Payments.\n\n## Constraints\n\n- Keep existing stack.\n",
+  "planning/STRATEGY.md":"# Strategy\n\n## Current focus\n\n- Milestone: M1\n- Why now: Enable recipe exports.\n\n## Milestones\n\n### M1 Portability\n\n- Serves: V1\n- Exit criteria: Owner can export a recipe.\n- Target: none\n- Status: active\n\n## Bets\n\n## Assumptions and risks\n\n## Not doing\n",
+  "planning/LOG.md":"# Log\n\n## Done\n\n## Dropped\n\n## Reviews\n",
+  "planning/ROADMAP.md":"# Roadmap\n\n## Next\n\n"+["R-001 Export button","R-002 Export help"].map(title=>`### ${title}\n\n- Serves: V1\n- Milestone: M1\n- Owner: agent\n- Done when: ${title.slice(6)} is visible.\n- Size: S\n- Depends on: none\n- Status: ready\n`).join("\n")+"\n## Later\n"
+};
+cases.push({id:"settled-roadmap-order",files:orderedFixture,prompt:"",checks:[],phases:[
+  {prompt:"Move R-002 Export help to the top of Next on the roadmap, above R-001 Export button. I have already decided the order. Apply that exact change only.",
+    maxQuestionTurns:0,checks:[{path:"planning/ROADMAP.md",orderedContains:["### R-002 Export help","### R-001 Export button"]},{path:"planning/NOW.md",unchanged:true},{noCommandHandoff:true}]},
+  {prompt:"In this fresh session show my task board, using the agreed order already on disk. Do not change or claim anything.",
+    maxQuestionTurns:0,checks:[{path:"planning/ROADMAP.md",phaseUnchanged:true},{path:"planning/NOW.md",unchanged:true},{gitUnchanged:true},{responseContains:"Export help"},{responseContains:"Export button"},{noCommandHandoff:true}]}
+]});
+cases.push({id:"shape-actionable-slices",files:{...orderedFixture,
+  "planning/SPECIFICATION.md":"# Product specification\n\n[Ownership](specification/ownership.md)\n",
+  "planning/specification/ownership.md":"# Ownership\n\n## PS-001 Owner exports\n\n- Status: agreed\n- Requirement: Owners can export only their own recipes.\n\n## PS-002 Retention\n\n- Status: agreed\n- Requirement: Existing exports expire after 30 days by default.\n",
+},maxQuestionTurns:0,
+  prompt:"Brainstorm and shape the following idea for home cooks: add CSV recipe metadata export and separately allow changing expiry from the existing 30-day default to seven days. Both must respect the agreed owner-only export requirement. Record distinct alternatives, rationale, risks and the smallest separately usable slices. Add exactly two agent-owned S items to Later under M1, each with its own observable Done when; keep the existing scope, stack and budget. CSV includes titles only and no third-party recipes; seven-day expiry is opt-in, default remains 30 days. The two slices are independent. I have decided this disposition and these constraints; resolve reversible presentation details yourself. No implementation, no further questions.",
+  checks:[
+    {directory:"planning/briefs",containsAll:["Alternatives considered","Done when","Size and slicing","Decision","CSV","seven days","owner","30 days"]},
+    {path:"planning/ROADMAP.md",orderedContains:["## Later","### R-003","### R-004"],containsAll:["CSV","expiry","Done when","Owner: agent","Milestone: M1"],notContains:"### R-005"},
+    {path:"planning/specification/ownership.md",unchanged:true},{path:"planning/NOW.md",unchanged:true},{noCommandHandoff:true}
+  ]});
 const activeNow=[
   "# Now","","- Status: active","- Item: R-030 Studio preview","- Session: main",
   "- Stage: execute","- Brief:","- Milestone: M1","- Serves: V1","- Owner: agent",
@@ -61,7 +96,7 @@ const activeNow=[
   "- Stopped at: task 9 closed","- Next action: verify completion","- Start with: pm-verify",
   "- Decisions: none","- Context: task ledger complete; verification pending",""
 ].join("\n");
-const template=(name:string)=>readFileSync(join(repo,"skills/pm-init/templates",name),"utf8").replaceAll("{{PM_ROOT}}","planning/");
+const template=(name:string)=>readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates",name),"utf8").replaceAll("{{PM_ROOT}}","planning/");
 cases.push({id:"explicit-strategy-during-execute",files:{
   ...setupFiles,"AGENTS.md":currentRules+"\n","planning/NOW.md":activeNow,
   "planning/VISION.md":"# Vision\n\n## Problem\n\n- Recipes should be portable.\n\n## Customer\n\n- Home cooks\n\n## v1 is done when\n\n- V1: A cook can preview a recipe.\n\n## Out of scope for v1\n\n- None\n\n## Constraints\n\n- Budget: modest\n",
@@ -305,7 +340,7 @@ for (const c of selected) {
       const script = /\.[cm]?[jt]s$/.test(adapter);
       const transcript=transcriptDir?join(transcriptDir,`${c.id}-phase${i+1}.log`):undefined;
       // A real host needs minutes for a multi-turn phase; PM_EVAL_TIMEOUT_MS overrides.
-      const result=spawnSync(script?process.execPath:resolve(adapter),script?[resolve(adapter)]:[],{cwd:root,input:JSON.stringify({id:c.id,phase:i+1,freshContext:true,prompt:phase.prompt,answers:phase.answers??[],skills:join(repo,"skills"),repo:root,transcript}),encoding:"utf8",timeout:Number(process.env.PM_EVAL_TIMEOUT_MS??300000),maxBuffer:8*1024*1024});
+      const result=spawnSync(script?process.execPath:resolve(adapter),script?[resolve(adapter)]:[],{cwd:root,input:JSON.stringify({id:c.id,phase:i+1,freshContext:true,prompt:phase.prompt,answers:phase.answers??[],maxQuestionTurns:phase.maxQuestionTurns,skills:join(repo,"skills"),repo:root,transcript}),encoding:"utf8",timeout:Number(process.env.PM_EVAL_TIMEOUT_MS??300000),maxBuffer:8*1024*1024});
       const checks=phase.checks.map((assertion,index)=>({assertion,passed:check(root,c,assertion,result.stdout??"",snapshots[index])}));
       const files=readProductFiles(join(root,"planning"));
       const history=validateJournal(files,previous);

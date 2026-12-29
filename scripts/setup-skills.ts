@@ -12,7 +12,7 @@ import { join, relative } from "node:path";
 // other agents to that copy, so its skills go stale until the next run; the
 // default links straight to skills/ instead.
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir,"..");
 const skillsDir = join(root, "skills");
 
 // The skills CLI's agent IDs and the project folders they install into.

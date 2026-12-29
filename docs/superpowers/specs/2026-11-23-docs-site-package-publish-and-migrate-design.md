@@ -109,7 +109,7 @@ Mermaid renderer (user's choice): **Pele**, a Sätteri mdast plugin that renders
 - **Item Note (2) and (3):** the R-028 accessibility gaps and the `Entry docs → 404 was not found` warning were template-only. They go away with the templates. Verify the warning is absent from `just docs-check` output.
 - **Item Note (4):** the brief's "static HTML first" Performance row is superseded by R-010's React islands. Record it in the brief's `## Revisions` at the stage checkpoint (PM state, not this spec's files).
 
-### 3. `pm-docs-site` skill rewrite (`skills/pm-docs-site/`)
+### 3. `pm-docs-site` skill rewrite (`skills/pm-docs/references/pm-docs-site/`)
 
 **Delete:** `templates/site/`, `templates/repo-docs/`, `templates/architecture/`, `scripts/site.ts`, and the Placeholders section. `templates/aspire/` stays (AppHost snippets and `DocsSiteKit.cs`). `references/spec.md` is rewritten to describe the package-based site; the sections about template files go.
 
@@ -180,7 +180,7 @@ Mermaid renderer (user's choice): **Pele**, a Sätteri mdast plugin that renders
 - **Managed section (`skills/pm-setup/references/AGENTS-section.md`):**
   - Rule 9 as in section 3, and the **Docs site** Shared definition ("builds from its templates" becomes "from the `@purview-dev/pm-docs-site` package").
   - A new Version 21 upgrade paragraph: `pm-docs-site` now installs the package; run `pm-docs-site upgrade` to migrate a template site, including one with the architecture module.
-  - Then reinstall the section at the end of `AGENTS.md` (`pm-setup`, or replace between the markers). `skills/pm-init/templates/config.md` stays equal.
+  - Then reinstall the section at the end of `AGENTS.md` (`pm-setup`, or replace between the markers). `skills/pm-setup/references/pm-init/templates/config.md` stays equal.
 - **AGENTS.md (repository part):** rewrite the `pm-docs-site` paragraph. Drop templates, `site.ts`, `site.ts write docs-site`, site-owned files, and scratch-repository rendering for modules. Describe the four-file site, its local package dependency, and the new validate checks.
 - **`pm-help`:** update the `pm-docs-site` row (package-based) and any diagnosis that reads `pm-docs-site.json` (it becomes "template site: run upgrade").
 - **README** skill table row for `pm-docs-site`: same wording change.

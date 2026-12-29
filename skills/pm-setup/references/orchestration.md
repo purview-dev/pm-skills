@@ -5,6 +5,12 @@ without a loader read the installed SKILL.md directly.
 
 ## Route each request
 
+The 16 capabilities are the only discoverable skills. The managed operation
+map and `capabilities.json` resolve legacy names to the owning capability.
+An internal operation is a single procedure, not an independent skill.
+Translate historical requests and checkpoint commands at dispatch, preserving
+arguments and authority; load only that operation, never every mode.
+
 Read intent, repository instructions and PM state if present (owner, stage,
 question, pause). Route by outcome, not keywords. Installation alone does
 not authorize setup or claims. Continue authorised claims, capture unrelated
@@ -13,23 +19,23 @@ ideas or offer safe pause. Read-only questions never launch delivery.
 | Intent | Default route |
 | --- | --- |
 | Small, understood fix | Direct implementation and proportionate verification |
-| Experiment, spike, prototype | pm-explore; no claim or implicit promotion |
+| Experiment, spike, prototype | pm-discover explore; no claim or implicit promotion |
 | Maintenance: dependency, tooling, CI, docs, generated artefacts | Direct execution; no roadmap item, milestone, plan or branch (proportionality rule file) |
 | Product definition, sustained Q&A | pm-specify, including standalone without PM or Git |
 | Existing product analysis | pm-discover |
 | Change a product decision | pm-specify revise; inspect impact |
 | Reconcile vision, strategy and roadmap with agreed product direction | pm-strategy; apply required modes, preserve active work |
 | Shape an unclear delivery idea | pm-shape; do not code before scope is agreed |
-| Implement an agreed feature | pm-next for tracked work; native handoffs |
-| Resume or continue | pm-specify for standalone discovery; otherwise pm-resume |
-| Status only, where were we? | pm-specify status for standalone; else pm-status or read-only pm-resume; no writes |
-| Investigate unexpected behaviour | pm-debug; capture durable follow-up as appropriate |
-| Review or verify | pm-code-review or pm-verify; read-only until fixes authorised |
-| Capture an unrelated idea or risk | pm-park or pm-risk |
-| Pause or switch | pm-specify pause for standalone; else pm-pause or pm-checkpoint |
+| Implement an agreed feature | pm-session claim for tracked work; native handoffs |
+| Resume or continue | pm-specify for standalone discovery; otherwise pm-session resume |
+| Status only, where were we? | pm-specify status for standalone; else pm-status or read-only pm-session resume; no writes |
+| Investigate unexpected behaviour | pm-execute debug; capture durable follow-up as appropriate |
+| Review or verify | pm-verify review or pm-verify; read-only until fixes authorised |
+| Capture an unrelated idea or risk | pm-roadmap capture or pm-risk |
+| Pause or switch | pm-specify pause for standalone; else pm-session pause or pm-session checkpoint |
 | Land current verified work | pm-ship, within landing and host policies |
 | Upgrade installed rules | pm-setup; independent maintenance, any branch or stage |
-| Docs site out of date, or its package below the minimum | pm-docs-site `maintain`; independent of any item |
+| Docs site out of date, or its package below the minimum | pm-docs site maintain; independent of any item |
 
 Ask one focused question only for materially ambiguous routes. Prefer the
 smallest suitable workflow and risk-based assurance; announce substantial
@@ -61,9 +67,21 @@ merge to the requested scope and mode.
 ## Completion contract (mandatory for every skill and host)
 
 Before returning, evaluate the next outcome with scripts/gate.ts
-(`boundary: "complete"`, plus `operationComplete` and
-`requestedContinuation`; for example
-`{"mode":"hybrid","boundary":"complete","authorised":true,"operationComplete":true,"requestedContinuation":false}`).
+(`boundary: "complete"`, `operationComplete`, `requestedContinuation`,
+`criteria`, `artifacts`, and `evidence`). Use the skill's Outcome and the requested scope to define observable
+criteria before acting, then verify each against the actual result. Declare those criteria as a nonempty string array and all requested output-file paths as an array in `artifacts` (empty for no file outputs). Do not weaken criteria after execution. For completion, supply a nonempty array of
+`{criterion, source, observed, passed}` observations: a file and its validated
+content, command and result, revision-bound receipt, or sourced read-only
+finding. Every criterion must pass. Report the actual evidence with the outcome;
+do not claim completion on intent, an attempted command or a bare boolean.
+For each declared output file, attach a matching `file` proof
+to the evidence: `{path, contains}` with exact expected content, or
+`{path, sha256}` with the hash of the validated bytes. The gate checks
+actual repository bytes and rejects missing criterion coverage, missing artifact coverage, stale or out-of-root proofs. The caller remains responsible for declaring the full agreed scope; the gate cannot infer omitted requirements.
+Use existing validators and revision receipts for semantic correctness;
+command and manual observations still require truthful tool/user evidence.
+No new proof files or redundant artefacts.
+Partial, blocked or paused work has `operationComplete: false`.
 Continue/recover: invoke the skill or read its SKILL.md directly and
 perform the work now. Ask: request the actual decision/permission, then
 dispatch on approval. Stop/report: state results and the reason work

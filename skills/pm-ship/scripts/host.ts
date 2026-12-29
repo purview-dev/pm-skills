@@ -20,7 +20,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { BlockerCode } from "../../pm-setup/scripts/recovery.ts";
 import { checkReceipt, receiptRequired } from "../../pm-verify/scripts/receipt.ts";
-import { parseOptions, pull } from "../../pm-next/scripts/sync.ts";
+import { parseOptions, pull } from "../../pm-session/references/pm-next/scripts/sync.ts";
 import { azureAdapter } from "./azure.ts";
 import { githubAdapter } from "./github.ts";
 import {

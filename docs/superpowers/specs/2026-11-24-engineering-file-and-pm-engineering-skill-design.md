@@ -97,7 +97,7 @@ Add to `skills/pm-setup/references/AGENTS-section.md`, after the ADR entries:
 
 Version: `package.json` is `21.0.0-pre.8` and `v21.0.0` is untagged, so this skills change stays on rules 21 with `just bump prerelease` (AGENTS.md, unreleased prerelease line). No marker bump.
 
-## The skill: `skills/pm-engineering/SKILL.md`
+## The skill: `skills/pm-design/references/pm-engineering/operation.md`
 
 Structure follows `pm-risk`: frontmatter, Modes table, Guard, Steps, Output templates.
 
@@ -117,7 +117,7 @@ Structure follows `pm-risk`: frontmatter, Modes table, Guard, Steps, Output temp
 ## pm-init
 
 - This repository's own `planning/ENGINEERING.md` is not written in this slice (my call; the user had no preference): R-035's `infer` seeds it from `AGENTS.md` and the manifests with proper `Source` citations, so no hand-made copy of the Repository conventions drifts in the meantime.
-- New template `skills/pm-init/templates/ENGINEERING.md`: the three headings and an HTML comment with the block formats, like `RISKS.md`.
+- New template `skills/pm-setup/references/pm-init/templates/ENGINEERING.md`: the three headings and an HTML comment with the block formats, like `RISKS.md`.
 - `pm-init` writes it with the other files; the file list in its SKILL.md and the lint test's fresh-install check include it.
 
 ## pm-lint
@@ -140,7 +140,7 @@ Superseded decisions (my call): `add` and `change` refuse a superseded or deprec
 
 ## Verifying the Done when
 
-My call: `add` is not run against this repository's `planning/` during R-034's own execute stage (the guard refuses it, and rule 3 gains no exception). The Done when is verified by a rehearsal in a scratch directory: copy the `pm-init` templates, follow `pm-engineering add technology` and `add principle` by their steps, and run `bun skills/pm-lint/scripts/lint.ts check --root <scratch>` clean. The rehearsal's transcript and lint output go in the plan's final task. `lint.test.ts` pins the same entries.
+My call: `add` is not run against this repository's `planning/` during R-034's own execute stage (the guard refuses it, and rule 3 gains no exception). The Done when is verified by a rehearsal in a scratch directory: copy the `pm-init` templates, follow `pm-engineering add technology` and `add principle` by their steps, and run `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root <scratch>` clean. The rehearsal's transcript and lint output go in the plan's final task. `lint.test.ts` pins the same entries.
 
 ## Tables and diagnosis
 

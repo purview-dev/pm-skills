@@ -34,13 +34,13 @@
 **Files:**
 
 - Modify: `skills/pm-discover/SKILL.md:86-90`
-- Modify: `skills/pm-revise/SKILL.md:156-160`
+- Modify: `skills/pm-execute/references/pm-revise/operation.md:156-160`
 - Modify: `skills/pm-shape/SKILL.md:86-91`
-- Modify: `skills/pm-review/SKILL.md:81-87`
+- Modify: `skills/pm-roadmap/references/pm-review/operation.md:81-87`
 
 - [x] **Step 1: Confirm the old wording is present**
 
-Run: `rg -n "Supersedes ADR-NNN" skills/pm-discover/SKILL.md skills/pm-revise/SKILL.md; rg -n "print the .## For this question. legend" skills/pm-shape/SKILL.md skills/pm-review/SKILL.md`
+Run: `rg -n "Supersedes ADR-NNN" skills/pm-discover/SKILL.md skills/pm-execute/references/pm-revise/operation.md; rg -n "print the .## For this question. legend" skills/pm-shape/SKILL.md skills/pm-roadmap/references/pm-review/operation.md`
 Expected: matches at the lines above.
 
 - [x] **Step 2: Edit**
@@ -50,13 +50,13 @@ Expected: matches at the lines above.
 
 - [x] **Step 3: Verify**
 
-Run: `rg -n "<YYYY-MM-DD> Supersedes ADR" skills/pm-discover/SKILL.md skills/pm-revise/SKILL.md; rg -n "already lists the ADR" skills/pm-shape/SKILL.md skills/pm-review/SKILL.md; bunx markdownlint-cli2 skills/pm-discover/SKILL.md skills/pm-revise/SKILL.md skills/pm-shape/SKILL.md skills/pm-review/SKILL.md`
+Run: `rg -n "<YYYY-MM-DD> Supersedes ADR" skills/pm-discover/SKILL.md skills/pm-execute/references/pm-revise/operation.md; rg -n "already lists the ADR" skills/pm-shape/SKILL.md skills/pm-roadmap/references/pm-review/operation.md; bunx markdownlint-cli2 skills/pm-discover/SKILL.md skills/pm-execute/references/pm-revise/operation.md skills/pm-shape/SKILL.md skills/pm-roadmap/references/pm-review/operation.md`
 Expected: two matches each; `0 issues`.
 
 - [x] **Step 4: Commit**
 
 ```bash
-git add skills/pm-discover/SKILL.md skills/pm-revise/SKILL.md skills/pm-shape/SKILL.md skills/pm-review/SKILL.md
+git add skills/pm-discover/SKILL.md skills/pm-execute/references/pm-revise/operation.md skills/pm-shape/SKILL.md skills/pm-roadmap/references/pm-review/operation.md
 git commit -m "fix(pm-skills): dated supersedes notes and adr legend reuse (R-041)"
 ```
 
@@ -64,7 +64,7 @@ git commit -m "fix(pm-skills): dated supersedes notes and adr legend reuse (R-04
 
 **Files:**
 
-- Modify: `skills/pm-purview/SKILL.md:34-35` (Guard) and `:101` (step 6 head)
+- Modify: `skills/pm-help/references/pm-purview/operation.md:34-35` (Guard) and `:101` (step 6 head)
 
 - [x] **Step 1: Edit**
 
@@ -73,13 +73,13 @@ git commit -m "fix(pm-skills): dated supersedes notes and adr legend reuse (R-04
 
 - [x] **Step 2: Verify**
 
-Run: `rg -n "check. mode" skills/pm-purview/SKILL.md; bunx markdownlint-cli2 skills/pm-purview/SKILL.md`
+Run: `rg -n "check. mode" skills/pm-help/references/pm-purview/operation.md; bunx markdownlint-cli2 skills/pm-help/references/pm-purview/operation.md`
 Expected: the Guard and step 6 lines both name `check` mode; `0 issues`.
 
 - [x] **Step 3: Commit**
 
 ```bash
-git add skills/pm-purview/SKILL.md
+git add skills/pm-help/references/pm-purview/operation.md
 git commit -m "fix(pm-purview): check mode never decides or writes adrs (R-041)"
 ```
 
@@ -87,8 +87,8 @@ git commit -m "fix(pm-purview): check mode never decides or writes adrs (R-041)"
 
 **Files:**
 
-- Modify: `skills/pm-checkpoint/SKILL.md:108-138` (step 5)
-- Modify: `skills/pm-adr/SKILL.md:38-41` (Guard)
+- Modify: `skills/pm-session/references/pm-checkpoint/operation.md:108-138` (step 5)
+- Modify: `skills/pm-design/references/pm-adr/operation.md:38-41` (Guard)
 
 - [x] **Step 1: Edit `pm-checkpoint` step 5, "The spec's ADRs"**
 
@@ -108,13 +108,13 @@ An ADR on the item's branch is accepted there (unchanged). One found only in the
 
 - [x] **Step 5: Verify**
 
-Run: `rg -n "ADR-010|captures uncommitted|in the main worktree; the next PM commit" skills/pm-checkpoint/SKILL.md skills/pm-adr/SKILL.md; rg -n "has no file" skills/pm-checkpoint/SKILL.md; bunx markdownlint-cli2 skills/pm-checkpoint/SKILL.md skills/pm-adr/SKILL.md`
+Run: `rg -n "ADR-010|captures uncommitted|in the main worktree; the next PM commit" skills/pm-session/references/pm-checkpoint/operation.md skills/pm-design/references/pm-adr/operation.md; rg -n "has no file" skills/pm-session/references/pm-checkpoint/operation.md; bunx markdownlint-cli2 skills/pm-session/references/pm-checkpoint/operation.md skills/pm-design/references/pm-adr/operation.md`
 Expected: each phrase matches; the `has no file` line is still there; `0 issues`.
 
 - [x] **Step 6: Commit**
 
 ```bash
-git add skills/pm-checkpoint/SKILL.md skills/pm-adr/SKILL.md
+git add skills/pm-session/references/pm-checkpoint/operation.md skills/pm-design/references/pm-adr/operation.md
 git commit -m "fix(pm-checkpoint): done names captures and finds main-worktree adrs (R-041)"
 ```
 

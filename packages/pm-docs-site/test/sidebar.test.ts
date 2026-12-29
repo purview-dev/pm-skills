@@ -8,7 +8,7 @@ import { resolveOptions } from '../lib/options.ts';
 import { pagesOf } from '../lib/repo-docs.ts';
 import { buildSidebar } from '../lib/sidebar.ts';
 
-const site = resolve(import.meta.dir, 'fixtures', 'site');
+const site = resolve(import.meta.dir,"fixtures/site");
 const guide = { label: 'Guide', base: '.', include: ['README.md', 'guide/*.md'], prefix: 'docs/' };
 
 const link = (label: string, path: string) => ({ label, link: `/plan/${path}/` });

@@ -37,18 +37,18 @@
 
 **Files:**
 
-- Modify: `skills/pm-export/scripts/planning.ts` (`SCHEMA_VERSION` L11 and header L1; new `parseAdr`; `adrs` in the document near L691)
-- Modify: `skills/pm-export/references/planning.schema.json` (const L33; `adrs` in `required` and `properties`; `$defs/adr`)
-- Modify: `skills/pm-export/references/planning.example.json` (`schemaVersion` 5; two ADRs)
-- Modify: `skills/pm-export/SKILL.md` (`schemaVersion` row L125, an `adrs` row after `risks` L139, the ADR object after the risk object L209-216, `decisions/` in the `write` inputs L232)
-- Create: `scripts/__fixtures__/repo/planning/decisions/README.md` (copy of `skills/pm-init/templates/decisions-README.md`), `ADR-001-use-bun-for-scripts.md`, `ADR-002-pin-the-astro-major.md` (contents in Step 1)
-- Test: `skills/pm-export/scripts/export.test.ts`
+- Modify: `skills/pm-docs/references/pm-export/scripts/planning.ts` (`SCHEMA_VERSION` L11 and header L1; new `parseAdr`; `adrs` in the document near L691)
+- Modify: `skills/pm-docs/references/pm-export/references/planning.schema.json` (const L33; `adrs` in `required` and `properties`; `$defs/adr`)
+- Modify: `skills/pm-docs/references/pm-export/references/planning.example.json` (`schemaVersion` 5; two ADRs)
+- Modify: `skills/pm-docs/references/pm-export/operation.md` (`schemaVersion` row L125, an `adrs` row after `risks` L139, the ADR object after the risk object L209-216, `decisions/` in the `write` inputs L232)
+- Create: `scripts/__fixtures__/repo/planning/decisions/README.md` (copy of `skills/pm-setup/references/pm-init/templates/decisions-README.md`), `ADR-001-use-bun-for-scripts.md`, `ADR-002-pin-the-astro-major.md` (contents in Step 1)
+- Test: `skills/pm-docs/references/pm-export/scripts/export.test.ts`
 
 **Interfaces:**
 
 - Produces: `export interface Adr` (keys in Global Constraints; `status: "proposed" | "accepted" | "deprecated" | "superseded"`), `export function parseAdr(file: string, text: string, pmRoot: string): Adr | null` (returns `null` when `file` does not match `/^ADR-\d{3,}-.+\.md$/`), `export function sortAdrs(adrs: Adr[]): Adr[]` (by `Number(id.slice(4))`, a new array), and `planning.adrs: Adr[]` built with both.
 
-- [x] **Step 1: Write the fixture ADRs.** ADR-001 `Use Bun for scripts` (`Status: superseded by ADR-002`, `Category: tooling`, `Item: none`, an `## Alternatives` table) and ADR-002 `Pin the Astro major` (`Status: accepted`, `Supersedes: ADR-001`, `Item: R-001` or any item ID present in the fixture roadmap, `## Consequences` with `None recorded.`). Run `bun skills/pm-lint/scripts/lint.ts check --root scripts/__fixtures__/repo --pm-root planning/`; expected `pm-lint: clean`.
+- [x] **Step 1: Write the fixture ADRs.** ADR-001 `Use Bun for scripts` (`Status: superseded by ADR-002`, `Category: tooling`, `Item: none`, an `## Alternatives` table) and ADR-002 `Pin the Astro major` (`Status: accepted`, `Supersedes: ADR-001`, `Item: R-001` or any item ID present in the fixture roadmap, `## Consequences` with `None recorded.`). Run `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root scripts/__fixtures__/repo --pm-root planning/`; expected `pm-lint: clean`.
 
 - [x] **Step 2: Write the failing tests** in `export.test.ts`:
 
@@ -74,13 +74,13 @@ test("sortAdrs orders by ID number", () => {
 });
 ```
 
-- [x] **Step 3: Run** `bun test skills/pm-export/scripts/export.test.ts`. Expected: FAIL (`parseAdr` not exported, `schemaVersion` 4).
+- [x] **Step 3: Run** `bun test skills/pm-docs/references/pm-export/scripts/export.test.ts`. Expected: FAIL (`parseAdr` not exported, `schemaVersion` 4).
 
 - [x] **Step 4: Implement** `parseAdr` and the `adrs` key. Use `folder("decisions")`, `stripComments`, `sections(text, 2)`, and `fields`; section bodies trimmed of surrounding blank lines, otherwise verbatim; `status` lower-cased, `superseded by ADR-NNN` split into `status: "superseded"` and `supersededBy`; `category` lower-cased; `none` becomes `null`; sort by `Number(id.slice(4))`. Set `SCHEMA_VERSION = 5`.
 
 - [x] **Step 5: Update the schema** (`$defs/adr` with `additionalProperties: false`, `id` pattern `^ADR-\\d{3,}$`, `supersedes`/`supersededBy` the same pattern or `null`, `item` `^R-\\d{3,}$` or `null`, `status` enum, the four sections `string | null`), the example (two ADRs, one superseding the other), and `SKILL.md`.
 
-- [x] **Step 6: Run** `bun test skills/pm-export/scripts/` and `bun skills/pm-export/scripts/export.ts validate skills/pm-export/references/planning.example.json`. Expected: PASS, `valid`.
+- [x] **Step 6: Run** `bun test skills/pm-docs/references/pm-export/scripts/` and `bun skills/pm-docs/references/pm-export/scripts/export.ts validate skills/pm-docs/references/pm-export/references/planning.example.json`. Expected: PASS, `valid`.
 
 - [x] **Step 7: Commit** `feat(pm-export): export ADRs at schemaVersion 5 (R-038)`.
 
@@ -88,11 +88,11 @@ test("sortAdrs orders by ID number", () => {
 
 **Files:**
 
-- Modify: `skills/pm-docs-site/templates/site/src/lib/planning.ts` (`SCHEMA_VERSION` L16), `planning-types.ts` (literal 5 at L158, header L1, optional `adrs?: Adr[]` with an `Adr` type matching Task 1), `__fixtures__/planning.json` (`schemaVersion` 5, `"adrs": []`)
-- Modify: `skills/pm-docs-site/SKILL.md` (`This skill reads schemaVersion 5.`)
+- Modify: `skills/pm-docs/references/pm-docs-site/templates/site/src/lib/planning.ts` (`SCHEMA_VERSION` L16), `planning-types.ts` (literal 5 at L158, header L1, optional `adrs?: Adr[]` with an `Adr` type matching Task 1), `__fixtures__/planning.json` (`schemaVersion` 5, `"adrs": []`)
+- Modify: `skills/pm-docs/references/pm-docs-site/operation.md` (`This skill reads schemaVersion 5.`)
 - Modify: `scripts/validate.ts` L149 (const must be 5)
 - Modify: `docs-site/pm-docs-site.json` (`"schemaVersion": 5`, by hand)
-- Regenerate: `docs-site/` with `bun skills/pm-docs-site/scripts/site.ts write docs-site`
+- Regenerate: `docs-site/` with `bun skills/pm-docs/references/pm-docs-site/scripts/site.ts write docs-site`
 
 **Interfaces:**
 
@@ -100,7 +100,7 @@ test("sortAdrs orders by ID number", () => {
 
 - [x] **Step 1: Run** `just validate`. Expected: FAIL naming the schema const and the template version.
 - [x] **Step 2: Make the edits above**, then run the `site.ts write` command.
-- [x] **Step 3: Run** `just validate` and `bun test skills/pm-docs-site/templates/site/src/lib/planning.test.ts`. Expected: PASS.
+- [x] **Step 3: Run** `just validate` and `bun test skills/pm-docs/references/pm-docs-site/templates/site/src/lib/planning.test.ts`. Expected: PASS.
 - [x] **Step 4: Commit** `feat(pm-docs-site): templates read schemaVersion 5 (R-038)`.
 
 ### Task 3: Package reads schemaVersion 5; decisions state, search, and grouping
@@ -210,11 +210,11 @@ test("sortAdrs orders by ID number", () => {
 
 **Files:**
 
-- Create: `examples/demo/planning/decisions/README.md` (from `skills/pm-init/templates/decisions-README.md`) and four ADRs across `architecture` and `data`, one per status, one superseding another, each `Item` a demo roadmap or done item, one with a table in `## Alternatives`, none with an empty section
+- Create: `examples/demo/planning/decisions/README.md` (from `skills/pm-setup/references/pm-init/templates/decisions-README.md`) and four ADRs across `architecture` and `data`, one per status, one superseding another, each `Item` a demo roadmap or done item, one with a table in `## Alternatives`, none with an empty section
 - Modify: `examples/demo/expected-pages.txt` (the Decisions page and one line per ADR)
-- Regenerate: `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
+- Regenerate: `bun skills/pm-docs/references/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
 
-- [x] **Step 1: Write the ADRs** and run `bun skills/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/`. Expected: `pm-lint: clean`.
+- [x] **Step 1: Write the ADRs** and run `bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/`. Expected: `pm-lint: clean`.
 - [x] **Step 2: Regenerate the export** and update `expected-pages.txt`.
 - [x] **Step 3: Run** `just demo-check`. Expected: PASS. If `bun install --frozen-lockfile` fails because the package changed, run `bun install` in `examples/demo` and commit its `bun.lock`.
 - [x] **Step 4: Commit** `feat(pm-docs-site): demo ADRs (R-038)`.
@@ -229,6 +229,6 @@ test("sortAdrs orders by ID number", () => {
 - Modify: `planning/planning.json` is refreshed by the next PM commit; do not hand-edit it
 
 - [x] **Step 1: Make the edits.**
-- [x] **Step 2: Run** `just lint-check`, `just docs-check`, `just package-test`, and `bun skills/pm-export/scripts/export.ts write --root . --pm-root planning/` followed by `bun skills/pm-export/scripts/export.ts check --root . --pm-root planning/`. Expected: all PASS; `planning/planning.json` holds ADR-001 and ADR-002 whole at `schemaVersion` 5. Leave the refreshed `planning/` files for the PM commit (`pm-checkpoint done`).
+- [x] **Step 2: Run** `just lint-check`, `just docs-check`, `just package-test`, and `bun skills/pm-docs/references/pm-export/scripts/export.ts write --root . --pm-root planning/` followed by `bun skills/pm-docs/references/pm-export/scripts/export.ts check --root . --pm-root planning/`. Expected: all PASS; `planning/planning.json` holds ADR-001 and ADR-002 whole at `schemaVersion` 5. Leave the refreshed `planning/` files for the PM commit (`pm-checkpoint done`).
 - [x] **Step 3: Run** `just version-check`. Expected: PASS.
 - [x] **Step 4: Commit** `chore: version 21.0.0-pre.4 and pm-docs-site 0.1.0-pre.3 (R-038)` (exclude `planning/`).

@@ -5,10 +5,12 @@ site, bounded PM actions, and Markdown.
 
 - Keep each skill's directory name, YAML frontmatter `name`, and skill
   references consistent. Put user-facing workflow behavior in its
-  `SKILL.md`; put reusable initial project files in `skills/pm-init/templates/`.
-- Skills should use explicit triggers and guards, ordered steps, and fixed
-  output templates. Preserve the lifecycle's handoffs and safety rules
-  when changing an individual skill.
+  `SKILL.md`; put reusable initial project files in `skills/pm-setup/references/pm-init/templates/`.
+- Rule ownership: repository invariants in AGENTS.md, shared policy in the shared rule files, operation selection in SKILL.md, detailed procedures in references, deterministic checks in scripts. Cite policy rather than duplicating it.
+- Write narrow descriptions stating when to use a skill. Multi-operation skills route to one procedure; do not preload unrelated modes. Add a skill only for a distinct, recurring user outcome; otherwise extend its existing owner.
+- Define observable acceptance criteria before work. Completion demonstrates each criterion and each requested artifact; partial and blocked work stays incomplete. Test negative paths, stale evidence, missing criteria, repeated answers, and unauthorised continuation.
+- Preserve the lifecycle handoffs and safety rules. Prefer the simplest workflow that achieves the outcome, and concise output with evidence and next actions.
+- Design basis: [OpenAI skills](https://developers.openai.com/api/docs/guides/skills), [Agent Skills specification](https://agentskills.io/specification), and [Building effective agents](https://www.anthropic.com/research/building-effective-agents).
 - Preserve the PM state model used by the templates and skills: roadmap
   IDs are `R-NNN` and never reused; `NOW.md` in the configured PM root
   holds the single active item; `ROADMAP.md` separates ordered `Next` from

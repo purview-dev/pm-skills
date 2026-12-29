@@ -82,6 +82,20 @@ adapters can ignore those fields; multi-phase adapters must start a fresh
 agent context while preserving the fixture. No provider is configured by
 default, so list and deterministic tests do not prove a model passes.
 
+The targeted-configuration-repair case requires restoring the single
+missing Interaction Mode using the supplied answer, preserving the valid
+non-default Next limit and automatic landing setting. It is part of the
+two-host release gate. Review the transcript for unnecessary questions;
+the persisted configuration and other unchanged files are checked automatically.
+The settled-roadmap-order fixture verifies a pre-approved reorder and a
+fresh-context board view. Both cases set a zero-question-turn budget in the
+shipped adapters; unexpected question turns fail, including a final question
+with no supplied answer. This detects unnecessary prompts in settled tasks;
+it is not a general semantic detector of repeated questions.
+The shape-actionable-slices case checks a persisted alternatives/decision
+brief and two separately usable roadmap items with observable criteria,
+reusing the agreed product requirements and pre-approved Later disposition.
+
 ## Verified host runs
 
 Two independently configured hosts ran the shipped adapters against disposable
@@ -204,7 +218,7 @@ What the runs changed, each with a regression test:
   runs on the current branch, never switches branch, never needs a clean tree,
   and closes with `pm-item done` when its `Done when` is met. A run that asked
   whether to pause R-030, then whether to fix the dirty file, produced this rule.
-- `skills/pm-docs-site/references/maintain.md`: a missing export is regenerated
+- `skills/pm-docs/references/pm-docs-site/references/maintain.md`: a missing export is regenerated
   with `pm-export write`, not reported as a blocker.
 
 Timeouts are part of the harness, not the verdict: a phase that runs past

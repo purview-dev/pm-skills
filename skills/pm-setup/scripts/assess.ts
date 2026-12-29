@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { aliases } from "./capabilities.ts";
 
 const own = fileURLToPath(new URL("..", import.meta.url));
 const shipped = Number(readFileSync(join(own, "version.txt"), "utf8").trim());
@@ -90,11 +91,11 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const branch = git("branch","--show-current");
   const head = git("rev-parse","HEAD");
   const gitRoot = git("rev-parse","--show-toplevel");
-  if (gitRoot === null || resolve(gitRoot)!==root) issue("blocker",".","Assessment root must be the repository root.");
+  if (gitRoot === null || relative(root,resolve(gitRoot))!=="") issue("blocker",".","Assessment root must be the repository root.");
   if (!head) issue("blocker",".","No committed baseline. Commit an approved baseline before applying a migration.");
   const worktrees = git("worktree","list","--porcelain");
   const first = worktrees?.split("\n").find(l=>l.startsWith("worktree "))?.slice(9);
-  if (first && resolve(first)!==root) issue("blocker",".","This is not the main worktree; apply only in the main worktree.");
+  if (first && relative(root,resolve(first))!=="") issue("blocker",".","This is not the main worktree; apply only in the main worktree.");
   if (!branch) issue("blocker",".","Detached HEAD or branch unavailable; identify the owning branch before applying.");
   if (!first) issue("blocker",".","Worktree ownership unavailable.");
   for (const state of ["MERGE_HEAD","rebase-merge","rebase-apply","CHERRY_PICK_HEAD","REVERT_HEAD","BISECT_LOG","sequencer"]) {
@@ -159,7 +160,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
     if (claim===branch) return true;
     const m=/^(.+) \(worktree (.+)\)$/.exec(claim);
     if (!m || m[1]!==branch) return false;
-    try { return realpathSync(resolve(root,m[2]))===root; } catch { return false; }
+    try { return relative(root,realpathSync(resolve(root,m[2])))===""; } catch { return false; }
   };
   const activeSession = session(now);
   if (exists(nowPath) && status==="active") {
@@ -242,6 +243,18 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const installed=expected.filter(name=>localRoots.some(dir=>existsSync(join(root,dir,name,"SKILL.md"))) ||
     [".agents/skills",".claude/skills",".copilot/skills"].some(dir=>existsSync(join(home,dir,name,"SKILL.md"))));
   const missingSkills=expected.filter(name=>!installed.includes(name));
+  const retired: {name:string;owner:string;scope:"project"|"home";locations:string[];confirmedSource:boolean}[]=[];
+  let lock: Record<string,{source?:string}> = {};
+  try { lock=JSON.parse(read("skills-lock.json")).skills??{}; } catch {}
+  for (const [name,owner] of aliases) {
+    const local=localRoots.filter(dir=>existsSync(join(root,dir,name,"SKILL.md"))).map(dir=>dir+"/"+name);
+    const global=[".agents/skills",".claude/skills",".copilot/skills"].filter(dir=>existsSync(join(home,dir,name,"SKILL.md"))).map(dir=>"~/"+dir+"/"+name);
+    const source=(typeof lock?.[name]?.source==="string"?lock[name]!.source!:"").replace(/^https:\/\/github\.com\//i,"").replace(/\.git$/i,"").replace(/\/$/,"").toLowerCase();
+    if(local.length)retired.push({name,owner,scope:"project",locations:local,confirmedSource:source==="purview-dev/pm-skills" && !local.includes("skills/"+name)});
+    if(global.length)retired.push({name,owner,scope:"home",locations:global,confirmedSource:false});
+  }
+  if(retired.length) issue("warning",".agents/skills","Retired aliases remain installed; remove only this repository's proven copies in the approved scope using the skills CLI. Unknown/global provenance requires review.");
+
   if (missingSkills.length) issue("warning",".agents/skills","Some skills were not found in known locations; confirm with the skills CLI (plugin or isolated agent installations may differ).");
   if (!agents.length || !markers.length) proposals.push({path:agents[0]??"AGENTS.md",action:"Run approved pm-setup to install managed instructions."});
   const target=markers[0]?.path;
@@ -270,7 +283,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const dirtyTargets=[...dirtyPaths].filter(path=>targets.has(path)).sort();
   for (const path of dirtyTargets) issue("warning",path,"Potential migration target has existing edits; review exact overlapping changes and snapshot worktree/index before approval.");
   for (const path of targets) if (!safe(path)) issue("blocker",path,"Potential migration target is unsafe or linked.");
-  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
+  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,retired,scope:"known project/home locations; confirm other installations"},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
 }
 
 if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

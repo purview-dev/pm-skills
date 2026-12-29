@@ -69,7 +69,7 @@ How the site renders them:
 
 ## Design
 
-### Export (`skills/pm-export`)
+### Export (`skills/pm-docs/references/pm-export`)
 
 - `briefs[]` and `inbox[]` entries gain `sections`: an array of
   `{ heading: string, markdown: string }`, one per level-2 section after the
@@ -80,7 +80,7 @@ How the site renders them:
 - Every existing brief and inbox field stays, with the same values, so the
   list pages and other readers are unchanged.
 - `schemaVersion` moves 5 to 6. The schema
-  (`skills/pm-export/references/planning.schema.json`), its example
+  (`skills/pm-docs/references/pm-export/references/planning.schema.json`), its example
   (`planning.example.json`), the SKILL.md field map, and `planning.ts` change
   together (repository AGENTS.md). `export.test.ts` covers `sections` for a
   brief (with a table and `## Revisions`) and an inbox bug (with
@@ -100,7 +100,7 @@ How the site renders them:
 
 - `SUPPORTED_SCHEMA_VERSIONS` becomes `[6]` (my call: it reads 5 only today,
   and a 5 export has no sections to show). The package version moves to
-  `0.1.0-pre.7`; `skills/pm-docs-site/SKILL.md` says `This skill reads
+  `0.1.0-pre.7`; `skills/pm-docs/references/pm-docs-site/operation.md` says `This skill reads
   schemaVersion 6.` and `Minimum package version: 0.1.0-pre.7`.
 - `lib/planning-types.ts` adds `sections` to `Brief` and `InboxEntry`.
 - Loaders: `src/loaders/adrs.ts`'s render step becomes a shared helper used

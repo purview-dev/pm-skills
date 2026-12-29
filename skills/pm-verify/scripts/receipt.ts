@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gate, itemContext, parseProduct, readProductFiles } from "../../pm-export/scripts/product.ts";
+import { gate, itemContext, parseProduct, prose, readProductFiles } from "../../pm-docs/references/pm-export/scripts/product.ts";
 
 export type Receipt = {
   item: string; revision: string; profile: "standard"|"high";
@@ -20,6 +20,26 @@ const nonempty=(x:unknown)=>typeof x==="string" && !!x.trim();
 export const receiptPath=(pmRoot:string,item:string)=>join(pmRoot,"assurance",item+".md");
 export function receiptRequired(config:string) {
   return Number(/^- Rules version: (\d+)\s*$/m.exec(config)?.[1]??0)>=26;
+}
+const rulesVersion=(config:string)=>Number(/^- Rules version: (\d+)\s*$/m.exec(config)?.[1]??0);
+const normalise=(s:string)=>s.trim().replace(/\s+/g," ");
+// These criteria come from the verified revision, not a self-selected list.
+// Reuse check.name as the crosswalk, so the receipt needs no duplicated fields.
+function checkpointItem(text:string): string|undefined {
+  const clean=prose(text);
+  return /^- Status: active\s*$/m.test(clean)?/^- Item: (R-\d{3,})(?:\s|$)/m.exec(clean)?.[1]:undefined;
+}
+export function checkpointCriteria(text:string,item:string): string[] {
+  if(checkpointItem(text)!==item) return [];
+  const clean=prose(text);
+  const section=clean.split(/^## Done when\s*$/mi)[1]?.split(/^## /m)[0]??"";
+  const criteria:string[]=[];
+  for(const line of section.split(/\r?\n/)) {
+    const m=/^- (\S.*)$/.exec(line);
+    if(m) criteria.push(normalise(m[1]!));
+    else if(/^ {2,}\S/.test(line) && criteria.length) criteria[criteria.length-1]+=" "+normalise(line);
+  }
+  return criteria;
 }
 const git=(root:string,...args:string[])=>spawnSync("git",["--no-optional-locks","-C",root,...args],{encoding:"utf8",timeout:10000,maxBuffer:2*1024*1024});
 export function checkReceipt(root:string,pmRoot:string,item:string,text?:string): string[] {
@@ -38,6 +58,27 @@ export function checkReceipt(root:string,pmRoot:string,item:string,text?:string)
       if(!c || !nonempty(c.name) || !nonempty(c.command) || !nonempty(c.evidence) || typeof c.required!=="boolean" || !["passed","failed","not-run"].includes(c.outcome)) errors.push("Malformed check.");
       else if(c.required && c.outcome!=="passed") errors.push("Required check did not pass: "+c.name);
       else if(c.outcome==="failed") errors.push("Unresolved failed check: "+c.name);
+    }
+    const configPath=join(root,pm,"config.md");
+    const config=existsSync(configPath)?readFileSync(configPath,"utf8"):"";
+    const revisionConfig=git(root,"show",r.revision+":"+pm+"/config.md");
+    const headConfig=git(root,"show","HEAD:"+pm+"/config.md");
+    if(Math.max(rulesVersion(config),rulesVersion(revisionConfig.stdout??""),rulesVersion(headConfig.stdout??""))>=30) {
+      const revisionNow=git(root,"show",r.revision+":"+pm+"/NOW.md");
+      const criteria=revisionNow.status===0?checkpointCriteria(revisionNow.stdout,item):[];
+      if(!criteria.length) errors.push("Verified revision lacks the item's committed Done when checkpoint.");
+      else {
+        const currentPath=join(root,pm,"NOW.md");
+        const currentText=existsSync(currentPath)?readFileSync(currentPath,"utf8"):"";
+        const current=checkpointCriteria(currentText,item);
+        if(checkpointItem(currentText)===item && JSON.stringify(current)!==JSON.stringify(criteria))
+          errors.push("Current Done when differs from the verified checkpoint; re-verify.");
+        for(const criterion of criteria) {
+          if(!Array.isArray(r.checks) || !r.checks.some(c=>c && nonempty(c.name) &&
+            normalise(c.name)===criterion && c.required===true && c.outcome==="passed" && nonempty(c.evidence) && nonempty(c.command)))
+            errors.push("No passing required receipt check for Done when: "+criterion);
+        }
+      }
     }
     if(!r.review || !["independent","self"].includes(r.review.mode) || !Array.isArray(r.review.findings)) errors.push("Missing review.");
     else for(const f of r.review.findings) {

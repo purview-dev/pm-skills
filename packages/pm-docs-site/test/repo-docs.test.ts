@@ -11,12 +11,13 @@ import { repoDocsLoader } from '../src/loaders/repo-docs';
 async function repository() {
 	const root = await mkdtemp(join(tmpdir(), 'repo-docs-'));
 	await mkdir(join(root, 'docs', 'plans'), { recursive: true });
-	await mkdir(join(root, 'skills', 'pm-board', 'references'), { recursive: true });
+	await mkdir(join(root, 'skills', 'pm-roadmap', 'references', 'pm-board'), { recursive: true });
 	await mkdir(join(root, 'site', 'node_modules', 'x'), { recursive: true });
 	await writeFile(join(root, 'docs', 'flow.md'), '# Flow\n\nBody\n');
 	await writeFile(join(root, 'docs', 'plans', '2026-01-01-a.md'), '# A\n');
 	await writeFile(join(root, 'docs', 'plans', '2026-02-01-b.md'), '# B\n');
-	await writeFile(join(root, 'skills', 'pm-board', 'SKILL.md'), '---\nname: pm-board\ndescription: The board.\n---\n\n# pm-board\n\nText\n');
+	await writeFile(join(root, 'skills', 'pm-roadmap', 'SKILL.md'), '---\nname: pm-roadmap\ndescription: The roadmap.\n---\n\n# pm-roadmap\n\nText\n');
+	await writeFile(join(root, 'skills', 'pm-roadmap', 'references', 'pm-board', 'operation.md'), '# Board operation\n');
 	await writeFile(join(root, 'site', 'node_modules', 'x', 'README.md'), '# Not docs\n');
 	await writeFile(join(root, 'README.md'), '# Project\n');
 	return root;
@@ -80,12 +81,18 @@ describe('pagesOf', () => {
 describe('pageId', () => {
 	it('adds the prefix, drops .md, lowers the case, and lets an index file stand for its folder', () => {
 		expect(pageId({ label: 'P', base: '.', include: [], prefix: 'project/' }, 'README.md')).toBe('project/readme');
-		expect(pageId({ label: 'S', base: 'skills', include: [], prefix: 'skills/', indexFile: 'SKILL.md' }, 'pm-board/SKILL.md')).toBe(
-			'skills/pm-board',
-		);
-		expect(pageId({ label: 'S', base: 'skills', include: [], prefix: 'skills/', indexFile: 'SKILL.md' }, 'pm-board/references/spec.md')).toBe(
-			'skills/pm-board/references/spec',
-		);
+		const source = { label: 'Skills', base: 'skills', include: [], prefix: 'skills/', indexFile: 'SKILL.md' };
+		expect(pageId(source, 'pm-roadmap/SKILL.md')).toBe('skills/pm-roadmap');
+		expect(pageId(source, 'pm-roadmap/references/pm-board/operation.md')).toBe('skills/pm-roadmap/references/pm-board/operation');
+	});
+
+	it('enumerates consolidated capability and operation pages at their actual paths', async () => {
+		const root = await repository();
+		const source = { label: 'Skills', base: 'skills', include: ['*/SKILL.md', '*/references/**/*.md'], prefix: 'skills/', indexFile: 'SKILL.md' };
+		expect(pagesOf(source, root)).toEqual([
+			{ id: 'skills/pm-roadmap', file: join(root, 'skills', 'pm-roadmap', 'SKILL.md') },
+			{ id: 'skills/pm-roadmap/references/pm-board/operation', file: join(root, 'skills', 'pm-roadmap', 'references', 'pm-board', 'operation.md') },
+		]);
 	});
 });
 

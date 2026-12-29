@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Export `schemaVersion` moves `5` → `6`; the package reads `[6]` only (`SUPPORTED_SCHEMA_VERSIONS`).
-- Package version `0.1.0-pre.6` → `0.1.0-pre.7`; `skills/pm-docs-site/SKILL.md`: `Minimum package version: \`0.1.0-pre.7\`` and `This skill reads schemaVersion 6.`
+- Package version `0.1.0-pre.6` → `0.1.0-pre.7`; `skills/pm-docs/references/pm-docs-site/operation.md`: `Minimum package version: \`0.1.0-pre.7\`` and `This skill reads schemaVersion 6.`
 - Rules stay 21: `just bump prerelease` (`21.0.0-pre.14` → `21.0.0-pre.15`); `v21.0.0` is not tagged.
 - Schema, `planning.example.json`, the `pm-export` SKILL.md field map, and `planning.ts` change in the same commit (AGENTS.md).
 - Records are read from `planning.json` only; only image files beside a brief or inbox file are read from disk (ADR-017).
@@ -37,13 +37,13 @@
 
 **Files:**
 
-- Modify: `skills/pm-export/scripts/planning.ts` (brief and inbox builders near lines 651-694; a new exported helper beside `sectionText` near line 172)
-- Modify: `skills/pm-export/references/planning.schema.json` (`schemaVersion` const, `$defs.brief`, `$defs.inboxEntry`, new `$defs.section`)
-- Modify: `skills/pm-export/references/planning.example.json`
-- Modify: `skills/pm-export/SKILL.md` (line 125 `schemaVersion` row; lines 202-209 field map)
-- Modify: `skills/pm-export/scripts/__fixtures__/repo/planning/briefs/R-007-tenant-billing.md` (add a fenced block with an HTML comment and a `##` line inside it, under `## Proposal`)
-- Modify: `skills/pm-export/scripts/export.test.ts`
-- Modify: `packages/pm-docs-site/lib/schema-version.ts` (`[5]` → `[6]`), `packages/pm-docs-site/src/lib/planning-types.ts` (`Brief`, `InboxEntry`), `packages/pm-docs-site/test/fixtures/planning.json`, `packages/pm-docs-site/package.json` (version), `skills/pm-docs-site/SKILL.md` (lines 28, 30), `packages/pm-docs-site/test/schema-version.test.ts` if it pins `5`
+- Modify: `skills/pm-docs/references/pm-export/scripts/planning.ts` (brief and inbox builders near lines 651-694; a new exported helper beside `sectionText` near line 172)
+- Modify: `skills/pm-docs/references/pm-export/references/planning.schema.json` (`schemaVersion` const, `$defs.brief`, `$defs.inboxEntry`, new `$defs.section`)
+- Modify: `skills/pm-docs/references/pm-export/references/planning.example.json`
+- Modify: `skills/pm-docs/references/pm-export/operation.md` (line 125 `schemaVersion` row; lines 202-209 field map)
+- Modify: `skills/pm-docs/references/pm-export/scripts/__fixtures__/repo/planning/briefs/R-007-tenant-billing.md` (add a fenced block with an HTML comment and a `##` line inside it, under `## Proposal`)
+- Modify: `skills/pm-docs/references/pm-export/scripts/export.test.ts`
+- Modify: `packages/pm-docs-site/lib/schema-version.ts` (`[5]` → `[6]`), `packages/pm-docs-site/src/lib/planning-types.ts` (`Brief`, `InboxEntry`), `packages/pm-docs-site/test/fixtures/planning.json`, `packages/pm-docs-site/package.json` (version), `skills/pm-docs/references/pm-docs-site/operation.md` (lines 28, 30), `packages/pm-docs-site/test/schema-version.test.ts` if it pins `5`
 
 **Interfaces:**
 
@@ -85,24 +85,24 @@ Add `recordSections` to the import from `./planning.ts`. Add to the fixture brie
 
 - [x] **Step 2: Run to verify they fail**
 
-Run: `bun test skills/pm-export/scripts/export.test.ts`
+Run: `bun test skills/pm-docs/references/pm-export/scripts/export.test.ts`
 Expected: FAIL (`recordSections` is not exported; `sections` undefined).
 
 - [x] **Step 3: Implement `recordSections(text: string): RecordSection[]`** in `planning.ts`: `sections(stripCommentsOutsideCode(text), 2).slice(1)`, each body trimmed as `sectionText` does (leading blank lines, trailing whitespace). Read the inbox and brief files raw (`folder("inbox", true)`, `folder("briefs", true)`) and apply `stripComments` yourself for the existing fields, so only `sections` keeps comments inside code. Append `sections: recordSections(text)` to both entries.
 
-- [x] **Step 4: Schema, example, field map.** Add `$defs.section` `{ type: object, additionalProperties: false, required: [heading, markdown], properties: { heading: {type: string}, markdown: {type: string} } }`; add `sections: { type: array, items: { $ref: "#/$defs/section" } }` last in `brief` and `inboxEntry` `properties` and `required`; `schemaVersion` const `6`. Give every brief and inbox entry in `planning.example.json` a `sections` array, and set `schemaVersion: 6`. In `skills/pm-export/SKILL.md`, row `schemaVersion` reads `6`, and append to both field-map bullets: `` `sections[]` is `{heading, markdown}` for every `##` section after the header, in file order, the Markdown verbatim with HTML comments removed outside code (ADR-016). ``
+- [x] **Step 4: Schema, example, field map.** Add `$defs.section` `{ type: object, additionalProperties: false, required: [heading, markdown], properties: { heading: {type: string}, markdown: {type: string} } }`; add `sections: { type: array, items: { $ref: "#/$defs/section" } }` last in `brief` and `inboxEntry` `properties` and `required`; `schemaVersion` const `6`. Give every brief and inbox entry in `planning.example.json` a `sections` array, and set `schemaVersion: 6`. In `skills/pm-docs/references/pm-export/operation.md`, row `schemaVersion` reads `6`, and append to both field-map bullets: `` `sections[]` is `{heading, markdown}` for every `##` section after the header, in file order, the Markdown verbatim with HTML comments removed outside code (ADR-016). ``
 
-- [x] **Step 5: Package reads 6.** `SUPPORTED_SCHEMA_VERSIONS = Object.freeze([6])`; add `sections` to `Brief` and `InboxEntry`; in `test/fixtures/planning.json` set `schemaVersion` 6 and give each brief and inbox entry `sections` — `2026-11-09-invoice-export.md` gets `Problem`, `Proposal` (with a two-column Markdown table naming `R-012`), `Decision`, and an empty `Open questions` (`""`); `2026-11-07-referrals.md` gets `[]`; `2026-11-08-1010-csv-encoding.md` gets `Idea` and `Reproduction` (`1. Export R-012.\n2. Open it in Excel.`); `2026-11-09-0900-yearly-export.md` gets `Idea`. Package `version` `0.1.0-pre.7`; `skills/pm-docs-site/SKILL.md` lines 28 and 30 as in Global Constraints. Update any test that pins `5`.
+- [x] **Step 5: Package reads 6.** `SUPPORTED_SCHEMA_VERSIONS = Object.freeze([6])`; add `sections` to `Brief` and `InboxEntry`; in `test/fixtures/planning.json` set `schemaVersion` 6 and give each brief and inbox entry `sections` — `2026-11-09-invoice-export.md` gets `Problem`, `Proposal` (with a two-column Markdown table naming `R-012`), `Decision`, and an empty `Open questions` (`""`); `2026-11-07-referrals.md` gets `[]`; `2026-11-08-1010-csv-encoding.md` gets `Idea` and `Reproduction` (`1. Export R-012.\n2. Open it in Excel.`); `2026-11-09-0900-yearly-export.md` gets `Idea`. Package `version` `0.1.0-pre.7`; `skills/pm-docs/references/pm-docs-site/operation.md` lines 28 and 30 as in Global Constraints. Update any test that pins `5`.
 
 - [x] **Step 6: Verify**
 
-Run: `bun test skills/pm-export/scripts/export.test.ts` → PASS.
+Run: `bun test skills/pm-docs/references/pm-export/scripts/export.test.ts` → PASS.
 Run: `just validate` → exit 0 (schema, example, docs-site fixture, supported versions, minimum package version agree).
 
 - [x] **Step 7: Commit**
 
 ```bash
-git add skills/pm-export skills/pm-docs-site/SKILL.md packages/pm-docs-site/lib/schema-version.ts packages/pm-docs-site/src/lib/planning-types.ts packages/pm-docs-site/test packages/pm-docs-site/package.json
+git add skills/pm-docs/references/pm-export skills/pm-docs/references/pm-docs-site/operation.md packages/pm-docs-site/lib/schema-version.ts packages/pm-docs-site/src/lib/planning-types.ts packages/pm-docs-site/test packages/pm-docs-site/package.json
 git commit -m "feat(pm-export): export brief and inbox sections, schemaVersion 6 (R-052)"
 ```
 
@@ -302,14 +302,14 @@ setting is added.
 - [x] **Step 3: Versions and the demo.**
 
 Run: `just bump prerelease` → `package.json` is `21.0.0-pre.15`.
-Run: `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/` → `wrote: ...`.
+Run: `bun skills/pm-docs/references/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/` → `wrote: ...`.
 
 - [x] **Step 4: Full verification** (the item's `Done when`)
 
 Run: `just validate` → exit 0.
 Run: `just test` → all pass.
 Run: `just package-test` → all pass (package tests, browser tests, demo site).
-Run: `just docs-check` → exit 0. This repository's `planning/planning.json` must be `schemaVersion` 6 first: `bun skills/pm-export/scripts/export.ts write --root . --pm-root planning/` (the PM commit in `pm-checkpoint` refreshes it again).
+Run: `just docs-check` → exit 0. This repository's `planning/planning.json` must be `schemaVersion` 6 first: `bun skills/pm-docs/references/pm-export/scripts/export.ts write --root . --pm-root planning/` (the PM commit in `pm-checkpoint` refreshes it again).
 Run: `just lint-check` → exit 0.
 
 - [x] **Step 5: Commit**

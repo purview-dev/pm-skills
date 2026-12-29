@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { describe, expect, it } from "bun:test";
 
 const read = (...parts: string[]) =>
-  readFileSync(join(import.meta.dir, "..", "..", ...parts), "utf8").replace(/\s+/g, " ");
+  readFileSync(join(import.meta.dir,"../..", ...parts), "utf8").replace(/\s+/g, " ");
 
 const orchestration = read("pm-setup", "references", "orchestration.md");
 const interaction = read("pm-setup", "references", "interaction.md");
 const branch = read("pm-setup", "references", "branch.md");
 const recovery = read("pm-setup", "references", "recovery.md");
 const configuration = read("pm-setup", "references", "configuration.md");
-const upNext = read("pm-up-next", "SKILL.md");
+const upNext = read("pm-status", "references", "pm-up-next", "operation.md");
 
 describe("Landing Merge: auto authority", () => {
   it("is standing authority for the finish step in every interaction mode", () => {

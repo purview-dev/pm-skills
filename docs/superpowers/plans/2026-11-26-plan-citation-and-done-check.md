@@ -36,11 +36,11 @@
 
 - Modify: `scripts/validate.ts:59-64` (guard)
 - Modify: `skills/pm-setup/references/AGENTS-section.md` (after **Every design handoff**, line ~300)
-- Modify: `skills/pm-checkpoint/SKILL.md` step 3 (`stage`) and step 8 (`pop`)
-- Modify: `skills/pm-next/SKILL.md:154` (Paused checkpoint paragraph)
-- Modify: `skills/pm-resume/SKILL.md` step 6 (next action bullets, beside the design `ADRs:` bullet)
-- Modify: `skills/pm-rejoin/SKILL.md` step 7
-- Modify: `skills/pm-revise/SKILL.md` step 10
+- Modify: `skills/pm-session/references/pm-checkpoint/operation.md` step 3 (`stage`) and step 8 (`pop`)
+- Modify: `skills/pm-session/references/pm-next/operation.md:154` (Paused checkpoint paragraph)
+- Modify: `skills/pm-session/references/pm-resume/operation.md` step 6 (next action bullets, beside the design `ADRs:` bullet)
+- Modify: `skills/pm-session/references/pm-rejoin/operation.md` step 7
+- Modify: `skills/pm-execute/references/pm-revise/operation.md` step 10
 - Modify: `AGENTS.md` (reinstalled section)
 
 **Interfaces:**
@@ -62,7 +62,7 @@
 - [x] **Step 7: Commit**
 
 ```bash
-git add scripts/validate.ts AGENTS.md skills/pm-setup/references/AGENTS-section.md skills/pm-checkpoint/SKILL.md skills/pm-next/SKILL.md skills/pm-resume/SKILL.md skills/pm-rejoin/SKILL.md skills/pm-revise/SKILL.md
+git add scripts/validate.ts AGENTS.md skills/pm-setup/references/AGENTS-section.md skills/pm-session/references/pm-checkpoint/operation.md skills/pm-session/references/pm-next/operation.md skills/pm-session/references/pm-resume/operation.md skills/pm-session/references/pm-rejoin/operation.md skills/pm-execute/references/pm-revise/operation.md
 git commit -m "feat(pm-skills): pass principles and adrs to every plan handoff (R-036)"
 ```
 
@@ -71,7 +71,7 @@ git commit -m "feat(pm-skills): pass principles and adrs to every plan handoff (
 **Files:**
 
 - Modify: `scripts/validate.ts` (guard)
-- Modify: `skills/pm-checkpoint/SKILL.md` step 5 (new sub-step after the spec's ADR check, before **Check before writing**; output template Note)
+- Modify: `skills/pm-session/references/pm-checkpoint/operation.md` step 5 (new sub-step after the spec's ADR check, before **Check before writing**; output template Note)
 - Modify: `skills/pm-setup/references/AGENTS-section.md` (**Completion record** definition: the close checks the principles first), `AGENTS.md`
 
 **Interfaces:**
@@ -82,7 +82,7 @@ git commit -m "feat(pm-skills): pass principles and adrs to every plan handoff (
   - review: Note `EP-NNN <title>: <file> <finding>` and a `pm-park` (`agent`) inbox file with `Kind: tech-debt`, `Affects: <ID>`, `Source: agent (<ID> done)`
   - summary Note: `Principles: <n> command checks passed, <m> review findings.` or `Principles: none apply.`
 
-- [x] **Step 1: Add the failing guard:** `skills/pm-checkpoint/SKILL.md` must contain `**Principles check**` and `--diff-filter=d`; fail with `skills/pm-checkpoint/SKILL.md: done has no **Principles check**`.
+- [x] **Step 1: Add the failing guard:** `skills/pm-session/references/pm-checkpoint/operation.md` must contain `**Principles check**` and `--diff-filter=d`; fail with `skills/pm-session/references/pm-checkpoint/operation.md: done has no **Principles check**`.
 - [x] **Step 2: Run `just validate`.** Expected: FAIL on that line.
 - [x] **Step 3: Write the sub-step** per spec Design section 2: changed files from `git diff --name-only --diff-filter=d <PM base>...HEAD` in the item's worktree, outside the PM root; `ENGINEERING.md` from the **PM base**; run every matching command check in the item's worktree, in the shell the session uses, before stopping; a non-zero exit, including a command that cannot run, keeps `done` in `pause` with nothing written; review checks never block; review findings are captures (ADR-010). Add the summary Note to the output template's Note list.
 - [x] **Step 4: Update the Completion record definition** in `AGENTS-section.md` with one clause: `pm-checkpoint` (`done`) runs the principles check first and writes nothing when a command check fails. Reinstall into `AGENTS.md`.
@@ -93,9 +93,9 @@ git commit -m "feat(pm-skills): pass principles and adrs to every plan handoff (
 
 **Files:**
 
-- Modify: `skills/pm-purview/SKILL.md:112-116` (step 6, the item's `Note:`)
-- Modify: `skills/pm-checkpoint/SKILL.md` step 5 (after **Accept the item's ADRs**; the PM-base read list in **Choose the commit worktree**; **Check before writing** treats `ENGINEERING.md` like `ROADMAP.md`)
-- Modify: `skills/pm-engineering/SKILL.md` Guard (the during-workflow bullet)
+- Modify: `skills/pm-help/references/pm-purview/operation.md:112-116` (step 6, the item's `Note:`)
+- Modify: `skills/pm-session/references/pm-checkpoint/operation.md` step 5 (after **Accept the item's ADRs**; the PM-base read list in **Choose the commit worktree**; **Check before writing** treats `ENGINEERING.md` like `ROADMAP.md`)
+- Modify: `skills/pm-design/references/pm-engineering/operation.md` Guard (the during-workflow bullet)
 - Modify: `skills/pm-setup/references/AGENTS-section.md` (**Completion record** writes, and **Completion rides the branch** read list gain `ENGINEERING.md`), `AGENTS.md`
 - Modify: `scripts/validate.ts` (guard)
 
@@ -103,7 +103,7 @@ git commit -m "feat(pm-skills): pass principles and adrs to every plan handoff (
 
 - Produces: marker `Purview package: <PackageId>.` in the item `Note` (written by `pm-purview`, read by `done`), sub-step `**Record the Purview package**` (ADR-014), Notes `Recorded <PackageId> <version> in ENGINEERING.md.` and `Purview package <PackageId> is not in a manifest; not recorded.`
 
-- [x] **Step 1: Add the failing guard:** `skills/pm-purview/SKILL.md` contains `Purview package: <PackageId>.` and `skills/pm-checkpoint/SKILL.md` contains `**Record the Purview package**`.
+- [x] **Step 1: Add the failing guard:** `skills/pm-help/references/pm-purview/operation.md` contains `Purview package: <PackageId>.` and `skills/pm-session/references/pm-checkpoint/operation.md` contains `**Record the Purview package**`.
 - [x] **Step 2: Run `just validate`.** Expected: FAIL on both.
 - [x] **Step 3: `pm-purview` step 6:** the item `Note:` starts with `Purview package: <PackageId>.`, then the docs URL and report path. State that nothing is written to `ENGINEERING.md` here (ADR-014).
 - [x] **Step 4: `pm-checkpoint` done sub-step** per spec Design section 3: manifests searched are `*.csproj`, `Directory.Packages.props`, `Directory.Build.props`, `global.json` on the item's branch; `Version` from the `PackageReference` or the central `PackageVersion`; field values exactly as the spec lists, including the `Reason` fallback `Adopted through <ID> <title> (pm-purview).`; an existing `### <Name>` entry gets only `Version` changed; it applies `pm-engineering` `add technology` write steps only (no question, output, or commit). Add `ENGINEERING.md` to the files read from the **PM base** and to the uncommitted PM paths that stop `done`.

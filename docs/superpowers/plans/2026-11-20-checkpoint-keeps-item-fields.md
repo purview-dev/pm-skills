@@ -14,7 +14,7 @@
 
 - `NOW.md` field order: `Status, Item, Session, Stage, Brief, Milestone, Serves, Owner, Size, Depends on, Revisits, Note, Spec, Plan, Started`; `Note` is optional and written only when the item has one.
 - Stack entry: `Note` after `Revisits`, optional.
-- No export change: `schemaVersion` stays 4; `skills/pm-export/` and `docs-site/` are untouched.
+- No export change: `schemaVersion` stays 4; `skills/pm-docs/references/pm-export/` and `docs-site/` are untouched.
 - `done` is unchanged.
 - A skills change: rules major 21 → 22, with a `Version 22` upgrade note.
 - `rules.ts` and `rules.md` rule text change together (`lint.test.ts` compares them).
@@ -34,10 +34,10 @@
 
 **Files:**
 
-- Modify: `skills/pm-lint/scripts/structure.ts:56-65` (`KEYS.now`, `KEYS.stack`), `:113-115` (shapes), `checkNow` `:486-491`
-- Modify: `skills/pm-lint/scripts/rules.ts:63`, `skills/pm-lint/references/rules.md:132`
-- Modify: `skills/pm-init/templates/NOW.md` comment (lines 12-13)
-- Test: `skills/pm-lint/scripts/lint.test.ts` (`describe("structure rules")`, next to `accepts NOW.md with or without the item fields`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/structure.ts:56-65` (`KEYS.now`, `KEYS.stack`), `:113-115` (shapes), `checkNow` `:486-491`
+- Modify: `skills/pm-docs/references/pm-lint/scripts/rules.ts:63`, `skills/pm-docs/references/pm-lint/references/rules.md:132`
+- Modify: `skills/pm-setup/references/pm-init/templates/NOW.md` comment (lines 12-13)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts` (`describe("structure rules")`, next to `accepts NOW.md with or without the item fields`)
 
 **Interfaces:**
 
@@ -49,11 +49,11 @@
   - `it("reports a Note on an idle NOW.md")`: use the existing `idle` helper's output plus `- Note: x` in the field list → rules contain `now/idle`.
   - `it("accepts stack entries with and without Note")`: add `STACK.md` with two entries in the `pm-checkpoint` push format, one with `- Note: kept` after `- Revisits:`, one with none of the six item fields → no `stack/*` or `fields/unknown` findings.
 
-- [x] **Step 2: Run** `bun test skills/pm-lint/scripts/lint.test.ts` — expected: the Note-accepting tests FAIL (`now/fields`, `fields/unknown`).
+- [x] **Step 2: Run** `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts` — expected: the Note-accepting tests FAIL (`now/fields`, `fields/unknown`).
 
 - [x] **Step 3: Implement.** Add `"Note"` to `KEYS.now` and `KEYS.stack` after `"Revisits"`. Define `NOW_NOTE = "Note"`, keep `NOW_ITEM_FIELDS` as the five, `NOW_LEGACY_FIELDS = KEYS.now` minus the five and `Note`, and accept the three sequences in `checkNow`. Update the `now/fields` message and the rule text in `rules.ts` and `rules.md` identically: `NOW.md lists Status, Item, Session, Stage, Brief, Milestone, Spec, Plan, and Started, in that order, optionally with Serves, Owner, Size, Depends on, and Revisits after Milestone, and then an optional Note.` In the `pm-init` `NOW.md` comment add: `Note: optional; the claimed item's Note, written only when it has one.`
 
-- [x] **Step 4: Run** `bun test skills/pm-lint/scripts/lint.test.ts` — expected: PASS (including the catalogue/`rules.md` and fresh-`pm-init` tests).
+- [x] **Step 4: Run** `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts` — expected: PASS (including the catalogue/`rules.md` and fresh-`pm-init` tests).
 
 - [x] **Step 5: Commit** `fix(pm-lint): accept the item Note in NOW.md and stack entries (R-026)`.
 
@@ -61,10 +61,10 @@
 
 **Files:**
 
-- Modify: `skills/pm-next/SKILL.md` steps 3, 7, 8
-- Modify: `skills/pm-checkpoint/SKILL.md` steps 6 (switch), 7 (push template and group paragraph), 8 (pop)
-- Modify: `skills/pm-rejoin/SKILL.md` step 3 (`:132-141`), `skills/pm-revise/SKILL.md` rewind keep-list (`:111-113`)
-- Test: `skills/pm-lint/scripts/lint.test.ts` (new `describe("item fields ride NOW.md and the stack")`)
+- Modify: `skills/pm-session/references/pm-next/operation.md` steps 3, 7, 8
+- Modify: `skills/pm-session/references/pm-checkpoint/operation.md` steps 6 (switch), 7 (push template and group paragraph), 8 (pop)
+- Modify: `skills/pm-session/references/pm-rejoin/operation.md` step 3 (`:132-141`), `skills/pm-execute/references/pm-revise/operation.md` rewind keep-list (`:111-113`)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts` (new `describe("item fields ride NOW.md and the stack")`)
 
 **Interfaces:**
 
@@ -73,9 +73,9 @@
 - [x] **Step 1: Write the failing test** `it("carries every roadmap item field through NOW.md and the push template")`:
   - `carried = KEYS.item.filter(k => !["Status", "Paused checkpoint"].includes(k))`.
   - Every `carried` key except `"Done when"` is in `KEYS.now`; every `carried` key is in `KEYS.stack`.
-  - Read `skills/pm-checkpoint/SKILL.md`; take the fenced block that starts with `### <ID> <Title>` in step 7; its `- <Key>:` keys contain every `carried` key, and `Note` follows `Revisits`.
+  - Read `skills/pm-session/references/pm-checkpoint/operation.md`; take the fenced block that starts with `### <ID> <Title>` in step 7; its `- <Key>:` keys contain every `carried` key, and `Note` follows `Revisits`.
 
-- [x] **Step 2: Run** `bun test skills/pm-lint/scripts/lint.test.ts` — expected: FAIL, `Note` missing from the push template.
+- [x] **Step 2: Run** `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts` — expected: FAIL, `Note` missing from the push template.
 
 - [x] **Step 3: Edit `pm-checkpoint`.**
   - Step 7 template: add `- Note: <Note in NOW.md>` after `Revisits`. Replace the group paragraph's `now/fields` citation: copy the five as a group so `pop` restores a `NOW.md` that `now/fields` accepts. Copy `Note` when `NOW.md` has it; omit it otherwise.
@@ -86,7 +86,7 @@
 
 - [x] **Step 5: Edit `pm-rejoin` step 3** (write `Note` from the item, when it has one, after `Revisits`) and the **`pm-revise` rewind keep-list** (add `Note`).
 
-- [x] **Step 6: Run** `bun test skills/pm-lint/scripts/lint.test.ts` and `bunx markdownlint-cli2 skills/pm-next/SKILL.md skills/pm-checkpoint/SKILL.md skills/pm-rejoin/SKILL.md skills/pm-revise/SKILL.md` — expected: PASS, 0 errors.
+- [x] **Step 6: Run** `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts` and `bunx markdownlint-cli2 skills/pm-session/references/pm-next/operation.md skills/pm-session/references/pm-checkpoint/operation.md skills/pm-session/references/pm-rejoin/operation.md skills/pm-execute/references/pm-revise/operation.md` — expected: PASS, 0 errors.
 
 - [x] **Step 7: Commit** `fix(pm-checkpoint): keep the item Note through claim, switch, and pop (R-026)`.
 
@@ -94,7 +94,7 @@
 
 **Files:**
 
-- Modify (by script): `package.json`, `skills/pm-setup/references/AGENTS-section.md` marker, `skills/pm-init/templates/config.md`
+- Modify (by script): `package.json`, `skills/pm-setup/references/AGENTS-section.md` marker, `skills/pm-setup/references/pm-init/templates/config.md`
 - Modify: `skills/pm-setup/references/AGENTS-section.md` upgrade notes; `AGENTS.md` managed section; `planning/config.md` `Rules version`
 
 - [x] **Step 1: Run** `just bump major` — expected: `package.json` `22.0.0`, marker `version=22`.

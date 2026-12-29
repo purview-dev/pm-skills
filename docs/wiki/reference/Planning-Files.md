@@ -39,9 +39,8 @@ window, branch pattern), `Commits` (`PM state commit`, `PM branch`,
 
 Each setting has a default from the `pm-init` template. To set, update or
 reset settings, ask the agent to configure pm-skills (`pm-setup configure`):
-it asks the full configuration interview with current values offered first,
-and a reset-to-default option for each non-default setting. Ask for a single
-setting, or to "reset all settings to defaults", to change only that scope.
+it shows current values and asks only about selected changes. Ask for a single
+setting or to "reset all settings to defaults"; other settings stay unchanged.
 `pm-setup` validates `config.md` after writing.
 
 ## Which skill writes which file

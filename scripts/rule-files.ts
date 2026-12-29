@@ -139,7 +139,7 @@ export function ruleFileErrors(section: string, files: RuleFileInput[], existing
 
   for (const { path, text } of files) {
     const lines = norm(text).split("\n");
-    const inSetup = path.replace(/\\/g, "/").startsWith("skills/pm-setup/");
+    const inSetup = /^skills\/pm-setup\/(?:SKILL\.md|references\/[\w.-]+\.md)$/.test(path.replace(/\\/g, "/"));
     lines.forEach((line, i) => {
       for (const m of line.matchAll(/(<pm-setup skill>\/)?references\/([\w.-]+\.md)/g)) {
         if ((m[1] || inSetup) && !existing.has(m[2]!)) {

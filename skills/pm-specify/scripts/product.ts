@@ -1,7 +1,7 @@
 // Read-only commands. Exit 1 for gate errors, 2 for invalid usage.
 import { resolve } from "node:path";
-import { detectPmRoot } from "../../pm-export/scripts/planning.ts";
-import { diffRequirements, gate, impact, itemContext, nextRequirementId, parseProduct, readProductFiles } from "../../pm-export/scripts/product.ts";
+import { detectPmRoot } from "../../pm-docs/references/pm-export/scripts/planning.ts";
+import { diffRequirements, gate, impact, itemContext, nextRequirementId, parseProduct, readProductFiles } from "../../pm-docs/references/pm-export/scripts/product.ts";
 
 const [mode = "status", id, ...rest] = process.argv.slice(2);
 const args = [id, ...rest].filter((x): x is string => x !== undefined);

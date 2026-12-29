@@ -12,6 +12,7 @@ export type AdapterInput = {
   freshContext: boolean;
   prompt: string;
   answers: string[];
+  maxQuestionTurns?: number;
   skills: string;
   repo: string;
   transcript?: string;
@@ -124,15 +125,24 @@ export function converse(input: AdapterInput, turn: (message: string, index: num
   const turns = pending.length + 1;
   let message = input.prompt;
   let reply = "";
+  let questionTurns = 0;
   for (let index = 0; index < turns; index += 1) {
     reply = turn(message, index);
-    if (!pending.length || !asksQuestion(reply)) break;
+    if (!asksQuestion(reply)) break;
+    if (++questionTurns > (input.maxQuestionTurns ?? Infinity))
+      throw new Error("Unexpected question turn: " + input.id + " phase " + input.phase);
+    if (!pending.length) break;
     message = pending.shift()!;
   }
   return reply;
 }
 
-export function emit(reply: string): never {
+export function hostReply(host: string, result: {status:number|null;stdout:string;stderr:string}): string {
+  if (result.status !== 0) throw Error(host+" exited "+result.status+"; no valid behavioural evidence.");
+  const reply=result.stdout.trim();
+  if (!reply) throw Error(host+" produced no user-facing reply.");
+  return reply;
+}
+export function emit(reply: string): void {
   process.stdout.write(reply.endsWith("\n") ? reply : `${reply}\n`);
-  process.exit(0);
 }

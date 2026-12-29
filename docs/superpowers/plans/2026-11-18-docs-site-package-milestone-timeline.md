@@ -19,7 +19,7 @@
 
 - TypeScript only (`.ts` / `.tsx`); React, not Preact. No new runtime dependency.
 - Read the export only through `loadPlanning()`; `schemaVersion` stays 3; no change to `planning.json`, its schema, or `skills/`.
-- Package-only change: `skills/pm-docs-site/templates/` and `docs-site/` are not edited; the package version in `packages/pm-docs-site/package.json` does not change.
+- Package-only change: `skills/pm-docs/references/pm-docs-site/templates/` and `docs-site/` are not edited; the package version in `packages/pm-docs-site/package.json` does not change.
 - Zoom: `min 0.5`, `max 2`, `step 0.25`, `default 1`; not in the URL.
 - Layout: `?layout=vertical` for vertical; horizontal is the default and writes no key; every other query parameter is kept.
 - Target: `null`, empty, or `none` (any case) shows `No target`; any other text is shown as written, never parsed as a date.

@@ -8,7 +8,7 @@ import { describe, expect, it } from "bun:test";
 // security and release properties, not style. A test is the only place they can
 // be checked without running Actions, and a regression fails its pull request.
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir,"..");
 
 /** The workflow without its full-line comments: assert the configuration, not the prose. */
 const code = (path: string) =>

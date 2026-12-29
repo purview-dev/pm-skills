@@ -33,11 +33,11 @@ jobs:
 
       # Mirrors `just test`: the fast tests for the version scripts, the behavioural-evaluation harness, pm-export's exporter, pm-help's context report, pm-lint, the pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, and pm-docs-site's consumer script.
       - name: Test scripts
-        run: bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-export/ skills/pm-help/ skills/pm-lint/ skills/pm-docs-site/ skills/pm-checkpoint/ skills/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
+        run: bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-docs/references/pm-export/ skills/pm-help/ skills/pm-docs/references/pm-lint/ skills/pm-docs/references/pm-docs-site/ skills/pm-session/references/pm-checkpoint/ skills/pm-session/references/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
 
       # Mirrors `just test-pm-sync`: pm-next's PM branch sync against real git remotes. Kept out of `just test` because it takes minutes.
       - name: Test PM branch sync
-        run: bun test skills/pm-next/
+        run: bun test skills/pm-session/references/pm-next/
 
       # Mirrors `just test-pm-ship-land`: pm-ship land against real git. Kept out of `just test` because each case runs git about ten times.
       - name: Test pm-ship land
@@ -45,7 +45,7 @@ jobs:
 
       # Mirrors `just pm-lint`: planning/ against the PM file format rules.
       - name: Lint PM state
-        run: bun skills/pm-lint/scripts/lint.ts check
+        run: bun skills/pm-docs/references/pm-lint/scripts/lint.ts check
 
       # Mirrors `just lint-check`: markdownlint-cli2 with the repository config.
       - name: Lint Markdown
@@ -136,15 +136,15 @@ jobs:
       # every view filled. Run from the repository root.
       - name: Demo export is current
         working-directory: ${{ github.workspace }}
-        run: bun skills/pm-export/scripts/export.ts check --root examples/demo --pm-root planning/
+        run: bun skills/pm-docs/references/pm-export/scripts/export.ts check --root examples/demo --pm-root planning/
 
       - name: Demo export is valid
         working-directory: ${{ github.workspace }}
-        run: bun skills/pm-export/scripts/export.ts validate examples/demo/planning/planning.json
+        run: bun skills/pm-docs/references/pm-export/scripts/export.ts validate examples/demo/planning/planning.json
 
       - name: Demo PM files lint
         working-directory: ${{ github.workspace }}
-        run: bun skills/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/
+        run: bun skills/pm-docs/references/pm-lint/scripts/lint.ts check --root examples/demo --pm-root planning/
 
       - name: Build the package
         run: node scripts/build.ts

@@ -81,3 +81,13 @@ test("a status-only reply fails when it hands an internal command back to the us
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("ordered roadmap checks distinguish persisted order from simple membership",()=>{
+  const path="planning/ROADMAP.md";
+  const root=fixture({[path]:"# Roadmap\n\n### R-002 Second\n\n### R-001 First\n"});
+  try {
+    const s=scenario({});
+    expect(check(root,s,{path,orderedContains:["### R-002 Second","### R-001 First"]},"")).toBe(true);
+    expect(check(root,s,{path,orderedContains:["### R-001 First","### R-002 Second"]},"")).toBe(false);
+  } finally {rmSync(root,{recursive:true,force:true});}
+});

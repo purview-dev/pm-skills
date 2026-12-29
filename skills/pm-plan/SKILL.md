@@ -1,9 +1,11 @@
 ---
 name: pm-plan
-description: Use at the plan stage of an active delivery item to translate an approved implementation design into executable, verifiable tasks.
+description: Use to break designs into independently verifiable implementation tasks.
 ---
 
 # pm-plan
+
+**Outcome:** Verify the saved plan maps each task to a concrete output, dependencies and repeatable check, covers Done when and records the checkpoint.
 
 Apply the completion contract in `<pm-setup skill>/references/orchestration.md`.
 
@@ -24,7 +26,8 @@ use delegation only if authorised.
    evidence (pm-test), review boundaries and bounded delegation if useful. Keep small changes to one or two short tasks.
 3. For each task, specify observable evidence and a repeatable check.
    Prefer testing behaviour and failure paths over merely asserting files
-   changed. Do not claim external verification you cannot perform.
+   changed. Each task has a usable output, prerequisites and verification;
+   do not decompose a straightforward task into ceremony. Do not claim external verification you cannot perform.
 4. Review the plan against the design and Done when; surface scope drift
    before proceeding. Ask only when unresolved material choices remain.
 5. Follow the repository's commit policy. Invoke pm-checkpoint stage

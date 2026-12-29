@@ -53,7 +53,7 @@ After any pull request merges (merge commit, squash, or rebase), `git switch <PM
      - Run `git read-tree -m -u HEAD <tree>`, refresh the export, and make one PM commit, `docs(pm): carry <n> PM commits onto <remote>/<PM branch>`.
      - When the branch is not checked out, `git commit-tree` builds that commit instead, and the export is left for the next PM commit.
    - **Conflict:** nothing is moved. The PM branch stays at its old SHA, both SHAs are printed, and the script stops. A failure after the move restores the branch with `git reset --keep <old sha>`. Nothing is ever lost.
-   - The script is `skills/pm-next/scripts/sync.ts` (`release`, `pull`, `driver`).
+   - The script is `skills/pm-session/references/pm-next/scripts/sync.ts` (`release`, `pull`, `driver`).
 3. **Merge driver.**
    - `.gitattributes` gets `<PM root>/planning.json merge=pm-export`.
    - The driver, `git config merge.pm-export.name "pm-export derived file"` and `git config merge.pm-export.driver true`, keeps the current side.
@@ -64,7 +64,7 @@ After any pull request merges (merge commit, squash, or rebase), `git switch <PM
    - Non-interruption rule 6 allows more state-changing git commands, run only by `sync.ts` on the PM branch: `git branch -f`, `git reset --keep`, `git read-tree -m -u`, `git commit-tree`, and `git merge --ff-only`.
    - `pm-setup` may write `.gitattributes` and the two `git config` keys.
    - Add a `Version 21` upgrade note.
-   - The managed section and `skills/pm-init/templates/config.md` change together (`scripts/validate.ts`).
+   - The managed section and `skills/pm-setup/references/pm-init/templates/config.md` change together (`scripts/validate.ts`).
 5. **Docs site:** nothing, because this is git behaviour, not PM state or a browsable record.
 
 ## Done when

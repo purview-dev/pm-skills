@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { JOURNAL, committedJournal, validateJournal } from "./journal.ts";
-import { parseProduct } from "../../pm-export/scripts/product.ts";
-import { checkSpecification } from "../../pm-lint/scripts/specification.ts";
+import { JOURNAL, committedJournal, findDecision, newQuestionErrors, validateJournal } from "./journal.ts";
+import { parseProduct } from "../../pm-docs/references/pm-export/scripts/product.ts";
+import { checkSpecification } from "../../pm-docs/references/pm-lint/scripts/specification.ts";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -88,4 +88,35 @@ test("checkpoint mismatch, duplicate IDs and premature completion are not silent
   pending.set("specification/DISCOVERY.md",pending.get("specification/DISCOVERY.md")!.replace("Status: active","Status: complete"));
   expect(validateJournal(pending).errors.length>0).toBe(true);
   expect(validateJournal(files([question,a(question.id),applied(question.id),question],question)).errors.length>0).toBe(true);
+});
+
+test("rejects repeated settled decisions across areas, IDs and different phrasing",()=>{
+  const first={...q("Q-001"),decisionKey:"content-ownership"};
+  const history=[first,a(first.id),applied(first.id)];
+  for(const next of [q("Q-002","export"," WHO owns the content! "),{...q("Q-002","export","Which party retains ownership?"),decisionKey:"content-ownership"}]) {
+    expect(validateJournal(files([...history,next],next)).errors).toContain("Q-002: decision already answered by Q-001; reuse it or record an explicit reason to revisit.");
+  }
+  const revisit={...q("Q-002"),decisionKey:"content-ownership",revisits:"Q-001",revisitReason:"User explicitly revised ownership."};
+  expect(validateJournal(files([...history,revisit],revisit)).errors).toEqual([]);
+});
+
+test("existing decision lookup reuses the latest applied answer and requirement crosswalk",()=>{
+  const first={...q("Q-001"),decisionKey:"content-ownership"};
+  const revision={...q("Q-002","export","Who retains the rights?"),decisionKey:"content-ownership",revisits:"Q-001",revisitReason:"Explicit user revision"};
+  const rows=[first,a(first.id,"Owners"),applied(first.id),revision,a(revision.id,"Creators retain rights"),applied(revision.id)];
+  expect(validateJournal(files(rows)).errors).toEqual([]);
+  expect(findDecision(rows,"CONTENT ownership")?.answer.text).toBe("Creators retain rights");
+  expect(findDecision(rows,"content-ownership")?.application.requirements).toEqual(["PS-001"]);
+  expect(findDecision(rows,"Q-001")?.answer.text).toBe("Creators retain rights");
+  expect(findDecision(rows,"entirely unknown")).toBeNull();
+  const pending={...q("Q-003","export","New unanswered decision?"),decisionKey:"new-question"};
+  expect(findDecision([...rows,pending],"new-question")).toBeNull();
+});
+
+test("new question boundary requires a semantic key without rewriting legacy pending history",()=>{
+  const legacy=q("Q-001"); const keyed={...legacy,decisionKey:"content-ownership"};
+  expect(validateJournal(files([legacy],legacy)).errors).toEqual([]);
+  expect(newQuestionErrors(validateJournal(files([legacy],legacy)))).toContain("New questions require a stable decisionKey before asking.");
+  expect(newQuestionErrors(validateJournal(files([keyed],keyed)))).toEqual([]);
+  expect(newQuestionErrors(validateJournal(files([keyed,a(keyed.id)],keyed))).length).toBeGreaterThan(0);
 });

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Do not edit `skills/pm-docs-site/templates/` (frozen: `planning/STRATEGY.md` Not doing).
+- Do not edit `skills/pm-docs/references/pm-docs-site/templates/` (frozen: `planning/STRATEGY.md` Not doing).
 - Done revisions are out of scope (parked: `planning/inbox/2026-11-22-1809-done-revisions-lose-revised-by.md`).
 - Commit subjects are lowercase conventional commits (commitlint `subject-case`).
 - Work on the checked-out branch `feat/r-025-docs-site-package-feature-pages-list-revisions`; no new branch or worktree.

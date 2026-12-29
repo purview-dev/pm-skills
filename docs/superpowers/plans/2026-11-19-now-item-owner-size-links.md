@@ -6,7 +6,7 @@
 
 **Architecture:** `pm-next` copies the five roadmap fields into `NOW.md`; `planning.ts` reads them into a new `nowItem` schema def; the docs-site templates and the package read `now.item`. `pm-setup` backfills an item claimed before rules 20. The package and graph part runs after R-012 merges.
 
-**Tech Stack:** Bun + TypeScript (`bun:test`), JSON Schema (dependency-free validator in `skills/pm-export/scripts/schema.ts`), Astro/Starlight templates, React islands in `packages/pm-docs-site`.
+**Tech Stack:** Bun + TypeScript (`bun:test`), JSON Schema (dependency-free validator in `skills/pm-docs/references/pm-export/scripts/schema.ts`), Astro/Starlight templates, React islands in `packages/pm-docs-site`.
 
 **Spec:** `docs/superpowers/specs/2026-11-19-now-item-owner-size-links-design.md`
 
@@ -36,13 +36,13 @@
 
 **Files:**
 
-- Modify: `skills/pm-export/references/planning.schema.json` (`schemaVersion` const, new `$defs/nowItem`, `$defs/now.properties.item`)
-- Modify: `skills/pm-export/scripts/planning.ts:343-379` (NOW.md read), `:488-490` (Now card), `SCHEMA_VERSION`
-- Modify: `skills/pm-export/references/planning.example.json` (`schemaVersion`, `now.item`, `board.columns.now[0]`)
-- Modify: `skills/pm-export/SKILL.md:124,131,165` (field map)
+- Modify: `skills/pm-docs/references/pm-export/references/planning.schema.json` (`schemaVersion` const, new `$defs/nowItem`, `$defs/now.properties.item`)
+- Modify: `skills/pm-docs/references/pm-export/scripts/planning.ts:343-379` (NOW.md read), `:488-490` (Now card), `SCHEMA_VERSION`
+- Modify: `skills/pm-docs/references/pm-export/references/planning.example.json` (`schemaVersion`, `now.item`, `board.columns.now[0]`)
+- Modify: `skills/pm-docs/references/pm-export/operation.md:124,131,165` (field map)
 - Modify: `scripts/validate.ts:148` (const 3 -> 4)
-- Modify: `skills/pm-export/scripts/__fixtures__/repo/planning/NOW.md`
-- Test: `skills/pm-export/scripts/export.test.ts`
+- Modify: `skills/pm-docs/references/pm-export/scripts/__fixtures__/repo/planning/NOW.md`
+- Test: `skills/pm-docs/references/pm-export/scripts/export.test.ts`
 
 **Interfaces:**
 
@@ -85,20 +85,20 @@ In "builds the board columns", add `expect(columns.now[0]).toMatchObject({ owner
 
 - [x] **Step 3: Run to verify they fail**
 
-Run: `bun test skills/pm-export/scripts/export.test.ts`
+Run: `bun test skills/pm-docs/references/pm-export/scripts/export.test.ts`
 Expected: FAIL on the `now.item` `toEqual` and `schemaVersion` 4.
 
 - [x] **Step 4: Implement.** In the schema add `$defs/nowItem` (properties in the order `id, title, serves, owner, size, dependsOn, revisits`; reuse `#/$defs/idList`, `#/$defs/id`, and the `card` enums), point `now.item` at it, set the `schemaVersion` const to 4. In `planning.ts`, build `nowDoc.item` from `nowFields` using the existing helpers (`list` for `serves`, `ids` for `depends on`, `ids(...)[0] ?? null` for `revisits`, lowercase `owner`, uppercase `size`). A value outside `OWNERS`/`SIZES` exports `null` with an assumption in the roadmap's wording (`R-007 Owner "someone" is not agent, user, or both.`). A missing `Owner` or `Size` on an active item exports `null` with the assumption `NOW.md has no Owner; now.item.owner is null.` (same for Size). The Now card copies `owner` and `size` from `nowDoc.item`. Set `SCHEMA_VERSION = 4`. Update the example (`schemaVersion: 4`, a full `now.item`, matching Now card), the SKILL.md rows (`schemaVersion` `4`; `now` `item{id, title, serves, owner, size, dependsOn, revisits}`; replace line 165's "`owner` and `size` are `null`: `NOW.md` holds neither." with "`owner` and `size` come from `now.item`."), and `scripts/validate.ts:148`.
 
 - [x] **Step 5: Run to verify they pass**
 
-Run: `bun test skills/pm-export/scripts/export.test.ts`
+Run: `bun test skills/pm-docs/references/pm-export/scripts/export.test.ts`
 Expected: PASS. (`just validate` still fails on the docs-site templates until Task 5.)
 
 - [x] **Step 6: Commit**
 
 ```bash
-git add skills/pm-export scripts/validate.ts
+git add skills/pm-docs/references/pm-export scripts/validate.ts
 git commit -m "feat(pm-export): export the active item's owner, size, and links (schemaVersion 4)"
 ```
 
@@ -106,11 +106,11 @@ git commit -m "feat(pm-export): export the active item's owner, size, and links 
 
 **Files:**
 
-- Modify: `skills/pm-lint/scripts/structure.ts:57,65,430-467` (`KEYS.now`, `KEYS.stack`, `checkNow`)
-- Modify: `skills/pm-lint/scripts/rules.ts:63` and add `now/item`
-- Modify: `skills/pm-lint/references/rules.md:132` and add the `now/item` row
-- Modify: `skills/pm-init/templates/NOW.md` (fields and active example)
-- Test: `skills/pm-lint/scripts/lint.test.ts`
+- Modify: `skills/pm-docs/references/pm-lint/scripts/structure.ts:57,65,430-467` (`KEYS.now`, `KEYS.stack`, `checkNow`)
+- Modify: `skills/pm-docs/references/pm-lint/scripts/rules.ts:63` and add `now/item`
+- Modify: `skills/pm-docs/references/pm-lint/references/rules.md:132` and add the `now/item` row
+- Modify: `skills/pm-setup/references/pm-init/templates/NOW.md` (fields and active example)
+- Test: `skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 
 **Interfaces:**
 
@@ -140,20 +140,20 @@ it("keeps the item fields empty when idle", async () => {
 
 - [x] **Step 2: Run to verify they fail**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 Expected: FAIL (`now/fields` on the fixture, no `now/item`).
 
 - [x] **Step 3: Implement.** `KEYS.now` becomes the 14-field list; `checkNow` accepts the keys when they equal either the 9-field list (the rules 19 shape: the 14 minus the five) or the 14-field list, and the `now/fields` message names both. Add the `now/item` checks for an active `NOW.md` when the keys are present (reuse the roadmap's owner and size regexes and the `Serves`/`Depends on`/`Revisits` lookups `checkRoadmap` uses). Add the five keys to `KEYS.stack` after `Milestone`; `stack/entry`'s required keys are unchanged. Update `rules.ts`, `rules.md` (`now/fields` text names the optional five; new `now/item` row), and the `pm-init` NOW.md template (empty fields, and the five in the active example).
 
 - [x] **Step 4: Run to verify they pass**
 
-Run: `bun test skills/pm-lint/scripts/lint.test.ts`
+Run: `bun test skills/pm-docs/references/pm-lint/scripts/lint.test.ts`
 Expected: PASS, including the catalogue-equals-`rules.md` test and the fresh `pm-init` install test.
 
 - [x] **Step 5: Commit**
 
 ```bash
-git add skills/pm-lint skills/pm-init/templates/NOW.md
+git add skills/pm-docs/references/pm-lint skills/pm-setup/references/pm-init/templates/NOW.md
 git commit -m "feat(pm-lint): check the active item's fields in NOW.md"
 ```
 
@@ -161,9 +161,9 @@ git commit -m "feat(pm-lint): check the active item's fields in NOW.md"
 
 **Files:**
 
-- Modify: `skills/pm-next/SKILL.md` (step 7)
-- Modify: `skills/pm-checkpoint/SKILL.md` (steps 5, 6, 7, 8)
-- Modify: `skills/pm-revise/SKILL.md:113`
+- Modify: `skills/pm-session/references/pm-next/operation.md` (step 7)
+- Modify: `skills/pm-session/references/pm-checkpoint/operation.md` (steps 5, 6, 7, 8)
+- Modify: `skills/pm-execute/references/pm-revise/operation.md:113`
 - Modify: `skills/pm-setup/SKILL.md` (Step 5 new item 5, Step 6 item 2, Output)
 - Modify: `skills/pm-setup/references/AGENTS-section.md` (Stack file definition, Non-interruption rule 6, `Version 20` upgrade note after the `Version 19` note at line 915)
 
@@ -183,13 +183,13 @@ git commit -m "feat(pm-lint): check the active item's fields in NOW.md"
 
 - [x] **Step 6: Lint the Markdown**
 
-Run: `bunx markdownlint-cli2 skills/pm-next/SKILL.md skills/pm-checkpoint/SKILL.md skills/pm-revise/SKILL.md skills/pm-setup/SKILL.md skills/pm-setup/references/AGENTS-section.md`
+Run: `bunx markdownlint-cli2 skills/pm-session/references/pm-next/operation.md skills/pm-session/references/pm-checkpoint/operation.md skills/pm-execute/references/pm-revise/operation.md skills/pm-setup/SKILL.md skills/pm-setup/references/AGENTS-section.md`
 Expected: `0 issues`.
 
 - [x] **Step 7: Commit**
 
 ```bash
-git add skills/pm-next skills/pm-checkpoint skills/pm-revise skills/pm-setup
+git add skills/pm-session/references/pm-next skills/pm-session/references/pm-checkpoint skills/pm-execute/references/pm-revise skills/pm-setup
 git commit -m "feat(pm-next): carry the claimed item's fields in NOW.md"
 ```
 
@@ -197,7 +197,7 @@ git commit -m "feat(pm-next): carry the claimed item's fields in NOW.md"
 
 **Files:**
 
-- Modify (by `just bump major`): `package.json`, `skills/pm-setup/references/AGENTS-section.md` marker, `skills/pm-init/templates/config.md`
+- Modify (by `just bump major`): `package.json`, `skills/pm-setup/references/AGENTS-section.md` marker, `skills/pm-setup/references/pm-init/templates/config.md`
 - Modify (by `pm-setup`): `AGENTS.md` managed section, `planning/config.md` `Rules version`, `planning/NOW.md` (backfill)
 
 - [x] **Step 1: Bump**
@@ -209,7 +209,7 @@ Expected: `package.json` `20.0.0`, marker `version=20`.
 
 - [x] **Step 3: Verify the live export**
 
-Run: `bun skills/pm-export/scripts/export.ts write; bun skills/pm-export/scripts/export.ts get now.item; bun skills/pm-export/scripts/export.ts get board.columns.now`
+Run: `bun skills/pm-docs/references/pm-export/scripts/export.ts write; bun skills/pm-docs/references/pm-export/scripts/export.ts get now.item; bun skills/pm-docs/references/pm-export/scripts/export.ts get board.columns.now`
 Expected: `now.item` has `owner: "agent"`, `size: "M"`, `serves: ["V4"]`; the Now card shows `owner: "agent"`, `size: "M"`.
 
 - [x] **Step 4: Verify**
@@ -220,7 +220,7 @@ Expected: `pm-lint: clean`, tests pass. (`just validate` still fails on the temp
 - [x] **Step 5: Commit** the code files, then the PM files as a PM commit:
 
 ```bash
-git add package.json skills/pm-setup/references/AGENTS-section.md skills/pm-init/templates/config.md AGENTS.md
+git add package.json skills/pm-setup/references/AGENTS-section.md skills/pm-setup/references/pm-init/templates/config.md AGENTS.md
 git commit -m "chore(release): rules 20 for the active item's fields"
 git add -A -- planning
 git commit -m "docs(pm): record rules 20 and backfill R-018 fields" -- planning
@@ -230,12 +230,12 @@ git commit -m "docs(pm): record rules 20 and backfill R-018 fields" -- planning
 
 **Files:**
 
-- Modify: `skills/pm-docs-site/templates/site/src/lib/planning.ts:16,251-267`
-- Modify: `skills/pm-docs-site/templates/site/src/lib/planning-types.ts:1,10,150,170`
-- Modify: `skills/pm-docs-site/templates/site/src/lib/__fixtures__/planning.json`
-- Modify: `skills/pm-docs-site/SKILL.md:24,82` and any other `schemaVersion 3` in it
+- Modify: `skills/pm-docs/references/pm-docs-site/templates/site/src/lib/planning.ts:16,251-267`
+- Modify: `skills/pm-docs/references/pm-docs-site/templates/site/src/lib/planning-types.ts:1,10,150,170`
+- Modify: `skills/pm-docs/references/pm-docs-site/templates/site/src/lib/__fixtures__/planning.json`
+- Modify: `skills/pm-docs/references/pm-docs-site/operation.md:24,82` and any other `schemaVersion 3` in it
 - Modify: `docs-site/pm-docs-site.json` `schemaVersion` if it records one
-- Test: `skills/pm-docs-site/templates/site/src/lib/planning.test.ts`
+- Test: `skills/pm-docs/references/pm-docs-site/templates/site/src/lib/planning.test.ts`
 
 **Interfaces:**
 
@@ -255,20 +255,20 @@ Set the fixture to `schemaVersion: 4`, `now.item` = `{ id: "R-012", title: "Invo
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `cd skills/pm-docs-site/templates/site && bun test src/lib/planning.test.ts`
+Run: `cd skills/pm-docs/references/pm-docs-site/templates/site && bun test src/lib/planning.test.ts`
 Expected: FAIL on `dependsOn` / `SCHEMA_VERSION`.
 
 - [x] **Step 3: Implement.** `SCHEMA_VERSION = 4`, the types and the `schemaVersion: 4;` literal, and in `features()` take `owner`, `size`, `serves`, `dependsOn`, `revisits` from `planning.now.item` instead of the board card. Update the `pm-docs-site` SKILL.md sentence to "This skill reads schemaVersion 4." and its manifest example.
 
 - [x] **Step 4: Re-render and verify**
 
-Run: `bun skills/pm-docs-site/scripts/site.ts write docs-site; just validate; just docs-check; just lint-check`
+Run: `bun skills/pm-docs/references/pm-docs-site/scripts/site.ts write docs-site; just validate; just docs-check; just lint-check`
 Expected: all pass.
 
 - [x] **Step 5: Commit**
 
 ```bash
-git add skills/pm-docs-site docs-site
+git add skills/pm-docs/references/pm-docs-site docs-site
 git commit -m "feat(pm-docs-site): read schemaVersion 4 and the Now item's links"
 ```
 

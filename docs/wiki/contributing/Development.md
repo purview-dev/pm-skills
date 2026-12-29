@@ -50,7 +50,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   `just demo-check` (part of `just package-test`). Its
   `planning/planning.json` is derived: `just bump` refreshes it on a
   major, and
-  `bun skills/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
+  `bun skills/pm-docs/references/pm-export/scripts/export.ts write --frozen --root examples/demo --pm-root planning/`
   after a demo PM edit.
 - Test the skills' scripts (`pm-export`'s exporter, `pm-lint`,
   `pm-docs-site`'s consumer script) and the behavioural-evaluation harness:
@@ -100,7 +100,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
   attribution, the section installed in `AGENTS.md`, the size and index of
   the part above it, `docs-site/` holding only its four files, and the
   package's licence copy and the `latest` dependency its docs show): `just validate`
-- Lint one file: `bunx markdownlint-cli2 skills/pm-next/SKILL.md`
+- Lint one file: `bunx markdownlint-cli2 skills/pm-session/references/pm-next/operation.md`
 
 ## Git hooks
 
