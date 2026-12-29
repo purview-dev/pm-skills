@@ -80,6 +80,7 @@ if (next.major > current.major) {
   writeFileSync(join(root, "skills", "pm-setup", "version.txt"), `${next.major}\n`);
   const config = readFileSync(configPath, "utf8");
   writeFileSync(configPath, config.replace(/^- Rules version: \d+$/m, `- Rules version: ${next.major}`));
+  execFileSync("bun", ["scripts/install-manifest.ts"], { cwd: root, stdio: "inherit" });
   console.log(`rules v${rules} -> v${next.major}. Run pm-setup to install them here (AGENTS.md and planning/config.md).`);
 
   // The demo's plan runs the rules the repository ships, and its export records

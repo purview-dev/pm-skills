@@ -9,7 +9,7 @@ The 16 capabilities are the only discoverable skills. The managed operation
 map and `capabilities.json` resolve legacy names to the owning capability.
 An internal operation is a single procedure, not an independent skill.
 Translate historical requests and checkpoint commands at dispatch, preserving
-arguments and authority; load only that operation, never every mode.
+arguments and authority; load only that operation, never every mode. Before an authorised workflow mutation, verify the installed bundle once per session (and after any install/removal) using install.md. Missing host registration with files present means read the actual owner procedure directly; missing files mean repair, not a manual checkpoint or substitute.
 
 Read intent, repository instructions and PM state if present (owner, stage,
 question, pause). Route by outcome, not keywords. Installation alone does

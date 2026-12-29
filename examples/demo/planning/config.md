@@ -10,7 +10,7 @@ Read by every `pm-*` skill. Change behaviour here, not in the skills.
 
 ## Install
 
-- Rules version: 34
+- Rules version: 35
 
 ## Handoffs
 

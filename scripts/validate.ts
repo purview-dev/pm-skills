@@ -10,6 +10,7 @@ import { sectionBudgetErrors } from "./section-budget.ts";
 import { compare as compareVersions, isPrerelease, parse as parseVersion } from "./semver.ts";
 import { handoffContractErrors } from "./handoff-contract.ts";
 import { skillCountDrift } from "./skill-counts.ts";
+import { inspectInstallation } from "../skills/pm-setup/scripts/install.ts";
 import { aliases, capabilities, capabilityPath } from "../skills/pm-setup/scripts/capabilities.ts";
 
 const root = join(import.meta.dir,"..");
@@ -168,6 +169,8 @@ const sectionVersion = /<!-- pm-skills:start version=(\d+) -->/.exec(section)?.[
 // The upgrade check reads this one small file instead of the whole section, so
 // it is the version every `pm-*` session can afford to load (R-047).
 const versionFile = read("skills", "pm-setup", "version.txt").trim();
+const installCheck = inspectInstallation(root, undefined, join(root,".no-home"));
+if (!installCheck.ready) fail(`Installation manifest mismatch: ${[...installCheck.missing,...installCheck.stale].join(", ")}; run bun scripts/install-manifest.ts`);
 if (sectionVersion && versionFile !== sectionVersion) {
   fail(`skills/pm-setup/version.txt: ${versionFile || "empty"} != AGENTS-section version ${sectionVersion}`);
 }

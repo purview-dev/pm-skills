@@ -19,6 +19,8 @@ Part of the pm-skills rules, installed with `pm-setup`. The version of record is
   `config.md` has none; `pm-setup` migrates it and rewrites the marker
   without a version.
 
+Before workflow mutations apply the installed-bundle preflight in `install.md`.
+
 ## Upgrading before work resumes (mandatory)
 
 The rules and the skills carry the same version, and a new behaviour
@@ -318,39 +320,12 @@ setting. No new configuration key is required.
 
 See `references/upgrade-history.md` for these changes.
 
-## Version 32
+Versions 32–34: see `references/upgrade-history.md`, including the capability consolidation.
 
-The 42 shipped skills become 16 capabilities. The 28 retired names are
-operation aliases under their owning capabilities; no historical command
-or checkpoint requires rewriting. Native design/plan/execute/finish
-handoffs, PM state and export schema are unchanged.
+## Version 35
 
-Install the full new inventory. Use the CLI to remove only old names whose
-installation provenance is this repository and whose scope is covered
-by the approved upgrade. Check project and global installs separately;
-never remove an unrelated or unverified skill or modify another project.
-Report remaining retired copies as an incomplete consolidation. Resolve
-legacy operation aliases to the current owner even when a stale copy is
-present. Refresh managed instructions; verify the new inventory and
-operation files before updating the recorded version. Existing custom
-handoffs and output paths are preserved; resolve historical aliases
-without rewriting them. Reinstall repository-local links using its setup
-script. Update pre-commit hooks referencing moved script paths only where
-the existing hook is proven managed; preserve custom hooks.
-
-## Version 33
-
-Eight multi-operation capability routers load only the selected procedure.
-The completion gate requires declared criteria and output paths, with matching passing evidence.
-Update installed skills and managed instructions together; no PM state or export schema migration is needed.
-
-## Version 34
-
-Reposition as Delivery Skills: product, experience, architecture, engineering,
-assurance and outcomes. The same 16 pm-* capabilities, historical names,
-installation source and PM state schema remain compatible. New routed
-procedures and optional repository-root delivery.json track current design
-and contract artifacts against existing requirements, with scoped review gate,
-impact analysis, token checks and outcome measurement. Existing repositories
-do not acquire a delivery index or extra artifacts on upgrade. Refresh
-managed instructions and install skills together. No export-schema change.
+Setup and workflow entry verify the complete installed bundle by content, not
+agent discovery or lock counts. Missing and mixed-release owners require
+scoped repair before instruction/version changes or workflow advancement;
+never prune a current capability. Preserve the active item, stage and plan.
+All 16 capabilities, legacy aliases and PM/export formats remain unchanged.

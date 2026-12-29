@@ -81,7 +81,7 @@ export function findSkill(name: string, root: string, home: string): string | nu
   const route = capabilityFor(skill);
   if (route?.operation && plugin === null) {
     const roots = [...ROOT_SKILL_DIRS.map(dir=>join(root,dir)), ...HOME_SKILL_DIRS.map(dir=>join(home,dir))];
-    let consolidated = false;
+    let consolidated = roots.some(base=>{try {return Number(readText(join(base,"pm-setup/version.txt")).trim())>=32;} catch {return false;}});
     for (const base of roots) {
       const owner = join(base,route.owner);
       const operation = join(owner,"references",route.operation);

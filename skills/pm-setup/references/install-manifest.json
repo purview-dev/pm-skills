@@ -1,0 +1,21 @@
+{
+  "version": 35,
+  "bundles": {
+    "pm-setup": "1ee00d34b6acf93f038298afd3f3dc57c05ca6eb134548e743ed3ef3ddce8e3f",
+    "pm-discover": "ee740dfaec9e8ece6ed360081fc76b5156108d1b79be739513096d6e85879897",
+    "pm-specify": "daaa9fcc59d0784e92af6ad5324f89fa0da211b546cd6dbe3853d07457b46dfd",
+    "pm-shape": "d9598f4dc8dbf31487793d02a2da586fe2efedd5777996e9c4c4f300e2dd9796",
+    "pm-strategy": "083dec0784c591908dfb7f897fd6459c4277863f424f434042223d4f535decdb",
+    "pm-roadmap": "2e3ad468ead0548575ecfaf77465ce958c2a5f74029264982f6523ae8a8f20d7",
+    "pm-status": "17a280b02a0a77d144a33538cb658af5c584d9cb48e1f678b4a7499fec54d08b",
+    "pm-design": "926028ef322322b42d574b6b7867224740beb09af09ae25d8a820f7f4b70d45b",
+    "pm-plan": "7a1b9fb1d95ad0c846b0dd5e57691486debf5f991d1fa3c5f43a2c7b655cfb94",
+    "pm-execute": "dc6a457ef12c1bf8df68be5c2a82861ffc4f27edf22dff357da486819a2364a9",
+    "pm-verify": "910289ce97690811911579c0372c0a0a981265bd9fc88b53bafd77d9e1a06f63",
+    "pm-session": "790d694d64c6b4901bad2773f146db81bf94b4efc0ca6ab348a267787d38089d",
+    "pm-risk": "5cd5be00b80cef07fa9fada41f5d72d764d87d6d6f1b81fd59f82efb346de75e",
+    "pm-ship": "aa9629da8c40b46e84db8443f4ab842cace20cb516ea99ef8ee758d61c5724bf",
+    "pm-docs": "b31b9163a370eefa4d11d6a28f98f6847c62c48730003973c703a42236952c29",
+    "pm-help": "c67318c8bde5c8139123aa1bb739ae9fb30b9b11c3f87e8f7b3962c095eb8221"
+  }
+}
