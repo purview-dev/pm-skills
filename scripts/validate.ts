@@ -10,6 +10,7 @@ import { sectionBudgetErrors } from "./section-budget.ts";
 import { compare as compareVersions, isPrerelease, parse as parseVersion } from "./semver.ts";
 import { handoffContractErrors } from "./handoff-contract.ts";
 import { skillCountDrift } from "./skill-counts.ts";
+import { isInternalSkill } from "./skill-metadata.ts";
 import { inspectInstallation } from "../skills/pm-setup/scripts/install.ts";
 import { aliases, capabilities, capabilityPath } from "../skills/pm-setup/scripts/capabilities.ts";
 
@@ -28,11 +29,7 @@ const authored = readdirSync(skillsDir, { withFileTypes: true })
 // what separates them. A skill this repository ships to consumers is listed in every consumer table; a
 // repo-local one — guidance for working in *this* repository — sets metadata.internal: true, which
 // hides it from the skills CLI, and is exempt from those tables.
-function frontmatter(name: string): string {
-  return /^---\r?\n([\s\S]*?)\r?\n---/.exec(read("skills", name, "SKILL.md"))?.[1] ?? "";
-}
-
-const isInternal = (name: string) => /(^|\n)\s*internal:\s*true\s*($|\n)/.test(frontmatter(name));
+const isInternal = (name: string) => isInternalSkill(read("skills", name, "SKILL.md"));
 const repo = authored.filter(isInternal);
 const shipped = authored.filter((name) => !isInternal(name));
 
@@ -169,7 +166,7 @@ const sectionVersion = /<!-- pm-skills:start version=(\d+) -->/.exec(section)?.[
 // The upgrade check reads this one small file instead of the whole section, so
 // it is the version every `pm-*` session can afford to load (R-047).
 const versionFile = read("skills", "pm-setup", "version.txt").trim();
-const installCheck = inspectInstallation(root, undefined, join(root,".no-home"));
+const installCheck = inspectInstallation(root, undefined, join(root,".no-home"), "skills");
 if (!installCheck.ready) fail(`Installation manifest mismatch: ${[...installCheck.missing,...installCheck.stale].join(", ")}; run bun scripts/install-manifest.ts`);
 if (sectionVersion && versionFile !== sectionVersion) {
   fail(`skills/pm-setup/version.txt: ${versionFile || "empty"} != AGENTS-section version ${sectionVersion}`);

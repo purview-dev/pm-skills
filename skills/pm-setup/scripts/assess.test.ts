@@ -167,6 +167,24 @@ test("foreign active delivery or discovery claims are blockers; owned discovery 
   });
 });
 
+test("blank session fields never consume following lines or claim ownership",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md",`- Rules version: ${currentVersion}\n`);
+    put("planning/NOW.md","- Status: idle\n- Session:\n- Stage:\n");
+    commit(git);
+    expect(assess(root).activeSession).toBeNull();
+    put("planning/NOW.md","- Status: active\n- Session: \nmain\n");
+    let result=assess(root);
+    expect(result.activeSession).toBeNull();
+    expect(result.canApply).toBe(false);
+    put("planning/NOW.md",idle);
+    put("planning/specification/DISCOVERY.md","- Status: active\n- Session:\nmain\n");
+    result=assess(root);
+    expect(result.issues.some(i=>i.severity==="blocker" && i.path.endsWith("DISCOVERY.md"))).toBe(true);
+  });
+});
+
 test("in-progress Git operations and detached HEAD cannot apply",()=>{
   fixture((root,put,git)=>{
     put("AGENTS.md",marker());
@@ -276,5 +294,24 @@ test("retired alias inventory reports only proven project installs as confirmed"
       {name:"pm-next",owner:"pm-session",scope:"project",locations:[".agents/skills/pm-next"],confirmedSource:true}
     ]);
     expect(git("status","--porcelain")).toBe("");
+  });
+});
+test("assessment reports ambiguous host locations instead of hiding the diagnosis",()=>{
+  fixture((root,put,git)=>{
+    put("AGENTS.md",marker());
+    put("planning/config.md",`- Rules version: ${currentVersion}\n`);
+    put("planning/NOW.md",idle);
+    put(".agents/skills/pm-docs/SKILL.md","# Project owner");
+    put(".claude/skills/pm-session/SKILL.md","# Other host owner");
+    commit(git);
+    const result=assess(root,{home:join(root,"unused")});
+    expect(result.skillInventory.ready).toBe(false);
+    expect(result.skillInventory.locations).toHaveLength(2);
+    expect(result.skillInventory.errors.join(" ")).toContain("Multiple distinct skill locations");
+    expect(result.issues.some(i=>i.message.includes("Multiple distinct skill locations"))).toBe(true);
+    const selected=assess(root,{home:join(root,"unused"),location:".agents/skills"});
+    expect(selected.skillInventory.locations).toEqual([]);
+    expect(selected.skillInventory.directory).toBe(join(root,".agents/skills"));
+    expect(selected.skillInventory.errors.join(" ")).not.toContain("Multiple distinct skill locations");
   });
 });

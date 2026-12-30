@@ -2,8 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { join, relative } from "node:path";
 
-// Make this repository's own skills usable by the agents working on it: clear the skill folders, then
-// link each skills/<name>/ folder back in, so an edit to skills/ is live without reinstalling.
+// Make this repository's own skills usable by agents without removing other installed skills.
 //
 //   bun scripts/setup-skills.ts        # link each folder (the default)
 //   bun scripts/setup-skills.ts --cli  # install with `bunx skills add ./`
@@ -29,15 +28,16 @@ const authored = readdirSync(skillsDir, { withFileTypes: true })
   .map((d) => d.name)
   .sort();
 
-// Both folders are install locations now: gitignored, never committed, and reproducible from
-// skills-lock.json - so everything in them is this script's to replace.
-function clear() {
-  for (const { dir } of targets) {
-    if (!existsSync(dir)) continue;
-    for (const name of readdirSync(dir)) {
+export function clearAuthoredSkills(dirs: string[], names: string[]) {
+  for (const dir of dirs) {
+    for (const name of names) {
       rmSync(join(dir, name), { recursive: true, force: true });
     }
   }
+}
+
+function clear() {
+  clearAuthoredSkills(targets.map(({ dir }) => dir), authored);
 }
 
 function viaCli(): boolean {
@@ -69,21 +69,23 @@ function linked(): boolean {
   return targets.every(({ dir }) => authored.every((name) => lstatSync(join(dir, name)).isSymbolicLink()));
 }
 
-clear();
-if (process.argv.includes("--cli")) {
-  if (!viaCli() || missing().length > 0) {
-    console.log("The skills CLI did not install every skill; linking them directly.");
-    clear();
+if (import.meta.main) {
+  clear();
+  if (process.argv.includes("--cli")) {
+    if (!viaCli() || missing().length > 0) {
+      console.log("The skills CLI did not install every skill; linking them directly.");
+      clear();
+      viaLinks();
+    }
+  } else {
     viaLinks();
   }
-} else {
-  viaLinks();
-}
 
-const gaps = missing();
-if (gaps.length) {
-  console.error(`Not installed:\n${gaps.map((g) => `- ${g}`).join("\n")}`);
-  process.exit(1);
+  const gaps = missing();
+  if (gaps.length) {
+    console.error(`Not installed:\n${gaps.map((g) => `- ${g}`).join("\n")}`);
+    process.exit(1);
+  }
+  const kind = linked() ? "linked" : "copied";
+  console.log(`setup-skills: ${authored.length} skills ${kind} into ${targets.map((t) => relative(root, t.dir)).join(", ")}`);
 }
-const kind = linked() ? "linked" : "copied";
-console.log(`setup-skills: ${authored.length} skills ${kind} into ${targets.map((t) => relative(root, t.dir)).join(", ")}`);

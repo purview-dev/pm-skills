@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { BlockerCode } from "../../pm-setup/scripts/recovery.ts";
-import { checkReceipt, receiptRequired } from "../../pm-verify/scripts/receipt.ts";
+import { checkReceipt, receiptRequired, recordedRulesVersion } from "../../pm-verify/scripts/receipt.ts";
 import { parseOptions, pull } from "../../pm-session/references/pm-next/scripts/sync.ts";
 import { azureAdapter } from "./azure.ts";
 import { githubAdapter } from "./github.ts";
@@ -195,6 +195,8 @@ export function land(
     const doneLine = log.split("\n").find((l) => l.startsWith("- ") && l.includes(`Result: branch ${branch}`));
     if (!doneLine) return fail(`no ## Done line for ${branch} in ${pm}/LOG.md: run pm-checkpoint done first.`);
     if (gitOk(top, ["status", "--porcelain"]) !== "") return fail(`${branch} has uncommitted changes; inspect ownership before any commit.`, "dirty-worktree");
+    if (!opts.noMerge && recordedRulesVersion(config)===null)
+      return fail(`${pm}/config.md has a missing, invalid or duplicated Rules version; assess setup before publishing.`);
 
     let landing: Landing;
     try {

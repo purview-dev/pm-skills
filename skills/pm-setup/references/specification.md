@@ -95,8 +95,9 @@ release identifier instead of none, and a preceding verified receipt for
 the same revision. A later failure overrides a prior
 passing record for the same criterion; a changed requirement fingerprint
 invalidates earlier evidence without erasing it. The fingerprint covers
-all canonical text before the optional third-level History heading, so
-conditions and exceptions are not lost. History is not normative text. Only agreed requirements
+all canonical text before the optional third-level History heading and
+the current transitive prerequisites, so conditions and dependencies are
+not lost. History is not normative text. Only agreed requirements
 can be counted as planned/implemented/verified/released. Verification is
 not release. Do not infer any of them from a completed roadmap item.
 

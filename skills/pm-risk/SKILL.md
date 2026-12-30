@@ -28,7 +28,7 @@ Risk IDs, RAG), unless this session has already read the whole file.
 | Mode | When | Effect |
 | --- | --- | --- |
 | `capture <risk>` | Default during a workflow, or when the agent notices a risk; "risk: ...", "note the risk that ..." | Write one risk from the words given; no questions; never commits |
-| `add <title>` | No workflow, "add a risk", "log the risk that ..." | Write one risk, asking for the missing fields; challenged first |
+| `add <title>` | No workflow, "add a risk", "log the risk that ..." | Challenge and write one risk using settled values or reversible defaults |
 | `update <RK-NNN> <field> <value>` | "change the mitigation of RK-003", "RK-003 is now likely" | Change `Title`, `Likelihood`, `Impact`, `Status`, `Owner`, `Affects`, `Trigger`, or `Mitigation`; RAG recomputed |
 | `rag <RK-NNN> <red \| amber \| green \| auto> [<reason>]` | "RK-003 is red", "clear the override" | Set or clear the RAG override |
 | `review [<RK-NNN>]` | "review the risks", `pm-review` asks | Reassess open risks one at a time; set `Reviewed` |
@@ -93,14 +93,14 @@ user).
 
    If a workflow is active, resume the step that was in progress. Stop.
 2. **add:** search `RISKS.md` (all sections), `ROADMAP.md`, and the inbox
-   for a duplicate; if one matches, ask `RK-NNN <title> looks the same.
-   Update it, or add a new risk?` with `Update RK-NNN (recommended)` and
-   `Add a new risk`. Apply the Challenge protocol checks 1 (what evidence
-   shows the risk is real), 4 (what it would affect), and 6 (the signal
-   that it is happening, which becomes `Trigger`). Ask for each missing
-   field with the question tool, up to 4 at once, offering drafted values:
-   Likelihood, Impact, Owner, and Mitigation. Write the risk with
-   `Reviewed: <today>`, then show the derived RAG.
+   for a duplicate. Apply the requested disposition if settled; ask about a
+   duplicate only when the choice is material and unresolved. Apply the
+   Challenge protocol checks 1 (evidence), 4 (effects), and 6 (trigger).
+   Reuse stated or recorded values. For missing values use the reversible
+   capture defaults, identifying assumptions; ask only for a material choice
+   that cannot safely be assumed. Set `Reviewed: never` when evidence or
+   ratings remain unverified, otherwise use today. Write the risk in
+   `## Open` at its derived RAG position and show that RAG.
 3. **update:** apply the change. For `Likelihood` or `Impact`, apply the
    Challenge protocol check 1 (what changed, with evidence) and recompute
    RAG; when an override exists and the derived value now equals it, clear
@@ -120,8 +120,9 @@ user).
    `Re-rate it`, or `Close it`. Recommend
    `Re-rate it` for a captured risk (`Reviewed: never`) with `medium` and
    `medium`. Apply the answer (steps 3, 4, or 7) or retain the evidenced
-   rating when no choice remains; set `Reviewed: <today>`,
-   and write it before the next question. Offer `mitigate` for every red
+   rating when no choice remains. Set `Reviewed: <today>` only after an
+   evidence-based assessment; otherwise retain its prior value and report
+   what is missing. Write each result before the next question. Offer `mitigate` for every red
    risk whose `Mitigation` is `none`.
 6. **mitigate:** draft one roadmap item from the risk: the title `Mitigate
    RK-NNN <title>`, `Serves` and `Milestone` from the item or milestone in
@@ -133,10 +134,9 @@ user).
 7. **close:** set `Status: closed`, add `Closed: <date>: <reason>`, and
    move the block to the top of `## Closed`. Name roadmap items whose title
    or `Note` names this risk, so the user can drop them with `pm-item`.
-8. **remove:** ask one choice question: `Remove RK-NNN <title>? Removed
-   risks keep only one line.` with `Close it instead (recommended)` and
-   `Remove it`. Recommend `Remove it` when the reason is a duplicate or a
-   mistake. On remove, delete the block and append
+8. **remove:** honour an explicit removal with its supplied or recorded
+   reason; do not reconfirm it. Ask only if the reason is materially
+   unresolved. Delete the block and append
    `- <date> RK-NNN <title>. Reason: <reason>.` to `## Removed`.
 9. **view:** read `RISKS.md` and write nothing. Show the output (view).
 10. **Commit** the PM state (`<pm-setup skill>/references/commit.md`: Committing PM state), with the message

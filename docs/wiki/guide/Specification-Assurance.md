@@ -10,7 +10,8 @@ Use pm-specify for requirements, dependencies, acceptance criteria and
 delivery links. Use pm-analyse to check semantics; the product tool reports
 deterministic structural findings, coverage, next requirement ID and
 transitive impact. Revise approved wording explicitly and preserve earlier
-evidence. A requirement change invalidates its old fingerprint.
+evidence. A requirement or transitive prerequisite change invalidates its
+old fingerprint; earlier evidence remains historical.
 
 ## Delivery
 

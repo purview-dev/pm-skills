@@ -2,14 +2,15 @@ import { deliveryGate, loadDelivery } from "../skills/pm-setup/scripts/delivery.
 // Observation checks for behavioural evaluation scenarios. They are pure
 // functions over the fixture, so the harness that decides whether an agent's
 // work passed is itself covered by tests.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
 import { commandHandoff } from "../scripts/handoff-contract.ts";
-import { readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
+import { gate as productGate, parseProduct, readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
 
-export type Check = {deliveryItem?:string; deliveryReady?:boolean;path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; orderedContains?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
+export type Check = {deliveryItem?:string; deliveryReady?:boolean; productItem?:string; productReady?:boolean;path?:string; phaseUnchanged?:boolean; gitUnchanged?:boolean; directory?:string; contains?:string; containsAll?:string[]; orderedContains?:string[]; absent?:boolean; exists?:boolean; unchanged?:boolean; responseContains?:string; minApplied?:number; exactApplied?:number; pendingContains?:string; journalSettled?:boolean; pendingQuestion?:boolean; recordedAnswer?:string; notContains?:string; responseNotContains?:string; noCommandHandoff?:boolean; headContent?:string; indexContent?:string};
 export type Phase = {prompt:string; answers?:string[]; maxQuestionTurns?:number; checks:Check[]};
 export type Scenario = Phase & {id:string; files:Record<string,string>; phases?:Phase[]; git?:boolean; branch?:string; dirtyFiles?:Record<string,string>; stagedFiles?:Record<string,string>};
 
@@ -19,8 +20,19 @@ export function safe(root:string,path:string) {
   return target;
 }
 export function gitSnapshot(root:string) {
-  return JSON.stringify([["rev-parse","HEAD"],["status","--porcelain=v1"],["diff","--binary"],["diff","--cached","--binary"]]
-    .map(args=>{ const r=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(r.status!==0) throw Error("Cannot snapshot fixture Git state"); return r.stdout; }));
+  const git=(args:string[])=>{ const r=spawnSync("git",args,{cwd:root,encoding:"utf8"}); if(r.status!==0) throw Error("Cannot snapshot fixture Git state"); return r.stdout; };
+  const tracked=[["rev-parse","HEAD"],["status","--porcelain=v1"],["diff","--binary"],["diff","--cached","--binary"]].map(git);
+  const contents=(file:string):unknown=>{
+    const stat=lstatSync(file);
+    if(stat.isSymbolicLink())return ["link",readlinkSync(file)];
+    if(stat.isDirectory())return ["directory",readdirSync(file).sort().map(name=>[name,contents(join(file,name))])];
+    if(stat.isFile())return ["file",createHash("sha256").update(readFileSync(file)).digest("hex")];
+    throw Error("Cannot snapshot unsupported untracked entry");
+  };
+  const untracked=git(["ls-files","--others","--exclude-standard","-z"]).split("\0").filter(Boolean).sort().map(path=>{
+    return [path,contents(join(root,path))];
+  });
+  return JSON.stringify([tracked,untracked]);
 }
 export function beforePhase(root:string,c:Check):string|undefined {
   if (c.gitUnchanged) return gitSnapshot(root);
@@ -36,6 +48,13 @@ export function check(root:string, scenario:Scenario, c:Check, response:string, 
     if(!c.deliveryItem)return false;
     const {view}=loadDelivery(root);
     return view.adopted && (deliveryGate(view,c.deliveryItem).length===0)===c.deliveryReady;
+  }
+  if(c.productReady!==undefined) {
+    if(!c.productItem)return false;
+    const files=readProductFiles(join(root,"planning"));
+    const product=parseProduct(files);
+    if(!files.has("SPECIFICATION.md") || !product.requirements.some(r=>r.items.includes(c.productItem!)))return false;
+    return (productGate(product,c.productItem).length===0)===c.productReady;
   }
   if(c.exactApplied!==undefined || c.pendingContains!==undefined || c.minApplied!==undefined || c.journalSettled!==undefined || c.pendingQuestion!==undefined || c.recordedAnswer!==undefined) {
     const files=readProductFiles(join(root,"planning"));

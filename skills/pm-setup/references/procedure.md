@@ -269,9 +269,8 @@ Require a passing physical bundle preflight (install.md) before any writes below
    --pm-root <PM state directory>`, which appends
    `<PM state directory>/planning.json merge=pm-export` to `.gitattributes`
    (creating it when missing) and sets `merge.pm-export.name`,
-   `merge.pm-export.driver` (`true`), and `branch.<PM branch>.mergeOptions`
-   (`--ff-only`, so a plain `git pull` on the PM branch never merges) in the
-   repository's git config. Show
+   `merge.pm-export.driver` (`true`), and the branch-scoped fast-forward
+   pull guard described in `sync.md`. Show
    its line. Without Bun, use an equivalent authorised local tool or
    report the concrete blocker. `pm-setup` does not commit
    `.gitattributes` under PM commit policy; it is outside the PM root.

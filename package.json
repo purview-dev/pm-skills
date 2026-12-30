@@ -1,6 +1,6 @@
 {
 	"name": "pm-skills",
-	"version": "35.0.0",
+	"version": "36.0.0",
 	"private": true,
 	"description": "Specification-driven product, experience, systems engineering and verified delivery skills for AI coding agents.",
 	"license": "MIT",
@@ -15,5 +15,8 @@
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/purview-dev/pm-skills.git"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "21.3.0"
 	}
 }

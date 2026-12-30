@@ -1,6 +1,6 @@
 # Installation
 
-Version 32 installs 16 PM capabilities. Earlier pm-* command names are
+Version 36 installs 16 PM capabilities. Earlier pm-* command names are
 operation aliases, not additional install targets. Existing planning files
 and persisted checkpoints retain their contents; pm-setup coordinates
 the upgrade and reports obsolete installed copies. Use the owning
@@ -20,6 +20,11 @@ bunx skills add https://github.com/purview-dev/pm-skills -y
 Skills install at project level by default. Add `-g` for a user-level
 install, or `-a claude-code` to target a single agent. See the
 [skills CLI](https://github.com/vercel-labs/skills) for all options.
+Setup verifies one physical installation against its release manifest. A
+partial project installation takes precedence over a global copy, so missing
+or damaged project capabilities cannot be hidden by that copy. If separate
+project host locations exist, setup reports the ambiguity and checks the
+active host's actual location rather than borrowing another host's skills.
 
 ## Native workflow
 

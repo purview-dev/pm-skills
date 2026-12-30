@@ -23,8 +23,8 @@ Read `<pm-setup skill>/references/rules.md` and
 - If a workflow is active, do not shape. Run `pm-park` in capture mode with
   `Discuss: yes` and reply with its one line (Non-interruption rule 5).
 - Do not change `NOW.md`, except through `pm-checkpoint` in step 9.
-- If the idea is the active item, or belongs to another session, shape it
-  read-only: write the brief, but make no roadmap change.
+- If the idea belongs to another session, leave its item and files
+  unchanged. Capture the request separately with `pm-park` and stop.
 
 ## Input
 

@@ -95,18 +95,13 @@ Continue/recover: invoke the skill or read its SKILL.md directly and
 perform the work now. Ask: request the actual decision/permission, then
 dispatch on approval. Stop/report: state results and the reason work
 stopped. Status-only never prompts, claims, repairs or writes.
-A report's `## Next` section names the outcome and its observable check
-(`Studio preview verification is pending`), never a `pm-*` name or a command
-to run: `Run pm-verify` there is a handoff to the user, which this contract
-forbids. A skill finishes when its outcome is validated, not when its own step
-ends: a migration continues into its compatibility checks, a dependency update
-into the tests and build it affects, an implementation into verification.
+A report's `## Next` names an outcome and observable check, never a skill or
+command. Finish only after validating the outcome, including applicable
+compatibility checks, tests and builds.
 
 Internal Start with fields are checkpoint data, not user instructions.
-Never prescribe a skill invocation, command or keyword as the next user
-action. Commands are allowed as evidence or requested CLI help. Only
-genuinely human-only actions (e.g. authentication) belong under For you;
-check alternative tools before declaring a capability missing.
+Commands may be evidence or requested CLI help, not prescribed user actions.
+Reserve For you for human-only actions after checking alternatives.
 
 Standalone setup or strategy does not authorise delivery. Continue only
 within approved scope, ownership, verification, pause and landing gates.
@@ -155,11 +150,10 @@ small `<PM root>/RUN.md` in the primary worktree before claiming the first
 item, after approval of that scope: status active/paused/finished, owner
 session, mode, objective, ordered eligible IDs, remaining item limit,
 allowed publish/merge actions, decision constraints, and next action. This
-record is a limit, not an independent grant of permission. Only the owning
-or explicitly transferred session may update it; update owner branch
-as part of an authorised claim or return to the PM branch after landing,
-never as an implicit transfer from another session. The controller updates it
-at boundaries, not parallel workers. Track completed IDs only after verified
+record limits authority; it does not grant it. Only the owning or explicitly
+transferred session updates it, at boundaries, not parallel workers. Update
+owner branch on an authorised claim or return after landing, never by implicit
+transfer. Track completed IDs only after verified
 landing (or the requested terminal stage); never advance on an open PR,
 pending CI or failed check. Persist each transition under normal PM commit
 policy. On resume verify current ownership, scope, remaining limit, and
@@ -167,15 +161,11 @@ the latest PM base; decline stale, contradictory or out-of-scope runs.
 Stop/pause marks the record paused; restarting requires a resume request.
 Completed runs cannot be reused. Do not create RUN.md for normal one-item work.
 
-Use existing tools for every stage; no separate external workflow or
-mandatory delegation. Start the next approved item after the previous
-one's requested terminal stage and any required sync; initialise a fresh
-item context from persisted artefacts, not the previous discussion.
-Use host context reset/fresh task when available, otherwise deliberately
-load only the next item's bounded context and checkpoint before context
-limits. If safe context isolation or continuation is unavailable, persist
-the next action and stop rather than requiring the user to remember it
-or pretending the host keeps running.
+Use existing tools; no external workflow or delegation is mandatory. Start
+the next approved item after the previous terminal stage and required sync.
+Load its persisted context afresh, resetting host context when available;
+checkpoint before context limits. If safe isolation or continuation is
+unavailable, persist the next action and stop.
 
 ## Recover before returning control
 

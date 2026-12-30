@@ -88,7 +88,7 @@ evaluations/               behavioural evaluations against real agent hosts
   checks.ts                the assertions (file, git, journal, response) and their tests
   adapters/                opencode.ts, codex.ts, lib.ts: install the skills and drive a host
   cases.json               the single-phase cases; run.ts adds the generated ones
-  release-gate.ts          stable-release evidence bound to a digest of the inputs
+  release-gate.ts          optional evaluation evidence bound to a digest of the inputs
 examples/demo/             the demo site's invented plan
 planning/                  this repository's own PM state
 docs-site/                 this repository's own project site: four files, on

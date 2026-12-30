@@ -2,9 +2,8 @@
 
 **Outcome:** Re-read the single inbox file and confirm the captured content, ID/path and unchanged active workflow.
 
-The parking lot. Capture one idea in one file, reply in one line, return to
-the task in progress. This is the only `pm-*` skill that may run during an
-active workflow.
+The parking lot. Capture one idea in one file, reply in one line, and return
+to the task in progress.
 
 Read `<pm-setup skill>/references/rules.md` and `<pm-setup skill>/references/workflow.md` once per session, before the
 first step, and follow its Shared definitions, Persistence, Asking the
@@ -73,14 +72,9 @@ steps of the current plan.
    - `agent` mode: `Parked for later: <filename> (<kind>): <title>.`
    - No workflow: `Parked: <filename> (<kind>).`
 6. If a workflow is active, resume the step that was in progress. Stop.
-7. If no workflow is active and the mode is not `agent`:
-   - If the user asked to discuss it now, start `pm-shape` with this file.
-   - Otherwise ask one choice question: `Shape "<title>" now, or keep it
-     parked?` with the options `Keep it parked (recommended)` and `Shape it
-     now`. If `Discuss: yes`, recommend `Shape it now` instead. On `Shape
-     it now`, start `pm-shape` with this file.
+7. If no workflow is active, the mode is not `agent`, and the user asked to
+   discuss it now, start `pm-shape` with this file. Otherwise stop.
 
 ## Output
 
-One line, plus the single choice question in step 7 when no workflow is
-active. Nothing else.
+One line, unless the user requested discussion now and shaping continues.

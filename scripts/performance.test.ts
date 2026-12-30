@@ -163,6 +163,22 @@ describe("the performance budgets", () => {
     expect(test).toContain("pm-ship/scripts/land.test.ts");
     expect(justfile).toMatch(/^test-pm-ship-land:\r?\n[ \t]+bun test skills\/pm-ship\/scripts\/land\.test\.ts/m);
     expect(justfile).toMatch(/^lint-check:.*test-pm-ship-land/m);
+    expect(test).toContain("pm-setup/scripts/install.test.ts");
+    expect(justfile).toMatch(/^test-install:\r?\n[ \t]+bun test skills\/pm-setup\/scripts\/install\.test\.ts/m);
+    expect(justfile).toMatch(/^lint-check:.*test-install/m);
+    const ci = read(".github/workflows/ci.yml");
+    expect(ci).toContain("bun test skills/pm-setup/scripts/install.test.ts --timeout 15000");
+    expect(ci).toContain("--path-ignore-patterns='**/pm-setup/scripts/install.test.ts'");
+    expect(test).toContain("pm-setup/scripts/assess.test.ts");
+    expect(justfile).toMatch(/^test-assess:\r?\n[ \t]+bun test skills\/pm-setup\/scripts\/assess\.test\.ts/m);
+    expect(justfile).toMatch(/^lint-check:.*test-assess/m);
+    expect(ci).toContain("bun test skills/pm-setup/scripts/assess.test.ts --timeout 15000");
+    expect(ci).toContain("--path-ignore-patterns='**/pm-setup/scripts/assess.test.ts'");
+    expect(test).toContain("pm-verify/scripts/receipt.test.ts");
+    expect(justfile).toMatch(/^test-receipt:\r?\n[ \t]+bun test skills\/pm-verify\/scripts\/receipt\.test\.ts/m);
+    expect(justfile).toMatch(/^lint-check:.*test-receipt/m);
+    expect(ci).toContain("bun test skills/pm-verify/scripts/receipt.test.ts --timeout 15000");
+    expect(ci).toContain("--path-ignore-patterns='**/pm-verify/scripts/receipt.test.ts'");
   });
 
   it("keeps the docs-site package suite out of the pre-push path", () => {

@@ -27,7 +27,7 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 const config = (host: HostName | "auto", merge: string) =>
-  `# PM configuration\n\n## Commits\n\n- PM branch: main\n\n## Landing\n\n- Host: ${host}\n- Merge: ${merge}\n- Check timeout: 1 minutes\n`;
+  `# PM configuration\n\n## Install\n\n- Rules version: 25\n\n## Commits\n\n- PM branch: main\n\n## Landing\n\n- Host: ${host}\n- Merge: ${merge}\n- Check timeout: 1 minutes\n`;
 
 interface Repo {
   work: string;
@@ -254,7 +254,8 @@ describe("land guards: error, nothing pushed", () => {
 
 for (const openOnly of [false, true]) test(`rules 26 ${openOnly ? "PR-only publishing" : "landing"} without committed assurance receipt cannot push`,()=>{
   const r=repo("github","manual");
-  appendFileSync(join(r.work,"planning","config.md"),"\n## Install\n\n- Rules version: 26\n");
+  const path=join(r.work,"planning","config.md");
+  writeFileSync(path,readFileSync(path,"utf8").replace("- Rules version: 25","- Rules version: 26"));
   git(r.work,"commit","-qam","docs(pm): upgrade rules");
   const run=fakeRunner([...github.cli(),github.list("none")]);
   const result=land({...opts(r.work),openOnly},run,undefined,noSleep);
@@ -262,4 +263,37 @@ for (const openOnly of [false, true]) test(`rules 26 ${openOnly ? "PR-only publi
   expect(result.reason).toContain("committed receipt missing");
   expect(result.blocker).toBe("missing-receipt");
   expect(git(r.work,"ls-remote","--heads","origin",BRANCH)).toBe("");
+});
+
+for (const value of ["", "- Rules version: 25\n- Rules version: 36"]) test("unknown rules version cannot publish",()=>{
+  const r=repo("github","manual");
+  const path=join(r.work,"planning","config.md");
+  writeFileSync(path,readFileSync(path,"utf8").replace("- Rules version: 25",value));
+  git(r.work,"commit","-qam","docs(pm): alter rules version");
+  const result=land(opts(r.work),fakeRunner([]),undefined,noSleep);
+  expect(result.status).toBe("error");
+  expect(result.reason).toContain("Rules version");
+  expect(git(r.work,"ls-remote","--heads","origin",BRANCH)).toBe("");
+});
+
+test("current rules allow publishing a revision-bound verified receipt",()=>{
+  const r=repo("github","manual");
+  const configPath=join(r.work,"planning","config.md");
+  writeFileSync(configPath,readFileSync(configPath,"utf8").replace("- Rules version: 25","- Rules version: 36"));
+  writeFileSync(join(r.work,"planning","NOW.md"),NOW_ACTIVE);
+  git(r.work,"commit","-qam","docs(pm): verified checkpoint");
+  const revision=git(r.work,"rev-parse","HEAD");
+  const receipt={item:"R-001",revision,profile:"standard",checks:["x exists","tests pass"].map(name=>({
+    name,command:"fixture check",outcome:"passed",required:true,evidence:"fixture passed"
+  })),review:{mode:"self",findings:[]},requirements:[],acceptance:"not-required"};
+  mkdirSync(join(r.work,"planning","assurance"),{recursive:true});
+  writeFileSync(join(r.work,"planning","assurance","R-001.md"),"# Verification receipt\n\n```json\n"+JSON.stringify(receipt)+"\n```\n");
+  writeFileSync(join(r.work,"planning","NOW.md"),NOW_IDLE);
+  git(r.work,"add","planning");git(r.work,"commit","-qm","docs(pm): receipt");
+  const head=git(r.work,"rev-parse","HEAD");
+  const state=github.state({})[0]!;
+  const output=JSON.parse(typeof state.out==="string" ? state.out : "{}");output.headRefOid=head;state.out=JSON.stringify(output);
+  const result=land(opts(r.work),fakeRunner([...github.cli(),github.list("none"),github.create(),state]),undefined,noSleep);
+  expect(result.status).toBe("opened");
+  expect(git(r.work,"ls-remote","--heads","origin",BRANCH)).toContain(head);
 });

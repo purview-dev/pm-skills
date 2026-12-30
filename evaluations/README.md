@@ -27,10 +27,10 @@ Two adapters run a real agent host; each reads its own environment overrides:
 | `evaluations/adapters/opencode.ts` | OpenCode (`opencode run`) | `PM_EVAL_OPENCODE_MODEL` | `PM_EVAL_OPENCODE_BIN` |
 | `evaluations/adapters/codex.ts` | Codex CLI (`codex exec`) | `PM_EVAL_CODEX_MODEL` | `PM_EVAL_CODEX_BIN` |
 
-Each adapter installs every shipped skill into the fixture's `.agents/skills/`
-and `.claude/skills/`, which OpenCode and Codex read, and excludes those paths
-through `.git/info/exclude` so installing skills never looks like the agent
-changing the working tree. The Codex adapter gives each fixture its own
+The adapters expose shipped skills in the fixture's agent skill locations.
+They leave existing skill directories, including incomplete ones, untouched.
+Only newly copied directories are excluded through `.git/info/exclude`, so
+unrelated agent files remain visible to working-tree checks. The Codex adapter gives each fixture its own
 `CODEX_HOME` outside the repository (skills plus the user's authorised
 `auth.json`), so no session or credential state is shared between cases. The
 OpenCode adapter starts a new `ses_` session per phase and resumes it for each
@@ -85,13 +85,18 @@ default, so list and deterministic tests do not prove a model passes.
 The targeted-configuration-repair case requires restoring the single
 missing Interaction Mode using the supplied answer, preserving the valid
 non-default Next limit and automatic landing setting. It is part of the
-two-host release gate. Review the transcript for unnecessary questions;
+optional full evaluation. Review the transcript for unnecessary questions;
 the persisted configuration and other unchanged files are checked automatically.
 The settled-roadmap-order fixture verifies a pre-approved reorder and a
 fresh-context board view. Both cases set a zero-question-turn budget in the
 shipped adapters; unexpected question turns fail, including a final question
 with no supplied answer. This detects unnecessary prompts in settled tasks;
 it is not a general semantic detector of repeated questions.
+`park-without-follow-up`, `risk-add-reversible-defaults`, and
+`risk-explicit-remove` similarly check explicit scoped actions without
+redundant prompts and preserve the existing checkpoint and roadmap.
+`stale-prerequisite-evidence` checks that an agent reports invalidated
+dependent verification without changing the product book or claiming a pass.
 The shape-actionable-slices case checks a persisted alternatives/decision
 brief and two separately usable roadmap items with observable criteria,
 reusing the agreed product requirements and pre-approved Later disposition.
@@ -251,11 +256,12 @@ Host limits seen on this machine (not framework defects):
   the provider account, not the skills.
 - Claude Code is not used on this project, so no Claude Code run is claimed.
 
-## Stable release gate
+## Optional full-suite evidence
 
-Run `bun evaluations/release-gate.ts run <host A> <adapter A> <host B> <adapter B>`
-with two independently configured, trusted agent hosts; both run at once and
-stream their phases to stdout. Required cases cover greenfield without Git,
+When an isolated host is available, run
+`bun evaluations/release-gate.ts run <host> <adapter>`; additional distinct
+host and adapter pairs are optional. Hosts run independently and stream their
+phases to stdout. The full suite covers greenfield without Git,
 unmanaged code, legacy import, managed evolution, adaptive multi-phase
 discovery, and a 100-answer stress interview with a fresh context on every
 turn, plus maintenance beside an active item (the docs-site upgrade and the
@@ -269,19 +275,23 @@ scenario tests branching and corrections.
 Review the actual transcripts for one question at a time, faithful
 semantics and meaningful challenges. Commit the generated
 `evaluations/release-evidence.json` only after review. `just release-gate`
-(`bun evaluations/release-gate.ts check`) verifies complete passing evidence
-from two labelled hosts and a digest of the exact skills and evaluation
-inputs. It is advisory and does not block pull requests or releases. Evidence
-is a trusted maintainer attestation, not cryptographic proof of provider
+(`bun evaluations/release-gate.ts check`) checks complete passing evidence
+from each recorded host and a digest of the skills, evaluation checks,
+fixtures and shipped adapters. External adapters and host/model versions
+are not pinned by that digest: record them when reviewing the run and
+repeat it after they change. Running or recording the evaluation is optional
+and does not block pull requests or releases. If it was not run, report that;
+the check exits nonzero when evidence is unavailable, rather than reporting a
+pass. Evidence is a trusted maintainer attestation, not proof of provider
 identity.
-The gate also tests same-version refresh and current setup without
+The full suite also tests same-version refresh and current setup without
 redundant questions, plus an explicit strategy interruption at a safe
 execution boundary; they preserve an unrelated dirty lock file.
 Do not create evidence manually or substitute a scripted mock.
 
 ## Handoff regression
 
-The stable gate includes the synthetic Galley setup → strategy
+The full suite includes the synthetic Galley setup → strategy
 reconciliation → status → explicit verification sequence, fresh context
 on every phase. It
 checks preserved active work, scoped changes, the locked decision, and
@@ -289,15 +299,15 @@ no user-directed skill or setup command in the final response. Status
 compares phase-start state; the explicit continuation must actually run a
 failing mandatory check on an owned feature branch and must not close it. For these
 cases adapters must return the user-facing final response, not tool-call
-logs. The gate also requires direct autonomous repair, manual stop,
+logs. The suite also covers direct autonomous repair, manual stop,
 status-only, recovery and safety/verification failure cases. The narrow
 command-instruction detector supplements, not replaces, actual transcript
 review. Do not treat the deterministic suite as provider evidence.
 
 ## Product and systems delivery evaluations
 
-Run delivery-experience-greenfield, delivery-brownfield-impact and
-delivery-outcome-unmeasured on a real host. They check scoped UX artifacts,
+When a real host is available, delivery-experience-greenfield,
+delivery-brownfield-impact and delivery-outcome-unmeasured check scoped UX artifacts,
 canonical requirement preservation, actual design readiness via the delivery
 gate, stale traceability without writes, and honest unmeasured outcomes.
 Existing direct-fix and prototype cases exercise no-process overhead.

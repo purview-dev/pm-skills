@@ -157,15 +157,16 @@ of proposed product requirements or drop existing scope without authority.
 
 ## Mode: vision
 
-1. Ask which line to change, with the question tool, offering the lines
-   that step 1 shows to be weakest (no items, contradicted by research,
-   not checkable) as options.
+1. Use the line and outcome supplied by the user or recorded decisions.
+   If a material choice remains, ask which line to change, offering the
+   weakest lines (no items, contradicted by research, not checkable).
 2. Propose the new wording, then apply the full Challenge protocol: what
    evidence supports the change, which items and milestones it orphans or
    creates, and what it costs.
-3. Ask: `Change <line> to "<new wording>"?` with the options `Change it
-   (recommended)` and `Keep the current line`. Write it, then append to
-   `## Decisions` in `PRODUCT-DECISIONS.md`.
+3. Apply an explicitly requested or delegated change without reconfirming.
+   Otherwise, if approval is needed, ask once: `Change <line> to "<new
+   wording>"?` with `Change it (recommended)` and `Keep the current line`.
+   Write the decision once in `## Decisions` in `PRODUCT-DECISIONS.md`.
 4. List roadmap items whose `Serves` no longer exists, and recommend Mode:
    roadmap.
 

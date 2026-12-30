@@ -51,7 +51,7 @@ export function sectionState(current:string,reference:string,pmRoot:string,basel
   return "refresh";
 }
 
-export function assess(root: string, options: { pmRoot?: string; sources?: string[]; home?: string } = {}) {
+export function assess(root: string, options: { pmRoot?: string; sources?: string[]; home?: string; location?:string } = {}) {
   root = realpathSync(resolve(root));
   const issues: Issue[] = [];
   const issue = (severity: Issue["severity"], path: string, message: string) => issues.push({severity,path,message});
@@ -152,8 +152,8 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const rulesVersion = versionMatches[0]?Number(versionMatches[0][1]):markers[0]?.version??null;
   if (rulesVersion!==null && rulesVersion>shipped) issue("blocker",cfgPath,"Installed skills are older than recorded rules; never downgrade implicitly.");
   if (exists(cfgPath)!==exists(nowPath)) issue("blocker",pmRoot,"Partial PM state; recover missing files before initialization.");
-  const status = /^- Status:\s*(\S+)/m.exec(now)?.[1]??null;
-  const session = (content:string) => /^- Session:\s*(.+)$/m.exec(content)?.[1]?.trim()??null;
+  const status = /^- Status:[ \t]*(\S+)/m.exec(now)?.[1]??null;
+  const session = (content:string) => /^- Session:[ \t]*([^\r\n]*)/m.exec(content)?.[1]?.trim()||null;
   // A recorded branch is an ownership claim, not a requirement to finish.
   // Do not assume an unknown or foreign session owns this checkout.
   const owned = (claim:string|null) => {
@@ -163,7 +163,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
     if (!m || m[1]!==branch) return false;
     try { return relative(root,realpathSync(resolve(root,m[2])))===""; } catch { return false; }
   };
-  const activeSession = session(now);
+  const activeSession = status==="active" ? session(now) : null;
   if (exists(nowPath) && status==="active") {
     if (!owned(activeSession)) issue("blocker",nowPath,"Active item belongs to another or unknown session; coordinate with its owner.");
     else issue("warning",nowPath,"Active item on this branch; upgrade at a safe execution boundary and resume the same item/stage.");
@@ -241,7 +241,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const expected=capabilities;
   const localRoots=[".agents/skills",".claude/skills",".copilot/skills",".github/skills","skills"];
   const home=options.home??homedir();
-  const installation=inspectInstallation(root,undefined,home);
+  const installation=inspectInstallation(root,undefined,home,options.location);
   const installed=installation.installed, missingSkills=installation.missing;
   const retired: {name:string;owner:string;scope:"project"|"home";locations:string[];confirmedSource:boolean}[]=[];
   let lock: Record<string,{source?:string}> = {};
@@ -255,7 +255,7 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   }
   if(retired.length) issue("warning",".agents/skills","Retired aliases remain installed; remove only this repository's proven copies in the approved scope using the skills CLI. Unknown/global provenance requires review.");
 
-  if (!installation.ready) issue("warning",".agents/skills",`Incomplete physical installation: missing ${missingSkills.join(", ")||"none"}; stale ${installation.stale.join(", ")||"none"}. Repair before recording an upgrade or starting a workflow.`);
+  if (!installation.ready) issue("warning",".agents/skills",`Physical installation not verified: missing ${missingSkills.join(", ")||"none"}; stale ${installation.stale.join(", ")||"none"}. ${installation.errors.join(" ")} Resolve before recording an upgrade or starting a workflow.`);
   if (!agents.length || !markers.length) proposals.push({path:agents[0]??"AGENTS.md",action:"Run approved pm-setup to install managed instructions."});
   const target=markers[0]?.path;
   const section=target?sectionState(read(target),reference,pmRoot,
@@ -283,20 +283,20 @@ export function assess(root: string, options: { pmRoot?: string; sources?: strin
   const dirtyTargets=[...dirtyPaths].filter(path=>targets.has(path)).sort();
   for (const path of dirtyTargets) issue("warning",path,"Potential migration target has existing edits; review exact overlapping changes and snapshot worktree/index before approval.");
   for (const path of targets) if (!safe(path)) issue("blocker",path,"Potential migration target is unsafe or linked.");
-  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,stale:installation.stale,ready:installation.ready,retired,scope:installation.scope,directory:installation.directory},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
+  return {mode:"assess",root:".",branch,head,dirty,dirtyPaths:[...dirtyPaths].sort(),dirtyTargets,activeSession,pmRoot,installedRules:rulesVersion,availableRules:shipped,schemaVersion,targetSchema:TARGET_SCHEMA,agents,managedSections:markers,section,skillInventory:{expected:expected.length,installed,missing:missingSkills,stale:installation.stale,ready:installation.ready,errors:installation.errors,locations:installation.locations??[],retired,scope:installation.scope,directory:installation.directory},legacyHandoffs:handoffs,customHandoffs,artifacts,sites,proposals,issues,canApply:!issues.some(i=>i.severity==="blocker"),note:"Read-only inventory. Review provenance, conflicts, approval and rollback before any writes."};
 }
 
 if (import.meta.main || process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const args=process.argv.slice(2);
-  let root=process.cwd(), pmRoot:string|undefined;
+  let root=process.cwd(), pmRoot:string|undefined, location:string|undefined;
   const sources:string[]=[];
   for(let i=0;i<args.length;i++){
     const flag=args[i], value=args[++i];
-    if(!value || value.startsWith("--") || !["--root","--pm-root","--source"].includes(flag)) {
-      console.error("Usage: bun assess.ts [--root DIR] [--pm-root REPO_RELATIVE] [--source REPO_RELATIVE]..."); process.exit(2);
+    if(!value || value.startsWith("--") || !["--root","--pm-root","--source","--directory"].includes(flag)) {
+      console.error("Usage: bun assess.ts [--root DIR] [--pm-root REPO_RELATIVE] [--source REPO_RELATIVE]... [--directory SKILL_DIR]"); process.exit(2);
     }
-    if(flag==="--root")root=value; else if(flag==="--pm-root")pmRoot=value; else sources.push(value);
+    if(flag==="--root")root=value; else if(flag==="--pm-root")pmRoot=value; else if(flag==="--directory")location=value; else sources.push(value);
   }
-  try { const result=assess(root,{pmRoot,sources}); console.log(JSON.stringify(result,null,2)); process.exitCode=result.canApply?0:1; }
+  try { const result=assess(root,{pmRoot,sources,location}); console.log(JSON.stringify(result,null,2)); process.exitCode=result.canApply?0:1; }
   catch(e){console.error(`Assessment failed: ${(e as Error).message}`);process.exitCode=2;}
 }

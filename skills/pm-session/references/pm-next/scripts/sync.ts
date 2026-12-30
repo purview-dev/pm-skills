@@ -26,7 +26,7 @@
 // merges, or runs --hard, and never drops a commit.
 
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -351,6 +351,21 @@ export function pull(opts: SyncOptions): SyncResult {
   };
 }
 const ATTRIBUTE = (pm: string) => `${pm}/planning.json merge=pm-export`;
+const PULL_GUARD = "[pull]\n\tff = only\n";
+
+function configForBranch(root: string, common: string, branch: string, args: string[]): Run {
+  const scratch = mkdtempSync(join(tmpdir(), "pm-sync-config-"));
+  try {
+    writeFileSync(join(scratch, "HEAD"), `ref: refs/heads/${branch}\n`);
+    return run(root, ["config", ...args], {
+      GIT_DIR: scratch,
+      GIT_COMMON_DIR: common,
+      GIT_WORK_TREE: root,
+    });
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
 
 export function driver(opts: SyncOptions): SyncResult {
   const pm = dir(opts.pmRoot);
@@ -358,17 +373,60 @@ export function driver(opts: SyncOptions): SyncResult {
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
   const hasLine = text.split(/\r?\n/).some((line) => line.trim() === ATTRIBUTE(pm));
   const ffOnly = `branch.${opts.pmBranch}.mergeOptions`;
+  const common = git(opts.root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  const guard = join(common, "pm-skills-pull-ff-only.conf");
+  const stat = lstatSync(guard, { throwIfNoEntry: false });
+  if (stat && (!stat.isFile() || stat.isSymbolicLink() || readFileSync(guard, "utf8") !== PULL_GUARD)) {
+    throw new SyncError(`Cannot install PM pull guard: ${guard} already exists with unexpected content.`);
+  }
+  const include = `includeIf.onbranch:${opts.pmBranch}.path`;
+  const paths = run(opts.root, ["config", "--local", "--get-all", include]).stdout.split(/\r?\n/);
+  const hasInclude = paths.includes(guard);
   const hasConfig =
     run(opts.root, ["config", "--get", "merge.pm-export.driver"]).stdout === "true" &&
-    run(opts.root, ["config", "--get", ffOnly]).stdout === "--ff-only";
-  if (hasLine && hasConfig) return { action: "none", moved: 0, message: `Merge driver already registered for ${pm}/planning.json.` };
+    run(opts.root, ["config", "--get", ffOnly]).stdout === "--ff-only" &&
+    !!stat && hasInclude;
+  const holder = checkedOutAt(opts.root, opts.pmBranch);
+  const verifyGuard = () => {
+    const simulated = configForBranch(opts.root, common, opts.pmBranch, ["--includes", "--list"]);
+    const actual = run(opts.root, ["config", "--includes", "--list"]);
+    if (simulated.status !== 0 || actual.status !== 0) {
+      throw new SyncError(`Cannot inspect Git configuration for the PM pull guard (${simulated.status}/${actual.status}): ${simulated.stderr || actual.stderr}`);
+    }
+    if (!holder && /(?:^|\n)includeif\.gitdir(?:\/i)?:/i.test(`${actual.stdout}\n${simulated.stdout}`)) {
+      throw new SyncError(`Cannot verify the PM pull guard while ${opts.pmBranch} is not checked out and Git uses gitdir-conditional includes.`);
+    }
+    if (configForBranch(opts.root, common, opts.pmBranch, ["--get", "pull.ff"]).stdout !== "only" ||
+        (holder && run(holder, ["config", "--get", "pull.ff"]).stdout !== "only")) {
+      throw new SyncError(`Cannot enforce fast-forward-only on ${opts.pmBranch}: a later Git configuration overrides the PM pull guard.`);
+    }
+  };
+  if (hasLine && hasConfig) {
+    verifyGuard();
+    return { action: "none", moved: 0, message: `Merge driver already registered for ${pm}/planning.json.` };
+  }
+  let createdGuard = false, addedInclude = false;
+  try {
+    if (!stat) {
+      writeFileSync(guard, PULL_GUARD, { flag: "wx" });
+      createdGuard = true;
+    }
+    if (!hasInclude) {
+      git(opts.root, ["config", "--local", "--add", include, guard]);
+      addedInclude = true;
+    }
+    verifyGuard();
+  } catch (error) {
+    if (addedInclude) git(opts.root, ["config", "--local", "--fixed-value", "--unset", include, guard]);
+    if (createdGuard && readFileSync(guard, "utf8") === PULL_GUARD) rmSync(guard);
+    throw error;
+  }
   if (!hasLine) {
     if (text === "") writeFileSync(file, `${ATTRIBUTE(pm)}\n`);
     else appendFileSync(file, `${text.endsWith("\n") ? "" : "\n"}${ATTRIBUTE(pm)}\n`);
   }
   git(opts.root, ["config", "merge.pm-export.name", "pm-export derived file"]);
   git(opts.root, ["config", "merge.pm-export.driver", "true"]);
-  // A plain `git pull` on the PM branch then fast-forwards or refuses; it never makes a merge.
   git(opts.root, ["config", ffOnly, "--ff-only"]);
   return { action: "registered", moved: 0, message: `Merge driver registered for ${pm}/planning.json.` };
 }

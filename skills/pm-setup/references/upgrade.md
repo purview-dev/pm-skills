@@ -102,33 +102,8 @@ leaves `config.md` unchanged. Run `pm-setup configure` to set, update, or
 reset settings at any time, including `reset-all` to restore defaults. If the
 user leaves `PM state commit` unset, PM commits ask before each commit.
 
-The notes for versions 11 to 21 are in `references/upgrade-history.md`
-beside this file; read them when upgrading from a version older than 22.
-
-Version 22 keeps a branch review's deferred findings and fixes branch
-bookkeeping at the edges:
-
-- `pm-checkpoint` (`done`) parks each review's minor, cosmetic, or deferred
-  findings with `pm-park` before it writes the Completion record, then
-  deletes the executor's scratch workspace. The output `Note` lists every
-  capture path, and captures in the item's worktree ride the record's
-  commit.
-- `pm-next` creates an item branch with `--no-track`, and `pm-next` and
-  `pm-checkpoint` (`pop`) unset an item branch's upstream when it points at
-  the PM branch, so a pull on an item branch never pulls the PM branch. The
-  Pending pull request guard now says the next item branch is cut from the
-  PM base.
-- `pm-checkpoint` (`done`) applies the Completion record to the item
-  branch's current PM state when the branch is ahead of the PM base only by
-  its own PM commits, instead of replacing it with the PM base's files, so
-  branch-only ADRs, captures, and export refreshes survive the close.
-- `pm-export` no longer reports drift for a Pending pull request whose
-  `## Done` line is written, and `pm-lint` expands a directory argument
-  (including the PM root) to the PM files beneath it instead of printing
-  `pm-lint: no PM files given` and exiting 0.
-
-Run `pm-setup` to install the rules and `pm-export` once. No setting is
-added.
+The notes for versions 11 to 22 are in `references/upgrade-history.md`
+beside this file; read them when upgrading from a version older than 23.
 
 Version 23 keeps every docs site on the published package and lets the
 package answer for itself:
@@ -329,3 +304,31 @@ agent discovery or lock counts. Missing and mixed-release owners require
 scoped repair before instruction/version changes or workflow advancement;
 never prune a current capability. Preserve the active item, stage and plan.
 All 16 capabilities, legacy aliases and PM/export formats remain unchanged.
+
+## Version 36
+
+Installation checks select a project location containing any canonical owner
+before considering a home installation, including when `pm-setup` or an
+owner's `SKILL.md` is missing. Incomplete project installations are reported
+instead of being masked by unrelated home copies; dangling links count as
+local owners. Distinct host locations require explicit selection; repair
+preserves linked or existing stale owner directories. Repair targets only the
+canonical project location rather than auto-detected agent locations, and
+uses the installed major's release tag rather than a moving branch. No PM
+state format changes. A missing project `pm-setup` can be restored using a
+verified running copy; review existing edits before a stale `pm-setup`'s
+full update.
+PM sync's driver also checks and installs a branch-conditional `pull.ff=only`
+guard, so configured pull or rebase defaults cannot silently bypass the
+PM branch's fast-forward-only protection. It refuses conflicting overrides
+or an unrelated guard file rather than replacing them.
+Shaping leaves other sessions' items and files untouched; vision updates
+reuse supplied decisions instead of reconfirming them.
+Parking stops without a follow-up unless discussion was requested; risk
+edits reuse settled answers and honour explicit removal.
+Setup assessment treats blank session fields as unknown, not as the next
+line, and fails closed on unknown active ownership.
+Requirement evidence now fingerprints transitive prerequisites: prior
+dependent evidence becomes historical until reverified. Unagreed or
+untestable prerequisites block the product gate. Landing rejects missing,
+invalid or duplicate Rules versions instead of assuming legacy rules.
