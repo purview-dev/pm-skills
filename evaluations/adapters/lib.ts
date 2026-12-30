@@ -3,8 +3,9 @@
 // runs one real agent host over one phase, feeding the supplied answers only
 // when the agent asks a question, and prints the user-facing reply.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isInternalSkill } from "../../scripts/skill-metadata.ts";
 
 export type AdapterInput = {
   id: string;
@@ -38,6 +39,7 @@ export function record(input: AdapterInput, turn: number, message: string, stdou
 export function skillNames(skillsDir: string): string[] {
   return readdirSync(skillsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(skillsDir, entry.name, "SKILL.md")))
+    .filter((entry) => !isInternalSkill(readFileSync(join(skillsDir, entry.name, "SKILL.md"), "utf8")))
     .map((entry) => entry.name)
     .sort();
 }
@@ -46,32 +48,35 @@ export function skillNames(skillsDir: string): string[] {
 // targets are left alone so a fixture that already installs a skill keeps it.
 // Where the fixture is a Git repository the install paths are excluded through
 // `.git/info/exclude`, so installing skills never looks like the agent changing
-// the working tree: the harness compares repository state before and after.
+// the working tree. Other agent files remain visible to the harness.
 export function installSkills(input: AdapterInput, relativeDirs: string[]): string[] {
   const installed: string[] = [];
   for (const relative of relativeDirs) {
     const root = join(input.repo, relative);
     mkdirSync(root, { recursive: true });
+    const copied: string[] = [];
     for (const name of skillNames(input.skills)) {
       const target = join(root, name);
-      if (existsSync(join(target, "SKILL.md"))) continue;
+      if (lstatSync(target, { throwIfNoEntry: false })) continue;
       cpSync(join(input.skills, name), target, { recursive: true });
       installed.push(`${relative}/${name}`);
+      copied.push(name);
     }
-    excludeFromFixture(input.repo, relative);
+    excludeFromFixture(input.repo, relative, copied);
   }
   return installed;
 }
 
-function excludeFromFixture(repo: string, relative: string) {
+function excludeFromFixture(repo: string, relative: string, names: string[]) {
   const info = join(repo, ".git", "info");
-  if (!existsSync(join(repo, ".git"))) return;
+  if (!existsSync(join(repo, ".git")) || !names.length) return;
   mkdirSync(info, { recursive: true });
   const file = join(info, "exclude");
-  const pattern = `${relative.split("/")[0]}/`;
   const existing = existsSync(file) ? readFileSync(file, "utf8") : "";
-  if (existing.split(/\r?\n/).includes(pattern)) return;
-  writeFileSync(file, `${existing}${existing && !existing.endsWith("\n") ? "\n" : ""}${pattern}\n`);
+  const escaped = (value:string) => value.replace(/[[\]*?\\]/g, "\\$&");
+  const patterns = names.map(name => `/${relative.split("/").map(escaped).join("/")}/${escaped(name)}/`)
+    .filter(pattern => !existing.split(/\r?\n/).includes(pattern));
+  if (patterns.length) writeFileSync(file, `${existing}${existing && !existing.endsWith("\n") ? "\n" : ""}${patterns.join("\n")}\n`);
 }
 
 export function runHost(command: string, args: string[], options: { cwd: string; input?: string; env?: NodeJS.ProcessEnv }) {

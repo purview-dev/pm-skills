@@ -23,7 +23,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 - Install git hooks (requires `bun` and `lefthook`; verifies the tools
   first): `just install`
 - Link this repository's skills into `.claude/skills/` and
-  `.agents/skills/` (clears the old `pm-*` entries first; the links are
+  `.agents/skills/` (replaces only this repository's skill names; the links are
   gitignored), so the agents working here use the skills as they are being
   edited: `just setup-skills`. `just setup-skills --cli` uses
   `bunx skills add ./ -y` instead, which copies the skills, so edits to
@@ -55,6 +55,16 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 - Test the skills' scripts (`pm-export`'s exporter, `pm-lint`,
   `pm-docs-site`'s consumer script) and the behavioural-evaluation harness:
   `just test` (fast, seconds; part of `just verify`).
+- Test physical installation integrity and recovery: `just test-install`
+  (slow on Windows; included in CI and `just lint-check`).
+- Exercise real Skills CLI fresh installation, current repair logic against
+  the previous published tag, and a previous-release-to-checkout upgrade:
+  `just install-check` (network required). The current release's tag cannot be
+  verified before it exists.
+- Test migration assessment against real Git repositories: `just test-assess`
+  (slow on Windows; included in CI and `just lint-check`).
+- Test revision-bound receipts against real Git repositories: `just test-receipt`
+  (slow on Windows; included in CI and `just lint-check`).
 - Run the behavioural evaluations against a real agent host: `bun
   evaluations/run.ts evaluations/adapters/opencode.ts [case-id]` (or
   `evaluations/adapters/codex.ts`). Each adapter installs the shipped skills
@@ -88,7 +98,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 - The report also names the design, plan, execute, or finish skill each
   stage loads and warns when one exceeds 5,000 estimated tokens. Native handoffs are included; custom handoffs may be configured and are measured in the same way.
 - Lint all Markdown, validate skills, and test their scripts:
-  `just lint-check` (runs `just verify`, `just test-pm-sync`,
+  `just lint-check` (runs `just verify`, `just test-install`, `just test-assess`, `just test-receipt`, `just install-check`, `just test-pm-sync`,
   `just test-pm-ship-land`, and `just package-test`; auto-fix Markdown: `just lint-fix`). It is the full
   local run, matching CI, so run it on demand rather than on every push.
 - Validate only (`scripts/validate.ts`: frontmatter, README, managed-section

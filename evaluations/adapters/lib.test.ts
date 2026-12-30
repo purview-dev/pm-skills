@@ -3,7 +3,9 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { asksQuestion, converse, hostReply, installSkills, type AdapterInput } from "./lib.ts";
+import { beforePhase, check } from "../checks.ts";
+import { capabilities } from "../../skills/pm-setup/scripts/capabilities.ts";
+import { asksQuestion, converse, hostReply, installSkills, skillNames, type AdapterInput } from "./lib.ts";
 
 const input = (answers: string[]): AdapterInput => ({
   id: "unit",
@@ -19,6 +21,20 @@ test("an agent's plain-language question is answered, a final report is not", ()
   expect(asksQuestion("Which period replaces 30 days?\n\n- 7 days (recommended)\n- 14 days")).toBe(true);
   expect(asksQuestion("Strategy updated. R-030 remains paused.")).toBe(false);
   expect(asksQuestion("")).toBe(false);
+});
+
+test("consumer evaluations exclude repository-internal skills", () => {
+  const skills = mkdtempSync(join(tmpdir(), "pm-eval-skills-"));
+  try {
+    mkdirSync(join(skills, "pm-unit"));
+    writeFileSync(join(skills, "pm-unit", "SKILL.md"), "---\nname: pm-unit\n---\nExample: internal: true\n");
+    mkdirSync(join(skills, "release"));
+    writeFileSync(join(skills, "release", "SKILL.md"), "---\nname: release\nmetadata:\n  internal: true\n---\n");
+    expect(skillNames(skills)).toEqual(["pm-unit"]);
+    expect(skillNames(input([]).skills)).toEqual([...capabilities].sort());
+  } finally {
+    rmSync(skills, {recursive:true,force:true});
+  }
 });
 
 test("a plain-language request for the answer is answered too", () => {
@@ -92,10 +108,55 @@ test("installing skills leaves a Git fixture's working tree clean", () => {
     expect(existsSync(join(repo, ".agents/skills/pm-unit/SKILL.md"))).toBe(true);
     const status = spawnSync("git", ["status", "--porcelain"], { cwd: repo, encoding: "utf8" }).stdout.trim();
     expect(status).toBe("");
-    expect(readFileSync(join(repo, ".git/info/exclude"), "utf8")).toContain(".agents/");
+    expect(readFileSync(join(repo, ".git/info/exclude"), "utf8")).toContain("/.agents/skills/pm-unit/");
   } finally {
     rmSync(repo, { recursive: true, force: true });
     rmSync(skills, { recursive: true, force: true });
+  }
+});
+
+test("installing skills does not hide edits to unrelated pre-existing agent files", () => {
+  const repo = mkdtempSync(join(tmpdir(), "pm-eval-unit-"));
+  const skills = mkdtempSync(join(tmpdir(), "pm-eval-skills-"));
+  try {
+    spawnSync("git", ["init", "-b", "main", "-q"], { cwd: repo });
+    spawnSync("git", ["config", "user.name", "pm-eval"], { cwd: repo });
+    spawnSync("git", ["config", "user.email", "pm-eval@example.invalid"], { cwd: repo });
+    writeFileSync(join(repo, "README.md"), "# Fixture\n");
+    spawnSync("git", ["add", "."], { cwd: repo });
+    spawnSync("git", ["commit", "-qm", "fixture"], { cwd: repo });
+    mkdirSync(join(repo, ".agents", "skills", "other"), { recursive: true });
+    const other=join(repo, ".agents", "skills", "other", "SKILL.md");
+    writeFileSync(other, "unrelated\n");
+    mkdirSync(join(skills, "pm-unit"), { recursive: true });
+    writeFileSync(join(skills, "pm-unit", "SKILL.md"), "# pm-unit\n");
+    const before=beforePhase(repo, { gitUnchanged: true });
+    installSkills({ ...input([]), repo, skills }, [".agents/skills"]);
+    const scenario={id:"unit",prompt:"",files:{},checks:[]};
+    expect(check(repo, scenario, {gitUnchanged:true}, "", before)).toBe(true);
+    writeFileSync(other, "modified\n");
+    expect(check(repo, scenario, {gitUnchanged:true}, "", before)).toBe(false);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(skills, { recursive: true, force: true });
+  }
+});
+
+test("installing skills preserves an existing incomplete skill for the agent to diagnose", () => {
+  const repo = mkdtempSync(join(tmpdir(), "pm-eval-unit-"));
+  const skills = mkdtempSync(join(tmpdir(), "pm-eval-skills-"));
+  try {
+    const target=join(repo, ".agents", "skills", "pm-unit");
+    mkdirSync(target, {recursive:true});
+    writeFileSync(join(target, "notes.md"), "existing incomplete installation\n");
+    mkdirSync(join(skills, "pm-unit"), {recursive:true});
+    writeFileSync(join(skills, "pm-unit", "SKILL.md"), "# Complete copy\n");
+    expect(installSkills({...input([]),repo,skills}, [".agents/skills"])).toEqual([]);
+    expect(existsSync(join(target, "SKILL.md"))).toBe(false);
+    expect(readFileSync(join(target, "notes.md"), "utf8")).toBe("existing incomplete installation\n");
+  } finally {
+    rmSync(repo, {recursive:true,force:true});
+    rmSync(skills, {recursive:true,force:true});
   }
 });
 

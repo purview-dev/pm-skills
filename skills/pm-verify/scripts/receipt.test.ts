@@ -41,6 +41,17 @@ test("failed or unrun mandatory checks, major findings and pending acceptance bl
     expect(receiptRequired("- Rules version: 25\n")).toBe(false);
   });
 });
+test("unknown or conflicting rules versions cannot bypass assurance",()=>{
+  expect(receiptRequired("")).toBe(true);
+  expect(receiptRequired("- Rules version: \n")).toBe(true);
+  expect(receiptRequired("- Rules version: 25\n- Rules version: 36\n")).toBe(true);
+  expect(receiptRequired("<!--\n- Rules version: 25\n-->\n- Rules version: 36\n")).toBe(true);
+  expect(receiptRequired("- Rules version: 25\n")).toBe(false);
+  fixture((root,put,_git,r)=>{
+    put("planning/config.md","- Rules version:\n");
+    expect(checkReceipt(root,"planning","R-001",render(r)).join()).toContain("Rules version is missing");
+  });
+});
 test("a newly linked criterion without matching current evidence blocks shipping",()=>{
   fixture((root,put,git,r)=>{
     put("planning/SPECIFICATION.md","# Product\n\n[Area](specification/area.md)\n");

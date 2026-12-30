@@ -127,6 +127,28 @@ export function parseProduct(files: Map<string, string>) {
     visiting.delete(id); visited.add(id);
   }
   for (const r of requirements) visit(r.id);
+  // Evidence for a requirement also depends on every prerequisite's content.
+  // Keep the existing fingerprint for requirements without prerequisites.
+  const localFingerprints = new Map(requirements.map(r=>[r.id,r.fingerprint]));
+  const contexts = new Map<string,string[]>();
+  for (const r of requirements) {
+    const seen = new Set([r.id]), pending = [...r.dependencies], deps: string[] = [];
+    while (pending.length) {
+      const id = pending.pop()!;
+      if (seen.has(id)) continue;
+      seen.add(id); deps.push(id);
+      pending.push(...(byId.get(id)?.dependencies ?? []));
+    }
+    deps.sort(); contexts.set(r.id,deps);
+    if (deps.length) r.fingerprint = createHash("sha256").update(JSON.stringify([
+      localFingerprints.get(r.id),deps.map(id=>[id,localFingerprints.get(id) ?? null])
+    ])).digest("hex");
+  }
+  const cyclic = new Set(findings.filter(f=>f.message==="Requirement dependency cycle.").map(f=>f.id));
+  const prerequisitesReady = (r:Requirement) => !cyclic.has(r.id) && (contexts.get(r.id) ?? []).every(id=>{
+    const prerequisite=byId.get(id);
+    return !cyclic.has(id) && prerequisite?.status==="agreed" && prerequisite.criteria.length>0;
+  });
   const ledger = files.get("specification/EVIDENCE.md") ?? "";
   for (const line of values(prose(ledger),"Evidence")) {
     const parts = line.split("|").map(x=>x.trim());
@@ -148,7 +170,7 @@ export function parseProduct(files: Map<string, string>) {
   }
   const coverage = requirements.map(r => {
     const checks = r.criteria.map(c => {
-      const outcomes = r.items.map(item => receipts.filter(e => e.criterion === `${r.id}/${c.id}` && e.fingerprint === r.fingerprint && item === e.item).at(-1)?.outcome ?? "unverified");
+      const outcomes = r.items.map(item => prerequisitesReady(r) ? receipts.filter(e => e.criterion === `${r.id}/${c.id}` && e.fingerprint === r.fingerprint && item === e.item).at(-1)?.outcome ?? "unverified" : "unverified");
       const all = (values: string[]) => outcomes.length > 0 && outcomes.every(o=>values.includes(o));
       return {id:c.id,outcome:all(["released"]) ? "released" : all(["verified","released"]) ? "verified" : all(["implemented","verified","released"]) ? "implemented" : outcomes.includes("failed") ? "failed" : "unverified"};
     });
@@ -177,8 +199,9 @@ export function impact(requirements: Requirement[], id: string): Requirement[] {
 }
 export function gate(product: ReturnType<typeof parseProduct>, item: string, revision?: string): string[] {
   const errors = product.findings.filter(f=>f.severity==="error").map(f=>f.message);
-  for (const r of product.requirements.filter(r=>r.items.includes(item))) {
+  for (const r of itemContext(product.requirements,item))
     if (r.status !== "agreed" || !r.criteria.length) errors.push(`${r.id}: not agreed or no acceptance criteria.`);
+  for (const r of product.requirements.filter(r=>r.items.includes(item))) {
     for (const c of r.criteria) {
       const match = product.receipts.filter(e=>e.item===item && e.criterion===`${r.id}/${c.id}` && e.fingerprint===r.fingerprint).at(-1);
       if (!match || !["verified","released"].includes(match.outcome) || (revision && match.revision !== revision)) errors.push(`${r.id}/${c.id}: no current passing evidence for ${item}.`);

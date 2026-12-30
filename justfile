@@ -11,7 +11,7 @@ check-prerequisites:
     @command -v bunx >/dev/null || { echo "bunx is required (ships with bun)"; exit 1; }
     @command -v lefthook >/dev/null || { echo "lefthook is required: https://lefthook.dev/installation"; exit 1; }
 
-# Clear and re-link this repo's pm-* skills into .claude/ and .agents/ (--cli: use the skills CLI, which copies).
+# Re-link this repo's skills into .claude/ and .agents/, preserving other skills (--cli: use copied skills).
 setup-skills *args:
     bun scripts/setup-skills.ts {{args}}
 
@@ -21,7 +21,19 @@ validate:
 
 # Test the skills' scripts (pm-export's exporter, pm-lint, pm-checkpoint and pm-next contracts, pm-ship's host adapters and poll loop, pm-docs-site's consumer script, and the behavioural-evaluation harness). Fast; pm-next's and pm-ship's slow git tests are separate.
 test:
-    bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-docs/references/pm-export/ skills/pm-help/ skills/pm-docs/references/pm-lint/ skills/pm-docs/references/pm-docs-site/ skills/pm-session/references/pm-checkpoint/ skills/pm-session/references/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --parallel=4
+    bun test scripts/ evaluations/ skills/pm-setup/scripts/ skills/pm-specify/scripts/ skills/pm-verify/scripts/ skills/pm-docs/references/pm-export/ skills/pm-help/ skills/pm-docs/references/pm-lint/ skills/pm-docs/references/pm-docs-site/ skills/pm-session/references/pm-checkpoint/ skills/pm-session/references/pm-next/ skills/pm-ship/ --path-ignore-patterns='**/pm-next/scripts/sync.test.ts' --path-ignore-patterns='**/pm-ship/scripts/land.test.ts' --path-ignore-patterns='**/pm-setup/scripts/install.test.ts' --path-ignore-patterns='**/pm-setup/scripts/assess.test.ts' --path-ignore-patterns='**/pm-verify/scripts/receipt.test.ts' --parallel=4
+
+# Test physical bundle integrity and scoped recovery. Slow on Windows.
+test-install:
+    bun test skills/pm-setup/scripts/install.test.ts --timeout 15000
+
+# Test migration assessment against real Git repositories. Slow on Windows.
+test-assess:
+    bun test skills/pm-setup/scripts/assess.test.ts --timeout 15000
+
+# Test revision-bound receipts against real Git repositories. Slow on Windows.
+test-receipt:
+    bun test skills/pm-verify/scripts/receipt.test.ts --timeout 15000
 
 # Test pm-next's PM branch sync against real git remotes. Slow (minutes); run on demand and in CI, not on every push.
 test-pm-sync:
@@ -67,7 +79,7 @@ perf:
     bun skills/pm-help/scripts/context.ts --root .
 
 # Full local check, everything CI runs: verify, then the slow PM sync and pm-ship land tests and the docs-site package suite. On demand only.
-lint-check: verify install-check test-pm-sync test-pm-ship-land package-test
+lint-check: verify test-install test-assess test-receipt install-check test-pm-sync test-pm-ship-land package-test
 
 # Lint all Markdown and apply automatic fixes.
 lint-fix:

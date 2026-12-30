@@ -1,4 +1,4 @@
-<!-- pm-skills:start version=35 -->
+<!-- pm-skills:start version=36 -->
 <!-- Managed by pm-setup. Edit outside these markers; content inside is replaced on upgrade.
      Installed copies keep this marker without a version: the version of record is
      `Rules version` in the PM root config.md. -->

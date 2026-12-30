@@ -18,10 +18,18 @@ const sha = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const itemId = /^R-\d{3,}$/;
 const nonempty=(x:unknown)=>typeof x==="string" && !!x.trim();
 export const receiptPath=(pmRoot:string,item:string)=>join(pmRoot,"assurance",item+".md");
-export function receiptRequired(config:string) {
-  return Number(/^- Rules version: (\d+)\s*$/m.exec(config)?.[1]??0)>=26;
+export function recordedRulesVersion(config:string):number|null {
+  const fields=[...prose(config).matchAll(/^- Rules version:[^\n]*$/gm)];
+  if(fields.length!==1)return null;
+  const value=/^- Rules version:[ \t]*(\d+)[ \t]*$/.exec(fields[0]![0])?.[1];
+  const version=Number(value);
+  return value && Number.isSafeInteger(version) && version>0 ? version : null;
 }
-const rulesVersion=(config:string)=>Number(/^- Rules version: (\d+)\s*$/m.exec(config)?.[1]??0);
+export function receiptRequired(config:string) {
+  const version=recordedRulesVersion(config);
+  return version===null || version>=26;
+}
+const rulesVersion=(config:string)=>recordedRulesVersion(config)??0;
 const normalise=(s:string)=>s.trim().replace(/\s+/g," ");
 // These criteria come from the verified revision, not a self-selected list.
 // Reuse check.name as the crosswalk, so the receipt needs no duplicated fields.
@@ -61,6 +69,7 @@ export function checkReceipt(root:string,pmRoot:string,item:string,text?:string)
     }
     const configPath=join(root,pm,"config.md");
     const config=existsSync(configPath)?readFileSync(configPath,"utf8"):"";
+    if(recordedRulesVersion(config)===null) errors.push("Rules version is missing, invalid or duplicated; assess setup before verification.");
     const revisionConfig=git(root,"show",r.revision+":"+pm+"/config.md");
     const headConfig=git(root,"show","HEAD:"+pm+"/config.md");
     if(Math.max(rulesVersion(config),rulesVersion(revisionConfig.stdout??""),rulesVersion(headConfig.stdout??""))>=30) {

@@ -27,10 +27,10 @@ Two adapters run a real agent host; each reads its own environment overrides:
 | `evaluations/adapters/opencode.ts` | OpenCode (`opencode run`) | `PM_EVAL_OPENCODE_MODEL` | `PM_EVAL_OPENCODE_BIN` |
 | `evaluations/adapters/codex.ts` | Codex CLI (`codex exec`) | `PM_EVAL_CODEX_MODEL` | `PM_EVAL_CODEX_BIN` |
 
-Each adapter installs every shipped skill into the fixture's `.agents/skills/`
-and `.claude/skills/`, which OpenCode and Codex read, and excludes those paths
-through `.git/info/exclude` so installing skills never looks like the agent
-changing the working tree. The Codex adapter gives each fixture its own
+The adapters expose shipped skills in the fixture's agent skill locations.
+They leave existing skill directories, including incomplete ones, untouched.
+Only newly copied directories are excluded through `.git/info/exclude`, so
+unrelated agent files remain visible to working-tree checks. The Codex adapter gives each fixture its own
 `CODEX_HOME` outside the repository (skills plus the user's authorised
 `auth.json`), so no session or credential state is shared between cases. The
 OpenCode adapter starts a new `ses_` session per phase and resumes it for each
@@ -92,6 +92,11 @@ fresh-context board view. Both cases set a zero-question-turn budget in the
 shipped adapters; unexpected question turns fail, including a final question
 with no supplied answer. This detects unnecessary prompts in settled tasks;
 it is not a general semantic detector of repeated questions.
+`park-without-follow-up`, `risk-add-reversible-defaults`, and
+`risk-explicit-remove` similarly check explicit scoped actions without
+redundant prompts and preserve the existing checkpoint and roadmap.
+`stale-prerequisite-evidence` checks that an agent reports invalidated
+dependent verification without changing the product book or claiming a pass.
 The shape-actionable-slices case checks a persisted alternatives/decision
 brief and two separately usable roadmap items with observable criteria,
 reusing the agreed product requirements and pre-approved Later disposition.
@@ -270,10 +275,12 @@ Review the actual transcripts for one question at a time, faithful
 semantics and meaningful challenges. Commit the generated
 `evaluations/release-evidence.json` only after review. `just release-gate`
 (`bun evaluations/release-gate.ts check`) verifies complete passing evidence
-from two labelled hosts and a digest of the exact skills and evaluation
-inputs. It is advisory and does not block pull requests or releases. Evidence
-is a trusted maintainer attestation, not cryptographic proof of provider
-identity.
+from two labelled hosts and a digest of the skills, evaluation checks,
+fixtures and shipped adapters. External adapters and host/model versions
+are not pinned by that digest: record them when reviewing the run and
+repeat it after they change. It is advisory and does not block pull requests
+or releases. Evidence is a trusted maintainer attestation, not proof of
+provider identity.
 The gate also tests same-version refresh and current setup without
 redundant questions, plus an explicit strategy interruption at a safe
 execution boundary; they preserve an unrelated dirty lock file.

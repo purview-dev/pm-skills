@@ -32,11 +32,15 @@ Part of the pm-skills rules, installed with `pm-setup`. Read when a step fetches
   when first committed) with the export refreshed. A conflict, uncommitted
   PM changes, or a local change outside the PM root stop it before
   anything moves; it never drops an undelivered commit. `driver` registers
-  the `planning.json` merge driver and sets
-  `branch.<PM branch>.mergeOptions` to `--ff-only`, so a plain `git pull`
-  on the PM branch fast-forwards or refuses and never makes a merge; after
-  a refusal, run `pull`. Without Bun, `pull --ff-only` stops on divergence
-  as before.
+  the `planning.json` merge driver and installs a branch-conditional
+  `pull.ff=only` guard, alongside `branch.<PM branch>.mergeOptions`, so a
+  plain `git pull` on the PM branch fast-forwards or refuses even when
+  ordinary pull defaults enable merging or rebasing. It checks effective
+  configuration and refuses conflicting overrides without replacing an
+  unrelated guard file. If the PM branch is not checked out and Git uses
+  gitdir-conditional includes, verification stops rather than guessing.
+  After a pull refusal, run `pull`. Without Bun,
+  `pull --ff-only` stops on divergence as before.
 - **PM base:** the latest committed PM branch, found after
   `git fetch <remote> --prune`: `<remote>/<PM branch>`, or the local PM
   branch when it is ahead of the remote (it holds PM commits not yet

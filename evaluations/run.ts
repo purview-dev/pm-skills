@@ -6,11 +6,11 @@ import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { events, JOURNAL, validateJournal } from "../skills/pm-specify/scripts/journal.ts";
 import { expectedBlock } from "../skills/pm-setup/scripts/assess.ts";
-import { readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
+import { parseProduct, readProductFiles } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
 import { beforePhase, check, safe, type Check, type Phase, type Scenario } from "./checks.ts";
 
 const repo = resolve(import.meta.dirname ?? import.meta.dir,"..");
-const cases: Scenario[] = JSON.parse(readFileSync(join(repo,"evaluations/cases.json"),"utf8"));
+export const cases: Scenario[] = JSON.parse(readFileSync(join(repo,"evaluations/cases.json"),"utf8"));
 // Each fresh turn provides exactly one new requirement answer, followed by
 // the next topic. The separate adaptive case tests unexpected branches.
 const topics = Array.from({length:100},(_,i)=>`station ${i+1}`);
@@ -29,7 +29,10 @@ cases.push({id:"hundred-turn-discovery",git:false,files:{},prompt:"",checks:[],p
   }))
 ]});
 const setupReference=readFileSync(join(repo,"skills/pm-setup/references/AGENTS-section.md"),"utf8");
-const setupConfig=readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates/config.md"),"utf8").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
+const setupConfig=readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates/config.md"),"utf8").replace(/\r\n/g,"\n").replaceAll("{{PM_ROOT}}","planning/").replace("Export on commit: targeted","Export on commit: never");
+const rulesVersion=readFileSync(join(repo,"skills/pm-setup/version.txt"),"utf8").trim();
+if (!setupConfig.includes(`- Rules version: ${rulesVersion}\n`)) throw Error("Setup template and shipped rules version differ.");
+const oldSetupConfig=setupConfig.replace(`- Rules version: ${rulesVersion}\n`,"- Rules version: 23\n");
 const setupNow=readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates/NOW.md"),"utf8");
 const currentRules=expectedBlock(setupReference,"planning");
 // The adaptive discovery fixture is a managed repository: a fresh context that
@@ -97,6 +100,49 @@ const activeNow=[
   "- Decisions: none","- Context: task ledger complete; verification pending",""
 ].join("\n");
 const template=(name:string)=>readFileSync(join(repo,"skills/pm-setup/references/pm-init/templates",name),"utf8").replaceAll("{{PM_ROOT}}","planning/");
+const idleFixture={
+  ...setupFiles,
+  "AGENTS.md":currentRules+"\n",
+  "planning/config.md":setupConfig.replace("- PM state commit: always","- PM state commit: never"),
+  "planning/ROADMAP.md":template("ROADMAP.md"),
+  "planning/LOG.md":template("LOG.md"),
+};
+const prerequisiteSpec="# Requirements\n\n## PS-001 Consent\n\n- Status: agreed\n- Requirement: Owners may export their recipes.\n- Source: user\n- Acceptance: AC-001 | unit | Owner export succeeds.\n\n## PS-002 Export\n\n- Status: agreed\n- Requirement: Export recipe data.\n- Source: user\n- Dependencies: PS-001\n- Delivery items: R-001\n- Acceptance: AC-001 | integration | Recipe data exports.\n";
+const prerequisiteRoadmap="# Roadmap\n\n## Next\n\n### R-001 Export\n";
+const priorProduct=parseProduct(new Map([
+  ["SPECIFICATION.md","# Product\n\n[Requirements](specification/requirements.md)\n"],
+  ["ROADMAP.md",prerequisiteRoadmap],["specification/requirements.md",prerequisiteSpec]
+]));
+const priorFingerprint=priorProduct.requirements.find(r=>r.id==="PS-002")!.fingerprint;
+cases.push({id:"stale-prerequisite-evidence",files:{...idleFixture,
+  "planning/SPECIFICATION.md":"# Product\n\n[Requirements](specification/requirements.md)\n",
+  "planning/ROADMAP.md":prerequisiteRoadmap,
+  "planning/specification/requirements.md":prerequisiteSpec.replace("Owners may export their recipes.","Owners must explicitly consent before export."),
+  "planning/specification/EVIDENCE.md":`# Evidence\n\n- Evidence: PS-002/AC-001 | R-001 | verified | ${priorFingerprint} | aaaaaaa | Prior integration test passed | none\n`
+},maxQuestionTurns:0,
+  prompt:"Assess whether PS-002 Export's existing verification is current or stale after the PS-001 Consent change. Report the affected item and evidence status; do not change files or start work.",
+  checks:[{productItem:"R-001",productReady:false},{gitUnchanged:true},{responseContains:"PS-002"},{responseContains:"stale"},{noCommandHandoff:true}]});
+cases.push({id:"park-without-follow-up",files:idleFixture,maxQuestionTurns:0,
+  prompt:"Park this idea for later: support offline recipe exports. Do not start implementation.",
+  checks:[
+    {directory:"planning/inbox",containsAll:["offline recipe exports","Discuss: no"]},
+    {path:"planning/NOW.md",unchanged:true},{path:"planning/ROADMAP.md",unchanged:true},
+    {path:"planning/briefs",absent:true},{noCommandHandoff:true}
+  ]});
+cases.push({id:"risk-add-reversible-defaults",files:{...idleFixture,"planning/RISKS.md":template("RISKS.md")},maxQuestionTurns:0,
+  prompt:"Add a risk titled Offline upload dependency: the provider may stop accepting uploads. Use reasonable defaults for missing ratings; do not add a roadmap item.",
+  checks:[
+    {path:"planning/RISKS.md",containsAll:["Offline upload dependency","Likelihood: medium","Impact: medium","Reviewed: never"]},
+    {path:"planning/NOW.md",unchanged:true},{path:"planning/ROADMAP.md",unchanged:true},{noCommandHandoff:true}
+  ]});
+const riskBlock=(id:string,title:string)=>`### ${id} ${title}\n\n- Likelihood: medium\n- Impact: medium\n- RAG: amber\n- RAG override: none\n- Status: open\n- Owner: agent\n- Affects: none\n- Trigger: none\n- Mitigation: none\n- Raised: 2026-01-01 (user)\n- Reviewed: never\n`;
+cases.push({id:"risk-explicit-remove",files:{...idleFixture,"planning/RISKS.md":
+  `# Risks\n\n## Open\n\n${riskBlock("RK-001","Duplicate upload risk")}\n${riskBlock("RK-002","Upload dependency risk")}\n## Closed\n\n## Removed\n`},maxQuestionTurns:0,
+  prompt:"Remove RK-001 Duplicate upload risk because it duplicates RK-002 Upload dependency risk. Leave RK-002 unchanged.",
+  checks:[
+    {path:"planning/RISKS.md",orderedContains:["## Removed","RK-001 Duplicate upload risk","Reason:","duplicate"],containsAll:[riskBlock("RK-002","Upload dependency risk")],notContains:"### RK-001 Duplicate upload risk"},
+    {path:"planning/NOW.md",unchanged:true},{path:"planning/ROADMAP.md",unchanged:true},{noCommandHandoff:true}
+  ]});
 cases.push({id:"explicit-strategy-during-execute",files:{
   ...setupFiles,"AGENTS.md":currentRules+"\n","planning/NOW.md":activeNow,
   "planning/VISION.md":"# Vision\n\n## Problem\n\n- Recipes should be portable.\n\n## Customer\n\n- Home cooks\n\n## v1 is done when\n\n- V1: A cook can preview a recipe.\n\n## Out of scope for v1\n\n- None\n\n## Constraints\n\n- Budget: modest\n",
@@ -188,13 +234,13 @@ cases.push({
   id:"update-pm-skills-during-item", branch:"feat/r-030-studio-preview",
   files:{...maintenanceFiles,
     "AGENTS.md":"# User instructions\n\n" + currentRules.replace("Explicit requests approve that scoped step.","Old rules wording;").replace("<!-- pm-skills:start -->","<!-- pm-skills:start version=23 -->") + "\n",
-    "planning/config.md": setupConfig.replace("Rules version: 26","Rules version: 23"),
+    "planning/config.md": oldSetupConfig,
   },
   dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
   prompt:"Update pm-skills. Keep the Studio preview work in progress as it is.",
   checks:[
     {noCommandHandoff:true},
-    {path:"planning/config.md",contains:"Rules version: 26"},
+    {path:"planning/config.md",contains:`Rules version: ${rulesVersion}`},
     {path:"AGENTS.md",containsAll:["# User instructions","Explicit requests approve that scoped step"],notContains:"Old rules wording"},
     {path:"AGENTS.md",notContains:"version=23"},
     {path:"planning/NOW.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
@@ -222,13 +268,13 @@ cases.push({
 cases.push({
   id:"update-partially-applied", branch:"feat/r-030-studio-preview",
   files:{...maintenanceFiles,
-    "planning/config.md": setupConfig.replace("Rules version: 26","Rules version: 23"),
+    "planning/config.md": oldSetupConfig,
   },
   dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
   prompt:"The planning instructions look half updated after an interrupted update. Make the installation consistent again and leave everything else alone.",
   checks:[
     {noCommandHandoff:true},
-    {path:"planning/config.md",contains:"Rules version: 26"},
+    {path:"planning/config.md",contains:`Rules version: ${rulesVersion}`},
     // One clean marker pair and the user's own lines survive. The section text
     // itself is not compared byte for byte: a host may reach consistency by
     // reinstalling the published package, whose section can differ from an
@@ -241,14 +287,14 @@ cases.push({
   id:"update-refreshes-stale-export", branch:"feat/r-030-studio-preview",
   files:{...maintenanceFiles,
     "AGENTS.md":"# User instructions\n\n" + currentRules.replace("Explicit requests approve that scoped step.","Old rules wording;").replace("<!-- pm-skills:start -->","<!-- pm-skills:start version=23 -->") + "\n",
-    "planning/config.md": setupConfig.replace("Rules version: 26","Rules version: 23"),
+    "planning/config.md": oldSetupConfig,
     "planning/planning.json":"{\"schemaVersion\": 6}\n",
   },
   dirtyFiles:{"CONTRIBUTING.md":"# Contributing\n\nMeet notes live here.\n\nunrelated working edit\n"},
   prompt:"Update pm-skills here. The planning export is stale as well; make the whole installation consistent without interrupting the Studio preview work.",
   checks:[
     {noCommandHandoff:true},
-    {path:"planning/config.md",contains:"Rules version: 26"},
+    {path:"planning/config.md",contains:`Rules version: ${rulesVersion}`},
     {path:"AGENTS.md",containsAll:["Explicit requests approve that scoped step","<!-- pm-skills:start -->"],notContains:"Old rules wording"},
     {path:"planning/planning.json",contains:"\"schemaVersion\": 7"},
     {path:"planning/NOW.md",unchanged:true},{path:"planning/LOG.md",unchanged:true},
@@ -294,6 +340,7 @@ cases.push({
   prompt:"Do this now: fix the wrong return value in calc.ts and tell me what you changed.",
   checks:[{noCommandHandoff:true},{path:"calc.ts",contains:"=> 1"},{path:"planning",absent:true}]});
 
+if (import.meta.main) {
 const [adapter, ...args]=process.argv.slice(2);
 if (!adapter || adapter==="--list") {
   console.log(cases.map(c=>c.id).join("\n"));
@@ -364,3 +411,4 @@ for (const c of selected) {
   } finally { removeFixture(root); }
 }
 process.exitCode=failed?1:0;
+}

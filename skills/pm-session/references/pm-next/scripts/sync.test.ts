@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -384,6 +384,92 @@ describe("driver", () => {
     const lines = readFileSync(join(work, ".gitattributes"), "utf8").split("\n").filter((line) => line.includes("merge=pm-export"));
     expect(lines).toEqual(["planning/planning.json merge=pm-export"]);
     expect(git(work, "config", "merge.pm-export.driver")).toBe("true");
+  });
+
+  it("refuses a later local override without leaving a partial registration", () => {
+    const { work, opts } = scratch();
+    const foreign = join(work, "foreign.conf");
+    const guard = join(work, ".git", "pm-skills-pull-ff-only.conf");
+    writeFileSync(foreign, "[core]\n\teditor = example\n");
+    git(work, "config", "--local", "--add", "includeIf.onbranch:main.path", foreign);
+    git(work, "config", "--local", "pull.ff", "true");
+    git(work, "switch", "-q", "-c", "item");
+
+    expect(() => driver(opts)).toThrow("later Git configuration overrides");
+    expect(existsSync(guard)).toBe(false);
+    expect(existsSync(join(work, ".gitattributes"))).toBe(false);
+    expect(git(work, "config", "--local", "--get-all", "includeIf.onbranch:main.path")).toBe(foreign);
+    expect(git(work, "config", "--local", "pull.ff")).toBe("true");
+  });
+
+  it("preserves an existing unrelated guard file", () => {
+    const { work, opts } = scratch();
+    const guard = join(work, ".git", "pm-skills-pull-ff-only.conf");
+    writeFileSync(guard, "user-owned\n");
+    expect(() => driver(opts)).toThrow("already exists with unexpected content");
+    expect(readFileSync(guard, "utf8")).toBe("user-owned\n");
+    expect(existsSync(join(work, ".gitattributes"))).toBe(false);
+  });
+
+  it("refuses a linked guard without touching its target", () => {
+    const { work, opts } = scratch();
+    const target = join(work, "user-owned");
+    const guard = join(work, ".git", "pm-skills-pull-ff-only.conf");
+    mkdirSync(target);
+    writeFileSync(join(target, "keep"), "user data\n");
+    symlinkSync(target, guard, process.platform === "win32" ? "junction" : "dir");
+    expect(() => driver(opts)).toThrow("already exists with unexpected content");
+    expect(readFileSync(join(target, "keep"), "utf8")).toBe("user data\n");
+    expect(existsSync(join(work, ".gitattributes"))).toBe(false);
+  });
+
+  it("does not claim protection when a gitdir include overrides an unchecked-out PM branch", () => {
+    const { work, opts } = scratch();
+    const earlier = join(work, "earlier.conf");
+    const later = join(work, "later.conf");
+    writeFileSync(earlier, "[core]\n\teditor = example\n");
+    writeFileSync(later, "[pull]\n\tff = true\n");
+    git(work, "config", "--local", "--add", "includeIf.onbranch:main.path", earlier);
+    git(work, "config", "--local", "--add", `includeIf.gitdir:${work.replaceAll("\\", "/")}/.git/.path`, later);
+    git(work, "switch", "-q", "-c", "item");
+    expect(git(work, "config", "--get", "pull.ff")).toBe("true");
+    expect(() => driver(opts)).toThrow("gitdir-conditional includes");
+    expect(existsSync(join(work, ".gitattributes"))).toBe(false);
+  });
+
+  it("registers and verifies the PM branch in a linked worktree", () => {
+    const { dir, work, opts } = scratch();
+    git(work, "switch", "-q", "-c", "item");
+    const pmWorktree = join(dir, "pm-worktree");
+    git(work, "worktree", "add", "-q", pmWorktree, "main");
+    expect(driver(opts).action).toBe("registered");
+    expect(git(pmWorktree, "config", "--get", "pull.ff")).toBe("only");
+    expect(driver(opts).action).toBe("none");
+  });
+
+  it("protects only the PM branch even when pull defaults allow merge and rebase", () => {
+    const { dir, work, opts } = scratch();
+    git(work, "config", "pull.ff", "true");
+    git(work, "config", "pull.rebase", "true");
+    driver(opts);
+    git(work, "add", ".gitattributes");
+    git(work, "commit", "-q", "-m", "chore: merge driver");
+    git(work, "push", "-q", "origin", "main");
+    pushUpstream(dir, "fast-forward", (hub) => write(hub, "planning/inbox/upstream.md", "# Upstream\n"));
+    git(work, "pull", "-q");
+    expect(sha(work, "main")).toBe(sha(work, "origin/main"));
+    write(work, "planning/inbox/local.md", "# Local\n");
+    git(work, "add", "-A");
+    git(work, "commit", "-q", "-m", "docs(pm): local");
+    pushUpstream(dir, "other", (hub) => write(hub, "planning/inbox/remote.md", "# Remote\n"));
+    const before = sha(work, "main");
+
+    expect(() => git(work, "pull", "-q")).toThrow();
+    expect(sha(work, "main")).toBe(before);
+    expect(git(work, "config", "--get", "pull.ff")).toBe("only");
+    git(work, "switch", "-q", "-c", "feature");
+    expect(git(work, "config", "--get", "pull.ff")).toBe("true");
+    expect(git(work, "config", "--get", "pull.rebase")).toBe("true");
   });
 
   /** Branches a and b each rewrite planning.json differently. */
