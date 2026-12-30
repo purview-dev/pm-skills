@@ -2,16 +2,17 @@ import { expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { required, verifyEvidence, inputDigest } from "../evaluations/release-gate.ts";
+import { required, verifyEvidence, inputDigest, parseHosts } from "../evaluations/release-gate.ts";
 import { cases } from "../evaluations/run.ts";
 import { gate, parseProduct } from "../skills/pm-docs/references/pm-export/scripts/product.ts";
 
-test("release requires complete passing discovery evidence for two distinct hosts and exact inputs",()=>{
+test("optional evidence requires complete passing results for each recorded host and exact inputs",()=>{
   const results=Object.entries(required).flatMap(([id,count])=>Array.from({length:count},(_,i)=>({case:id,phase:i+1,passed:true})));
   const evidence={digest:"current",hosts:[{host:"host-a",results},{host:"host-b",results}]};
   expect(verifyEvidence(evidence,"current")).toBe(true);
   expect(verifyEvidence(evidence,"changed")).toBe(false);
-  expect(verifyEvidence({...evidence,hosts:evidence.hosts.slice(0,1)},"current")).toBe(false);
+  expect(verifyEvidence({...evidence,hosts:evidence.hosts.slice(0,1)},"current")).toBe(true);
+  expect(verifyEvidence({...evidence,hosts:[]},"current")).toBe(false);
   expect(verifyEvidence({...evidence,hosts:[evidence.hosts[0],evidence.hosts[0]]},"current")).toBe(false);
   expect(verifyEvidence({...evidence,hosts:[evidence.hosts[0],{host:" HOST-A ",results}]},"current")).toBe(false);
   expect(verifyEvidence({...evidence,hosts:[evidence.hosts[0],{host:"host-b",results:results.slice(1)}]},"current")).toBe(false);
@@ -20,7 +21,18 @@ test("release requires complete passing discovery evidence for two distinct host
   expect(inputDigest()).toMatch(/^[0-9a-f]{64}$/);
 });
 
-test("release evidence is invalidated when the evaluation checks or shipped adapters change", () => {
+test("optional evaluation accepts one or more distinct host and adapter pairs", () => {
+  const a=join(import.meta.dir,"../evaluations/adapters/opencode.ts");
+  const b=join(import.meta.dir,"../evaluations/adapters/codex.ts");
+  expect(parseHosts(["one",a])).toEqual([{host:"one",adapter:a}]);
+  expect(parseHosts(["one",a,"two",b])).toHaveLength(2);
+  expect(()=>parseHosts([])).toThrow();
+  expect(()=>parseHosts(["one"])).toThrow();
+  expect(()=>parseHosts(["one",a," ONE ",b])).toThrow();
+  expect(()=>parseHosts(["one",a,"two",a])).toThrow();
+});
+
+test("evaluation evidence is invalidated when the evaluation checks or shipped adapters change", () => {
   const root = mkdtempSync(join(tmpdir(), "pm-evidence-inputs-"));
   const put = (path: string, value: string) => {
     const file = join(root, path);
@@ -60,7 +72,7 @@ test("upgrade scenarios begin at version 23 and expect the current installed rul
   }
 });
 
-test("every required release scenario exists with its expected checked phases", () => {
+test("every full-evaluation scenario exists with its expected checked phases", () => {
   for (const [id, count] of Object.entries(required)) {
     const scenario = cases.find((item) => item.id === id);
     expect(scenario).toBeDefined();

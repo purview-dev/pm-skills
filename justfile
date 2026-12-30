@@ -67,7 +67,7 @@ pm-sync:
 pm-lint command="check":
     bun skills/pm-docs/references/pm-lint/scripts/lint.ts {{command}}
 
-# Require committed two-host release evidence for the current skills and evaluation inputs.
+# Check optional full-evaluation evidence for the current skills and evaluation inputs.
 release-gate:
     bun evaluations/release-gate.ts check
 
