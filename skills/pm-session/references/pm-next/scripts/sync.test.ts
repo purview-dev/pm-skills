@@ -430,9 +430,11 @@ describe("driver", () => {
     writeFileSync(earlier, "[core]\n\teditor = example\n");
     writeFileSync(later, "[pull]\n\tff = true\n");
     git(work, "config", "--local", "--add", "includeIf.onbranch:main.path", earlier);
-    git(work, "config", "--local", "--add", `includeIf.gitdir:${work.replaceAll("\\", "/")}/.git/.path`, later);
+    git(work, "config", "--local", "--add", `includeIf.gitdir:${work.replaceAll("\\", "/")}/.git.path`, later);
     git(work, "switch", "-q", "-c", "item");
-    expect(git(work, "config", "--get", "pull.ff")).toBe("true");
+    const effective = git(work, "config", "--show-origin", "--get", "pull.ff");
+    expect(effective).toContain("later.conf");
+    expect(effective.endsWith("\ttrue")).toBe(true);
     expect(() => driver(opts)).toThrow("gitdir-conditional includes");
     expect(existsSync(join(work, ".gitattributes"))).toBe(false);
   });
