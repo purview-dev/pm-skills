@@ -15,5 +15,8 @@
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/purview-dev/pm-skills.git"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "21.3.0"
 	}
 }

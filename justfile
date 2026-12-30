@@ -3,6 +3,7 @@ default:
 
 # Verify the required tools exist, then install the git hooks.
 install: check-prerequisites
+    bun install --frozen-lockfile
     lefthook install
     bun skills/pm-session/references/pm-next/scripts/sync.ts driver
 

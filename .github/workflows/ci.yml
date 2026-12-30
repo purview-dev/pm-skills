@@ -26,6 +26,9 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Install hook dependencies
+        run: bun install --frozen-lockfile
+
       # Mirrors `just validate`: frontmatter, README, managed-section, setup
       # inventory, markers, and template placeholders.
       - name: Validate skills

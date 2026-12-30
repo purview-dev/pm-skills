@@ -6,6 +6,8 @@ skill. Versioning rules are in [Versions and releases](Versions-and-Releases.md)
 Requires [`bun`](https://bun.sh) and, for the git hooks,
 [`lefthook`](https://lefthook.dev/installation) and
 [`just`](https://github.com/casey/just).
+Run `bun install --frozen-lockfile` once after cloning; `just install` also
+does this before installing the hooks.
 
 This repository manages itself with these skills: `planning/` is its live
 PM state, and `docs-site/` is the site `pm-docs-site` builds from it.
@@ -20,8 +22,8 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 `markdownlint-cli2`, using `.markdownlint-cli2.jsonc` (default rules, with
 `MD013` disabled, `node_modules/` ignored at any depth):
 
-- Install git hooks (requires `bun` and `lefthook`; verifies the tools
-  first): `just install`
+- Install the pinned hook dependency and git hooks (requires `bun` and
+  `lefthook`; verifies the tools first): `just install`
 - Link this repository's skills into `.claude/skills/` and
   `.agents/skills/` (replaces only this repository's skill names; the links are
   gitignored), so the agents working here use the skills as they are being
@@ -116,7 +118,7 @@ same `bun` commands as the `just` recipes). Markdown is linted with
 
 Hooks are configured in `.config/lefthook.yml`: `pre-commit` runs
 `pm-lint check --staged` on the staged `planning/` files, `commit-msg` runs
-`bunx commitlint --edit {1}` (rules in `commitlint.config.mts`), and
+the locally installed `commitlint` (rules in `commitlint.config.mts`), and
 `pre-push` runs `just verify` and `just version-check`. `just verify` is
 deliberately fast: the slow suites (`just test-pm-sync`, `just
 test-pm-ship-land`, `just package-test`) run in CI and on demand through `just lint-check`, so a
